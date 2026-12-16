@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Críspulo Martínez Segura - Vida, Empresa y Huella Urbana</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Embedded Custom Styles for Chart Constraints & Smooth Transitions -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .tab-btn.active {
+            border-bottom-color: #92400e;
+            color: #78350f;
+            font-weight: 700;
+            background-color: #fef3c7;
+        }
+        .filter-btn.active {
+            background-color: #78350f;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Warm Historic Neutral -->
+    <!-- Application Structure Plan:
+        The application is structured into four primary interactive domains designed to make complex historical and economic data intuitive and engaging:
+        1. Dashboard & Semblanza Biográfica: Provides an immediate executive summary through key quantitative metrics (KPIs) and an interactive biographical timeline detailing Críspulo's personal milestones, origins, family tree, and life events from 1800 to 1873.
+        2. Hitos Empresariales y Proyectos Urbanos: An interactive gallery with thematic filters (All, Entertainment, Real Estate, Financial Services) allowing users to explore his key economic initiatives (Teatro Principal, Plaza de Toros, Compañía de Seguro Militar, Desamortización).
+        3. Análisis Patrimonial y Financiero: A visual analytics hub leveraging Chart.js to compare major real estate investments (in reales de vellón), theater capacity structures, and sector diversification, enabling quick synthesis of his financial reach.
+        4. Red Social y Alianzas Oligárquicas: A searchable and filterable matrix of key figures, family ties, business partners, and institutional relationships that defined his status in El Puerto de Santa María and the wider Bay of Cádiz.
+        This non-linear architecture was chosen to transform dense archival text into an exploratory, multi-dimensional narrative suited for urban history research.
+    -->
+    <!-- Visualization & Content Choices:
+        - Lifespan & Asset Metrics -> Goal: Inform -> Dynamic Stat Cards (HTML/Tailwind) -> Interaction: Hover effects -> Highlights core bio facts -> Pure HTML/Tailwind.
+        - Life Events Timeline -> Goal: Organize/Change -> Interactive Timeline Component -> Interaction: Click timeline node to reveal context modal/details -> Pure HTML/CSS/JS.
+        - Major Real Estate & Ventures -> Goal: Compare -> Filterable Interactive Grid -> Interaction: Category filtering + dynamic detail expansion -> Pure HTML/CSS/JS.
+        - Investment Volumes (Reales) -> Goal: Compare -> Horizontal Bar Chart -> Interaction: Hover tooltips with asset details -> Chart.js Canvas.
+        - Theater Seating Breakdown -> Goal: Proportions -> Doughnut Chart -> Interaction: Dynamic slice hover -> Chart.js Canvas.
+        - Business Sector Breakdown -> Goal: Organize/Compare -> Doughnut Chart -> Interaction: Segment highlight -> Chart.js Canvas.
+        - Relationship Network -> Goal: Organize -> Searchable Table/Card Matrix -> Interaction: Live text search & sector buttons -> Pure HTML/JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Navigation Header -->
+    <header class="bg-stone-900 text-stone-100 shadow-lg border-b border-amber-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center py-4">
+                <div class="flex items-center space-x-3 mb-3 md:mb-0">
+                    <span class="text-3xl">🏛️</span>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold tracking-tight text-amber-400">Críspulo Martínez Segura</h1>
+                        <p class="text-xs text-stone-400">Promotor Decimonónico: Vida, Empresa y Huella Urbana (1800 – 1873)</p>
+                    </div>
+                </div>
+                <nav class="flex flex-wrap justify-center gap-1 bg-stone-800 p-1 rounded-lg text-xs md:text-sm">
+                    <button onclick="switchTab('tab-bio')" id="btn-tab-bio" class="tab-btn active px-3 py-2 rounded-md font-medium transition">Semblanza y Biografía</button>
+                    <button onclick="switchTab('tab-empresas')" id="btn-tab-empresas" class="tab-btn px-3 py-2 rounded-md font-medium transition text-stone-300 hover:text-white">Hitos Empresariales</button>
+                    <button onclick="switchTab('tab-analisis')" id="btn-tab-analisis" class="tab-btn px-3 py-2 rounded-md font-medium transition text-stone-300 hover:text-white">Análisis Financiero</button>
+                    <button onclick="switchTab('tab-red')" id="btn-tab-red" class="tab-btn px-3 py-2 rounded-md font-medium transition text-stone-300 hover:text-white">Red Social y Alianzas</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- KEY STATS METRICS BAR (Visible across overall perspective) -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white border-l-4 border-amber-700 p-4 rounded-r-lg shadow-sm">
+                <span class="text-xs font-semibold uppercase text-stone-500">Años de Vida</span>
+                <div class="text-2xl font-bold text-stone-900 mt-1">72 Años</div>
+                <p class="text-xs text-stone-600 mt-1">10 jun 1800 – 17 feb 1873</p>
+            </div>
+            <div class="bg-white border-l-4 border-amber-700 p-4 rounded-r-lg shadow-sm">
+                <span class="text-xs font-semibold uppercase text-stone-500">Principal Hito Urbano</span>
+                <div class="text-2xl font-bold text-stone-900 mt-1">Teatro Principal</div>
+                <p class="text-xs text-stone-600 mt-1">Construcción privada (1842-1845)</p>
+            </div>
+            <div class="bg-white border-l-4 border-amber-700 p-4 rounded-r-lg shadow-sm">
+                <span class="text-xs font-semibold uppercase text-stone-500">Inversión Finca Destacada</span>
+                <div class="text-2xl font-bold text-stone-900 mt-1">+600.000 Reales</div>
+                <p class="text-xs text-stone-600 mt-1">Casa Aduana y Casa de la Torre</p>
+            </div>
+            <div class="bg-white border-l-4 border-amber-700 p-4 rounded-r-lg shadow-sm">
+                <span class="text-xs font-semibold uppercase text-stone-500">Capacidad Teatral</span>
+                <div class="text-2xl font-bold text-stone-900 mt-1">1.500 Espectadores</div>
+                <p class="text-xs text-stone-600 mt-1">1.200 sentados / 300 de pie</p>
+            </div>
+        </section>
+
+        <!-- TAB 1: SEMBLANZA BIOGRÁFICA -->
+        <section id="tab-bio" class="tab-content block space-y-8">
+            <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-2">Introducción a la Semblanza Biográfica</h2>
+                <p class="text-stone-700 leading-relaxed text-sm md:text-base">
+                    Esta sección examina la trayectoria vital, los orígenes familiares y los hitos cronológicos de Críspulo Restituto Martínez Segura. A través de este recorrido interactivo, podrá explorar cómo su formación mercantil en Cuba y su rechazo al sector vitivinícola tradicional lo convirtieron en uno de los actores empresariales e inmobiliarios más dinámicos de El Puerto de Santa María y la Bahía de Cádiz durante la segunda mitad del siglo XIX.
+                </p>
+            </div>
+
+            <!-- Ficha Biográfica General -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Datos Personales -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="text-lg font-bold text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                        <span>👤</span> Datos Personales
+                    </h3>
+                    <ul class="space-y-3 text-sm text-stone-700">
+                        <li><strong>Nombre Completo:</strong> Críspulo Restituto Martínez Segura</li>
+                        <li><strong>Fecha de Nacimiento:</strong> 10 de junio de 1800</li>
+                        <li><strong>Lugar de Nacimiento:</strong> El Puerto de Santa María (Cádiz)</li>
+                        <li><strong>Lugar de Fallecimiento:</strong> El Puerto de Santa María (Cádiz)</li>
+                        <li><strong>Fecha de Fallecimiento:</strong> 17 de febrero de 1873 (72 años)</li>
+                        <li><strong>Formación:</strong> Competencia mercantil práctica en la isla de Cuba (sin estudios universitarios superiores).</li>
+                        <li><strong>Profesión / Ocupación:</strong> Promotor inmobiliario, gestor de espectáculos públicos, intermediario financiero y de activos desamortizados.</li>
+                    </ul>
+                </div>
+
+                <!-- Entorno Familiar Directo -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="text-lg font-bold text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                        <span>👨‍👩‍👧‍👦</span> Núcleo Familiar Primario
+                    </h3>
+                    <div class="space-y-3 text-sm text-stone-700">
+                        <p><strong>Padre:</strong> Juan Antonio Martínez Guas (comerciante riojano de Munilla, rentista privado y regidor interino).</p>
+                        <p><strong>Madre:</strong> Eusebia Segura España (natural de Madrid, heredera de patrimonio inmobiliario).</p>
+                        <p><strong>Hermanos (9 en total):</strong> Manuel, Vicente, Celestina, Mª de los Dolores, José, Miguel, Juan Manuel, Críspulo y Rafael José.</p>
+                        <p><strong>Matrimonio:</strong> Elena Picard Golf (casados en 1829; fallecida el 5 de mayo de 1859). Permanece viudo hasta su muerte.</p>
+                        <p><strong>Hijos (4):</strong> Julia, Guillermo, Elena y Juan Antonio Martínez Picard.</p>
+                    </div>
+                </div>
+
+                <!-- Modelo Negocio y Enfoque Singular -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="text-lg font-bold text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                        <span>💡</span> Perfil de Estrategia Empresarial
+                    </h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        A diferencia de la oligarquía local de la época, que centraba sus inversiones de forma prioritaria en el sector vitivinícola del Marco de Jerez, Críspulo Martínez identificó nichos de mercado emergentes derivados de la inestabilidad institucional y el crecimiento urbano.
+                    </p>
+                    <ul class="list-disc pl-5 text-sm text-stone-700 space-y-1">
+                        <li>Aprovechamiento de oportunidades de rescate infraestructural.</li>
+                        <li>Intermediación en pagarés desamortizadores.</li>
+                        <li>Financiación y patronazgo de espacios de ocio (teatro y toros).</li>
+                        <li>Segregación, arrendamiento y rehabilitación edilicia urbana.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Timeline Interactivo de Vida -->
+            <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-6">
+                <h3 class="text-xl font-bold text-stone-900 flex items-center gap-2">
+                    <span>⏳</span> Cronología Biográfica e Hitos Clave
+                </h3>
+                <p class="text-xs text-stone-500">Haga clic en cualquier evento para ver el detalle contextual en el panel inferior.</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2 border-b border-stone-200 pb-4">
+                    <button onclick="showBioDetail(1800)" class="timeline-btn bg-stone-100 hover:bg-amber-100 text-stone-800 p-2 rounded text-center text-xs font-semibold transition border border-stone-300">1800<br><span class="font-normal text-[10px]">Nacimiento</span></button>
+                    <button onclick="showBioDetail(1820)" class="timeline-btn bg-stone-100 hover:bg-amber-100 text-stone-800 p-2 rounded text-center text-xs font-semibold transition border border-stone-300">1820s<br><span class="font-normal text-[10px]">Cuba / Mercantil</span></button>
+                    <button onclick="showBioDetail(1829)" class="timeline-btn bg-stone-100 hover:bg-amber-100 text-stone-800 p-2 rounded text-center text-xs font-semibold transition border border-stone-300">1829<br><span class="font-normal text-[10px]">Boda Elena Picard</span></button>
+                    <button onclick="showBioDetail(1830)" class="timeline-btn bg-stone-100 hover:bg-amber-100 text-stone-800 p-2 rounded text-center text-xs font-semibold transition border border-stone-300">1830s<br><span class="font-normal text-[10px]">Seguro Militar</span></button>
+                    <button onclick="showBioDetail(1842)" class="timeline-btn bg-stone-100 hover:bg-amber-100 text-stone-800 p-2 rounded text-center text-xs font-semibold transition border border-stone-300">1842-45<br><span class="font-normal text-[10px]">Teatro Principal</span></button>
+                    <button onclick="showBioDetail(1854)" class="timeline-btn bg-stone-100 hover:bg-amber-100 text-stone-800 p-2 rounded text-center text-xs font-semibold transition border border-stone-300">1854<br><span class="font-normal text-[10px]">Plaza de Toros</span></button>
+                    <button onclick="showBioDetail(1859)" class="timeline-btn bg-stone-100 hover:bg-amber-100 text-stone-800 p-2 rounded text-center text-xs font-semibold transition border border-stone-300">1859-62<br><span class="font-normal text-[10px]">Desamortización</span></button>
+                    <button onclick="showBioDetail(1873)" class="timeline-btn bg-stone-100 hover:bg-amber-100 text-stone-800 p-2 rounded text-center text-xs font-semibold transition border border-stone-300">1873<br><span class="font-normal text-[10px]">Fallecimiento</span></button>
+                </div>
+
+                <!-- Detalle Dinámico de la Cronología -->
+                <div id="bio-detail-box" class="bg-stone-50 border-l-4 border-amber-800 p-4 rounded-r-lg">
+                    <h4 id="bio-detail-title" class="font-bold text-stone-900 text-base">1800 - Nacimiento en El Puerto de Santa María</h4>
+                    <p id="bio-detail-text" class="text-sm text-stone-700 mt-2">
+                        Críspulo Restituto Martínez Segura nace el 10 de junio de 1800 en El Puerto de Santa María (Cádiz). Nace en el seno de una acomodada familia mercantil formada por Juan Antonio Martínez Guas (comerciante riojano de Munilla) y Eusebia Segura España (propietaria madrileña).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: HITOS EMPRESARIALES Y PROYECTOS -->
+        <section id="tab-empresas" class="tab-content hidden space-y-8">
+            <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-2">Introducción a las Iniciativas Empresariales</h2>
+                <p class="text-stone-700 leading-relaxed text-sm md:text-base">
+                    Esta sección permite explorar de forma interactiva las principales operaciones financieras, de ocio público y de desarrollo edilicio impulsadas por Críspulo Martínez. Utilice los filtros temáticos para examinar sus intervenciones en el Teatro Principal, la Plaza de Toros, el mecanismo de quintas del Seguro Militar o la transformación de propiedades desamortizadas.
+                </p>
+            </div>
+
+            <!-- Botones de Filtro -->
+            <div class="flex flex-wrap gap-2 justify-center">
+                <button onclick="filterVentures('all')" class="filter-btn active px-4 py-2 rounded-full text-xs font-semibold border border-stone-300 transition">Todos los Proyectos</button>
+                <button onclick="filterVentures('ocio')" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold border border-stone-300 transition">🎭 Ocio y Cultura</button>
+                <button onclick="filterVentures('inmuebles')" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold border border-stone-300 transition">🏛️ Fincas y Desamortización</button>
+                <button onclick="filterVentures('finanzas')" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold border border-stone-300 transition">💰 Finanzas y Cobertura</button>
+            </div>
+
+            <!-- Grilla de Tarjetas de Proyectos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="ventures-grid">
+                
+                <!-- Teatro Principal -->
+                <div class="venture-card bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-3" data-cat="ocio">
+                    <div class="flex justify-between items-start">
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded">🎭 Ocio / Cultura (1842 - 1845)</span>
+                        <span class="text-xs font-semibold text-stone-500">C/ Luna y San Bartolomé</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900">Construcción del Teatro Principal</h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        Ante la prohibición provincial a la Junta de Beneficencia de usar fondos de caridad para obras recreativas, Críspulo planteó una fórmula de «data a censo». Asumió la titularidad del suelo (antiguo reñidero de gallos y Trabajadero) y financió con capital privado la obra.
+                    </p>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-600 space-y-1">
+                        <p><strong>Aprobación:</strong> Dictamen favorable de la Academia Nacional de Nobles Artes de Cádiz (18 jun 1845).</p>
+                        <p><strong>Diseño:</strong> Planta en herradura (teatro a la italiana), bóveda de gran factura, madera de pino de Flandes.</p>
+                        <p><strong>Capacidad:</strong> 1.200 espectadores sentados / 300 de pie. Epicentro cultural hasta su incendio en los años 1970.</p>
+                    </div>
+                </div>
+
+                <!-- Plaza de Toros -->
+                <div class="venture-card bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-3" data-cat="ocio">
+                    <div class="flex justify-between items-start">
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded">🐂 Espectáculos / Taurino (1854)</span>
+                        <span class="text-xs font-semibold text-stone-500">Plaza de Toros Municipal</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900">Rescate de la Plaza de Toros y Empresa Popular</h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        En marzo de 1854, para evitar la quiebra y la cancelación de corridas, fundó junto a José Luis Gay la «Empresa Popular». Adquirió el coso a título personal por 105.000 reales asumiendo sus pasivos.
+                    </p>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-600 space-y-1">
+                        <p><strong>Desinversión por fases:</strong> Vendió el 50% a los Hermanos Galarza; posteriormente traspasó el 50% restante por 70.000 reales en pagarés.</p>
+                        <p><strong>Cláusula Estratégica:</strong> Se reservó el uso y disfrute gratuito vitalicio/familiar de uno de los mejores palcos de la plaza.</p>
+                    </div>
+                </div>
+
+                <!-- Compañía de Seguro Militar -->
+                <div class="venture-card bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-3" data-cat="finanzas">
+                    <div class="flex justify-between items-start">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded">💰 Servicios Financieros (década 1830s)</span>
+                        <span class="text-xs font-semibold text-stone-500">C/ Sardinería nº 3</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900">Compañía de Seguro Militar</h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        Empresa constituida junto a su madre (Eusebia Segura) y sus hermanos Manuel y Rafael. A cambio de una cuota, eximía del servicio militar obligatorio de quintas a mozos de familias acomodadas, gestionando el rescate legal o sustituto.
+                    </p>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-600 space-y-1">
+                        <p><strong>Garantía Patrimonial:</strong> Para responder ante el Ayuntamiento, la familia gravó con hipoteca su finca de C/ Sardinería nº 3 durante casi medio siglo.</p>
+                    </div>
+                </div>
+
+                <!-- Operaciones Desamortizadoras -->
+                <div class="venture-card bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-3" data-cat="inmuebles">
+                    <div class="flex justify-between items-start">
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded">🏛️ Desarrollo Inmobiliario (1859-1862)</span>
+                        <span class="text-xs font-semibold text-stone-500">Varias localizaciones urbanas</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900">Adquisición e Intermediación Desamortizadora</h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        Aprovechó las leyes de desamortización eclesiástica y civil mediante subastas públicas con pagarés fraccionados, reformando y segregando inmuebles céntricos.
+                    </p>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-600 space-y-1">
+                        <p><strong>Casa de la Torre (1860):</strong> C/ Nevería 7 (antiguo hospicio/iglesia jesuita). Adquirida por +300.000 reales.</p>
+                        <p><strong>Casa de la Aduana (1862):</strong> C/ Maestro Veneroni. Parcela de 3.294 m² (antigua fábrica de aguardientes). Adquirida por +300.000 reales + intereses; construyó 3 naves bodegueras.</p>
+                        <p><strong>Otras Fincas:</strong> Operaciones en C/ Santa María, Ganado, Aurora y C/ Luna (reconstrucción fachada contigua al teatro en 1859).</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 3: ANÁLISIS PATRIMONIAL Y FINANCIERO -->
+        <section id="tab-analisis" class="tab-content hidden space-y-8">
+            <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-2">Introducción al Análisis Patrimonial y Cuantitativo</h2>
+                <p class="text-stone-700 leading-relaxed text-sm md:text-base">
+                    En esta sección se presentan representaciones gráficas interactivas basadas en los datos económicos e infraestructurales documentados en la investigación historiográfica. Permiten comparar los volúmenes financieros movilizados en compras desamortizadoras, la distribución sectorial de sus negocios y el aforo del Teatro Principal.
+                </p>
+            </div>
+
+            <!-- Gráficos Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Chart 1: Principales Inversiones Inmobiliarias -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col items-center">
+                    <h3 class="text-base font-bold text-stone-900 mb-1 text-center">Valor Estimado de Inversiones Inmobiliarias Clave</h3>
+                    <p class="text-xs text-stone-500 mb-4 text-center">Valores documentados en Reales de Vellón</p>
+                    <div class="chart-container">
+                        <canvas id="chartInvestments"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-600 mt-4 text-center italic">
+                        Muestra el montante de las grandes adquisiciones de fincas e inmuebles realizadas entre 1854 y 1862.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Capacidad del Teatro Principal -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col items-center">
+                    <h3 class="text-base font-bold text-stone-900 mb-1 text-center">Distribución de Capacidad: Teatro Principal (1845)</h3>
+                    <p class="text-xs text-stone-500 mb-4 text-center">Total de aforo autorizado: 1.500 espectadores</p>
+                    <div class="chart-container">
+                        <canvas id="chartTheater"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-600 mt-4 text-center italic">
+                        El Teatro a la Italiana contaba con una amplia mayoría de plazas sentadas en palcos y patio respecto a las de pie.
+                    </p>
+                </div>
+
+                <!-- Chart 3: Distribución Actividad Mercantil -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col items-center lg:col-span-2">
+                    <h3 class="text-base font-bold text-stone-900 mb-1 text-center">Diversificación de Negocios y Sectores Económicos</h3>
+                    <p class="text-xs text-stone-500 mb-4 text-center">Distribución cualitativa del peso empresarial en su carrera</p>
+                    <div class="chart-container">
+                        <canvas id="chartSectors"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-600 mt-4 text-center italic">
+                        Refleja la diversificación intencionada de Martínez fuera del sector vitivinícola dominante en la zona.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 4: RED SOCIAL Y ALIANZAS -->
+        <section id="tab-red" class="tab-content hidden space-y-8">
+            <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-2">Introducción a la Red Social y Alianzas</h2>
+                <p class="text-stone-700 leading-relaxed text-sm md:text-base">
+                    La longevidad y éxito de Críspulo Martínez estuvieron profundamente articulados con una vasta red de alianzas familiares, comerciales y sociales. Esta sección permite filtrar y buscar las personalidades, socios y ramas familiares que interactuaron con él, influyendo en la vida pública y económica de El Puerto de Santa María.
+                </p>
+            </div>
+
+            <!-- Búsqueda / Filtro de Personas -->
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+                <div class="w-full md:w-1/2">
+                    <input type="text" id="personSearch" onkeyup="filterPeople()" placeholder="🔍 Buscar por nombre o función..." class="w-full px-4 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-600">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterPeopleCategory('all')" class="rel-filter-btn active px-3 py-1.5 rounded text-xs font-semibold border border-stone-300 transition">Todos</button>
+                    <button onclick="filterPeopleCategory('familia')" class="rel-filter-btn px-3 py-1.5 rounded text-xs font-semibold border border-stone-300 transition">Familia Directa</button>
+                    <button onclick="filterPeopleCategory('socio')" class="rel-filter-btn px-3 py-1.5 rounded text-xs font-semibold border border-stone-300 transition">Socios Commerciales</button>
+                    <button onclick="filterPeopleCategory('oligarquia')" class="rel-filter-btn px-3 py-1.5 rounded text-xs font-semibold border border-stone-300 transition">Red Oligárquica</button>
+                </div>
+            </div>
+
+            <!-- Tabla Matriz de Relaciones -->
+            <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-x-auto">
+                <table class="w-full text-left text-sm text-stone-700">
+                    <thead class="bg-stone-100 text-xs font-bold text-stone-900 uppercase border-b border-stone-200">
+                        <tr>
+                            <th class="px-6 py-3">Nombre de la Persona / Entidad</th>
+                            <th class="px-6 py-3">Naturaleza de la Relación</th>
+                            <th class="px-6 py-3">Repercusión e Impacto Histórico</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-200" id="peopleTableBody">
+                        
+                        <tr class="person-row" data-cat="familia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Juan Antonio Martínez Guas</td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">Padre</span></td>
+                            <td class="px-6 py-4 text-xs">Comerciante riojano (Munilla) y regidor municipal; aportó el patrimonio y la posición social de partida.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="familia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Eusebia Segura España</td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">Madre</span></td>
+                            <td class="px-6 py-4 text-xs">Propietaria madrileña; socia en la fundación de la Compañía de Seguro Militar.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="familia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Elena Picard Golf</td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">Esposa</span></td>
+                            <td class="px-6 py-4 text-xs">Cónyuge entre 1829 y 1859; pilar familiar durante el período de mayor expansión mercantil. Fallecida repentinamente en 1859.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="familia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Juan Antonio Martínez Picard</td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">Hijo y Albacea</span></td>
+                            <td class="px-6 py-4 text-xs">Administrador de las empresas en la vejez de Críspulo y ejecutor de la compleja reestructuración testamentaria post-1873.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="familia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Julia Martínez Picard</td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">Hija</span></td>
+                            <td class="px-6 py-4 text-xs">Heredera de la hacienda de viñas «La Julia»; casada en 1859 con Enrique Carrera Ravina.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="familia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Guillermo Martínez Picard</td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">Hijo</span></td>
+                            <td class="px-6 py-4 text-xs">Socio comercial y representante de las iniciativas empresariales familiares en La Habana (Cuba).</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="familia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Elena Martínez Picard</td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">Hija</span></td>
+                            <td class="px-6 py-4 text-xs">Matrimoniada en 1855 con el industrial sanluqueño Manuel Rodríguez Roldán.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="familia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">María Teresa Colom y Víctor</td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">Nuera</span></td>
+                            <td class="px-6 py-4 text-xs">Esposa de Juan Antonio; sus ocho hijos entroncaron con la aristocracia y burguesía local.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="socio">
+                            <td class="px-6 py-4 font-semibold text-stone-900">José Luis Gay</td>
+                            <td class="px-6 py-4"><span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded text-xs">Socio Comercial</span></td>
+                            <td class="px-6 py-4 text-xs">Coarrendatario y cofundador de la «Empresa Popular» en la gestión de la Plaza de Toros en 1854.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="socio">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Hermanos Galarza (Ramona, Nicolás y Valentín)</td>
+                            <td class="px-6 py-4"><span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded text-xs">Socios / Adquirentes</span></td>
+                            <td class="px-6 py-4 text-xs">Compradores de la Plaza de Toros y contrapartes en operaciones financieras y taurinas.</td>
+                        </tr>
+
+                        <tr class="person-row" data-cat="oligarquia">
+                            <td class="px-6 py-4 font-semibold text-stone-900">Familias Carrera, Barreda, Galarza, Álvarez Campana, Govantes y Pico</td>
+                            <td class="px-6 py-4"><span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded text-xs">Red Oligárquica</span></td>
+                            <td class="px-6 py-4 text-xs">Familias de la alta burguesía y oligarquía portuense emparentadas mediante los enlaces de sus hijos y nietos.</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 text-xs py-6 border-t border-stone-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p>Historiografía y Análisis de Críspulo Martínez Segura (1800 - 1873) — El Puerto de Santa María</p>
+            <p class="text-stone-500">Basado en investigaciones historiográficas de archivos notariales y municipales de Cádiz.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-stone-300');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-stone-300');
+        }
+
+        // Timeline Detail Data Logic
+        const bioData = {
+            1800: {
+                title: "1800 - Nacimiento en El Puerto de Santa María",
+                text: "El 10 de junio de 1800 nace Críspulo Restituto Martínez Segura. Sexto hijo del comerciante riojano Juan Antonio Martínez Guas y de la madrileña Eusebia Segura España."
+            },
+            1820: {
+                title: "1820s - Etapa de Formación Mercantil en Cuba",
+                text: "No cursa estudios universitarios tradicionales. En su juventud se traslada a la isla de Cuba donde adquiere experiencia práctica en finanzas, comercio trasatlántico e intermediación crediticia."
+            },
+            1829: {
+                title: "1829 - Matrimonio con Elena Picard Golf",
+                text: "Contrae nupcias con Elena Picard Golf. Mantendrán 30 años de matrimonio y tendrán cuatro hijos: Julia, Guillermo, Elena y Juan Antonio."
+            },
+            1830: {
+                title: "1830s - Compañía de Seguro Militar",
+                text: "Funda con su familia la empresa para liberar a mozos adinerados del servicio militar mediante el cobro de cuotas y gestión de sustitutos. Hipoteca la casa familiar de C/ Sardinería nº 3."
+            },
+            1842: {
+                title: "1842-1845 - Construcción del Teatro Principal",
+                text: "Asume a título privado el proyecto del teatro municipal mediante 'data a censo' tras la prohibición de usar fondos de Beneficencia. El teatro se aprueba en 1845 con aforo para 1.500 personas."
+            },
+            1854: {
+                title: "1854 - Rescate de la Plaza de Toros",
+                text: "Funda la 'Empresa Popular' junto a José Luis Gay. Adquiere la plaza de toros por 105.000 reales para evitar su liquidación, vendiéndola luego a los Hnos. Galarza con reserva de palco vitalicio."
+            },
+            1859: {
+                title: "1859-1862 - Inversiones Desamortizadoras y Viudedad",
+                text: "Fallece su esposa Elena Picard en 1859. Martínez adquiere grandes propiedades desamortizadas como la Casa de la Torre (300.000 reales) y la Casa de la Aduana (300.000 reales)."
+            },
+            1873: {
+                title: "1873 - Fallecimiento y Reestructuración Testamentaria",
+                text: "Fallece el 17 de febrero de 1873 a los 72 años. Su hijo Juan Antonio gestiona un complejo arreglo testamentario de activos y saldos pendientes de fincas desamortizadas."
+            }
+        };
+
+        function showBioDetail(year) {
+            if(bioData[year]) {
+                document.getElementById('bio-detail-title').innerText = bioData[year].title;
+                document.getElementById('bio-detail-text').innerText = bioData[year].text;
+            }
+        }
+
+        // Ventures Category Filter
+        function filterVentures(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const cards = document.querySelectorAll('.venture-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-cat') === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // People Table Search and Filter
+        function filterPeople() {
+            const query = document.getElementById('personSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('.person-row');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        function filterPeopleCategory(cat) {
+            document.querySelectorAll('.rel-filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const rows = document.querySelectorAll('.person-row');
+            rows.forEach(row => {
+                if (cat === 'all' || row.getAttribute('data-cat') === cat) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        // Initialize Chart.js Data Visualizations
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Helper function to truncate strings for labels if needed
+            const formatLabel = (str, maxLen = 16) => {
+                if (str.length <= maxLen) return str;
+                return str.substring(0, maxLen) + '...';
+            };
+
+            // Chart 1: Investments
+            const ctxInvest = document.getElementById('chartInvestments').getContext('2d');
+            new Chart(ctxInvest, {
+                type: 'bar',
+                data: {
+                    labels: [formatLabel('Casa de la Torre'), formatLabel('Casa de la Aduana'), formatLabel('Plaza de Toros (Compra)'), formatLabel('Venta 50% Toros (Galarza)')],
+                    datasets: [{
+                        label: 'Importe en Reales de Vellón',
+                        data: [300000, 300000, 105000, 70000],
+                        backgroundColor: ['#92400e', '#b45309', '#d97706', '#f59e0b'],
+                        borderColor: '#78350f',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw.toLocaleString('es-ES') + ' Reales de vellón';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) { return value / 1000 + 'k R'; }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Theater Capacity
+            const ctxTheater = document.getElementById('chartTheater').getContext('2d');
+            new Chart(ctxTheater, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Espectadores Sentados', 'Espectadores de Pie'],
+                    datasets: [{
+                        data: [1200, 300],
+                        backgroundColor: ['#78350f', '#f59e0b'],
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + ' personas';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 3: Business Sectors
+            const ctxSectors = document.getElementById('chartSectors').getContext('2d');
+            new Chart(ctxSectors, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Promoción Inmobiliaria', 'Espectáculos (Teatro/Toros)', 'Servicios Financieros / Quintas', 'Gestión Desamortizadora'],
+                    datasets: [{
+                        data: [35, 30, 20, 15],
+                        backgroundColor: [
+                            'rgba(146, 64, 14, 0.8)',
+                            'rgba(180, 83, 9, 0.8)',
+                            'rgba(217, 119, 6, 0.8)',
+                            'rgba(245, 158, 11, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>

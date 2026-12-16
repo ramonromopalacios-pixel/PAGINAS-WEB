@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Venta El Corneta — Investigación Histórica y Documental (El Puerto de Santa María)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 400px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#FAF8F5] text-slate-800 antialiased selection:bg-teal-800 selection:text-white">
+  <!-- Chosen Palette: Arena y Salina Portuense (Warm sand background #FAF8F5, crisp linen cards #FFFFFF, subtle stone borders #E7E2D8, deep slate typography #1E293B, maritime teal primary #0F766E, and warm ochre/terracotta accent #B45309) -->
+  <!-- Application Structure Plan: The SPA is organized into five thematic, task-oriented modules rather than a linear essay: (1) Panorama y Auditoría de Fuentes (KPIs + Documental Completeness Chart to immediately clarify what is verified vs. unrecorded), (2) Contraste Crítico con el PDF Preliminar (interactive side-by-side filterable audit showing corrections, nuances, and new findings), (3) Cronología y Geografía Viaria (interactive timeline + spatial distance visualization comparing Km 653 N-IV with anomalous 2010 directory coordinates), (4) Gastronomía y Tradición Popular (interactive distinction between confirmed dishes and Muñoli's 2009 costumbrist context), and (5) Protagonistas y Tejido Social (filterable/searchable prosopographical directory paired with a distribution chart). This structure prioritizes transparency, critical verification, and effortless exploration of both historical facts and archival gaps. -->
+  <!-- Visualization & Content Choices: 1. Horizontal Bar Chart (Chart.js Canvas) for Documental Evidence Index -> Goal: Inform & Compare verification levels across 6 research dimensions -> Interaction: Click bar to inspect archival sources and pending municipal/hemerographic steps. 2. Interactive Audit Matrix (HTML/Tailwind + JS) -> Goal: Compare initial PDF vs. expanded research -> Interaction: Filter by status (Confirmado, Corregido, Nuevo Hallazgo, Laguna). 3. Interactive Timeline & Spatial Bar Chart (HTML/JS + Chart.js Canvas) -> Goal: Change & Geolocation -> Interaction: Select historical milestones and compare distances from Km 653 N-IV. 4. Donut Chart + Searchable Directory (Chart.js Canvas + HTML/JS) -> Goal: Organize prosopography -> Interaction: Filter by social role or click chart segments to highlight individuals. CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E7E2D8]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-800">
+          <span>🏛️ Archivo e Historia Local</span>
+          <span>•</span>
+          <span>El Puerto de Santa María (Cádiz)</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">La Venta El Corneta</h1>
+      </div>
+      <nav aria-label="Navegación principal" class="flex flex-wrap gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+        <a href="#panorama" class="px-3 py-1.5 rounded-lg bg-white border border-[#E7E2D8] hover:border-teal-700 hover:text-teal-800 transition">Panorama</a>
+        <a href="#contraste" class="px-3 py-1.5 rounded-lg bg-white border border-[#E7E2D8] hover:border-teal-700 hover:text-teal-800 transition">Contraste PDF</a>
+        <a href="#cronologia" class="px-3 py-1.5 rounded-lg bg-white border border-[#E7E2D8] hover:border-teal-700 hover:text-teal-800 transition">Cronología y Ruta</a>
+        <a href="#gastronomia" class="px-3 py-1.5 rounded-lg bg-white border border-[#E7E2D8] hover:border-teal-700 hover:text-teal-800 transition">Gastronomía</a>
+        <a href="#protagonistas" class="px-3 py-1.5 rounded-lg bg-white border border-[#E7E2D8] hover:border-teal-700 hover:text-teal-800 transition">Protagonistas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+    <section id="panorama" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-6 sm:p-8 shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 mb-3">
+          Síntesis Ejecutiva y Rigor Documental
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-3">Panorama Histórico y Estado de las Fuentes</h2>
+        <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+          Esta sección introduce los hallazgos fundamentales sobre la <strong>Venta El Corneta</strong>, un histórico establecimiento hostelero de carretera de El Puerto de Santa María activo durante la segunda mitad del siglo XX hasta su cierre en los años noventa. Aquí podrás explorar de un vistazo sus coordenadas viarias, su especialización culinaria y el grado real de documentación pública disponible, diferenciando con rigor los hechos probados de las lagunas constructivas y registrales que aún requieren investigación de archivo presencial.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8]">
+            <div class="text-xl mb-1">📍</div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Emplazamiento</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5">Km 653 (Antigua N-IV)</div>
+            <p class="text-xs text-slate-600 mt-1">Ruta a Valdelagrana, altura Urb. Las Viñas, frente a la antigua Lonja del Pescado.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8]">
+            <div class="text-xl mb-1">⏳</div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Arco Temporal</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5">Años 60 – Años 90</div>
+            <p class="text-xs text-slate-600 mt-1">Actividad probada desde inicios de los 60 y factura de 1984; clausura en los 90.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8]">
+            <div class="text-xl mb-1">🍲</div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Especialidad</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5">Guisos y Arroces</div>
+            <p class="text-xs text-slate-600 mt-1">Guisos marineros, pescados frescos de la Lonja y arroces caldosos de «Pepe».</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8]">
+            <div class="text-xl mb-1">📐</div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Arquitectura y Autoría</div>
+            <div class="text-lg font-bold text-amber-800 mt-0.5">Sin Registro Público</div>
+            <p class="text-xs text-slate-600 mt-1">Tipología de venta de carretera; sin fecha de apertura, arquitecto ni dueño documentado.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E7E2D8] p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Índice de Evidencia Documental por Ámbito</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+              Evaluación cualitativa del respaldo documental hallado en fuentes hemerográficas, gráficas y mercantiles (0 = sin datos públicos; 100 = plenamente contrastado). <strong>Haz clic en cualquier barra</strong> para ver el detalle de las fuentes o los archivos pendientes de consulta.
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="evidenceChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E7E2D8] p-6 shadow-sm flex flex-col justify-between">
+          <div id="evidenceDetailPanel">
+            <span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 mb-3">
+              Inspector de Evidencia y Archivos
+            </span>
+            <h3 id="evidenceTitle" class="text-lg font-bold text-slate-900">Arquitectura, Fecha Inaugural y Propietarios</h3>
+            <p id="evidenceStatus" class="text-xs font-semibold text-amber-800 mt-1">Nivel de evidencia: 10% (Solo tipología funcional inferida)</p>
+            <p id="evidenceDesc" class="text-sm text-slate-600 mt-3 leading-relaxed">
+              Ni la historiografía local digitalizada ni los repertorios patrimoniales conservan datos constructivos o registrales del inmueble. No consta año exacto de inauguración, arquitecto, maestro de obras, distribución interior, identidad del fundador ni el origen del apodo «El Corneta».
+            </p>
+            <div class="mt-4 p-4 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8]">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">🔍 Hoja de ruta archivística necesaria:</div>
+              <ul id="evidenceSteps" class="text-xs text-slate-600 space-y-1.5 list-disc pl-4">
+                <li><strong>Archivo Municipal de El Puerto:</strong> Licencias de obra, apertura y padrones de habitantes/industriales.</li>
+                <li><strong>Registro de la Propiedad:</strong> Tracto sucesorio de la finca en el km 653 de la N-IV y destino del solar.</li>
+                <li><strong>Hemeroteca impresa de Diario de Cádiz:</strong> Esquelas, anuncios comerciales y crónicas locales.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="pt-4 mt-4 border-t border-[#E7E2D8] flex flex-wrap gap-2">
+            <button type="button" data-idx="0" class="evidence-btn px-2.5 py-1 text-xs rounded-md bg-slate-100 hover:bg-teal-800 hover:text-white transition">Ubicación</button>
+            <button type="button" data-idx="1" class="evidence-btn px-2.5 py-1 text-xs rounded-md bg-slate-100 hover:bg-teal-800 hover:text-white transition">Personas</button>
+            <button type="button" data-idx="2" class="evidence-btn px-2.5 py-1 text-xs rounded-md bg-slate-100 hover:bg-teal-800 hover:text-white transition">Gastronomía</button>
+            <button type="button" data-idx="3" class="evidence-btn px-2.5 py-1 text-xs rounded-md bg-slate-100 hover:bg-teal-800 hover:text-white transition">Actividad Fiscal</button>
+            <button type="button" data-idx="4" class="evidence-btn px-2.5 py-1 text-xs rounded-md bg-teal-800 text-white transition">Arquitectura y Dueños</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contraste" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div class="max-w-3xl">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 mb-3">
+              Auditoría Documental
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Contraste Crítico con el Documento Preliminar (PDF)</h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              El archivo adjunto (<code>Venta El Corneta.pdf</code>) recogía una consulta preliminar sin texto adicional adjunto. La investigación ampliada valida sus cautelas sobre arquitectura y fundación, pero <strong>corrige errores de atribución literaria</strong>, incorpora nuevos testimonios mercantiles (como una factura de 1984) y detecta discrepancias en directorios digitales de 2010. Filtra las categorías para examinar cada punto.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="auditFilters">
+            <button type="button" data-filter="all" class="audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-800 text-white">Todos (6)</button>
+            <button type="button" data-filter="corregido" class="audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E7E2D8] hover:border-teal-700">Corregidos / Matizados</button>
+            <button type="button" data-filter="nuevo" class="audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E7E2D8] hover:border-teal-700">Nuevos Hallazgos</button>
+            <button type="button" data-filter="confirmado" class="audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E7E2D8] hover:border-teal-700">Confirmados / Lagunas</button>
+          </div>
+        </div>
+
+        <div id="auditGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <section id="cronologia" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-6 sm:p-8 shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 mb-3">
+          Evolución Temporal y Territorio
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Cronología Documentada y Geografía de la N-IV</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          Explora los hitos temporales verificados en torno al establecimiento y su entorno comercial, así como su relación espacial con enclaves clave de la margen derecha del río Guadalete. Selecciona cada hito cronológico para leer su contexto documental o analiza en el gráfico las distancias y anomalías kilométricas registradas.
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Hitos Cronológicos (1907 – 2024)</h3>
+            <div id="timelineButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <div id="timelineDetail" class="p-5 rounded-xl bg-[#FAF8F5] border border-[#E7E2D8] min-h-[190px] flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span id="tlYear" class="text-sm font-bold text-teal-800"></span>
+                  <span id="tlBadge" class="px-2 py-0.5 text-xs rounded bg-white border border-[#E7E2D8] text-slate-600"></span>
+                </div>
+                <h4 id="tlTitle" class="text-base font-bold text-slate-900 mb-2"></h4>
+                <p id="tlText" class="text-sm text-slate-600 leading-relaxed"></p>
+              </div>
+              <p id="tlSource" class="text-xs text-slate-500 mt-4 pt-2 border-t border-[#E7E2D8]"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex flex-col justify-between bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-5">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Entorno Espacial y Discrepancias Kilométricas</h3>
+              <p class="text-xs text-slate-600 mt-1 mb-3">
+                Distancias reales desde el emplazamiento histórico (Km 653, frente a la antigua Lonja) frente a los puntos kilométricos erróneos o heredados que aparecieron en directorios web en 2010 (tel. 956 862 615).
+              </p>
+            </div>
+            <div class="chart-container">
+              <canvas id="locationChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gastronomia" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-6 sm:p-8 shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 mb-3">
+          Cultura Culinaria y Memoria Oral
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Especialidad Gastronómica y el Lema de «Muñoli»</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          La cercanía inmediata a la antigua Lonja del Pescado en la ribera del Guadalete definió la oferta culinaria de la venta. No obstante, el análisis filológico de las fuentes permite separar los platos directamente atestiguados en el local de aquellas elaboraciones citadas en un contexto costumbrista más amplio por el cronista Antonio Muñoz Cuenca (<em>Muñoli</em>).
+        </p>
+
+        <div class="bg-[#FAF8F5] border-l-4 border-teal-800 rounded-r-xl p-5 mb-6">
+          <p class="text-base sm:text-lg italic font-serif text-slate-800">
+            «Haga frío o calor la Venta El Corneta es la siempre la mejor»
+          </p>
+          <p class="text-xs text-slate-600 mt-2">
+            — Citado por <strong>Antonio Muñoz Cuenca (<em>Muñoli</em>)</strong> en <em>«423. Antropología porteña según Muñoli (II)»</em>, <em>Gente del Puerto</em> (3 de octubre de 2009). El PDF preliminar atribuía erróneamente este dicho a un comentario anónimo de lector.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-xl border border-[#E7E2D8] bg-white hover:border-teal-700 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🐟</span>
+              <span class="px-2 py-0.5 text-xs font-semibold rounded bg-teal-50 text-teal-800">Especialidad Confirmada</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">Guisos Marineros y Pescados</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Base fundamental de la carta. Su ubicación justo frente a la antigua Lonja del Pescado garantizaba el abastecimiento directo de género fresco de la bahía y el río.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl border border-[#E7E2D8] bg-white hover:border-teal-700 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🥘</span>
+              <span class="px-2 py-0.5 text-xs font-semibold rounded bg-teal-50 text-teal-800">Testimonio Directo</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">Arroces Caldosos de «Pepe»</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Recordados en mayo de 2014 por un comensal habitual (<em>Mas Uvas Autor</em>) como <em>«unos de los mejores arroces caldosos du mondo»</em>, vinculados al buen hacer de su cocinero o encargado.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl border border-amber-200 bg-amber-50/40">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🥣</span>
+              <span class="px-2 py-0.5 text-xs font-semibold rounded bg-amber-100 text-amber-900">Matiz Documental</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">Sopa de Fideíto y Pescado en Sobreúsa</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Aunque el PDF los asignaba directamente a la venta, en el texto de <em>Muñoli</em> aparecen enumerados tras el lema dentro de una evocación general de comidas de época, sin prueba de exclusividad en la carta.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="protagonistas" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-[#E7E2D8] p-6 sm:p-8 shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 mb-3">
+          Prosopografía y Tejido Urbano
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Personas Vinculadas a la Historia de la Venta</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          A partir de la fotografía conservada de comienzos de los años sesenta y de las crónicas de memoria local, se han documentado <strong>9 personas</strong> entre trabajadores, clientela habitual del comercio y transporte portuense, y cronistas o conservadores documentales. Filtra por categoría o busca por nombre para consultar su perfil socioeconómico.
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 bg-[#FAF8F5] rounded-xl border border-[#E7E2D8] p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Composición del Registro</h3>
+            <p class="text-xs text-slate-600 mb-4">Distribución de los 9 perfiles documentados según su relación con el establecimiento.</p>
+            <div class="chart-container" style="height: 250px;">
+              <canvas id="peopleChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3 justify-between">
+              <div class="flex flex-wrap gap-1.5" id="peopleFilters">
+                <button type="button" data-role="all" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-800 text-white">Todos (9)</button>
+                <button type="button" data-role="Cliente" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E7E2D8] hover:border-teal-700">Clientela (3)</button>
+                <button type="button" data-role="Personal" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E7E2D8] hover:border-teal-700">Personal y Familia (3)</button>
+                <button type="button" data-role="Cronista" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E7E2D8] hover:border-teal-700">Cronistas y Archivo (3)</button>
+              </div>
+              <input type="text" id="peopleSearch" placeholder="Buscar persona o profesión..." aria-label="Buscar persona o profesión" class="px-3 py-1.5 text-xs rounded-lg border border-[#E7E2D8] bg-[#FAF8F5] focus:outline-none focus:border-teal-700 w-full sm:w-56">
+            </div>
+
+            <div id="peopleList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#E7E2D8] bg-white mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        Síntesis interactiva elaborada a partir de la investigación histórica y el contraste documental sobre la <strong>Venta El Corneta</strong> (El Puerto de Santa María).
+      </div>
+      <div>
+        Fuentes principales: <em>Gente del Puerto</em> (#423, #2.110, #5.968), Archivo V. González Lechuga y catálogos mercantiles.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function wrapLabel(str, maxLen = 16) {
+      if (str.length <= maxLen) return str;
+      const words = str.split(' ');
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        if ((current + ' ' + word).trim().length <= maxLen) {
+          current = (current + ' ' + word).trim();
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    const evidenceData = [
+      {
+        label: 'Ubicación viaria (Km 653 N-IV)',
+        score: 90,
+        status: 'Nivel de evidencia: 90% (Confirmado con anomalías tardías en directorios)',
+        desc: 'Las crónicas locales y la cartografía histórica colaborativa la sitúan con precisión en el km 653 de la antigua carretera Madrid-Cádiz (N-IV), ruta a Valdelagrana, altura de la urbanización Las Viñas y frente a la antigua Lonja del Pescado en la margen derecha del Guadalete.',
+        steps: [
+          'Cotejar planos catastrales históricos de la margen derecha del Guadalete.',
+          'Aclarar por qué directorios digitales de 2010 (Guía de Cádiz y Hotfrog) listaban el teléfono 956 862 615 en los km 565 y 659.'
+        ]
+      },
+      {
+        label: 'Clientela y personal conocido',
+        score: 75,
+        status: 'Nivel de evidencia: 75% (Identificados en fotografía y testimonios orales)',
+        desc: 'Se conocen los nombres y oficios de trabajadores (Pepe, Paco) y clientes habituales retratados a comienzos de los años sesenta (José Pantoja Leal, Carreto, Rafael Álvarez «el de las gomas»), además de su contexto empresarial en la ciudad.',
+        steps: [
+          'Documentar los apellidos completos de «Pepe» (cocinero) y «Paco» (camarero, hermano de José Francés).',
+          'Confirmar si el cliente Rafael Álvarez era el fundador de 1927 (Rafael Álvarez Santander) o un familiar homónimo.'
+        ]
+      },
+      {
+        label: 'Especialidad gastronómica',
+        score: 75,
+        status: 'Nivel de evidencia: 75% (Platos principales confirmados; matiz en textos literarios)',
+        desc: 'Confirmada su orientación a guisos marineros, pescados frescos de la Lonja y arroces caldosos elaborados por Pepe, junto al lema popular recogido por Muñoli en 2009.',
+        steps: [
+          'Localizar cartas impresas o reseñas gastronómicas en prensa provincial de los años 70 y 80.',
+          'Diferenciar la oferta propia de la venta frente a la enumeración costumbrista general de Muñoli.'
+        ]
+      },
+      {
+        label: 'Actividad comercial y fiscal',
+        score: 65,
+        status: 'Nivel de evidencia: 65% (Facturas de época sin ITE/IVA y ejemplar de 1984)',
+        desc: 'Se conserva una factura en el archivo de Vicente González Lechuga (sin aplicación de ITE ni IVA) y consta otra factura comercial fechada en 1984 en el portal Todocolección, probando actividad continuada hasta los años noventa.',
+        steps: [
+          'Acceder al anverso completo de la factura de 1984 para transcribir el titular fiscal, NIF y desglose.',
+          'Revisar matrículas industriales y licencias fiscales en el Archivo Municipal.'
+        ]
+      },
+      {
+        label: 'Arquitectura, fecha y dueños',
+        score: 10,
+        status: 'Nivel de evidencia: 10% (Solo tipología funcional inferida)',
+        desc: 'Ni la historiografía local digitalizada ni los repertorios patrimoniales conservan datos constructivos o registrales del inmueble. No consta año exacto de inauguración, arquitecto, maestro de obras, distribución interior, identidad del fundador ni el origen del apodo «El Corneta».',
+        steps: [
+          'Archivo Municipal de El Puerto: Licencias de obra, apertura y padrones de habitantes/industriales.',
+          'Registro de la Propiedad: Tracto sucesorio de la finca en el km 653 de la N-IV y destino del solar.',
+          'Hemeroteca impresa de Diario de Cádiz: Esquelas, anuncios comerciales y crónicas locales.'
+        ]
+      }
+    ];
+
+    const evidenceCtx = document.getElementById('evidenceChart').getContext('2d');
+    const evidenceChart = new Chart(evidenceCtx, {
+      type: 'bar',
+      data: {
+        labels: evidenceData.map(d => wrapLabel(d.label, 18)),
+        datasets: [{
+          label: 'Grado de respaldo documental (%)',
+          data: evidenceData.map(d => d.score),
+          backgroundColor: evidenceData.map(d => d.score >= 60 ? '#0F766E' : '#B45309'),
+          borderRadius: 6,
+          barThickness: 26
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        onClick: (e, elements) => {
+          if (elements.length > 0) {
+            updateEvidencePanel(elements[0].index);
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => evidenceData[items[0].dataIndex].label,
+              label: (item) => `Respaldo documental: ${item.raw}% (Clic para detalles)`
+            }
+          }
+        },
+        scales: {
+          x: {
+            min: 0,
+            max: 100,
+            grid: { color: '#E7E2D8' },
+            ticks: { callback: v => v + '%', font: { size: 11 } }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { font: { size: 11, weight: '600' }, color: '#1E293B' }
+          }
+        }
+      }
+    });
+
+    function updateEvidencePanel(idx) {
+      const item = evidenceData[idx];
+      document.getElementById('evidenceTitle').textContent = item.label;
+      const statusEl = document.getElementById('evidenceStatus');
+      statusEl.textContent = item.status;
+      statusEl.className = item.score >= 60 ? 'text-xs font-semibold text-teal-800 mt-1' : 'text-xs font-semibold text-amber-800 mt-1';
+      document.getElementById('evidenceDesc').textContent = item.desc;
+      const stepsEl = document.getElementById('evidenceSteps');
+      stepsEl.innerHTML = item.steps.map(s => `<li>${s}</li>`).join('');
+      document.querySelectorAll('.evidence-btn').forEach(btn => {
+        const bIdx = parseInt(btn.getAttribute('data-idx'), 10);
+        if (bIdx === idx) {
+          btn.className = 'evidence-btn px-2.5 py-1 text-xs rounded-md bg-teal-800 text-white transition';
+        } else {
+          btn.className = 'evidence-btn px-2.5 py-1 text-xs rounded-md bg-slate-100 hover:bg-teal-800 hover:text-white transition';
+        }
+      });
+    }
+
+    document.querySelectorAll('.evidence-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        updateEvidencePanel(parseInt(btn.getAttribute('data-idx'), 10));
+      });
+    });
+
+    const auditItems = [
+      {
+        category: 'corregido',
+        badge: 'Corregido',
+        badgeClass: 'bg-amber-100 text-amber-900',
+        topic: 'Autoría del lema popular de la venta',
+        pdfText: 'Atribuía el lema «Haga frío o calor la Venta El Corneta es siempre la mejor» a un simple comentario de lector en Gente del Puerto.',
+        researchText: 'El dicho fue publicado el 3 de octubre de 2009 por el escritor costumbrista Antonio Muñoz Cuenca (Muñoli) en su artículo «423. Antropología porteña según Muñoli (II)».'
+      },
+      {
+        category: 'corregido',
+        badge: 'Matizado',
+        badgeClass: 'bg-amber-100 text-amber-900',
+        topic: 'Sopa de fideíto con culata y pescado en sobreúsa',
+        pdfText: 'Los presentaba directamente como platos de la carta de la Venta El Corneta junto al lema popular.',
+        researchText: 'En el texto original de Muñoli (2009), ambos platos se enumeran tras el lema dentro de una evocación general de alimentos de época, sin confirmar que fueran exclusivos de la venta.'
+      },
+      {
+        category: 'nuevo',
+        badge: 'Nuevo Hallazgo',
+        badgeClass: 'bg-teal-100 text-teal-900',
+        topic: 'Documentación mercantil de 1984',
+        pdfText: 'Solo mencionaba una factura sin ITE ni IVA conservada en el archivo de Vicente González Lechuga (artículo de julio de 2024).',
+        researchText: 'Se localiza además una factura comercial catalogada en Todocolección fechada en 1984 en El Puerto de Santa María, acreditando actividad a mediados de los años ochenta.'
+      },
+      {
+        category: 'nuevo',
+        badge: 'Nuevo Hallazgo',
+        badgeClass: 'bg-teal-100 text-teal-900',
+        topic: 'Discrepancias en directorios digitales de 2010',
+        pdfText: 'No recogía registros posteriores al cierre de los años noventa.',
+        researchText: 'En julio de 2010, Guía de Cádiz y Hotfrog listaban «VENTA EL CORNETA» con el teléfono 956 862 615 en los km 565 y 659 de la N-IV/A-4, inconsistencia compatible con errores de transcripción o arrastre de datos.'
+      },
+      {
+        category: 'nuevo',
+        badge: 'Ampliado',
+        badgeClass: 'bg-teal-100 text-teal-900',
+        topic: 'Biografía socioeconómica de la clientela',
+        pdfText: 'Citaba brevemente a José Pantoja Leal (Muebles Pantoja) y a Rafael Álvarez «el de las gomas».',
+        researchText: 'Detalla el nacimiento de Pantoja Leal en Medina Sidonia (1907), su paso por la fotografía y Créditos Rucas antes de calle Larga, y vincula el apodo «el de las gomas» con el taller de vulcanizados fundado en 1927 por Rafael Álvarez Santander.'
+      },
+      {
+        category: 'confirmado',
+        badge: 'Confirmado',
+        badgeClass: 'bg-slate-200 text-slate-800',
+        topic: 'Lagunas sobre fundación, arquitectos y cierre exacto',
+        pdfText: 'Señalaba la ausencia de datos fiables sobre fecha de inauguración, arquitectos, estilo constructivo y propietarios.',
+        researchText: 'Se ratifica íntegramente: solo puede adscribirse a la tipología de venta de carretera. Resolverlo exige consultar el Archivo Municipal, el Registro de la Propiedad y Diario de Cádiz.'
+      }
+    ];
+
+    function renderAuditCards(filter = 'all') {
+      const grid = document.getElementById('auditGrid');
+      const filtered = filter === 'all' ? auditItems : auditItems.filter(i => i.category === filter);
+      grid.innerHTML = filtered.map(item => `
+        <div class="p-5 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">${item.topic}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${item.badgeClass}">${item.badge}</span>
+            </div>
+            <div class="space-y-2.5 mt-3 text-xs sm:text-sm">
+              <div class="p-3 rounded-lg bg-white border border-[#E7E2D8]">
+                <span class="font-bold text-slate-500 uppercase text-[11px] block mb-0.5">PDF Preliminar:</span>
+                <p class="text-slate-600">${item.pdfText}</p>
+              </div>
+              <div class="p-3 rounded-lg bg-white border-l-4 border-teal-700">
+                <span class="font-bold text-teal-800 uppercase text-[11px] block mb-0.5">Investigación Ampliada:</span>
+                <p class="text-slate-800">${item.researchText}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderAuditCards('all');
+    document.querySelectorAll('.audit-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.audit-filter-btn').forEach(b => {
+          b.className = 'audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E7E2D8] hover:border-teal-700';
+        });
+        btn.className = 'audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-800 text-white';
+        renderAuditCards(btn.getAttribute('data-filter'));
+      });
+    });
+
+    const timelineData = [
+      {
+        year: '1907 / 1927',
+        badge: 'Antecedentes',
+        title: 'Trayectoria previa de futuros clientes emblemáticos',
+        text: 'El 7 de octubre de 1907 nace en Medina Sidonia José Pantoja Leal, futuro empresario de calle Larga. En 1927, Rafael Álvarez Santander funda el taller de vulcanizados que originaría el linaje comercial conocido como «el de las gomas».',
+        source: 'Fuentes: Crónicas biográficas y empresariales en Gente del Puerto.'
+      },
+      {
+        year: 'Años 1960',
+        badge: 'Evidencia Gráfica',
+        title: 'Primera fotografía fechada y factura sin ITE ni IVA',
+        text: 'A comienzos de los años sesenta se toma la célebre fotografía en el interior o entorno de la venta junto al camarero Paco, el taxista Carreto, José Pantoja Leal y Rafael Álvarez. De esa etapa data la factura conservada sin aplicación de ITE ni IVA.',
+        source: 'Fuentes: Archivo de Vicente González Lechuga y Gente del Puerto #2.110 (2014).'
+      },
+      {
+        year: '1984',
+        badge: 'Evidencia Mercantil',
+        title: 'Factura comercial fechada en El Puerto de Santa María',
+        text: 'Catalogada en el portal de coleccionismo Todocolección, acredita la continuidad operativa del establecimiento a mediados de la década de los ochenta en su emplazamiento de la N-IV.',
+        source: 'Fuente: Registro mercantil de coleccionismo (Todocolección, 1984).'
+      },
+      {
+        year: 'Años 1990',
+        badge: 'Clausura',
+        title: 'Cierre definitivo de la venta histórica',
+        text: 'Tras operar durante la segunda mitad del siglo XX como referente de guisos marineros y arroces a pie de carretera, la Venta El Corneta cierra sus puertas en la década de los noventa sin que conste el año exacto ni el destino posterior del solar.',
+        source: 'Fuentes: Memoria local y artículo #5.968 de Verbigracia García L. (2024).'
+      },
+      {
+        year: '2009',
+        badge: 'Memoria Literaria',
+        title: 'Muñoli recoge el lema popular del establecimiento',
+        text: 'El 3 de octubre de 2009, Antonio Muñoz Cuenca (Muñoli) publica en Gente del Puerto (#423) el dicho popular «Haga frío o calor la Venta El Corneta es la siempre la mejor» al evocar la antropología portuense de mediados del siglo XX.',
+        source: 'Fuente: Gente del Puerto #423 (03/10/2009).'
+      },
+      {
+        year: 'Julio 2010',
+        badge: 'Anomalía Digital',
+        title: 'Registros discordantes en directorios web',
+        text: 'Los portales Guía de Cádiz y Hotfrog publican fichas bajo el nombre «VENTA EL CORNETA» con el teléfono 956 862 615 situándola en el Km 565 (Pinar El Coto) y Km 659 de la N-IV/A-4, lo que apunta a errores de transcripción o arrastre de bases de datos antiguas.',
+        source: 'Fuentes: Directorios comerciales Guía de Cádiz y Hotfrog (julio 2010).'
+      },
+      {
+        year: '2013 – 2020',
+        badge: 'Debate Vecinal',
+        title: 'Aclaraciones sobre identidad y recuerdos de comensales',
+        text: 'En 2013 un lector distingue la venta de otro ventorrillo modesto; en mayo de 2014 se recuerdan los arroces caldosos de Pepe; y en abril de 2020 se identifica al camarero Paco como hermano de José Francés.',
+        source: 'Fuentes: Hilos de comentarios en Gente del Puerto (2013, 2014 y 2020).'
+      },
+      {
+        year: '29/07/2024',
+        badge: 'Síntesis Reciente',
+        title: 'Publicación de la reseña histórica #5.968',
+        text: 'Verbigracia García L. publica en Gente del Puerto una entrada dedicada específicamente a la Venta El Corneta ilustrada con material documental del archivo de Vicente González Lechuga.',
+        source: 'Fuente: Gente del Puerto #5.968 (29/07/2024).'
+      }
+    ];
+
+    function renderTimeline() {
+      const container = document.getElementById('timelineButtons');
+      container.innerHTML = timelineData.map((item, idx) => `
+        <button type="button" data-tl="${idx}" class="tl-btn px-2.5 py-2 rounded-lg text-xs font-bold border text-left transition ${idx === 1 ? 'bg-teal-800 text-white border-teal-800' : 'bg-[#FAF8F5] text-slate-700 border-[#E7E2D8] hover:border-teal-700'}">
+          <div class="truncate">${item.year}</div>
+          <div class="text-[10px] font-normal opacity-85 truncate">${item.badge}</div>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.tl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-tl'), 10);
+          selectTimeline(idx);
+        });
+      });
+      selectTimeline(1);
+    }
+
+    function selectTimeline(idx) {
+      const item = timelineData[idx];
+      document.getElementById('tlYear').textContent = item.year;
+      document.getElementById('tlBadge').textContent = item.badge;
+      document.getElementById('tlTitle').textContent = item.title;
+      document.getElementById('tlText').textContent = item.text;
+      document.getElementById('tlSource').textContent = item.source;
+      document.querySelectorAll('.tl-btn').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'tl-btn px-2.5 py-2 rounded-lg text-xs font-bold border text-left transition bg-teal-800 text-white border-teal-800'
+          : 'tl-btn px-2.5 py-2 rounded-lg text-xs font-bold border text-left transition bg-[#FAF8F5] text-slate-700 border-[#E7E2D8] hover:border-teal-700';
+      });
+    }
+
+    renderTimeline();
+
+    const locCtx = document.getElementById('locationChart').getContext('2d');
+    new Chart(locCtx, {
+      type: 'bar',
+      data: {
+        labels: [
+          wrapLabel('Antigua Lonja del Pescado (frente)', 18),
+          wrapLabel('Núcleo de Valdelagrana', 18),
+          wrapLabel('Antigua Salina de San Jaime', 18),
+          wrapLabel('Desfase directorio Hotfrog 2010 (Km 659)', 18),
+          wrapLabel('Desfase Guía de Cádiz 2010 (Km 565)', 18)
+        ],
+        datasets: [{
+          label: 'Distancia respecto al Km 653 N-IV (km)',
+          data: [0.1, 1.4, 2.8, 6.0, 88.0],
+          backgroundColor: ['#0F766E', '#0F766E', '#0F766E', '#B45309', '#B45309'],
+          borderRadius: 6,
+          barThickness: 24
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                if (ctx.dataIndex === 0) return 'Frente al establecimiento (margen derecha Guadalete)';
+                if (ctx.dataIndex <= 2) return `Distancia geográfica real: ~${ctx.raw} km`;
+                return `Diferencia kilométrica por posible error de registro: ${ctx.raw} km`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            type: 'logarithmic',
+            grid: { color: '#E7E2D8' },
+            ticks: {
+              callback: (val) => [0.1, 1, 10, 100].includes(val) ? val + ' km' : '',
+              font: { size: 11 }
+            }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 10, weight: '600' }, color: '#1E293B' }
+          }
+        }
+      }
+    });
+
+    const peopleData = [
+      {
+        name: 'Pepe',
+        role: 'Personal',
+        relation: 'Cocinero o encargado',
+        status: 'Responsable de cocina sin apellido documentado; célebre por elaborar «unos de los mejores arroces caldosos du mondo».',
+        source: 'Testimonio en Gente del Puerto (2014)'
+      },
+      {
+        name: 'Paco',
+        role: 'Personal',
+        relation: 'Camarero del establecimiento',
+        status: 'Empleado de hostelería retratado en la foto de los años sesenta; identificado en abril de 2020 como hermano de José Francés.',
+        source: 'Fotografía años 60 y comentario (2020)'
+      },
+      {
+        name: 'José Francés',
+        role: 'Personal',
+        relation: 'Vínculo familiar indirecto',
+        status: 'Vecino de El Puerto de Santa María, hermano del camarero Paco según los testimonios vecinales.',
+        source: 'Comentario en Gente del Puerto (2020)'
+      },
+      {
+        name: 'José Pantoja Leal',
+        role: 'Cliente',
+        relation: 'Cliente habitual fotografiado',
+        status: 'Empresario y fotógrafo (n. Medina Sidonia, 07/10/1907). Ligado a la fotografía y Créditos Rucas antes de fundar Muebles Pantoja en calle Larga.',
+        source: 'Fotografía años 60 y biografía local'
+      },
+      {
+        name: 'Carreto',
+        role: 'Cliente',
+        relation: 'Cliente habitual fotografiado',
+        status: 'Taxista profesional de El Puerto de Santa María; frecuentaba la venta tanto por su oficio como acompañado de su familia.',
+        source: 'Fotografía años 60 y testimonio (2014)'
+      },
+      {
+        name: 'Rafael Álvarez «el de las gomas»',
+        role: 'Cliente',
+        relation: 'Cliente habitual fotografiado',
+        status: 'Comerciante del motor (tienda de primeros auxilios para coches); vinculado a la tradición de vulcanizados fundada en 1927 por Rafael Álvarez Santander.',
+        source: 'Fotografía años 60 y crónicas locales'
+      },
+      {
+        name: 'Antonio Muñoz Cuenca (Muñoli)',
+        role: 'Cronista',
+        relation: 'Cronista memorialista',
+        status: 'Escritor y divulgador costumbrista portuense; documentó en 2009 el lema popular «Haga frío o calor la Venta El Corneta es la siempre la mejor».',
+        source: 'Gente del Puerto #423 (2009)'
+      },
+      {
+        name: 'Vicente González Lechuga',
+        role: 'Cronista',
+        relation: 'Conservador documental',
+        status: 'Archivista y coleccionista local que custodia la factura de época de la Venta El Corneta sin ITE ni IVA.',
+        source: 'Gente del Puerto #5.968 (2024)'
+      },
+      {
+        name: 'Verbigracia García L.',
+        role: 'Cronista',
+        relation: 'Cronista contemporáneo',
+        status: 'Autor de la reseña histórica monográfica dedicada al establecimiento en julio de 2024.',
+        source: 'Gente del Puerto #5.968 (2024)'
+      }
+    ];
+
+    let activeRoleFilter = 'all';
+    let searchQuery = '';
+
+    function renderPeople() {
+      const list = document.getElementById('peopleList');
+      const filtered = peopleData.filter(p => {
+        const matchesRole = activeRoleFilter === 'all' || p.role === activeRoleFilter;
+        const q = searchQuery.toLowerCase().trim();
+        const matchesQuery = !q || p.name.toLowerCase().includes(q) || p.status.toLowerCase().includes(q) || p.relation.toLowerCase().includes(q);
+        return matchesRole && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="col-span-full p-6 text-center text-sm text-slate-500 bg-[#FAF8F5] rounded-xl border border-[#E7E2D8]">No se encontraron registros que coincidan con el filtro aplicado.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const badgeColor = p.role === 'Cliente'
+          ? 'bg-teal-50 text-teal-800 border-teal-200'
+          : p.role === 'Personal'
+            ? 'bg-amber-50 text-amber-800 border-amber-200'
+            : 'bg-slate-100 text-slate-700 border-slate-200';
+        return `
+          <div class="p-4 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] hover:bg-white hover:border-teal-700 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <h4 class="font-bold text-slate-900 text-sm">${p.name}</h4>
+                <span class="px-2 py-0.5 text-[11px] font-semibold rounded border shrink-0 ${badgeColor}">${p.role}</span>
+              </div>
+              <div class="text-xs font-semibold text-teal-800 mb-2">${p.relation}</div>
+              <p class="text-xs text-slate-600 leading-relaxed">${p.status}</p>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-[#E7E2D8]">${p.source}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderPeople();
+
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeRoleFilter = btn.getAttribute('data-role');
+        document.querySelectorAll('.role-btn').forEach(b => {
+          b.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E7E2D8] hover:border-teal-700';
+        });
+        btn.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-800 text-white';
+        renderPeople();
+      });
+    });
+
+    document.getElementById('peopleSearch').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderPeople();
+    });
+
+    const peopleCtx = document.getElementById('peopleChart').getContext('2d');
+    new Chart(peopleCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Clientela Habitual', 'Personal y Familia', 'Cronistas y Archivo'],
+        datasets: [{
+          data: [3, 3, 3],
+          backgroundColor: ['#0F766E', '#B45309', '#475569'],
+          borderWidth: 2,
+          borderColor: '#FAF8F5'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        onClick: (e, elements) => {
+          if (elements.length > 0) {
+            const roles = ['Cliente', 'Personal', 'Cronista'];
+            const chosen = roles[elements[0].index];
+            document.querySelector(`.role-btn[data-role="${chosen}"]`).click();
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 12, font: { size: 11 }, padding: 12 }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.label}: ${ctx.raw} personas (Clic para filtrar)`
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
