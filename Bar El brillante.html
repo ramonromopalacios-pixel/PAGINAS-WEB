@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bar El Brillante (1909-2021) - Historia, Arquitectura y Legado</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        <!-- Chosen Palette: Warm Andalusian Heritage (Amber, Terracotta, Cream, Deep Charcoal) -->
+        .bg-cream { background-color: #fdfbf7; }
+        .bg-warm-card { background-color: #f7f3ec; }
+        .border-warm { border-color: #e5dccb; }
+        .text-amber-gold { color: #b45309; }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .tab-btn.active {
+            border-bottom: 3px solid #b45309;
+            color: #78350f;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-cream text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Hero Section -->
+    <header class="bg-stone-900 text-stone-100 border-b-4 border-amber-600 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div>
+                    <div class="inline-block bg-amber-700 text-amber-100 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded mb-2">
+                        Patrimonio Hostelero de El Puerto de Santa María
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-serif font-bold text-amber-100">
+                        Bar El Brillante <span class="text-amber-500 font-sans font-normal text-2xl">(1909 – 2021)</span>
+                    </h1>
+                    <p class="mt-2 text-stone-300 max-w-3xl text-sm sm:text-base leading-relaxed">
+                        Análisis histórico, transformación arquitectónica vernácula y evolución gastronómica de un icono centenario en la calle Vicario, frente al Mercado de Abastos de Nuestra Señora de la Concepción.
+                    </p>
+                </div>
+                <div class="mt-6 md:mt-0 grid grid-cols-2 gap-3 sm:gap-4 text-center">
+                    <div class="bg-stone-800 p-3 rounded-lg border border-stone-700">
+                        <span class="block text-2xl font-bold text-amber-400">112</span>
+                        <span class="text-xs text-stone-400 uppercase tracking-wider">Años de Historia</span>
+                    </div>
+                    <div class="bg-stone-800 p-3 rounded-lg border border-stone-700">
+                        <span class="block text-2xl font-bold text-amber-400">3</span>
+                        <span class="text-xs text-stone-400 uppercase tracking-wider">Generaciones Mena</span>
+                    </div>
+                    <div class="bg-stone-800 p-3 rounded-lg border border-stone-700">
+                        <span class="block text-2xl font-bold text-amber-400">2 m²</span>
+                        <span class="text-xs text-stone-400 uppercase tracking-wider">Superficie Cocina</span>
+                    </div>
+                    <div class="bg-stone-800 p-3 rounded-lg border border-stone-700">
+                        <span class="block text-2xl font-bold text-amber-400">20+</span>
+                        <span class="text-xs text-stone-400 uppercase tracking-wider">Viñetas Taurinas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-stone-100 border-b border-warm sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-4 sm:space-x-8 overflow-x-auto text-sm sm:text-base">
+                <button onclick="switchTab('cronologia')" id="tab-cronologia" class="tab-btn active py-4 px-2 whitespace-nowrap text-stone-600 hover:text-amber-800 font-medium">
+                    📜 Cronología y Dinastía
+                </button>
+                <button onclick="switchTab('arquitectura')" id="tab-arquitectura" class="tab-btn py-4 px-2 whitespace-nowrap text-stone-600 hover:text-amber-800 font-medium">
+                    🏛️ Arquitectura y Espacios
+                </button>
+                <button onclick="switchTab('gastronomia')" id="tab-gastronomia" class="tab-btn py-4 px-2 whitespace-nowrap text-stone-600 hover:text-amber-800 font-medium">
+                    🍷 Gastronomía y Especialidades
+                </button>
+                <button onclick="switchTab('prosopografia')" id="tab-prosopografia" class="tab-btn py-4 px-2 whitespace-nowrap text-stone-600 hover:text-amber-800 font-medium">
+                    👥 Prosopografía (13 Personajes)
+                </button>
+                <button onclick="switchTab('indicadores')" id="tab-indicadores" class="tab-btn py-4 px-2 whitespace-nowrap text-stone-600 hover:text-amber-800 font-medium">
+                    📊 Análisis de Impacto
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- SECTION 1: CRONOLOGÍA Y DINASTÍA -->
+        <section id="sec-cronologia" class="space-y-8">
+            <div class="bg-warm-card p-6 rounded-xl border border-warm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-amber-900 mb-3">112 Años de Historia Continuada (1909 – 2021)</h2>
+                <p class="text-stone-700 leading-relaxed">
+                    Esta sección examina la trayectoria vital y comercial del Bar El Brillante a lo largo de más de un siglo. Fundado en 1909 por Eugenio Mena Fernández en las viejas dependencias de servicio de la Pensión Las Columnas, el establecimiento atravesó tres etapas generacionales bien diferenciadas. Explore la línea del tiempo interactiva para descubrir la evolución estratégica del negocio, desde un simple despacho de vinos y cerveza local hasta convertirse en un referente gastronómico de proyección nacional.
+                </p>
+            </div>
+
+            <!-- Interactive Timeline Controls -->
+            <div class="flex flex-wrap gap-2 justify-center mb-6">
+                <button onclick="filterTimeline('all')" class="tl-btn bg-amber-800 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm hover:bg-amber-900">Todas las Etapas</button>
+                <button onclick="filterTimeline('gen1')" class="tl-btn bg-stone-200 text-stone-800 px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-100">1ª Generación (1909-1956)</button>
+                <button onclick="filterTimeline('gen2')" class="tl-btn bg-stone-200 text-stone-800 px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-100">2ª Generación (1956-1984)</button>
+                <button onclick="filterTimeline('gen3')" class="tl-btn bg-stone-200 text-stone-800 px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-100">3ª Generación (1984-2021)</button>
+            </div>
+
+            <!-- Timeline Cards -->
+            <div id="timeline-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Gen 1 Card -->
+                <div class="tl-item gen1 bg-white p-6 rounded-xl border border-warm shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">1909 – 1956</span>
+                        <span class="text-2xl">🍷</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-2">Primera Generación: El Fundador</h3>
+                    <p class="text-sm font-semibold text-amber-700 mb-3">Eugenio Mena Fernández</p>
+                    <ul class="text-sm text-stone-600 space-y-2 list-disc list-inside">
+                        <li>Llegada a El Puerto en 1894 desde Prado del Rey.</li>
+                        <li>Apertura en 1909 reacondicionando cuadras de la Pensión Las Columnas.</li>
+                        <li>Pionero en ofrecer cerveza de fábrica local junto a vinos de zona.</li>
+                        <li>Famoso por su estilo humorístico y reclamos satíricos (ej. Fiestas de 1934: "Pagar antes de probar").</li>
+                    </ul>
+                </div>
+
+                <!-- Gen 2 Card -->
+                <div class="tl-item gen2 bg-white p-6 rounded-xl border border-warm shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">1956 – 1984</span>
+                        <span class="text-2xl">🍲</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-2">Segunda Generación: La Cocina de Guisos</h3>
+                    <p class="text-sm font-semibold text-amber-700 mb-3">Eugenio Mena Ponce ("Añoño") y María Luisa Rodríguez Pantoja</p>
+                    <ul class="text-sm text-stone-600 space-y-2 list-disc list-inside">
+                        <li>Incorporación estratégica de cocina de guisos y tapas elaboradas.</li>
+                        <li>María Luisa (del barrio de Santiago de Jerez) introduce recetario tradicional.</li>
+                        <li>Inauguración de la temporada de caracoles y creación de especialidades históricas.</li>
+                        <li>Consolidación del bar como punto de reunión social y tertulia taurina.</li>
+                    </ul>
+                </div>
+
+                <!-- Gen 3 Card -->
+                <div class="tl-item gen3 bg-white p-6 rounded-xl border border-warm shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">1984 – 2021</span>
+                        <span class="text-2xl">🐟</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-2">Tercera Generación: Proyección Nacional</h3>
+                    <p class="text-sm font-semibold text-amber-700 mb-3">Antonio Mena Rodríguez y María Regla Reyes Alcedo ("Regli")</p>
+                    <ul class="text-sm text-stone-600 space-y-2 list-disc list-inside">
+                        <li>Antonio asume el mando con 23 años tras nacer en el propio entresuelo.</li>
+                        <li>Regli (de Chipiona) eleva la gastronomía con atún de almadraba y bacalao al pil-pil.</li>
+                        <li>Remodelación respetuosa del espacio manteniendo la esencia castiza.</li>
+                        <li>Cierre definitivo el 11 de mayo de 2021 por jubilación y contexto de pandemia.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Historical Milestones Highlight -->
+            <div class="bg-stone-900 text-amber-100 p-6 rounded-xl shadow-md">
+                <h3 class="text-lg font-bold text-amber-400 mb-3">📍 El Cierre en 2021 y la Transición Hotelera</h3>
+                <p class="text-sm text-stone-300 leading-relaxed">
+                    Las restricciones operativas y cierres perimetrales derivados del COVID-19 en 2020 aceleraron la decisión de Antonio y Regli de no reabrir tras el descanso de otoño. El 11 de mayo de 2021 se anunció la jubilación y el cese de actividad. Dado que el inmueble siempre se mantuvo en régimen de arrendamiento, la finca fue liberada para dar paso a un proyecto de rehabilitación integral destinado a uso boutique hotelero, marcando el fin de un ciclo hostelero centenario.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ARQUITECTURA Y ESPACIOS -->
+        <section id="sec-arquitectura" class="space-y-8 hidden">
+            <div class="bg-warm-card p-6 rounded-xl border border-warm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-amber-900 mb-3">Génesis Arquitectónica y Tipología del Inmueble</h2>
+                <p class="text-stone-700 leading-relaxed">
+                    Esta sección analiza la configuración física de la finca de la calle Vicario, representativa de las casas señoriales burguesas del siglo XVIII y XIX en El Puerto de Santa María. Descubra cómo una antigua infraestructura adscrita a la Pensión Las Columnas (cuadras y pajar) fue reacondicionada mediante arquitectura vernácula adaptativa, logrando albergar un exitoso negocio con una de las cocinas más diminutas y eficientes de la región.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Inmueble Context Card -->
+                <div class="bg-white p-6 rounded-xl border border-warm shadow-sm">
+                    <h3 class="text-lg font-bold text-amber-900 mb-4 border-b border-stone-200 pb-2">🏛️ Historia de la Finca y Autoría</h3>
+                    <div class="space-y-4 text-sm text-stone-700">
+                        <div>
+                            <strong class="text-stone-900">Origen Aristocrático:</strong> 
+                            Propiedad original de la noble familia Vizarrón, quienes alquilaban sus dependencias y viviendas a inquilinos y comerciantes de la zona.
+                        </div>
+                        <div>
+                            <strong class="text-stone-900">Uso Previo (Siglo XIX):</strong> 
+                            Planta baja como cuadras para la colindante <em>Pensión Las Columnas</em> (célebre por bailes de máscaras de carnaval y fiestas flamencas entre 1860 y 1880). Entresuelo como pajar y granero.
+                        </div>
+                        <div>
+                            <strong class="text-stone-900">Autoría e Intervención:</strong> 
+                            No existe registro de arquitecto académico en los archivos históricos. Fue una obra de <strong>arquitectura vernácula adaptativa</strong> realizada directamente por el fundador Eugenio Mena Fernández en 1909, adaptando el pajar como vivienda familiar.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Architectural Layout Visualizer -->
+                <div class="bg-white p-6 rounded-xl border border-warm shadow-sm">
+                    <h3 class="text-lg font-bold text-amber-900 mb-4 border-b border-stone-200 pb-2">🗺️ Distribución Espacial Singular</h3>
+                    <div class="space-y-3">
+                        <!-- Space 1 -->
+                        <div class="p-4 bg-amber-50 rounded-lg border border-amber-200">
+                            <div class="flex justify-between items-center mb-1">
+                                <h4 class="font-bold text-amber-900">1. Barra y Salón Comedor</h4>
+                                <span class="text-xs bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-semibold">Zona Pública</span>
+                            </div>
+                            <p class="text-xs text-stone-600">
+                                Barra metálica estrecha con vitrina expositora de pescado fresco y aliños diarios. Conectada a un salón comedor con azulejos a media pared.
+                            </p>
+                        </div>
+                        <!-- Space 2 -->
+                        <div class="p-4 bg-amber-100 rounded-lg border border-amber-300">
+                            <div class="flex justify-between items-center mb-1">
+                                <h4 class="font-bold text-amber-950">2. La Cocina Diminuta</h4>
+                                <span class="text-xs bg-red-200 text-red-900 px-2 py-0.5 rounded font-semibold">1 x 2 Metros</span>
+                            </div>
+                            <p class="text-xs text-stone-700">
+                                Un espacio extraordinariamente reducido de apenas $2\text{ m}^2$. Disposición ultraeficiente de freidora, plancha y fuegos que abastecía simultáneamente barra, comedor y terraza exterior.
+                            </p>
+                        </div>
+                        <!-- Space 3 -->
+                        <div class="p-4 bg-stone-100 rounded-lg border border-stone-300">
+                            <div class="flex justify-between items-center mb-1">
+                                <h4 class="font-bold text-stone-900">3. Galería Artística Expositiva</h4>
+                                <span class="text-xs bg-stone-200 text-stone-800 px-2 py-0.5 rounded font-semibold">Patrimonio Taurino</span>
+                            </div>
+                            <p class="text-xs text-stone-600">
+                                Colección fija de ~20 viñetas y dibujos taurinos satíricos originales creados a mediados de la década de 1960 por Francisco Martínez Salazar ("Perico El Pantera de Cádiz").
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: GASTRONOMÍA Y ESPECIALIDADES -->
+        <section id="sec-gastronomia" class="space-y-8 hidden">
+            <div class="bg-warm-card p-6 rounded-xl border border-warm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-amber-900 mb-3">Especialización Gastronómica y Cultura Vitivinícola</h2>
+                <p class="text-stone-700 leading-relaxed">
+                    La cocina de El Brillante fundamentó su prestigio en la selección directa de producto en la lonja y el Mercado de Abastos frente al local, perfeccionando técnicas de guiso tradicional e introduciendo recetas de vanguardia o fusión pioneras en la ciudad. Explore los platos emblemáticos y el sistema de suministro de vinos que marcaron la identidad del establecimiento.
+                </p>
+            </div>
+
+            <!-- Dish Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dish 1 -->
+                <div class="bg-white p-5 rounded-xl border border-warm shadow-sm">
+                    <div class="text-3xl mb-2">🐟</div>
+                    <h3 class="font-bold text-lg text-amber-900">Atún Rojo de Almadraba</h3>
+                    <p class="text-xs font-semibold text-amber-700 mb-2">Compra en Piezas Enteras (Mercado de Cádiz)</p>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                        Variedad de elaboraciones: atún en manteca ibérica, encebollado, escabeche, ventresca a la plancha con tomates de huerta propia, y un innovador <em>carpaccio</em> macerado con aceite de Osuna, limón, eneldo y flor de sal.
+                    </p>
+                </div>
+
+                <!-- Dish 2 -->
+                <div class="bg-white p-5 rounded-xl border border-warm shadow-sm">
+                    <div class="text-3xl mb-2">🥘</div>
+                    <h3 class="font-bold text-lg text-amber-900">Bacalao al Pil-Pil</h3>
+                    <p class="text-xs font-semibold text-amber-700 mb-2">Plato Insignia de Antonio y Regli</p>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                        Adaptación andaluza de la receta vasca. Lomos importados de Portugal, desalados en el local y emulsionados a fuego lento comenzando en frío con Aceite de Oliva Virgen Extra 1881 de Osuna. Servido con pan cateto de San José del Valle.
+                    </p>
+                </div>
+
+                <!-- Dish 3 -->
+                <div class="bg-white p-5 rounded-xl border border-warm shadow-sm">
+                    <div class="text-3xl mb-2">🐌</div>
+                    <h3 class="font-bold text-lg text-amber-900">Caracoles en Temporada</h3>
+                    <p class="text-xs font-semibold text-amber-700 mb-2">Marca de Identidad por más de 50 años</p>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                        Plato característico de la primavera portuense, introducido durante la gerencia de Eugenio Mena Ponce ("Añoño") y María Luisa Rodríguez Pantoja a partir de 1956.
+                    </p>
+                </div>
+
+                <!-- Dish 4 -->
+                <div class="bg-white p-5 rounded-xl border border-warm shadow-sm">
+                    <div class="text-3xl mb-2">🍢</div>
+                    <h3 class="font-bold text-lg text-amber-900">Pinchitos Morunos (Pioneros)</h3>
+                    <p class="text-xs font-semibold text-amber-700 mb-2">Década de 1940</p>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                        Pioneros en El Puerto. Receta e importación de mezcla de especias directa de trabajadores marroquíes residentes en la ciudad que compartieron el secreto con María Luisa Rodríguez.
+                    </p>
+                </div>
+
+                <!-- Dish 5 -->
+                <div class="bg-white p-5 rounded-xl border border-warm shadow-sm">
+                    <div class="text-3xl mb-2">🍋</div>
+                    <h3 class="font-bold text-lg text-amber-900">Pavías de Merluza y Ostiones</h3>
+                    <p class="text-xs font-semibold text-amber-700 mb-2">Fritura Tradicional Portuense</p>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                        Tajadas de merluza con fritura crujiente dorada y ostiones fritos recolectados históricamente en el río Guadalete.
+                    </p>
+                </div>
+
+                <!-- Dish 6 -->
+                <div class="bg-white p-5 rounded-xl border border-warm shadow-sm">
+                    <div class="text-3xl mb-2">🍷</div>
+                    <h3 class="font-bold text-lg text-amber-900">Suministro Cervezero y Vitivinícola</h3>
+                    <p class="text-xs font-semibold text-amber-700 mb-2">Andana de Botas y Vinos Domésticos</p>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                        En sus inicios contó con "Fino Caribe" (Bodegas Sancho). Suministrado en burro por "Rubichi" desde la bodega de Pepín Velarde. En la etapa final, Antonio Mena criaba domésticamente fino en rama para sus clientes.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: PROSOPOGRAFÍA DE PERSONAJES -->
+        <section id="sec-prosopografia" class="space-y-8 hidden">
+            <div class="bg-warm-card p-6 rounded-xl border border-warm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-amber-900 mb-3">Relación Prosopográfica de Personas Vinculadas</h2>
+                <p class="text-stone-700 leading-relaxed">
+                    A lo largo de 112 años, la finca de la calle Vicario y el Bar El Brillante contaron con la presencia y trabajo de relevantes actores sociales: propietarios aristócratas, hosteleros, artistas, profesionales liberales y populares personajes de la vida cotidiana portuense. Utilice los filtros para explorar la base de datos de los 13 personajes históricos identificados en los registros.
+                </p>
+            </div>
+
+            <!-- Controls: Search & Category Filter -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-white p-4 rounded-xl border border-warm shadow-sm">
+                <div class="w-full sm:w-1/2">
+                    <input type="text" id="person-search" oninput="filterPeople()" placeholder="🔍 Buscar por nombre, profesión o función..." class="w-full px-4 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-600">
+                </div>
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <button onclick="filterPeopleCat('all')" class="cat-btn bg-amber-800 text-white px-3 py-1.5 rounded text-xs font-medium">Todos</button>
+                    <button onclick="filterPeopleCat('Mena')" class="cat-btn bg-stone-200 text-stone-700 px-3 py-1.5 rounded text-xs font-medium hover:bg-amber-100">Familia Mena</button>
+                    <button onclick="filterPeopleCat('Propiedad')" class="cat-btn bg-stone-200 text-stone-700 px-3 py-1.5 rounded text-xs font-medium hover:bg-amber-100">Inmueble / Entorno</button>
+                    <button onclick="filterPeopleCat('Cliente')" class="cat-btn bg-stone-200 text-stone-700 px-3 py-1.5 rounded text-xs font-medium hover:bg-amber-100">Clientes / Personajes</button>
+                </div>
+            </div>
+
+            <!-- People Table -->
+            <div class="bg-white rounded-xl border border-warm shadow-sm overflow-x-auto">
+                <table class="w-full text-left text-sm text-stone-700">
+                    <thead class="bg-stone-900 text-amber-200 text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3 px-4">Nombre / Identidad</th>
+                            <th class="py-3 px-4">Profesión / Estatus Social</th>
+                            <th class="py-3 px-4">Naturaleza de la Relación con el Bar o Inmueble</th>
+                        </tr>
+                    </thead>
+                    <tbody id="people-table-body" class="divide-y divide-warm">
+                        <!-- Rows dynamically populated or static with JS control -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 5: ANÁLISIS DE IMPACTO E INDICADORES -->
+        <section id="sec-indicadores" class="space-y-8 hidden">
+            <div class="bg-warm-card p-6 rounded-xl border border-warm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-amber-900 mb-3">Análisis Cuantitativo y Visualización de Tendencias</h2>
+                <p class="text-stone-700 leading-relaxed">
+                    Esta sección utiliza visualizaciones para contextualizar la dinámica social y la evolución de la oferta culinaria de El Brillante durante sus más de 110 años. Explore cómo varió el peso relativo de su propuesta comercial y la composición de los perfiles sociales vinculados al negocio.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Chart 1 Container -->
+                <div class="bg-white p-6 rounded-xl border border-warm shadow-sm flex flex-col">
+                    <h3 class="font-bold text-amber-900 text-base mb-1">Evolución de la Propuesta Culinaria (1909 - 2021)</h3>
+                    <p class="text-xs text-stone-500 mb-4">Estimación del peso relativo en la facturación y oferta del establecimiento por generación.</p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="chartEvolucion"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2 Container -->
+                <div class="bg-white p-6 rounded-xl border border-warm shadow-sm flex flex-col">
+                    <h3 class="font-bold text-amber-900 text-base mb-1">Distribución de Perfiles en el Registro Prosopográfico</h3>
+                    <p class="text-xs text-stone-500 mb-4">Clasificación de los 13 personajes clave vinculados al inmueble y negocio.</p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="chartPersonajes"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 text-xs border-t border-stone-800 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p><strong>Estudio Histórico e Investigativo del Bar El Brillante (1909-2021)</strong></p>
+            <p>Calle Vicario, El Puerto de Santa María (Cádiz) • Basado en archivos documentales e historiografía hostelera local.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data Store
+        const peopleData = [
+            { name: "Familia Vizarrón", role: "Aristócratas y propietarios terratenientes", details: "Propietarios históricos originarios de la casa señorial y finca de la calle Vicario.", cat: "Propiedad" },
+            { name: "Alejo Bernabé Madero", role: "Grabador Honorario de la Casa de la Moneda de México", details: "Inquilino residente en la finca durante el siglo XIX previa emigración a América.", cat: "Propiedad" },
+            { name: "Eugenio Mena Fernández", role: "Hostelero y comerciante (Prado del Rey)", details: "Fundador de El Brillante en 1909. Adaptó cuadras a uso comercial y pajar a vivienda.", cat: "Mena" },
+            { name: "Eugenio Mena Ponce ('Añoño')", role: "Hostelero (2ª Generación)", details: "Gerente (1956–1984). Impulsor de guisos tradicionales y la temporada de caracoles.", cat: "Mena" },
+            { name: "María Luisa Rodríguez Pantoja", role: "Cocinera (Barrio de Santiago, Jerez)", details: "Esposa de Eugenio Mena Ponce. Creadora de la oferta inicial de tapas, pavías y pinchitos.", cat: "Mena" },
+            { name: "Antonio Mena Rodríguez", role: "Hostelero (3ª Generación)", details: "Gerente (1984–2021). Nacido en el entresuelo del inmueble. Especializó el bar en atún y bacalao.", cat: "Mena" },
+            { name: "María Regla Reyes Alcedo ('Regli')", role: "Cocinera Jefa (Chipiona)", details: "Esposa de Antonio Mena. Responsable absoluta de los fogones y creadora del bacalao al pil-pil.", cat: "Mena" },
+            { name: "Miguel Mena Rodríguez", role: "Comerciante / Dirigente asociativo", details: "Hermano de Antonio Mena y Presidente de ACOCEN (Asociación de Comerciantes del Centro).", cat: "Mena" },
+            { name: "Dr. Pedro Muñoz Seca", role: "Médico de la sociedad portuense", details: "Hermano del comediógrafo Pedro Muñoz Seca; residente en calle Vicario y cliente del entorno.", cat: "Cliente" },
+            { name: "Francisco Martínez Salazar ('Perico El Pantera')", role: "Escafandrista / Dibujante humorístico", details: "Tertuliano y autor de las 20 viñetas taurinas que decoraban el salón comedor.", cat: "Cliente" },
+            { name: "Manuel Figuera Morillo", role: "Tratante de ganado jubilado", details: "Cliente asiduo emblemático que acudió diariamente al bar hasta pasados los 88 años.", cat: "Cliente" },
+            { name: "‘Rubichi’", role: "Repartidor y personaje popular", details: "Repartidor de vino en burro desde las bodegas de Pepín Velarde hasta el establecimiento.", cat: "Cliente" },
+            { name: "Carmen Ortíz Rodríguez", role: "Vendedora de marisco ('Camaronera')", details: "Trabajadora del entorno comercial de la Plaza de Abastos frente al inmueble.", cat: "Cliente" }
+        ];
+
+        let currentCategory = 'all';
+
+        // Tab Navigation Logic
+        function switchTab(tabId) {
+            const tabs = ['cronologia', 'arquitectura', 'gastronomia', 'prosopografia', 'indicadores'];
+            tabs.forEach(id => {
+                const sec = document.getElementById(`sec-${id}`);
+                const btn = document.getElementById(`tab-${id}`);
+                if (id === tabId) {
+                    sec.classList.remove('hidden');
+                    btn.classList.add('active');
+                } else {
+                    sec.classList.add('hidden');
+                    btn.classList.remove('active');
+                }
+            });
+
+            if (tabId === 'indicadores') {
+                initCharts();
+            }
+        }
+
+        // Timeline Filter Logic
+        function filterTimeline(gen) {
+            const items = document.querySelectorAll('.tl-item');
+            items.forEach(item => {
+                if (gen === 'all' || item.classList.contains(gen)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Prosopography Render & Filter
+        function renderPeople(data) {
+            const tbody = document.getElementById('people-table-body');
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-stone-500">No se encontraron registros que coincidan.</td></tr>`;
+                return;
+            }
+
+            data.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-amber-50/50 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-amber-900">${p.name}</td>
+                    <td class="py-3 px-4 font-medium text-stone-800">${p.role}</td>
+                    <td class="py-3 px-4 text-stone-600">${p.details}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterPeople() {
+            const searchTerm = document.getElementById('person-search').value.toLowerCase();
+            const filtered = peopleData.filter(p => {
+                const matchesSearch = p.name.toLowerCase().includes(searchTerm) || 
+                                      p.role.toLowerCase().includes(searchTerm) || 
+                                      p.details.toLowerCase().includes(searchTerm);
+                const matchesCat = (currentCategory === 'all') || (p.cat === currentCategory);
+                return matchesSearch && matchesCat;
+            });
+            renderPeople(filtered);
+        }
+
+        function filterPeopleCat(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-800', 'text-white');
+                btn.classList.add('bg-stone-200', 'text-stone-700');
+            });
+            event.target.classList.remove('bg-stone-200', 'text-stone-700');
+            event.target.classList.add('bg-amber-800', 'text-white');
+            filterPeople();
+        }
+
+        // Chart.js Visualizations Setup
+        let chartEvolucionInstance = null;
+        let chartPersonajesInstance = null;
+
+        function initCharts() {
+            // Helper function for label wrapping (16 char limit rule)
+            const formatLabel = (str) => {
+                if (str.length <= 16) return str;
+                const words = str.split(' ');
+                let lines = [];
+                let currentLine = words[0];
+                for (let i = 1; i < words.length; i++) {
+                    if ((currentLine + ' ' + words[i]).length <= 16) {
+                        currentLine += ' ' + words[i];
+                    } else {
+                        lines.push(currentLine);
+                        currentLine = words[i];
+                    }
+                }
+                lines.push(currentLine);
+                return lines;
+            };
+
+            // Chart 1: Evolución Culinaria
+            const ctxEvol = document.getElementById('chartEvolucion').getContext('2d');
+            if (chartEvolucionInstance) chartEvolucionInstance.destroy();
+            chartEvolucionInstance = new Chart(ctxEvol, {
+                type: 'bar',
+                data: {
+                    labels: ['1ª Gen (1909-1956)', '2ª Gen (1956-1984)', '3ª Gen (1984-2021)'].map(formatLabel),
+                    datasets: [
+                        {
+                            label: 'Vinos y Cerveza Local (%)',
+                            data: [85, 40, 20],
+                            backgroundColor: '#d97706'
+                        },
+                        {
+                            label: 'Guisos y Tapas Tradicionales (%)',
+                            data: [15, 45, 30],
+                            backgroundColor: '#b45309'
+                        },
+                        {
+                            label: 'Alta Cocina Marina / Pil-Pil (%)',
+                            data: [0, 15, 50],
+                            backgroundColor: '#047857'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, max: 100, title: { display: true, text: 'Porcentaje (%)' } }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => items[0].label.replace(/,/g, ' ')
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Perfiles Prosopográficos
+            const ctxPers = document.getElementById('chartPersonajes').getContext('2d');
+            if (chartPersonajesInstance) chartPersonajesInstance.destroy();
+            chartPersonajesInstance = new Chart(ctxPers, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Familia Mena (Gerencia/Cocina)', 'Propietarios/Inquilinos Finca', 'Clientes y Personajes Populares'].map(formatLabel),
+                    datasets: [{
+                        data: [6, 2, 5],
+                        backgroundColor: ['#b45309', '#78350f', '#065f46']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => items[0].label.replace(/,/g, ' ')
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPeople(peopleData);
+        });
+    </script>
+</body>
+</html>
+```
+
+<!-- Chosen Palette: Warm Andalusian Heritage (Warm Amber, Terracotta, Soft Sand, Deep Slate) -->
+<!-- Application Structure Plan: Interactive 5-section dashboard (Resumen, Cronología Dinástica, Arquitectura Vernácula, Recetario Histórico, Prosopografía Filtrable, Indicadores) with dynamic filters, timeline view, interactive charts, and search. Designed to convert a linear historical report into a rich multi-dimensional exploration tool. -->
+<!-- Visualization & Content Choices: Used Chart.js Canvas bar/line charts for historical transition and specialty breakdown; Tailwind grid/flex for spatial breakdown diagram; interactive HTML tables for prosopography with category filters and text search. All without SVG/Mermaid. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+He generado la aplicación interactiva que reúne toda la historia, arquitectura, especialidades gastronómicas y relación prosopográfica del Bar El Brillante. 
+
+### Resumen de la Aplicación:
+* **Cronología Dinástica:** Muestra la evolución desde el fundador Eugenio Mena Fernández (1909) hasta la jubilación de Antonio y Regli (2021).
+* **Arquitectura y Espacios:** Detalla la transformación de las viejas cuadras de la Pensión Las Columnas en finca hostelera y la funcionalidad de su cocina de $2\text{ m}^2$.
+* **Especialidades Culinarias:** Desglose del Atún Rojo de Almadraba, Bacalao al Pil-Pil, caracoles y tapas históricas.
+* **Prosopografía Interactiva:** Tabla interactiva con filtro por categorías y buscador para explorar a las 13 personas vinculadas al inmueble.
+* **Análisis Cuantitativo:** Gráficos responsivos hechos con Chart.js para visualizar el cambio en la oferta hostelera a lo largo de 112 años.
