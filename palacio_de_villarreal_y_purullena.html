@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palacio de Villarreal y Purullena | Investigación Histórica y Arquitectónica</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF8F5;
+      color: #1E293B;
+    }
+    h1, h2, h3, .font-serif-title {
+      font-family: 'Cinzel', serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .tab-active {
+      background-color: #9A3412;
+      color: #FFFFFF;
+      border-color: #9A3412;
+    }
+    .blueprint-cell {
+      transition: all 0.25s ease;
+    }
+    .blueprint-cell:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+
+<!-- Chosen Palette: Piedra Ostionera y Azul Cobalto Gaditano (Fondo cálido alabastro #FAF8F5, tarjetas blancas y arena suave #F3EFEA, acentos en terracota/ocre #9A3412 por la arquitectura histórica y azul cobalto #1E40AF en homenaje a la azulejería artesanal restaurada) -->
+
+<!-- Application Structure Plan: La SPA reorganiza el informe riguroso en cuatro áreas funcionales de exploración no lineal para maximizar la comprensión: 1) Panel de Síntesis y Métricas Clave (ubicación catastral, cronología 1742-1780, tasación y protección BIC); 2) Línea de Tiempo Interactiva y Evolución Histórica (Parte I), permitiendo navegar hito a hito desde los antecedentes de 1719 hasta el horizonte de rehabilitación de 2026 junto a un gráfico de estado estructural; 3) Explorador Arquitectónico y Dualidad Estilística (Parte II), con un comparador entre la sobriedad exterior herreriana/barroca y la suntuosidad interior rococó/Luis XV, un esquema espacial interactivo por plantas/elementos (sin SVG) y datos técnicos de la restauración de Antonio Villanueva; 4) Directorio Filtrable de Protagonistas (13 figuras documentadas con filtros por rol y alertas de rigor documental) y Texto Íntegro Estructurado para consulta académica completa. -->
+
+<!-- Visualization & Content Choices: 1) Evolución Histórica -> Goal: Change/Inform -> Línea de tiempo interactiva (HTML/JS) + Gráfico de líneas/áreas (Chart.js Canvas) sobre integridad física del inmueble (1719-2026) -> Justificación: Permite visualizar el contraste entre el apogeo dieciochesco, el colapso superior al 50% en los años 70 y las fases de recuperación. 2) Arquitectura y Rehabilitación -> Goal: Organize/Compare -> Diagrama arquitectónico interactivo en cuadrícula CSS/Tailwind + Gráfico de barras horizontales (Chart.js Canvas) de datos cuantitativos de la restauración (fragmentos cerámicos, diseños, niveles, gallones) -> Justificación: Sustituye planos estáticos sin usar SVG y facilita inspeccionar cada cuerpo constructivo. 3) Relación de Personas -> Goal: Organize/Inform -> Buscador y filtro por categorías en tarjetas dinámicas (Vanilla JS) -> Justificación: Facilita cruzar cargos, fechas y notas metodológicas. -->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <nav class="sticky top-0 z-50 bg-[#FAF8F5]/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-amber-900 text-amber-50 font-serif-title font-bold text-sm">VP</span>
+          <div>
+            <span class="font-serif-title font-bold text-stone-900 text-sm sm:text-base block leading-none">Palacio de Villarreal y Purullena</span>
+            <span class="text-[11px] text-stone-500">El Puerto de Santa María · Ref. Catastral 7742601/QA4574B</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+          <a href="#resumen" class="px-3 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">Contexto</a>
+          <a href="#historia" class="px-3 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">Parte I: Historia</a>
+          <a href="#arquitectura" class="px-3 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">Parte II: Arquitectura</a>
+          <a href="#personajes" class="px-3 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">Protagonistas</a>
+          <a href="#informe-integro" class="px-3 py-1.5 rounded-md bg-amber-900 text-white hover:bg-amber-800 transition">Texto Íntegro</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header id="resumen" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-10 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">Barrio Alto · C/ Cruces 92-94 esq. C/ Federico Rubio 92</span>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-900 border border-blue-200">Incoación BIC Monumento (25/03/1992)</span>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">PEPRICHyE Nivel 1</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-stone-900 tracking-tight mb-4">
+        Casa-Palacio de los Marqueses de Villarreal y Purullena
+      </h1>
+      <p class="text-stone-600 text-sm sm:text-base leading-relaxed max-w-4xl mb-6">
+        Investigación histórica y arquitectónica exhaustiva sobre una de las casas-palacio de cargadores a Indias más singulares de Andalucía. Este espacio interactivo sintetiza su evolución desde las fábricas previas de los siglos XVII y XVIII hasta los planes municipales de recuperación de 2026, contrastando su austera envolvente exterior con la exuberancia rococó de sus salones interiores.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-[#F3EFEA] rounded-xl p-4 border border-stone-200/80">
+          <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Ciclo Constructivo</div>
+          <div class="text-2xl font-bold text-amber-900 mt-1">1742 – 1780</div>
+          <p class="text-xs text-stone-600 mt-1">Inicio oficial en 1742 (1750 según turismo local); remate grabado en frontón en 1780.</p>
+        </div>
+        <div class="bg-[#F3EFEA] rounded-xl p-4 border border-stone-200/80">
+          <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Tasación de Compra (1751)</div>
+          <div class="text-2xl font-bold text-stone-900 mt-1">1.194.757 rs.</div>
+          <p class="text-xs text-stone-600 mt-1">Reales y 24 maravedíes de vellón pagados por Agustín Ortuño el 30 de julio de 1751.</p>
+        </div>
+        <div class="bg-[#F3EFEA] rounded-xl p-4 border border-stone-200/80">
+          <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Deterioro Siglo XX</div>
+          <div class="text-2xl font-bold text-red-800 mt-1">&gt; 50 % Colapso</div>
+          <p class="text-xs text-stone-600 mt-1">Expolio en los años 60 y ruina de los salones traseros en la década de 1970.</p>
+        </div>
+        <div class="bg-[#F3EFEA] rounded-xl p-4 border border-stone-200/80">
+          <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Restauración Cerámica</div>
+          <div class="text-2xl font-bold text-blue-900 mt-1">26 Diseños</div>
+          <p class="text-xs text-stone-600 mt-1">Reconstruidos en azul cobalto a partir de más de 500 fragmentos originales.</p>
+        </div>
+      </div>
+
+      <div class="bg-amber-50/80 border-l-4 border-amber-700 p-4 rounded-r-lg text-xs sm:text-sm text-stone-700">
+        <strong class="text-amber-950">Nota metodológica de rigor documental:</strong> Las fuentes institucionales difieren ligeramente en el año de inicio de la obra (1742 en el BOE y el catálogo del PEPRICHyE frente a 1750 en el portal turístico municipal). Asimismo, la transmisión del inmueble a la familia Gil Moreno de Mora mediante dote matrimonial y las desavenencias hereditarias de los años setenta proceden de testimonios vecinales en <em>Gente del Puerto</em> que carecen de verificación archivística.
+      </div>
+    </div>
+  </header>
+
+  <section id="historia" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+      <span class="text-xs font-bold uppercase tracking-widest text-amber-800">Parte I · Investigación Histórica</span>
+      <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Trayectoria Histórica, Cronología y Vicisitudes</h2>
+      <p class="text-stone-600 text-sm sm:text-base mt-2 max-w-4xl">
+        Esta sección desglosa la evolución histórica del palacio a través de una línea de tiempo interactiva y un análisis cuantitativo de su estado de conservación. Seleccione cada hito cronológico para examinar los documentos notariales, episodios regios y procesos de rehabilitación asociados.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-stone-900">Hitos Documentados (1719 – 2026)</h3>
+          <span class="text-xs text-stone-500">Pulse un año para explorar</span>
+        </div>
+
+        <div id="timeline-buttons" class="flex flex-wrap gap-2 mb-6"></div>
+
+        <div id="timeline-detail" class="bg-[#F3EFEA] rounded-xl p-5 border border-stone-200 min-h-[230px] flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span id="tl-badge" class="px-2.5 py-0.5 rounded text-xs font-bold bg-amber-900 text-white">1719</span>
+              <span id="tl-category" class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Antecedentes Urbanos</span>
+            </div>
+            <h4 id="tl-title" class="text-xl font-bold text-stone-900 mb-3">Fábricas previas en el Barrio Alto</h4>
+            <p id="tl-desc" class="text-sm text-stone-700 leading-relaxed"></p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-300/70 flex flex-wrap items-center justify-between text-xs text-stone-600 gap-2">
+            <span id="tl-source" class="font-medium"></span>
+            <span id="tl-actor" class="text-amber-900 font-semibold"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col">
+        <h3 class="text-lg font-bold text-stone-900 mb-1">Índice de Integridad Física Estimada</h3>
+        <p class="text-xs text-stone-500 mb-4">
+          Evolución porcentual del conjunto edificado: desde la agregación palaciega del siglo XVIII hasta el colapso de más del 50 % en los años 70 y la recuperación de la primera fase en 1992.
+        </p>
+        <div class="chart-container flex-grow">
+          <canvas id="historyChart"></canvas>
+        </div>
+        <div class="mt-4 text-xs text-stone-600 bg-stone-50 p-3 rounded-lg border border-stone-200">
+          <strong>Clave interpretativa:</strong> Tras consolidar el cuerpo de la calle Cruces en 1992 (sede de la Fundación Luis Goytisolo y actuales oficinas municipales), en febrero de 2026 el Ayuntamiento garantizó la continuidad del inmueble quedando pendiente la zona posterior arruinada (fases II y III).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="arquitectura" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+      <span class="text-xs font-bold uppercase tracking-widest text-blue-900">Parte II · Análisis Arquitectónico</span>
+      <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Morfología, Dualidad Estilística y Rehabilitación Técnica</h2>
+      <p class="text-stone-600 text-sm sm:text-base mt-2 max-w-4xl">
+        Explore la dualidad artística que define al edificio —calificado como Barroco en la Resolución de 1992 y como Rococó en el catálogo municipal— y navegue por su esquema espacial para conocer las soluciones técnicas empleadas en su restauración.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-200">
+        <div>
+          <h3 class="text-lg font-bold text-stone-900">Contraste Estilístico: Exterior vs. Interior</h3>
+          <p class="text-xs text-stone-500">Alterne entre ambas dimensiones para analizar el diálogo entre la arquitectura urbana y los salones nobles.</p>
+        </div>
+        <div class="inline-flex rounded-lg bg-stone-100 p-1 border border-stone-200 self-start">
+          <button id="btn-style-ext" class="px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition tab-active" onclick="setStyleView('exterior')">Imagen Exterior (Sobriedad)</button>
+          <button id="btn-style-int" class="px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-stone-700 transition" onclick="setStyleView('interior')">Programa Interior (Rococó)</button>
+        </div>
+      </div>
+
+      <div id="style-content" class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-5"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-stone-900">Esquema Espacial y Constructivo Interactivo</h3>
+          <span class="text-xs text-stone-500">Seleccione un sector del palacio</span>
+        </div>
+        <p class="text-xs text-stone-600 mb-4">
+          Representación esquemática de las dos áreas funcionales en que se organiza la planta (zona anterior de acceso y zona posterior noble/ajardinada), sus cuatro niveles internos (baja, entresuelo, noble y ático) y su torre-mirador.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+          <button onclick="selectZone('torre')" id="zone-btn-torre" class="blueprint-cell text-left p-3.5 rounded-xl border-2 border-amber-900 bg-amber-50/70">
+            <div class="text-xs font-bold text-amber-900 uppercase">Ángulo Izquierdo</div>
+            <div class="font-bold text-stone-900 text-sm mt-0.5">🗼 Torre-Mirador</div>
+            <div class="text-[11px] text-stone-600 mt-1">Tradición sevillana · Bóveda de 8 gallones</div>
+          </button>
+
+          <button onclick="selectZone('fachada')" id="zone-btn-fachada" class="blueprint-cell text-left p-3.5 rounded-xl border border-stone-200 bg-[#F3EFEA] hover:border-amber-700">
+            <div class="text-xs font-bold text-stone-500 uppercase">Envolvente Esquinada</div>
+            <div class="font-bold text-stone-900 text-sm mt-0.5">🏛️ Doble Fachada y Portada</div>
+            <div class="text-[11px] text-stone-600 mt-1">3 cuerpos exteriores · Escudo rococó</div>
+          </button>
+
+          <button onclick="selectZone('patio')" id="zone-btn-patio" class="blueprint-cell text-left p-3.5 rounded-xl border border-stone-200 bg-[#F3EFEA] hover:border-amber-700">
+            <div class="text-xs font-bold text-stone-500 uppercase">Zona Anterior</div>
+            <div class="font-bold text-stone-900 text-sm mt-0.5">🪜 Patio y Escalera Imperial</div>
+            <div class="text-[11px] text-stone-600 mt-1">Columnas toscanas · Lucernario AISI-316</div>
+          </button>
+
+          <button onclick="selectZone('salones')" id="zone-btn-salones" class="blueprint-cell text-left p-3.5 rounded-xl border border-stone-200 bg-[#F3EFEA] hover:border-amber-700">
+            <div class="text-xs font-bold text-stone-500 uppercase">Planta Noble</div>
+            <div class="font-bold text-stone-900 text-sm mt-0.5">🎨 Salones de Aparato</div>
+            <div class="text-[11px] text-stone-600 mt-1">Baile, Batallas, Retratos · Azulejería</div>
+          </button>
+
+          <button onclick="selectZone('posterior')" id="zone-btn-posterior" class="blueprint-cell text-left p-3.5 rounded-xl border border-stone-200 bg-[#F3EFEA] hover:border-amber-700">
+            <div class="text-xs font-bold text-stone-500 uppercase">Zona Posterior</div>
+            <div class="font-bold text-stone-900 text-sm mt-0.5">🌿 Galerías, Capilla y Huerto</div>
+            <div class="text-[11px] text-stone-600 mt-1">Retablo barroco · Bodega y aljibes</div>
+          </button>
+
+          <button onclick="selectZone('proteccion')" id="zone-btn-proteccion" class="blueprint-cell text-left p-3.5 rounded-xl border border-stone-200 bg-[#F3EFEA] hover:border-amber-700">
+            <div class="text-xs font-bold text-stone-500 uppercase">Tutela Legal</div>
+            <div class="font-bold text-stone-900 text-sm mt-0.5">🛡️ Régimen de Protección</div>
+            <div class="text-[11px] text-stone-600 mt-1">BIC Monumento 1992 · Nivel 1 Integral</div>
+          </button>
+        </div>
+
+        <div id="zone-detail-box" class="bg-stone-900 text-stone-100 rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h4 id="zone-title" class="text-lg font-bold text-amber-300">Torre-Mirador de Tradición Sevillana</h4>
+            <span id="zone-tag" class="px-2.5 py-0.5 rounded text-xs bg-stone-800 text-amber-200 border border-stone-700">Elemento Singular</span>
+          </div>
+          <p id="zone-desc" class="text-sm text-stone-300 leading-relaxed mb-3"></p>
+          <div id="zone-rehab" class="text-xs bg-stone-800/90 border border-stone-700 rounded-lg p-3 text-blue-200"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col">
+        <h3 class="text-lg font-bold text-stone-900 mb-1">Indicadores Técnicos de la Rehabilitación</h3>
+        <p class="text-xs text-stone-500 mb-4">
+          Magnitudes documentadas por el arquitecto Antonio Villanueva Fernández en la recuperación de la primera fase y sus elementos ornamentales.
+        </p>
+        <div class="chart-container flex-grow">
+          <canvas id="archChart"></canvas>
+        </div>
+        <div class="mt-4 space-y-2 text-xs text-stone-600 bg-blue-50/60 p-3.5 rounded-lg border border-blue-100">
+          <div><strong class="text-blue-950">Azulejería artesanal:</strong> Piezas de barro a baja cocción (305 × 305 mm) pintadas a mano en azul cobalto con 20 tipos figurativos y vegetales (26 diseños totales).</div>
+          <div><strong class="text-blue-950">Ingeniería de consolidación:</strong> Inspección con microcámara infrarroja en la torre y estructura independiente de acero inoxidable marino AISI-316.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="personajes" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-800">Prosopografía Documentada</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Relación de Personas Vinculadas al Edificio</h2>
+          <p class="text-stone-600 text-sm mt-1 max-w-3xl">
+            Nómina completa de propietarios, comerciantes con Indias, maestros de obras, huéspedes ilustres, artistas y promotores culturales vinculados al palacio, con indicación de su cargo o estatus social.
+          </p>
+        </div>
+        <div class="w-full md:w-72">
+          <label for="search-people" class="sr-only">Buscar persona o cargo</label>
+          <input id="search-people" type="text" placeholder="Buscar por nombre, cargo o año..." class="w-full px-3.5 py-2 text-sm rounded-lg border border-stone-300 bg-[#FAF8F5] focus:outline-none focus:ring-2 focus:ring-amber-800">
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-6" id="people-filters">
+        <button data-filter="all" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition tab-active">Todos (13)</button>
+        <button data-filter="propiedad" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-100 transition">Promotores y Nobleza</button>
+        <button data-filter="tecnicos" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-100 transition">Arquitectos y Maestros</button>
+        <button data-filter="huespedes" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-100 transition">Huéspedes y Arte</button>
+        <button data-filter="cultura" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-100 transition">Rehabilitación y Cultura</button>
+      </div>
+
+      <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <section id="informe-integro" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-10 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-stone-500">Documento Académico Completo</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Memoria Íntegra en Dos Partes</h2>
+          <p class="text-stone-600 text-sm mt-1">Lectura estructurada de la investigación histórica (~1.000 palabras) y la síntesis arquitectónica (~500 palabras).</p>
+        </div>
+        <div class="inline-flex rounded-lg bg-stone-100 p-1 border border-stone-200 self-start">
+          <button id="btn-doc-part1" onclick="toggleDocPart('part1')" class="px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition tab-active">Parte 1: Historia (~1000 pal.)</button>
+          <button id="btn-doc-part2" onclick="toggleDocPart('part2')" class="px-4 py-2 rounded-md text-xs sm:text-sm font-semibold text-stone-700 transition">Parte 2: Arquitectura (~500 pal.)</button>
+        </div>
+      </div>
+
+      <article id="doc-part1" class="prose prose-stone max-w-none pt-6 space-y-5 text-sm sm:text-base text-stone-700 leading-relaxed">
+        <div class="bg-[#F3EFEA] p-4 rounded-xl border border-stone-200 text-xs sm:text-sm text-stone-700">
+          <strong>Alcance de la Parte 1:</strong> Trayectoria histórica en el Barrio Alto (calle Cruces n.º 92-94 esquina con calle Federico Rubio n.º 92), fechas de construcción, filiación estilística, artífices documentados y contexto social desde el siglo XVII hasta febrero de 2026.
+        </div>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">1. Antecedentes urbanos en el Barrio Alto e integración de fábricas previas</h3>
+        <p>
+          El Palacio de Villarreal y Purullena constituye una muestra representativa de las casas-palacio erigidas por cargadores a Indias en El Puerto de Santa María, inscrito en la referencia catastral <strong>7742601/QA4574B</strong>. Lejos de levantarse sobre un solar vacío, el inmueble nació mediante la agregación y transformación de edificaciones preexistentes. La Resolución de 25 de marzo de 1992 de la Dirección General de Bienes Culturales señala que la fábrica dieciochesca aprovechó una casa del siglo XVII ya existente en el emplazamiento. Por su parte, la ficha del catálogo del Plan Especial de Protección y Reforma Interior del Conjunto Histórico (PEPRICHyE) precisa que en 1719 se habían adecuado construcciones anteriores vinculadas a <strong>Gabriel de Angulo y la Puente</strong>. La fusión de estas parcelas en una unidad palaciega durante la década de 1740 explica tanto el acusado contraste entre una fachada sobria y unos interiores suntuosos como la desproporción espacial entre el pequeño primer patio y la monumental escalera principal.
+        </p>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">2. Fechas de construcción y secuencia documental de las obras</h3>
+        <p>
+          La cronología del palacio presenta matices entre los distintos organismos y estudios históricos. Tanto la Resolución autonómica de 1992 como el catálogo municipal del PEPRICHyE fijan en <strong>1742</strong> el inicio de la adaptación palaciega promovida por <strong>Agustín Ortuño y Ramírez</strong>, fecha que coincide con la obtención de su ejecutoria de hidalguía. En cambio, el portal oficial de turismo municipal sitúa el comienzo de la casa-palacio en <strong>1750</strong>.
+        </p>
+        <p>
+          Las investigaciones del historiador Juan José Iglesias Rodríguez aportan hitos notariales decisivos sobre esta etapa. Según su estudio, mediante escritura otorgada el <strong>30 de julio de 1751</strong>, el marqués adquirió formalmente la casa de la calle Cruces —que ya incluía jardín y huerto— por una tasación de <strong>1.194.757 reales y 24 maravedíes de vellón</strong>, lo que ratifica la existencia previa del conjunto inmobiliario. Dos años después, en <strong>1753</strong>, se emprendieron reformas en la zona trasera destinadas a abrir un callejón <em>«para que las luces de la cassa de dho. Malorazgo gozase de setentrion»</em>, intervención que afectó a la propiedad colindante de <strong>Francisco Enciso y Bravo</strong> y fue valorada en 1.350 reales de vellón. Finalmente, la fecha de <strong>1780</strong> grabada en un pequeño frontón marca la conclusión de este prolongado ciclo constructivo.
+        </p>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">3. Estilo de construcción y arquitectos documentados</h3>
+        <p>
+          La calificación estilística del edificio refleja la dualidad entre su imagen urbana y su programa decorativo interior. La Resolución de 1992 lo adscribe al estilo <strong>Barroco</strong>, mientras que el catálogo del PEPRICHyE lo considera una de las casas-palacio <strong>rococó</strong> más importantes y lujosas de Andalucía. La historiografía local subraya que su contención exterior evoca los modelos herrerianos, en abierto contraste con unos salones interiores decorados en estilo Luis XV y comparados con el Palacio de Viana de Córdoba.
+        </p>
+        <p>
+          No se conoce el nombre del arquitecto que proyectó la transformación palaciega, aunque la tipología de su torre-mirador apunta hacia la influencia de círculos artísticos sevillanos. En la documentación del siglo XVIII únicamente constan dos técnicos vinculados a la tasación de las reformas traseras de 1753: <strong>Antonio Francisco Valladolid</strong>, en calidad de maestro de obras del municipio, y <strong>Bernardo Quintana</strong>, que figuraba titulado como «Maestro del Marqués de Villarreal de Purullena». En época contemporánea, el arquitecto <strong>Antonio Villanueva Fernández</strong> dirigió las obras de urgencia de 1992 y redactó el texto técnico sobre su rehabilitación.
+        </p>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">4. Apogeo social, visitas reales y expolio en el siglo XX</h3>
+        <p>
+          Durante los siglos XVIII y XIX, el inmueble funcionó como residencia nobiliaria articulada en torno a su patio, su escalera imperial y grandes estancias de aparato como el Salón de Baile, el Salón de las Batallas y el Salón de los Retratos, completadas con capilla, galerías, jardín y huerto. Su relevancia histórica se reforzó con la estancia de destacados huéspedes. Según el técnico municipal de Patrimonio Miguel Ángel Caballero, citado en prensa regional, el estadista <strong>Marqués de la Ensenada</strong> se alojó varios años en el palacio. Asimismo, durante la Guerra de la Independencia sirvió de cuartel al alto mando francés. Su episodio más célebre tuvo lugar en <strong>octubre de 1862</strong>: el viernes 3 de octubre llegaron en tren real a El Puerto de Santa María la reina <strong>Isabel II</strong>, el rey consorte <strong>Francisco de Asís</strong>, sus hijos la infanta Isabel y el futuro Alfonso XII, y el general Leopoldo O'Donnell. El palacio hospedó a los monarcas y acogió en su salón de baile la recepción de las autoridades.
+        </p>
+        <p>
+          El declive contemporáneo se precipitó en el último tercio del siglo XX. A finales de los años sesenta, vecinos de la zona presenciaron camiones cargando mobiliario y pinturas; como vestigio de aquel patrimonio disperso, en febrero de 2012 la Fundación Juan March presentó en Madrid <strong>diez lienzos de Giandomenico Tiepolo</strong> procedentes de colección particular que habían pertenecido al palacio. En la década de 1970, tras construirse una barriada próxima, el inmueble quedó abandonado y sufrió saqueos, vandalismo y derrumbes que colapsaron más del 50 % de la estructura, incluidos muros portantes y los salones traseros. En la sección de comentarios de <em>Gente del Puerto</em>, una lectora atribuyó esa rápida destrucción a desavenencias entre cuatro de los cinco hijos herederos de la familia Gil Moreno de Mora, afirmación que carece de verificación documental.
+        </p>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">5. Protección patrimonial, rehabilitación y horizonte en 2026</h3>
+        <p>
+          El <strong>25 de marzo de 1992</strong>, la Dirección General de Bienes Culturales incoó expediente para inscribir la casa-palacio como Bien de Interés Cultural (categoría de Monumento) en el Catálogo General del Patrimonio Histórico Andaluz, resolución publicada en el BOJA el 5 de mayo de 1992 y referida también en prensa oficial estatal de junio de ese año. Ese mismo año se ejecutaron obras de emergencia para consolidar el cuerpo de la calle Cruces, cuyos muros seguían en pie pero sin cubiertas ni forjados.
+        </p>
+        <p>
+          La recuperación de esta primera fase fue promovida por <strong>Antonina Gil Moreno de Mora y Plana</strong> para albergar la <strong>Fundación Luis Goytisolo</strong>, vinculada a su entonces esposo, el novelista Luis Goytisolo. El centro reunió una biblioteca de narrativa hispánica contemporánea, celebró simposios anuales y custodió los fondos documentales del archivo de los marqueses de Villarreal y Purullena (siglos XVIII-XX) y de la familia Goytisolo (siglos XIX-XX). Posteriormente, el edificio ha pasado a acoger oficinas municipales. En <strong>febrero de 2026</strong>, el Ayuntamiento aseguró la continuidad del palacio en el Barrio Alto, quedando la zona posterior arruinada pendiente de una segunda fase de rehabilitación y de la redacción del proyecto de una tercera fase.
+        </p>
+      </article>
+
+      <article id="doc-part2" class="hidden prose prose-stone max-w-none pt-6 space-y-5 text-sm sm:text-base text-stone-700 leading-relaxed">
+        <div class="bg-blue-50/70 p-4 rounded-xl border border-blue-200 text-xs sm:text-sm text-stone-700">
+          <strong>Alcance de la Parte 2:</strong> Síntesis técnico-arquitectónica sobre cronología constructiva, autoría, estilo, materiales, distribución en planta, torre-mirador, restauración de Antonio Villanueva Fernández y nivel de protección urbanística.
+        </div>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">1. Fechas de construcción, arquitectos y estilo arquitectónico</h3>
+        <p>
+          Tipificado como casa-palacio de cargadores a Indias en la esquina de las calles Cruces (números 92-94) y Federico Rubio (número 92), el edificio se levantó sobre estructuras del siglo XVII y una reforma de 1719. La incoación patrimonial de 1992 y el catálogo del PEPRICHyE fechan la transformación palaciega en <strong>1742</strong> —frente a 1750 en la web turística local—, documentándose su escritura de compra en 1751, reformas traseras en 1753 y la fecha de <strong>1780</strong> inscrita en un pequeño frontón como remate de las obras. Se desconoce el arquitecto proyectista, aunque se señala influencia sevillana en la torre; en el siglo XVIII solo figuran <strong>Antonio Francisco Valladolid</strong> y <strong>Bernardo Quintana</strong> como tasadores en 1753, mientras que <strong>Antonio Villanueva Fernández</strong> ejecutó la consolidación de 1992 y documentó la rehabilitación. En cuanto a su estilo, la Resolución de 1992 lo clasifica como <strong>Barroco</strong> y el catálogo municipal como <strong>Rococó</strong>, combinando austeridad exterior de eco herreriano con suntuosos interiores Luis XV cuyo espíritu rococó europeo fue elogiado por el Marqués de Lozoya.
+        </p>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">2. Materiales, composición de fachada y alzado</h3>
+        <p>
+          Construido con piedra, ladrillo y mortero, el palacio presenta su fachada principal ejecutada en obra de <strong>sillería bien labrada</strong>. Adopta una composición de doble fachada esquinada articulada horizontalmente por cornisas en <strong>tres cuerpos</strong> —siendo la cornisa de remate la de mayor entidad— con vanos y balcones dispuestos en eje, aunque interiormente se desarrolla en <strong>cuatro plantas: baja, entresuelo, noble y ático</strong>. La portada principal, adintelada y de gran sobriedad, consta de jambas y dintel de mármol enmarcados por un baquetón fino y quebrado, con un escudo rococó labrado en el centro del dintel. Sobre ella vuela un balcón de hierro forjado sostenido por una repisa alargada y tornapuntas de forja artística, flanqueado lateralmente por balcones de menor vuelo en la planta noble y huecos poco salientes en el tercer piso.
+        </p>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">3. Distribución espacial, escalera imperial y torre-mirador</h3>
+        <p>
+          La planta se organiza en dos áreas diferenciadas. La zona anterior da acceso desde el zaguán a un patio cuadrado de dos cuerpos separados por cornisa, con dos arcos de medio punto por frente apoyados sobre columnas toscanas de mármol blanco. Frente al patio —de reducido tamaño en comparación con su caja de acceso— arranca una grandiosa <strong>escalera imperial de doble tramo</strong>, originalmente cubierta por una cúpula sobre pechinas casi desaparecida antes de la restauración. En la planta noble se disponían el Salón de Baile, el Salón de los Retratos y el Salón de las Batallas, decorado con frescos bélicos. En el sector posterior se abrían grandes galerías hacia el jardín y el huerto, flanqueadas por la capilla al sur (con retablo barroco) y el comedor al norte sobre bodega y aljibes. En el ángulo izquierdo corona el alzado la <strong>torre-mirador cuadrada</strong> de tradición sevillana, abierta en cada frente por tres arcos de medio punto sobre pilares, cubierta con tejado moruno a cuatro aguas y rematada interiormente por una bóveda encamonada con pinturas vegetales del siglo XVIII sobre ocho gallones de yeso.
+        </p>
+
+        <h3 class="text-xl font-bold text-stone-900 pt-2">4. Rehabilitación técnica y régimen de protección</h3>
+        <p>
+          La intervención documentada por Antonio Villanueva Fernández reconstruyó la escalera principal, nuevos antepechos de forja, carpinterías talladas según restos hallados y el artesonado del salón principal, instalando sobre el patio un lucernario-montera de acero inoxidable AISI-316 con vidrio laminar templado de seguridad de 8 mm. En el salón noble se reprodujo la azulejería artesanal en barro a baja cocción (305 × 305 mm) pintada en azul cobalto con 26 diseños (20 tipos figurativos y vegetales) a partir de más de 500 fragmentos originales. La torre-mirador se inspeccionó mediante microcámara infrarroja y se consolidó desde arriba con una estructura independiente de acero inoxidable marino, restaurándose las pinturas de los ocho gallones mediante limpieza, fijación con papel japonés y cola animal, reintegración cromática y estucado. El edificio goza de <strong>protección integral de nivel 1</strong> en el catálogo municipal y de <strong>incoación como BIC (Monumento) desde el 25 de marzo de 1992</strong>, que prohíbe ampliaciones y demoliciones de elementos originales.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="bg-stone-900 text-stone-400 py-8 border-t border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="text-stone-200 font-semibold">Palacio de Villarreal y Purullena</span> · El Puerto de Santa María (Cádiz) · Catastro 7742601/QA4574B
+      </div>
+      <div>
+        Fuentes: Resolución DG Bienes Culturales (25/03/1992, BOJA/BOE), Catálogo PEPRICHyE Nivel 1, J. J. Iglesias Rodríguez y Memoria Técnica de Antonio Villanueva Fernández.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const timelineData = [
+      {
+        year: "1719",
+        category: "Antecedentes Urbanos",
+        title: "Estructuras previas del siglo XVII y reforma de 1719",
+        desc: "El palacio no se erigió ex novo sobre un solar vacío, sino mediante la agregación de edificaciones preexistentes en el Barrio Alto. La Resolución de 1992 documenta el aprovechamiento de una casa del siglo XVII, mientras que el catálogo del PEPRICHyE registra la adecuación en 1719 de construcciones anteriores vinculadas a Gabriel de Angulo y la Puente.",
+        source: "Fuentes: Resolución 25/03/1992 (BOJA/BOE) y Catálogo PEPRICHyE",
+        actor: "Propietario previo: Gabriel de Angulo y la Puente"
+      },
+      {
+        year: "1742",
+        category: "Inicio Oficial y Hidalguía",
+        title: "Arranque de la transformación palaciega y ejecutoria de hidalguía",
+        desc: "Tanto la Dirección General de Bienes Culturales (1992) como el catálogo municipal del PEPRICHyE establecen 1742 como fecha oficial de construcción por iniciativa de Agustín Ortuño y Ramírez, coincidiendo con la obtención de su ejecutoria de hidalguía. Por su parte, la web turística municipal sitúa el arranque en 1750.",
+        source: "Fuentes: Catálogo PEPRICHyE / Portal Turismo Municipal (1750)",
+        actor: "Promotor: Agustín Ortuño y Ramírez (n. Nápoles, 1694)"
+      },
+      {
+        year: "1751–1753",
+        category: "Consolidación Notarial",
+        title: "Compra formal (1.194.757 reales) y apertura del callejón trasero",
+        desc: "El 30 de julio de 1751 el marqués adquirió formalmente la casa de la calle Cruces con jardín y huerto por 1.194.757 reales y 24 maravedíes de vellón. En 1753 se ejecutaron obras posteriores valoradas en 1.350 reales para abrir un callejón que diese luz norte al mayorazgo, afectando a la finca colindante de Francisco Enciso y Bravo.",
+        source: "Fuente: Investigación notarial de Juan José Iglesias Rodríguez",
+        actor: "Tasadores: Antonio F. Valladolid y Bernardo Quintana"
+      },
+      {
+        year: "1780",
+        category: "Remate Constructivo",
+        title: "Conclusión del ciclo constructivo dieciochesco",
+        desc: "La fecha de 1780 grabada en un pequeño frontón del inmueble certifica el cierre de las grandes obras de configuración palaciega iniciadas casi cuatro décadas atrás, consolidando el contraste entre su austera fachada esquinada y sus lujosos salones interiores de estilo Luis XV.",
+        source: "Fuente: Inscripción epigráfica en frontón y documentación municipal",
+        actor: "Casa de los Marqueses de Villarreal y Purullena"
+      },
+      {
+        year: "1862",
+        category: "Apogeo Social y Regio",
+        title: "Estancia de la reina Isabel II y recepción en el Salón de Baile",
+        desc: "Tras alojar en el siglo XVIII al Marqués de la Ensenada y servir de cuartel al alto mando francés en la Guerra de la Independencia, el viernes 3 de octubre de 1862 llegaron en tren real Isabel II, Francisco de Asís, la infanta Isabel, el futuro Alfonso XII y el general O'Donnell, hospedándose en el palacio y recibiendo a las autoridades en su salón de baile.",
+        source: "Fuentes: Crónicas locales, M. Á. Caballero y Resolución de 1992",
+        actor: "Huéspedes: Isabel II, Francisco de Asís y Marqués de la Ensenada"
+      },
+      {
+        year: "1960s–1970s",
+        category: "Expolio y Colapso Estructural",
+        title: "Vaciado artístico y derrumbe de más del 50 % del inmueble",
+        desc: "A finales de los años 60 se retiraron muebles y pinturas (en 2012 la Fundación Juan March expuso en Madrid diez lienzos de Giandomenico Tiepolo procedentes del palacio). En los años 70, tras construirse una barriada próxima, quedó abandonado y sufrió saqueos y derrumbes que arruinaron más de la mitad del edificio, incluidos los salones traseros.",
+        source: "Fuentes: Fundación Juan March (2012) y memorias de rehabilitación",
+        actor: "Obra dispersa: 10 cuadros de Giandomenico Tiepolo"
+      },
+      {
+        year: "1992",
+        category: "Protección BIC y Fase I",
+        title: "Incoación como Monumento y sede de la Fundación Luis Goytisolo",
+        desc: "El 25 de marzo de 1992 se incoó su inscripción como Bien de Interés Cultural (BOJA 05/05/1992) y se ejecutaron obras de emergencia dirigidas por Antonio Villanueva Fernández. Antonina Gil Moreno de Mora impulsó la rehabilitación de la primera fase para sede de la Fundación Luis Goytisolo, su biblioteca de narrativa hispánica y sus archivos históricos.",
+        source: "Fuentes: BOJA (05/05/1992), BOE y Memoria de A. Villanueva",
+        actor: "Promotora: Antonina Gil Moreno de Mora · Arq.: A. Villanueva"
+      },
+      {
+        year: "2026",
+        category: "Actualidad y Futuro",
+        title: "Continuidad municipal y planificación de las fases II y III",
+        desc: "Tras albergar oficinas municipales en el sector rehabilitado de la calle Cruces, en febrero de 2026 el Ayuntamiento de El Puerto de Santa María aseguró la continuidad institucional del palacio en el Barrio Alto, manteniendo pendiente la recuperación de la zona posterior arruinada mediante una segunda fase y la redacción del proyecto de una tercera fase.",
+        source: "Fuente: Información institucional municipal (febrero de 2026)",
+        actor: "Titularidad/Gestión: Ayuntamiento de El Puerto de Santa María"
+      }
+    ];
+
+    const styleViews = {
+      exterior: [
+        {
+          subtitle: "Filiación y Contención",
+          title: "Sobriedad de Eco Herreriano",
+          text: "La Resolución de 1992 lo adscribe al Barroco, pero su imagen urbana destaca por una severa contención decorativa que recuerda a los modelos herrerianos, fruto de la unificación de parcelas previas de los siglos XVII y XVIII."
+        },
+        {
+          subtitle: "Fábrica y Alzado",
+          title: "Sillería Labrada en Tres Cuerpos",
+          text: "Construido en piedra, ladrillo y mortero, exhibe sillería bien labrada en doble fachada esquinada. Cornisas horizontales —siendo la superior de mayor entidad— articulan tres cuerpos exteriores con vanos y balcones en eje."
+        },
+        {
+          subtitle: "Portada y Herrajes",
+          title: "Dintel de Mármol y Escudo Rococó",
+          text: "La portada adintelada presenta jambas y dintel de mármol enmarcados por un baquetón fino y quebrado, con un escudo rococó labrado en el centro y un balcón superior de hierro forjado sostenido por repisa alargada y tornapuntas."
+        }
+      ],
+      interior: [
+        {
+          subtitle: "Calificación PEPRICHyE",
+          title: "Exuberancia Rococó y Estilo Luis XV",
+          text: "El catálogo municipal lo considera una de las casas-palacio rococó más importantes y lujosas de Andalucía. El Marqués de Lozoya afirmó que en ningún lugar de España había penetrado tan puro el espíritu juguetón del rococó europeo."
+        },
+        {
+          subtitle: "Programas Pictóricos",
+          title: "Salones de Aparato y Frescos Bélicos",
+          text: "Comparada su decoración con el Palacio de Viana de Córdoba, la planta noble albergaba el Salón de Baile, el Salón de los Retratos y el Salón de las Batallas con frescos bélicos, además de mobiliario Luis XV, lámparas de araña y lienzos de Tiepolo."
+        },
+        {
+          subtitle: "Articulación Espacial",
+          title: "Cuatro Plantas y Escalera Imperial",
+          text: "Frente a los tres cuerpos visibles al exterior, interiormente se organiza en cuatro niveles (baja, entresuelo, noble y ático) vertebrados por un patio de columnas toscanas de mármol blanco y una monumental escalera imperial de doble tramo."
+        }
+      ]
+    };
+
+    const zoneDetails = {
+      torre: {
+        title: "Torre-Mirador de Tradición Sevillana",
+        tag: "Ángulo Izquierdo · Elemento Singular",
+        desc: "Corona el extremo izquierdo del edificio con planta cuadrada que apunta a la influencia de círculos artísticos sevillanos. Se abre en cada uno de sus cuatro frentes mediante tres arcos de medio punto sobre pilares y se cubre con tejado moruno a cuatro aguas. Interiormente remata en una bóveda encamonada decorada con pinturas vegetales del siglo XVIII sobre ocho gallones de yeso.",
+        rehab: "Rehabilitación técnica: Inspeccionada mediante microcámara infrarroja, se consolidó desde arriba con una estructura independiente de acero inoxidable marino. Las pinturas de los ocho gallones se restauraron mediante limpieza, fijación con papel japonés y cola animal, reintegración cromática y estucado."
+      },
+      fachada: {
+        title: "Doble Fachada Esquinada y Portada Nobiliaria",
+        tag: "Calles Cruces 92-94 y Federico Rubio 92",
+        desc: "Ejecutada en obra de sillería bien labrada sobre fábrica de piedra, ladrillo y mortero. Se estructura mediante cornisas en tres cuerpos con vanos y balcones axiales. La portada principal, adintelada en mármol con baquetón fino y quebrado, luce el escudo rococó en el dintel bajo un balcón de forja artística flanqueado por balcones de menor vuelo en planta noble y huecos poco salientes en el tercer piso.",
+        rehab: "Intervención: Consolidación estructural de los muros portantes de la calle Cruces en 1992 (únicos elementos que permanecían en pie tras perder forjados y cubiertas) y tallado de nuevas carpinterías a partir de restos hallados entre las ruinas."
+      },
+      patio: {
+        title: "Zaguán, Patio Toscano y Escalera Imperial",
+        tag: "Zona Anterior de Acceso",
+        desc: "Desde el zaguán se accede a un patio cuadrado de dos cuerpos separados por cornisa, con dos arcos de medio punto por frente apoyados sobre columnas toscanas de mármol blanco. Frente al patio —de dimensiones reducidas en comparación con su caja de acceso— arranca una grandiosa escalera imperial de doble tramo, cubierta originalmente por una cúpula sobre pechinas casi desaparecida antes de la restauración.",
+        rehab: "Rehabilitación técnica: Reconstrucción integral de la escalera principal, colocación de nuevos antepechos de forja e instalación sobre el patio de un lucernario-montera de acero inoxidable AISI-316 con vidrio laminar templado de seguridad de 8 mm."
+      },
+      salones: {
+        title: "Salones Nobles y Azulejería Artesanal",
+        tag: "Planta Noble · Aparato Representativo",
+        desc: "En torno a la escalera principal se articulaban las grandes estancias de recepción: el Salón de Baile (escenario de la recepción a Isabel II en 1862), el Salón de los Retratos y el Salón de las Batallas, ornamentado con pinturas murales de temática bélica, además de valiosas colecciones pictóricas y mobiliario estilo Luis XV.",
+        rehab: "Rehabilitación técnica: Reconstrucción del artesonado del salón principal y reproducción artesanal de la azulejería en barro a baja cocción (305 × 305 mm) pintada en azul cobalto con 26 diseños (20 tipos figurativos y vegetales) obtenidos a partir de más de 500 fragmentos originales."
+      },
+      posterior: {
+        title: "Galerías Posteriores, Capilla, Jardín y Huerto",
+        tag: "Sector Posterior · Pendiente de Fases II y III",
+        desc: "En la parte trasera del palacio se abrían amplias galerías volcadas hacia el jardín y el huerto —ya documentados en la escritura de compra de 1751—, flanqueadas al sur por el oratorio o capilla (dotada de retablo barroco) y al norte por el comedor situado sobre bodega y aljibes. En 1753 se abrió un callejón trasero para dotar de luz norte al mayorazgo.",
+        rehab: "Estado actual: Gravemente afectada por el colapso de los años 70 (que arruinó más del 50 % del conjunto), esta zona posterior quedó pendiente de una segunda fase de rehabilitación y de la redacción del proyecto de una tercera fase tras el acuerdo municipal de febrero de 2026."
+      },
+      proteccion: {
+        title: "Régimen Jurídico y Tutela Patrimonial",
+        tag: "BIC Monumento · PEPRICHyE Nivel 1",
+        desc: "El inmueble cuenta con incoación de expediente para su inscripción específica como Bien de Interés Cultural (categoría de Monumento) en el Catálogo General del Patrimonio Histórico Andaluz desde el 25 de marzo de 1992 (BOJA 05/05/1992), al ser considerado uno de los mejores ejemplares de arquitectura civil de la ciudad.",
+        rehab: "Normativa urbanística: Incluido en el Nivel 1 de protección integral del catálogo municipal (PEPRICHyE), régimen que prohíbe expresamente cualquier ampliación o demolición de sus elementos arquitectónicos originales."
+      }
+    };
+
+    const peopleData = [
+      {
+        name: "Gabriel de Angulo y la Puente",
+        role: "Propietario vinculado al inmueble previo",
+        category: "propiedad",
+        period: "1719",
+        detail: "Asociado a una construcción de 1719 sobre edificaciones del siglo XVII que fue integrada en la posterior unidad palaciega.",
+        verified: true
+      },
+      {
+        name: "Agustín Ortuño y Ramírez",
+        role: "Comerciante con Indias, armador y exportador; I marqués de Villarreal y señor de Purullena",
+        category: "propiedad",
+        period: "n. 1694 (Nápoles) · 1742–1751",
+        detail: "Exportador de fruta a Nueva España. Obtuvo hidalguía en 1742, compró el título nobiliario y adquirió el palacio el 30/07/1751 por 1.194.757 reales (citado también como Agustín Ramírez Ortuño).",
+        verified: true
+      },
+      {
+        name: "Francisco Enciso y Bravo",
+        role: "Propietario colindante",
+        category: "propiedad",
+        period: "1753",
+        detail: "Su vivienda colindante resultó afectada por la apertura del callejón trasero de 1753 destinado a dar luces de septentrión al mayorazgo.",
+        verified: true
+      },
+      {
+        name: "Antonio Francisco Valladolid",
+        role: "Maestro de obras del municipio",
+        category: "tecnicos",
+        period: "1753",
+        detail: "Técnico municipal que intervino en la tasación de las obras de reforma trasera realizadas en 1753 (valoradas en 1.350 reales de vellón).",
+        verified: true
+      },
+      {
+        name: "Bernardo Quintana",
+        role: "«Maestro del Marqués de Villarreal de Purullena»",
+        category: "tecnicos",
+        period: "1753",
+        detail: "Maestro alarife al servicio directo del primer marqués; participó junto a Antonio Francisco Valladolid en la tasación de 1753.",
+        verified: true
+      },
+      {
+        name: "Marqués de la Ensenada",
+        role: "Estadista del siglo XVIII",
+        category: "huespedes",
+        period: "Siglo XVIII",
+        detail: "Destacado ministro y estadista ilustrado que residió varios años alojado en el palacio, según documenta el técnico municipal de Patrimonio Miguel Ángel Caballero.",
+        verified: true
+      },
+      {
+        name: "Giandomenico Tiepolo",
+        role: "Pintor del siglo XVIII",
+        category: "huespedes",
+        period: "Siglo XVIII / Exp. 2012",
+        detail: "Autor de diez lienzos procedentes del palacio que fueron expuestos en Madrid en febrero de 2012 por la Fundación Juan March desde una colección particular.",
+        verified: true
+      },
+      {
+        name: "Isabel II y Francisco de Asís",
+        role: "Reina de España y rey consorte",
+        category: "huespedes",
+        period: "Octubre de 1862",
+        detail: "Llegaron en tren real el 3 de octubre de 1862 junto a sus hijos y el general O'Donnell, alojándose en el palacio y recibiendo a las autoridades en el salón de baile.",
+        verified: true
+      },
+      {
+        name: "Miguel Ángel de Torres e Iribarren",
+        role: "XII marqués de Villarreal de Purullena",
+        category: "propiedad",
+        period: "m. 1937",
+        detail: "Titular del marquesado en el primer tercio del siglo XX; padre de María Amalia de Torres y Delgado y de Miguel Ángel de Torres y Delgado (XIII marqués).",
+        verified: true
+      },
+      {
+        name: "José Pedro Gil Moreno de Mora y María Amalia de Torres Delgado",
+        role: "Socio de la Real Biblioteca (1892-1945) y dama titulada (1900-1953)",
+        category: "propiedad",
+        period: "Casados en 1922",
+        detail: "Un comentario de lector en Gente del Puerto afirma que el palacio entró en la familia Gil Moreno de Mora como dote matrimonial de ella (dato pendiente de contraste archivístico).",
+        verified: false
+      },
+      {
+        name: "Antonina Gil Moreno de Mora y Plana",
+        role: "Heredera y promotora cultural",
+        category: "cultura",
+        period: "1992",
+        detail: "Impulsó la recuperación del inmueble tras la incoación BIC de 1992 para instalar la sede de la Fundación Luis Goytisolo.",
+        verified: true
+      },
+      {
+        name: "Luis Goytisolo",
+        role: "Novelista y académico de la lengua",
+        category: "cultura",
+        period: "Desde 1992",
+        detail: "Su fundación ocupó la primera fase rehabilitada, albergando biblioteca de narrativa hispánica contemporánea y los archivos de los marqueses y de la familia Goytisolo.",
+        verified: true
+      },
+      {
+        name: "Antonio Villanueva Fernández",
+        role: "Arquitecto restaurador",
+        category: "tecnicos",
+        period: "1992",
+        detail: "Dirigió las obras de emergencia de 1992 y redactó la memoria técnica de rehabilitación (escalera, montera AISI-316, azulejería y consolidación de la torre).",
+        verified: true
+      }
+    ];
+
+    function renderTimeline() {
+      const container = document.getElementById('timeline-buttons');
+      container.innerHTML = timelineData.map((item, idx) => `
+        <button onclick="selectTimeline(${idx})" id="tl-btn-${idx}"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${idx === 0 ? 'tab-active' : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200'}">
+          ${item.year}
+        </button>
+      `).join('');
+      selectTimeline(0);
+    }
+
+    function selectTimeline(idx) {
+      timelineData.forEach((_, i) => {
+        const btn = document.getElementById(`tl-btn-${i}`);
+        if (i === idx) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition tab-active';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200';
+        }
+      });
+      const item = timelineData[idx];
+      document.getElementById('tl-badge').textContent = item.year;
+      document.getElementById('tl-category').textContent = item.category;
+      document.getElementById('tl-title').textContent = item.title;
+      document.getElementById('tl-desc').textContent = item.desc;
+      document.getElementById('tl-source').textContent = item.source;
+      document.getElementById('tl-actor').textContent = item.actor;
+    }
+
+    function setStyleView(mode) {
+      const btnExt = document.getElementById('btn-style-ext');
+      const btnInt = document.getElementById('btn-style-int');
+      if (mode === 'exterior') {
+        btnExt.className = 'px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition tab-active';
+        btnInt.className = 'px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-stone-700 transition';
+      } else {
+        btnInt.className = 'px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition tab-active';
+        btnExt.className = 'px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-stone-700 transition';
+      }
+      const items = styleViews[mode];
+      document.getElementById('style-content').innerHTML = items.map(card => `
+        <div class="bg-[#F3EFEA] rounded-xl p-5 border border-stone-200">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900">${card.subtitle}</span>
+          <h4 class="text-base font-bold text-stone-900 mt-1 mb-2">${card.title}</h4>
+          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${card.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function selectZone(key) {
+      Object.keys(zoneDetails).forEach(k => {
+        const btn = document.getElementById(`zone-btn-${k}`);
+        if (k === key) {
+          btn.className = 'blueprint-cell text-left p-3.5 rounded-xl border-2 border-amber-900 bg-amber-50/70';
+        } else {
+          btn.className = 'blueprint-cell text-left p-3.5 rounded-xl border border-stone-200 bg-[#F3EFEA] hover:border-amber-700';
+        }
+      });
+      const z = zoneDetails[key];
+      document.getElementById('zone-title').textContent = z.title;
+      document.getElementById('zone-tag').textContent = z.tag;
+      document.getElementById('zone-desc').textContent = z.desc;
+      document.getElementById('zone-rehab').textContent = z.rehab;
+    }
+
+    let activeCategory = 'all';
+    function renderPeople() {
+      const query = document.getElementById('search-people').value.toLowerCase().trim();
+      const filtered = peopleData.filter(p => {
+        const matchCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchText = !query ||
+          p.name.toLowerCase().includes(query) ||
+          p.role.toLowerCase().includes(query) ||
+          p.detail.toLowerCase().includes(query) ||
+          p.period.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      const grid = document.getElementById('people-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-stone-500">No se encontraron registros con los criterios seleccionados.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="rounded-xl border ${p.verified ? 'border-stone-200 bg-[#FAF8F5]' : 'border-amber-300 bg-amber-50/40'} p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-stone-200/80 text-stone-700">${p.period}</span>
+              ${!p.verified ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-950">Dato vecinal sin contraste</span>' : ''}
+            </div>
+            <h3 class="font-bold text-stone-900 text-base mt-1">${p.name}</h3>
+            <div class="text-xs font-semibold text-amber-900 mt-0.5 mb-2">${p.role}</div>
+            <p class="text-xs text-stone-600 leading-relaxed">${p.detail}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('people-filters').addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') {
+        activeCategory = e.target.getAttribute('data-filter');
+        document.querySelectorAll('#people-filters button').forEach(btn => {
+          btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-100 transition';
+        });
+        e.target.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border transition tab-active';
+        renderPeople();
+      }
+    });
+
+    document.getElementById('search-people').addEventListener('input', renderPeople);
+
+    function toggleDocPart(part) {
+      const p1 = document.getElementById('doc-part1');
+      const p2 = document.getElementById('doc-part2');
+      const b1 = document.getElementById('btn-doc-part1');
+      const b2 = document.getElementById('btn-doc-part2');
+      if (part === 'part1') {
+        p1.classList.remove('hidden');
+        p2.classList.add('hidden');
+        b1.className = 'px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition tab-active';
+        b2.className = 'px-4 py-2 rounded-md text-xs sm:text-sm font-semibold text-stone-700 transition';
+      } else {
+        p2.classList.remove('hidden');
+        p1.classList.add('hidden');
+        b2.className = 'px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition tab-active';
+        b1.className = 'px-4 py-2 rounded-md text-xs sm:text-sm font-semibold text-stone-700 transition';
+      }
+    }
+
+    function initCharts() {
+      const ctxHistory = document.getElementById('historyChart').getContext('2d');
+      new Chart(ctxHistory, {
+        type: 'line',
+        data: {
+          labels: ['1719 Previo', '1751 Compra', '1780 Remate', '1862 Isabel II', '1970s Ruina', '1992 Fase I', '2026 Plan II/III'],
+          datasets: [{
+            label: 'Conservación funcional (%)',
+            data: [35, 75, 100, 100, 45, 50, 65],
+            borderColor: '#9A3412',
+            backgroundColor: 'rgba(154, 52, 18, 0.12)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#9A3412',
+            pointRadius: 4,
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `Estado estructural: ${ctx.parsed.y}% del conjunto`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 110,
+              ticks: { callback: (v) => v + '%', font: { size: 11 } },
+              grid: { color: '#E7E5E4' }
+            },
+            x: {
+              ticks: { font: { size: 10 }, maxRotation: 30, minRotation: 0 },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      const ctxArch = document.getElementById('archChart').getContext('2d');
+      new Chart(ctxArch, {
+        type: 'bar',
+        data: {
+          labels: [
+            ['Diseños cerámicos', 'reproducidos'],
+            ['Tipos figurativos', 'y vegetales'],
+            ['Lienzos Tiepolo', 'expuestos (2012)'],
+            ['Gallones pintados', 'en bóveda torre'],
+            ['Plantas interiores', 'del edificio']
+          ],
+          datasets: [{
+            label: 'Magnitud documentada',
+            data: [26, 20, 10, 8, 4],
+            backgroundColor: ['#1E40AF', '#2563EB', '#9A3412', '#B45309', '#57534E'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `Cantidad documentada: ${ctx.parsed.x}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#E7E5E4' },
+              ticks: { font: { size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTimeline();
+      setStyleView('exterior');
+      selectZone('torre');
+      renderPeople();
+      initCharts();
+    });
+  </script>
+</body>
+</html>
