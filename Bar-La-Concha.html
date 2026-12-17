@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia y Memoria Viva del Bar La Concha - El Puerto de Santa María</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#FAFAF7',
+                            card: '#FFFFFF',
+                            cardMuted: '#F4F1EA',
+                            border: '#E2DAC8',
+                            primary: '#8C2D19', // Terracotta/Vino histórico
+                            primaryHover: '#702212',
+                            gold: '#C28E38', // Dorado atenuado
+                            goldLight: '#F7EEDD',
+                            dark: '#261F1D',
+                            text: '#3D3330',
+                            textMuted: '#736561'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-brand-bg text-brand-text font-sans antialiased selection:bg-brand-goldLight selection:text-brand-primary">
+
+    <!-- Chosen Palette: Warm Terracotta & Historic Neutral - Background: #FAFAF7, Cards: #FFFFFF / #F4F1EA, Primary Text: #3D3330, Primary Accent: #8C2D19 (Terracotta), Gold Accent: #C28E38 (Warm Gold), Muted Border: #E2DAC8. -->
+
+    <!-- Application Structure Plan:
+        La aplicación se estructura en 5 bloques interactivos diseñados para maximizar la comprensión del usuario:
+        1. Hero & Resumen Métrico: Visión global con indicadores cuantitativos e introducción histórica.
+        2. Módulo 1: Cronología e Historia Urbana del Solar (1842 - Presente): Gráfico interactivo y selector temporal que describe la metamorfosis del Reñidero de Gallos al Teatro Principal y la actual Caja Rural.
+        3. Módulo 2: Arquitectura y Distribución Espacial: Plano visual del edificio neoclásico isabelino (1845) con interactividad en zonas clave (Bar, Teatro, Ambigús, Comercios).
+        4. Módulo 3: Vida Social, Heladería y Tertulia: La historia cotidiana del bar, desde la actuación de Esteban Juez en 1901 hasta la regencia de Prudencio Rábago y Enrique Garrucho.
+        5. Módulo 4: Directorio Prosopográfico (15 Personajes): Base de datos navegable y filtrable por estatus social y rol histórico.
+        6. Módulo 5: El Incendio de 1984 y Transformación: Cronología minuto a minuto del desastre, hipótesis del origen y visión comparativa Antes/Ahora.
+    -->
+
+    <!-- Visualization & Content Choices:
+        1. Evolución del Solar -> Gráfico de Barras Horizontales y Fichas Temporales -> Chart.js + JS Event Listeners -> Permite comparar visualmente los años de cada uso y explorar el contexto detallado sin recargar.
+        2. Plano del Edificio -> Esquema Modular interactivo HTML/CSS -> Hover & Event Listeners -> Permite comprender la integración del Bar La Concha con el Teatro sin recurrir a gráficos SVG.
+        3. Catálogo de Personajes -> Tarjetas de datos dinámicas con buscador e hiperfiltros por rol -> Filtros JS -> Facilita la investigación prosopográfica de los 15 personajes clave.
+        4. Comparativa Espacial -> Selector Antiguo vs Moderno -> JS Toggle -> Permite medir el impacto del cambio funcional de la esquina de La Placilla.
+        Confirmación estricta: NO se utiliza ninguna etiqueta SVG ni la librería Mermaid JS.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-brand-bg/95 backdrop-blur-md border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🍷</span>
+                <div>
+                    <h1 class="font-serif font-bold text-xl sm:text-2xl text-brand-dark leading-none">BAR LA CONCHA</h1>
+                    <p class="text-xs text-brand-textMuted tracking-wider uppercase font-semibold mt-0.5">El Puerto de Santa María • 1845–1984</p>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium text-brand-text">
+                <a href="#cronologia" class="px-3 py-2 rounded-md hover:bg-brand-cardMuted hover:text-brand-primary transition-colors">Cronología</a>
+                <a href="#arquitectura" class="px-3 py-2 rounded-md hover:bg-brand-cardMuted hover:text-brand-primary transition-colors">Arquitectura</a>
+                <a href="#vida-social" class="px-3 py-2 rounded-md hover:bg-brand-cardMuted hover:text-brand-primary transition-colors">El Bar y Tertulia</a>
+                <a href="#prosopografia" class="px-3 py-2 rounded-md hover:bg-brand-cardMuted hover:text-brand-primary transition-colors">Personajes</a>
+                <a href="#incendio" class="px-3 py-2 rounded-md hover:bg-brand-cardMuted hover:text-brand-primary transition-colors">1984 y Transformación</a>
+            </nav>
+
+            <button id="mobileMenuBtn" class="md:hidden p-2 rounded-md text-brand-dark bg-brand-cardMuted border border-brand-border" aria-label="Abrir menú">
+                📱 Menú
+            </button>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-brand-card border-b border-brand-border px-4 pt-2 pb-4 space-y-2 text-sm font-medium">
+            <a href="#cronologia" class="mobile-link block px-3 py-2 rounded-md hover:bg-brand-cardMuted text-brand-dark">📍 Cronología Urbana</a>
+            <a href="#arquitectura" class="mobile-link block px-3 py-2 rounded-md hover:bg-brand-cardMuted text-brand-dark">🏛️️ Arquitectura e Inmueble</a>
+            <a href="#vida-social" class="mobile-link block px-3 py-2 rounded-md hover:bg-brand-cardMuted text-brand-dark">🍨 El Bar y Vida Social</a>
+            <a href="#prosopografia" class="mobile-link block px-3 py-2 rounded-md hover:bg-brand-cardMuted text-brand-dark">👥 Personajes Históricos</a>
+            <a href="#incendio" class="mobile-link block px-3 py-2 rounded-md hover:bg-brand-cardMuted text-brand-dark">🔥 El Incendio de 1984</a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-br from-brand-card to-brand-cardMuted rounded-2xl p-6 sm:p-10 border border-brand-border shadow-sm">
+            <div class="max-w-3xl">
+                <span class="inline-block px-3 py-1 bg-brand-goldLight text-brand-primary text-xs font-bold uppercase tracking-widest rounded-full mb-4 border border-brand-gold/30">
+                    Investigación Histórica y Patrimonial
+                </span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-extrabold text-brand-dark leading-tight mb-4">
+                    Memoria, Arquitectura y Sociabilidad del Bar La Concha
+                </h2>
+                <p class="text-base sm:text-lg text-brand-textMuted leading-relaxed mb-6">
+                    Ubicado en la emblemática esquina de la <strong>calle Luna con La Placilla</strong>, el Bar La Concha fue durante más de un siglo el epicentro neurálgico de la sociabilidad popular, comercial e intelectual de El Puerto de Santa María. Esta plataforma interactiva rescata la trayectoria de un inmueble inseparable del desaparecido <strong>Teatro Principal</strong>.
+                </p>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-brand-border">
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border text-center">
+                    <div class="text-xs uppercase font-semibold text-brand-textMuted">Inauguración Teatro</div>
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-brand-primary mt-1">1845</div>
+                    <div class="text-xs text-brand-textMuted mt-1">20 de Mayo</div>
+                </div>
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border text-center">
+                    <div class="text-xs uppercase font-semibold text-brand-textMuted">Vida Activa</div>
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-brand-gold mt-1">139 Años</div>
+                    <div class="text-xs text-brand-textMuted mt-1">De Historia Viva</div>
+                </div>
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border text-center">
+                    <div class="text-xs uppercase font-semibold text-brand-textMuted">Capacidad Teatro</div>
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark mt-1">1.200</div>
+                    <div class="text-xs text-brand-textMuted mt-1">Espectadores Sentados</div>
+                </div>
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border text-center">
+                    <div class="text-xs uppercase font-semibold text-brand-textMuted">El Trágico Incendio</div>
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-brand-primary mt-1">23 FEB</div>
+                    <div class="text-xs text-brand-textMuted mt-1">Año 1984</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: CRONOLOGÍA E HISTORIA URBANA -->
+        <section id="cronologia" class="scroll-mt-24 space-y-6">
+            <div class="bg-brand-card rounded-2xl p-6 sm:p-8 border border-brand-border">
+                <div class="mb-6">
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">
+                        1. Contextualización Urbana y Evolución Histórica del Solar
+                    </h3>
+                    <p class="text-brand-textMuted mt-2 leading-relaxed">
+                        El solar que albergó el Teatro Principal y el Bar La Concha presenta una densa trayectoria que abarca desde espacios preindustriales de ocio hasta su actual uso bancario. Esta sección explora cómo las crisis económicas vitivinícolas del siglo XIX y los cambios urbanos moldearon el corazón de La Placilla.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Chart Container -->
+                    <div class="lg:col-span-6 bg-brand-bg p-4 rounded-xl border border-brand-border">
+                        <h4 class="text-sm font-bold text-brand-dark mb-2 text-center uppercase tracking-wide">
+                            Duración Dominante por Etapa Histórica (Años)
+                        </h4>
+                        <div class="chart-container">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Dynamic Details Card -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="flex flex-wrap gap-2 mb-2" id="eraButtons">
+                            <button data-era="0" class="era-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-primary bg-brand-primary text-white transition-all">
+                                Pre-Teatro (1700-1842)
+                            </button>
+                            <button data-era="1" class="era-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-border bg-brand-card text-brand-text hover:border-brand-primary transition-all">
+                                Esplendor (1845-1984)
+                            </button>
+                            <button data-era="2" class="era-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-border bg-brand-card text-brand-text hover:border-brand-primary transition-all">
+                                Incendio (1984)
+                            </button>
+                            <button data-era="3" class="era-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-border bg-brand-card text-brand-text hover:border-brand-primary transition-all">
+                                Uso Actual (1997-Pres.)
+                            </button>
+                        </div>
+
+                        <div id="eraDetailCard" class="bg-brand-cardMuted p-6 rounded-xl border border-brand-border min-h-[220px] transition-all">
+                            <!-- Dynamic Content Inserted by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ARQUITECTURA Y ESTRUCTURA -->
+        <section id="arquitectura" class="scroll-mt-24 space-y-6">
+            <div class="bg-brand-card rounded-2xl p-6 sm:p-8 border border-brand-border">
+                <div class="mb-6">
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">
+                        2. Arquitectura del Inmueble y Estilo Constructivo
+                    </h3>
+                    <p class="text-brand-textMuted mt-2 leading-relaxed">
+                        Construido por iniciativa privada del promotor <strong>Críspulo Restituto Martínez Segura</strong> entre 1843 y 1845, el inmueble respondía a un sobrio y refinado <strong>Neoclasicismo Isabelino</strong>. Haz clic en las diferentes estancias del esquema espacial para descubrir sus especificaciones constructivas y funcionales.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Interactive Visual Layout Diagram (NO SVG) -->
+                    <div class="lg:col-span-7 space-y-3">
+                        <div class="text-xs font-bold text-brand-textMuted uppercase tracking-wider mb-1">
+                            Plano Esquemático Interactivo: Planta Baja y Teatro
+                        </div>
+                        
+                        <div class="bg-brand-bg p-4 rounded-xl border border-brand-border space-y-3">
+                            <!-- Teatro Main Body -->
+                            <div id="zoneTeatro" class="zone-card bg-brand-card p-4 rounded-lg border-2 border-brand-border hover:border-brand-primary cursor-pointer transition-all">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-serif font-bold text-brand-dark">🎭 SALA DE REPRESENTACIONES Y PALCOS</span>
+                                    <span class="text-xs bg-brand-goldLight text-brand-gold px-2 py-0.5 rounded font-bold">1.200 Plazas</span>
+                                </div>
+                                <p class="text-xs text-brand-textMuted mt-1">Armazones de madera de pino de Flandes, patio de butacas, palcos y galería alta.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- Bar La Concha -->
+                                <div id="zoneBar" class="zone-card bg-brand-primary/10 p-4 rounded-lg border-2 border-brand-primary cursor-pointer transition-all">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-serif font-bold text-brand-primary">🍷 BAR LA CONCHA</span>
+                                        <span class="text-xs bg-brand-primary text-white px-2 py-0.5 rounded font-bold">Esquina Luna/Placilla</span>
+                                    </div>
+                                    <p class="text-xs text-brand-textMuted mt-1">Techos de gran altura, vanos de madera orientados al mercado de abastos.</p>
+                                </div>
+
+                                <!-- Ambigús -->
+                                <div id="zoneAmbigus" class="zone-card bg-brand-card p-4 rounded-lg border-2 border-brand-border hover:border-brand-primary cursor-pointer transition-all">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-serif font-bold text-brand-dark">☕ AMBIGÚS INTERIORES</span>
+                                        <span class="text-xs bg-brand-cardMuted text-brand-text px-2 py-0.5 rounded font-bold">Servicios Teatro</span>
+                                    </div>
+                                    <p class="text-xs text-brand-textMuted mt-1">Pisos bajos (Falu) y pisos altos Paraíso/General (Isabel Vélez).</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- Zapatería -->
+                                <div id="zoneZapateria" class="zone-card bg-brand-card p-4 rounded-lg border-2 border-brand-border hover:border-brand-primary cursor-pointer transition-all">
+                                    <span class="font-serif font-bold text-brand-dark text-sm">👞 ZAPATERÍA LA JEREZANA</span>
+                                    <p class="text-xs text-brand-textMuted mt-0.5">Comercio adosado de Manolo Ramírez hacia La Placilla.</p>
+                                </div>
+
+                                <!-- Carrillo de Severo -->
+                                <div id="zoneCarrillo" class="zone-card bg-brand-card p-4 rounded-lg border-2 border-brand-border hover:border-brand-primary cursor-pointer transition-all">
+                                    <span class="font-serif font-bold text-brand-dark text-sm">🍬 CARRILLO DE SEVERO</span>
+                                    <p class="text-xs text-brand-textMuted mt-0.5">Puesto callejero de Juan Leiva y Rafaela junto a la fachada.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details Inspector Panel -->
+                    <div class="lg:col-span-5 bg-brand-cardMuted p-6 rounded-xl border border-brand-border flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-brand-gold uppercase tracking-wider">Ficha Técnica de Arquitectura</span>
+                            <h4 id="archTitle" class="font-serif text-2xl font-bold text-brand-dark mt-1 mb-3">Bar La Concha (Bajos Comerciales)</h4>
+                            <div id="archBody" class="text-sm text-brand-text leading-relaxed space-y-3">
+                                <p>El Bar La Concha aprovechó la imponente altura libre de los bajos del Teatro Principal para conformar un espacio de gran diafanidad y luz natural.</p>
+                                <p>Sus amplios ventanales y balconadas de madera abrían directamente a la vibrante esquina de la calle Luna con La Placilla, exactamente enfrente del histórico Bar 'Las Columnas'.</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-brand-border text-xs text-brand-textMuted space-y-1">
+                            <div><strong>Inspección Académica:</strong> 18 de Junio de 1845 (Informe Favorable de la Real Academia de Nobles Artes de Cádiz).</div>
+                            <div><strong>Documentación Histórica:</strong> Plano Geométrico de El Puerto de Santa María (1865) por Miguel Palacios Guillén.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: VIDA SOCIAL, HELADERÍA Y TERTULIA -->
+        <section id="vida-social" class="scroll-mt-24 space-y-6">
+            <div class="bg-brand-card rounded-2xl p-6 sm:p-8 border border-brand-border">
+                <div class="mb-6">
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">
+                        3. Trayectoria del Bar: Especialidad, Heladería y Vida Social
+                    </h3>
+                    <p class="text-brand-textMuted mt-2 leading-relaxed">
+                        A diferencia de un simple ambigú restringido al horario de funciones, el Bar La Concha operó como un establecimiento autónomo de apertura continuada todo el año, forjando un pilar de la vida cotidiana portuense.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Card 1: Hito 1901 y Veladas -->
+                    <div class="bg-brand-bg p-6 rounded-xl border border-brand-border hover:border-brand-gold transition-all">
+                        <div class="text-3xl mb-3">🎻</div>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mb-2">Veladas Culturales y Música</h4>
+                        <p class="text-sm text-brand-textMuted leading-relaxed">
+                            El <strong>10 de agosto de 1901</strong>, el violinista concertista Esteban Juez ofreció un célebre concierto en su salón. El bar se consagró como escenario de recitales poéticos, demostraciones de ilusionismo y veladas musicales de época.
+                        </p>
+                    </div>
+
+                    <!-- Card 2: Prudencio Rábago y Enrique Garrucho -->
+                    <div class="bg-brand-bg p-6 rounded-xl border border-brand-border hover:border-brand-gold transition-all">
+                        <div class="text-3xl mb-3">📸</div>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mb-2">La Era de Rábago de Celis</h4>
+                        <p class="text-sm text-brand-textMuted leading-relaxed">
+                            A mediados del siglo XX, <strong>Prudencio Rábago de Celis</strong> (proveniente de 'El Cafetín') asumió la propiedad. Una célebre fotografía del <strong>10 de diciembre de 1957</strong> inmortalizó a Rábago con el joven camarero <strong>Enrique Garrucho Laural</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Card 3: Helados Artesanales y Tertulia -->
+                    <div class="bg-brand-bg p-6 rounded-xl border border-brand-border hover:border-brand-gold transition-all">
+                        <div class="text-3xl mb-3">🍨</div>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mb-2">Especialidad en Helados y Tertulia</h4>
+                        <p class="text-sm text-brand-textMuted leading-relaxed">
+                            En la década de 1960 se instaló una moderna máquina para la elaboración artesanal de helados. El bar albergó una concurrida tertulia diaria (Genaro, El Tete, Manolo Ojeda, Camilo Liz, Macario Valimaña) que debatía la política y cultura local.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Specialty Showcase -->
+                <div class="mt-8 bg-brand-cardMuted p-6 rounded-xl border border-brand-border">
+                    <h4 class="font-serif font-bold text-xl text-brand-dark mb-4">
+                        🍽️ Oferta Gastronómica y Servicios del Bar La Concha
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                        <div class="bg-brand-card p-3 rounded-lg border border-brand-border">
+                            <span class="text-xl">🍷</span>
+                            <div class="font-bold text-sm text-brand-dark mt-1">Vinos de la Tierra</div>
+                            <div class="text-xs text-brand-textMuted">Finos y caldos locales</div>
+                        </div>
+                        <div class="bg-brand-card p-3 rounded-lg border border-brand-border">
+                            <span class="text-xl">🍢</span>
+                            <div class="font-bold text-sm text-brand-dark mt-1">Tapas Frías y Calientes</div>
+                            <div class="text-xs text-brand-textMuted">Aperitivos del mercado</div>
+                        </div>
+                        <div class="bg-brand-card p-3 rounded-lg border border-brand-border">
+                            <span class="text-xl">🍨</span>
+                            <div class="font-bold text-sm text-brand-dark mt-1">Helados Artesanales</div>
+                            <div class="text-xs text-brand-textMuted">Especialidad veraniega (S. 1960)</div>
+                        </div>
+                        <div class="bg-brand-card p-3 rounded-lg border border-brand-border">
+                            <span class="text-xl">☕</span>
+                            <div class="font-bold text-sm text-brand-dark mt-1">Cafetería & Repostería</div>
+                            <div class="text-xs text-brand-textMuted">Servicio en intermedios</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: DIRECTORIO PROSOPOGRÁFICO -->
+        <section id="prosopografia" class="scroll-mt-24 space-y-6">
+            <div class="bg-brand-card rounded-2xl p-6 sm:p-8 border border-brand-border">
+                <div class="mb-6">
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">
+                        4. Prosopografía y Red Social del Inmueble (15 Personajes Clave)
+                    </h3>
+                    <p class="text-brand-textMuted mt-2 leading-relaxed">
+                        La trayectoria del Bar La Concha y del Teatro Principal entrelaza las vidas de una heterogénea red humana: burguesía inversora, artistas, técnicos, empleados de sala y vecinos del mercado. Explora el directorio interactivo.
+                    </p>
+                </div>
+
+                <!-- Filters and Search -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-brand-bg p-4 rounded-xl border border-brand-border mb-6">
+                    <div class="w-full sm:w-72">
+                        <input type="text" id="personSearch" placeholder="🔍 Buscar por nombre o profesión..." class="w-full px-4 py-2 text-sm rounded-lg border border-brand-border bg-brand-card focus:outline-none focus:border-brand-primary">
+                    </div>
+                    <div class="flex flex-wrap gap-2 w-full sm:w-auto" id="roleFilters">
+                        <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-primary bg-brand-primary text-white">Todos (15)</button>
+                        <button data-filter="Hostelería/Comercio" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-border bg-brand-card text-brand-text hover:border-brand-primary">Hostelería y Comercio</button>
+                        <button data-filter="Teatro/Personal" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-border bg-brand-card text-brand-text hover:border-brand-primary">Personal de Teatro</button>
+                        <button data-filter="Burguesía/Técnicos" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-border bg-brand-card text-brand-text hover:border-brand-primary">Inversores y Técnicos</button>
+                        <button data-filter="Ciudadanía/Tertulianos" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-brand-border bg-brand-card text-brand-text hover:border-brand-primary">Tertulianos y Vecinos</button>
+                    </div>
+                </div>
+
+                <!-- Person Cards Grid -->
+                <div id="peopleGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Dynamic rendering by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: INCENDIO Y TRANSFORMACIÓN URBANA -->
+        <section id="incendio" class="scroll-mt-24 space-y-6">
+            <div class="bg-brand-card rounded-2xl p-6 sm:p-8 border border-brand-border">
+                <div class="mb-6">
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">
+                        5. El Trágico Incendio de 1984 y la Metamorfosis Urbana
+                    </h3>
+                    <p class="text-brand-textMuted mt-2 leading-relaxed">
+                        En la madrugada del <strong>23 de febrero de 1984</strong>, un incendio devoró por completo el Teatro Principal y el Bar La Concha. Este suceso transformó para siempre la dinámica cultural de El Puerto de Santa María.
+                    </p>
+                </div>
+
+                <!-- Timeline / Story Sequence of Fire -->
+                <div class="space-y-4 mb-8">
+                    <h4 class="font-serif font-bold text-lg text-brand-dark">
+                        🔥 Cronología de la Madrugada del 23 de Febrero de 1984
+                    </h4>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="bg-brand-bg p-4 rounded-xl border-l-4 border-brand-primary">
+                            <span class="text-xs font-bold text-brand-primary uppercase">3:00 - 4:00 AM</span>
+                            <div class="font-bold text-sm text-brand-dark mt-1">Origen en el Aljibe</div>
+                            <p class="text-xs text-brand-textMuted mt-1">Se declara el fuego en el aljibe. El entramado de pino de Flandes acelera la voracidad de las llamas.</p>
+                        </div>
+                        <div class="bg-brand-bg p-4 rounded-xl border-l-4 border-brand-gold">
+                            <span class="text-xs font-bold text-brand-gold uppercase">4:30 AM</span>
+                            <div class="font-bold text-sm text-brand-dark mt-1">Evacuación de Urgencia</div>
+                            <p class="text-xs text-brand-textMuted mt-1">Juan Leiva evacúa su puesto y bombonas para evitar explosiones. Manolo Ramírez retira género de la zapatería.</p>
+                        </div>
+                        <div class="bg-brand-bg p-4 rounded-xl border-l-4 border-brand-dark">
+                            <span class="text-xs font-bold text-brand-dark uppercase">Mañana del 23 Feb</span>
+                            <div class="font-bold text-sm text-brand-dark mt-1">Derrumbe Total</div>
+                            <p class="text-xs text-brand-textMuted mt-1">Los techos colapsan sobre la planta baja, destruyendo el Bar La Concha. El piso de la familia Astorga sufre derrumbes.</p>
+                        </div>
+                        <div class="bg-brand-bg p-4 rounded-xl border-l-4 border-brand-primary">
+                            <span class="text-xs font-bold text-brand-primary uppercase">Consecuencias</span>
+                            <div class="font-bold text-sm text-brand-dark mt-1">Vacío Cultural (23 Años)</div>
+                            <p class="text-xs text-brand-textMuted mt-1">El Puerto carece de teatro hasta 2007 (Teatro Muñoz Seca). La teoría técnica apuntó a cortocircuito; la popular a especulación.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Toggle: Before vs Now -->
+                <div class="bg-brand-cardMuted p-6 rounded-xl border border-brand-border">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                        <div>
+                            <h4 class="font-serif font-bold text-xl text-brand-dark">
+                                🏙️ Metamorfosis Urbana: La Esquina de La Placilla
+                            </h4>
+                            <p class="text-xs text-brand-textMuted">Contraste de la transformación funcional y patrimonial del solar.</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-brand-card p-1.5 rounded-xl border border-brand-border">
+                            <button id="viewHistoric" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-primary text-white transition-all">
+                                🏛️ Modelo Histórico (1845–1984)
+                            </button>
+                            <button id="viewModern" class="px-3 py-1.5 rounded-lg text-xs font-bold text-brand-text hover:bg-brand-cardMuted transition-all">
+                                🏦 Modelo Actual (1997–Presente)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="urbanComparisonBox" class="bg-brand-card p-6 rounded-xl border border-brand-border text-sm text-brand-text leading-relaxed">
+                        <!-- Content toggled via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-dark text-brand-cardMuted mt-16 border-t border-brand-border py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <div class="flex justify-center items-center gap-2">
+                <span class="text-2xl">🍷</span>
+                <span class="font-serif font-bold text-xl text-white">Bar La Concha & Teatro Principal</span>
+            </div>
+            <p class="text-xs text-brand-border max-w-xl mx-auto">
+                Investigación historiográfica documentada a partir de planos geométricos, inspecciones de la Academia de Nobles Artes de Cádiz, crónicas de la época y la memoria afectiva de El Puerto de Santa María.
+            </p>
+            <p class="text-xs text-brand-border/60">
+                © Memoria Urbana y Patrimonio Historio-Cultural Portuense.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Code -->
+    <script>
+        // --- DATA STORE ---
+
+        // 1. Timeline Data
+        const erasData = [
+            {
+                title: "Pre-Teatro y Espacio Periurbano (S. XVIII – 1842)",
+                use: "Trabajadero de la Compañía / Reñidero de Gallos",
+                details: "En 1842, la Junta de Beneficencia local ideó la edificación de un teatro por acciones en el solar del Trabajadero de la Compañía, anexionando el Reñidero de Gallos a su espalda. La finalidad era financiar un asilo piadoso, pero la crisis del comercio de exportación vitivinícola con Gran Bretaña obligó a abrir paso a la inversión privada.",
+                badge: "Siglo XVIII–1842"
+            },
+            {
+                title: "Esplendor Cultural y Hostelero (1845 – 1984)",
+                use: "Teatro Principal y Bar La Concha",
+                details: "Promovido por el inversor Críspulo Martínez Segura y concluido en mayo de 1845. El Bar La Concha en planta baja funcionó como epicentro de reuniones, tertulias, servicio de helados caseros y veladas musicales como la de Esteban Juez en 1901.",
+                badge: "1845–1984"
+            },
+            {
+                title: "El Trágico Siniestro (23 de Febrero de 1984)",
+                use: "Incendio y Destrucción Total",
+                details: "En la madrugada se declaró un voraz incendio originado en el aljibe del teatro. Las estructuras de pino de Flandes sucumbieron, destruyendo por completo las instalaciones del Bar La Concha y provocando la ruina del coliseo.",
+                badge: "23 Feb 1984"
+            },
+            {
+                title: "Reorganización Urbana y Asentamiento Financiero (1997 – Presente)",
+                use: "Edificio Residencial y Sucursal de Caja Rural",
+                details: "Tras excavaciones arqueológicas a finales de los noventa, la trama urbana fue reordenada. En los bajos opera la sucursal de Caja Rural, evidenciando el tránsito del casco histórico de un modelo cultural/comercial tradicional a uno bancario y residencial.",
+                badge: "1997–Presente"
+            }
+        ];
+
+        // 2. Prosopography Person Database (15 Characters)
+        const peopleData = [
+            {
+                name: "Prudencio Rábago de Celis",
+                profession: "Empresario Hostelero",
+                category: "Hostelería/Comercio",
+                role: "Propietario del Bar La Concha a mediados del siglo XX. Exencargado de 'El Cafetín', impulsó la modernización comercial e instalación de la máquina de helados.",
+                avatar: "👨‍💼"
+            },
+            {
+                name: "Enrique Garrucho Laural",
+                profession: "Camarero y Empresario",
+                category: "Hostelería/Comercio",
+                role: "Entró a trabajar a los 16 años (c. 1944). Autodidacta, llegó a ser camarero encargado y socio de Prudencio Rábago. Retratado en la mítica foto de 1957.",
+                avatar: "☕"
+            },
+            {
+                name: "Críspulo Restituto Martínez Segura",
+                profession: "Promotor e Inversor",
+                category: "Burguesía/Técnicos",
+                role: "Inversor de la burguesía ilustrada local que tomó a censo el solar en 1843 y financió la construcción privada del Teatro Principal (1845).",
+                avatar: "🎩"
+            },
+            {
+                name: "Miguel Palacios Guillén",
+                profession: "Maestro de Obras Municipal",
+                category: "Burguesía/Técnicos",
+                role: "Técnico municipal que dibujó en 1865 el Plano Geométrico de El Puerto de Santa María, catalogando la morfología del teatro y de La Placilla.",
+                avatar: "📐"
+            },
+            {
+                name: "Esteban Juez",
+                profession: "Violinista / Concertista",
+                category: "Teatro/Personal",
+                role: "Músico de 25 años que el 10 de agosto de 1901 ofreció un memorable concierto en el salón del Bar La Concha, iniciando la tradición de veladas poético-musicales.",
+                avatar: "🎻"
+            },
+            {
+                name: "Rafael (Falu) Vélez Rodríguez",
+                profession: "Encargado de Ambigú",
+                category: "Teatro/Personal",
+                role: "Responsable del ambigú interior del Teatro Principal en las áreas nobles de patio de butacas y palcos.",
+                avatar: "🍹"
+            },
+            {
+                name: "Isabel Vélez Rodríguez",
+                profession: "Encargada de Ambigú",
+                category: "Teatro/Personal",
+                role: "Encargada de la venta de repostería y bebidas en las zonas altas populares (Paraíso y General) del teatro.",
+                avatar: "🥧"
+            },
+            {
+                name: "Robles (y esposa Remedios)",
+                profession: "Conserje y Portero",
+                category: "Teatro/Personal",
+                role: "Conserje residente del Teatro Principal que vivía junto a su esposa Remedios en las dependencias del propio inmueble.",
+                avatar: "🔑"
+            },
+            {
+                name: "Antonio Cíes",
+                profession: "Acomodador de Teatro",
+                category: "Teatro/Personal",
+                role: "Acomodador del coliseo, popular personaje local recordado por haber sido futbolista profesional en las filas del Sevilla F.C.",
+                avatar: "⚽"
+            },
+            {
+                name: "Marbella",
+                profession: "Portero del Teatro",
+                category: "Teatro/Personal",
+                role: "Portero del Teatro Principal y célebre guardameta del equipo de fútbol local Racing Club Portuense.",
+                avatar: "🧤"
+            },
+            {
+                name: "Manuel Güelfo",
+                profession: "Acomodador",
+                category: "Teatro/Personal",
+                role: "Integrante de la carismática plantilla de acomodadores que servía en las noches de gala del coliseo.",
+                avatar: "🎟️"
+            },
+            {
+                name: "Juan Leiva y Rafaela",
+                profession: "Comerciantes Ambulantes",
+                category: "Hostelería/Comercio",
+                role: "Propietarios del entrañable puesto 'Carrillo de Severo', adosado exteriormente al teatro. Evacuaron sus bombonas con valentía en el incendio de 1984.",
+                avatar: "🍬"
+            },
+            {
+                name: "Manolo Ramírez",
+                profession: "Zapatero y Comerciante",
+                category: "Hostelería/Comercio",
+                role: "Propietario de la 'Zapatería La Jerezana', ubicada en los locales comerciales del inmueble hacia La Placilla.",
+                avatar: "👞"
+            },
+            {
+                name: "Familia Astorga Trillo",
+                profession: "Residentes / Vecinos",
+                category: "Ciudadanía/Tertulianos",
+                role: "Propietarios de la finca urbana colindante que sufrieron el colapso del muro de su dormitorio durante el incendio de 1984.",
+                avatar: "🏠"
+            },
+            {
+                name: "Genaro, El Tete, Manolo Ojeda, Camilo Liz, Macario Valimaña",
+                profession: "Ciudadanos / Tertulianos",
+                category: "Ciudadanía/Tertulianos",
+                role: "Integrantes destacados de la tertulia diaria del Bar La Concha que presenciaron con consternación la destrucción del histórico inmueble.",
+                avatar: "🗣️"
+            }
+        ];
+
+        // --- INTERACTION LOGIC ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initMobileMenu();
+            initTimelineChart();
+            renderEraDetail(0);
+            initEraButtons();
+            initArchZones();
+            renderPeopleGrid(peopleData);
+            initProsopographyFilters();
+            initUrbanComparison();
+        });
+
+        // Mobile Menu
+        function initMobileMenu() {
+            const btn = document.getElementById('mobileMenuBtn');
+            const menu = document.getElementById('mobileMenu');
+            btn.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => menu.classList.add('hidden'));
+            });
+        }
+
+        // Timeline Chart & Selector
+        function initTimelineChart() {
+            const ctx = document.getElementById('timelineChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['S. XVIII–1842 (Reñidero)', '1845–1984 (Teatro y Bar)', '1984 (Incendio/Vacío)', '1997–Pres. (Caja Rural)'],
+                    datasets: [{
+                        label: 'Duración Estimada (Años)',
+                        data: [50, 139, 13, 29],
+                        backgroundColor: [
+                            '#C28E38',
+                            '#8C2D19',
+                            '#261F1D',
+                            '#736561'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Duración: ${context.raw} años aproximados`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Años de Prevalencia', font: { size: 11 } },
+                            grid: { color: '#E2DAC8' }
+                        },
+                        y: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderEraDetail(index) {
+            const data = erasData[index];
+            const card = document.getElementById('eraDetailCard');
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-xs font-bold bg-brand-gold/20 text-brand-dark px-2.5 py-1 rounded-md border border-brand-gold/30">${data.badge}</span>
+                    <span class="text-xs text-brand-textMuted uppercase font-semibold">Uso del Solar</span>
+                </div>
+                <h4 class="font-serif text-xl font-bold text-brand-dark mb-1">${data.title}</h4>
+                <div class="text-xs font-bold text-brand-primary mb-3">📍 Uso Dominante: ${data.use}</div>
+                <p class="text-sm text-brand-text leading-relaxed">${data.details}</p>
+            `;
+        }
+
+        function initEraButtons() {
+            const btns = document.querySelectorAll('.era-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    btns.forEach(b => {
+                        b.classList.remove('bg-brand-primary', 'text-white', 'border-brand-primary');
+                        b.classList.add('bg-brand-card', 'text-brand-text', 'border-brand-border');
+                    });
+                    e.target.classList.remove('bg-brand-card', 'text-brand-text', 'border-brand-border');
+                    e.target.classList.add('bg-brand-primary', 'text-white', 'border-brand-primary');
+                    
+                    const eraIndex = parseInt(e.target.getAttribute('data-era'));
+                    renderEraDetail(eraIndex);
+                });
+            });
+        }
+
+        // Architecture Spatial Inspector
+        const archInfo = {
+            zoneTeatro: {
+                title: "Sala de Representaciones y Palcos (Teatro Principal)",
+                body: "<p>El Teatro Principal contaba con una distribución para aproximadamente <strong>1.200 espectadores sentados</strong>. Su estructura interna estaba articulada con madera de pino de Flandes y un cielo raso ligero.</p><p>Su estilo estético respondía al Neoclasicismo Isabelino tardío, famoso por su ligereza y óptima acústica.</p>"
+            },
+            zoneBar: {
+                title: "Bar La Concha (Bajos Comerciales)",
+                body: "<p>Ubicado en la emblemática esquina de la calle Luna con La Placilla. Sus altos techos y ventanales de madera ofrecían una conexión fluida con la calle y el mercado de abastos.</p><p>Funcionaba de forma autónoma durante todo el año ofreciendo tapas, vinos de la tierra, café y en los 60 sus afamados helados caseros.</p>"
+            },
+            zoneAmbigus: {
+                title: "Ambigús Interiores del Coliseo",
+                body: "<p>El teatro contaba con dos ambigús diferenciados por clase social: el ambigú de la planta baja (regentado por Rafael 'Falu' Vélez) para patio y palcos, y el ambigú superior (regentado por Isabel Vélez) para las galerías de Paraíso y General.</p>"
+            },
+            zoneZapateria: {
+                title: "Zapatería La Jerezana",
+                body: "<p>Establecimiento comercial regentado por Manolo Ramírez, situado en los bajos comerciales que daban frontalmente a La Placilla, reflejando el dinamismo comercial del mercado.</p>"
+            },
+            zoneCarrillo: {
+                title: "Puesto 'Carrillo de Severo'",
+                body: "<p>Popular puesto exterior de golosinas y frutos secos regentado por Juan Leiva y Rafaela, adosado a los muros exteriores del teatro en la concurridas aceras de La Placilla.</p>"
+            }
+        };
+
+        function initArchZones() {
+            const zones = ['zoneTeatro', 'zoneBar', 'zoneAmbigus', 'zoneZapateria', 'zoneCarrillo'];
+            zones.forEach(zId => {
+                const el = document.getElementById(zId);
+                if (!el) return;
+                el.addEventListener('click', () => {
+                    zones.forEach(id => {
+                        const target = document.getElementById(id);
+                        if(target) {
+                            target.classList.remove('border-brand-primary', 'bg-brand-primary/10');
+                            target.classList.add('border-brand-border', 'bg-brand-card');
+                        }
+                    });
+                    el.classList.remove('border-brand-border', 'bg-brand-card');
+                    el.classList.add('border-brand-primary', 'bg-brand-primary/10');
+
+                    const info = archInfo[zId];
+                    document.getElementById('archTitle').innerText = info.title;
+                    document.getElementById('archBody').innerHTML = info.body;
+                });
+            });
+        }
+
+        // Prosopography Filtering & Render
+        function renderPeopleGrid(items) {
+            const grid = document.getElementById('peopleGrid');
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-brand-textMuted">No se encontraron personajes con los criterios de búsqueda.</div>`;
+                return;
+            }
+            grid.innerHTML = items.map(p => `
+                <div class="bg-brand-bg p-4 rounded-xl border border-brand-border hover:border-brand-gold transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-2xl">${p.avatar}</span>
+                            <div>
+                                <h5 class="font-serif font-bold text-brand-dark text-base leading-tight">${p.name}</h5>
+                                <span class="text-xs font-semibold text-brand-primary">${p.profession}</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-brand-text leading-relaxed mt-2">${p.role}</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-brand-border/60 flex justify-between items-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-brand-textMuted">${p.category}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initProsopographyFilters() {
+            const searchInput = document.getElementById('personSearch');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            let currentFilter = 'all';
+
+            function applyFilters() {
+                const query = searchInput.value.toLowerCase().trim();
+                const filtered = peopleData.filter(p => {
+                    const matchesCategory = (currentFilter === 'all') || (p.category === currentFilter);
+                    const matchesSearch = p.name.toLowerCase().includes(query) || p.profession.toLowerCase().includes(query) || p.role.toLowerCase().includes(query);
+                    return matchesCategory && matchesSearch;
+                });
+                renderPeopleGrid(filtered);
+            }
+
+            searchInput.addEventListener('input', applyFilters);
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-brand-primary', 'text-white', 'border-brand-primary');
+                        b.classList.add('bg-brand-card', 'text-brand-text', 'border-brand-border');
+                    });
+                    e.target.classList.remove('bg-brand-card', 'text-brand-text', 'border-brand-border');
+                    e.target.classList.add('bg-brand-primary', 'text-white', 'border-brand-primary');
+
+                    currentFilter = e.target.getAttribute('data-filter');
+                    applyFilters();
+                });
+            });
+        }
+
+        // Urban Comparison Toggle (Historic vs Modern)
+        function initUrbanComparison() {
+            const btnHistoric = document.getElementById('viewHistoric');
+            const btnModern = document.getElementById('viewModern');
+            const box = document.getElementById('urbanComparisonBox');
+
+            const historicHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 text-brand-primary font-bold">
+                        <span>🏛️</span>
+                        <span>Configuración Socio-Cultural Histórica (1845–1984)</span>
+                    </div>
+                    <p>El conjunto formado por el <strong>Teatro Principal</strong> y el <strong>Bar La Concha</strong> representó el eje vital de la sociabilidad en El Puerto. La confluencia entre el mercado de abastos, la zapatería, el carrito de dulces y el bar creaba un ecosistema urbano donde convivían burgueses, artistas, comerciantes y sectores populares.</p>
+                    <ul class="list-disc list-inside text-xs text-brand-textMuted space-y-1 pl-2">
+                        <li><strong>Uso Principal:</strong> Cultura, ocio escénico, hostelería tradicional y tertulia.</li>
+                        <li><strong>Impacto Comunitario:</strong> Punto de encuentro diario para el debate político y la vida festiva.</li>
+                    </ul>
+                </div>
+            `;
+
+            const modernHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 text-brand-dark font-bold">
+                        <span>🏦</span>
+                        <span>Configuración Funcional Actual (1997–Presente)</span>
+                    </div>
+                    <p>Tras la destrucción en 1984 y las intervenciones arqueológicas de finales de los noventa, la trama fue reordenada. En la actualidad, el lugar acoge un <strong>edificio residencial moderno</strong> en cuyos bajos se sitúa una sucursal financiera de la <strong>Caja Rural</strong>.</p>
+                    <ul class="list-disc list-inside text-xs text-brand-textMuted space-y-1 pl-2">
+                        <li><strong>Uso Principal:</strong> Servicios bancarios/financieros y vivienda residencial.</li>
+                        <li><strong>Impacto Comunitario:</strong> Transición de un modelo de centro histórico volcado en la cultura hacia la terciarización bancaria.</li>
+                    </ul>
+                </div>
+            `;
+
+            box.innerHTML = historicHTML;
+
+            btnHistoric.addEventListener('click', () => {
+                btnHistoric.classList.add('bg-brand-primary', 'text-white');
+                btnHistoric.classList.remove('text-brand-text');
+                btnModern.classList.remove('bg-brand-primary', 'text-white');
+                btnModern.classList.add('text-brand-text');
+                box.innerHTML = historicHTML;
+            });
+
+            btnModern.addEventListener('click', () => {
+                btnModern.classList.add('bg-brand-primary', 'text-white');
+                btnModern.classList.remove('text-brand-text');
+                btnHistoric.classList.remove('bg-brand-primary', 'text-white');
+                btnHistoric.classList.add('text-brand-text');
+                box.innerHTML = modernHTML;
+            });
+        }
+    </script>
+</body>
+</html>

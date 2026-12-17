@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bodegas Campbell | Historia y Arquitectura en El Puerto de Santa María</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAF7F2;
+            color: #2C2621;
+        }
+        
+        h1, h2, h3, .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 380px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+
+        .nav-btn.active {
+            background-color: #7A2E21;
+            color: #FAF7F2;
+            border-color: #7A2E21;
+        }
+
+        .bioclimatic-hotspot {
+            transition: all 0.2s ease;
+        }
+        .bioclimatic-hotspot:hover, .bioclimatic-hotspot.active {
+            transform: scale(1.05);
+            background-color: #7A2E21;
+            color: #FAF7F2;
+            border-color: #7A2E21;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Albero & Jerez Sherry (Background: #FAF7F2, Surface: #F2ECE1, Primary Accent: #7A2E21 Amontillado, Secondary Accent: #3B5249 English Green, Text: #2C2621) -->
+    <!-- Application Structure Plan: The SPA is organized into four thematic, task-oriented interactive views rather than mirroring the linear two-part report: 1) 'Visión General & Cronología' (Executive summary, KPIs, interactive historical timeline from 1808 to present), 2) 'Red de Protagonistas' (Filterable & searchable biographical explorer with role distribution chart), 3) 'Arquitectura & Bioclima' (Interactive cross-section diagram of the 1842 Ruiz Tagle cathedral winery explaining passive thermal engineering, plus technical specs), and 4) 'Transformación Urbana' (Spatial allocation data chart comparing the 2,337.35 m² plot's adaptive reuse into sports facilities and VPO housing alongside the socio-political debate). This structure facilitates both linear storytelling and non-linear exploration of people, engineering, and urbanism. -->
+    <!-- Visualization & Content Choices: 1. Timeline (HTML/CSS + JS state) -> Goal: Change/Chronology -> Interactive era selector updating detailed historical narratives. 2. Protagonist Roles Donut Chart (Chart.js Canvas) + Filterable Cards -> Goal: Organize/Inform -> Categorizes the 15 historical figures by sphere (Mercantile, Diplomatic, Family/Heritage, Civic/Architecture) with instant text search. 3. Interactive Bioclimatic Winery Diagram (HTML/CSS Grid + JS Hotspots) -> Goal: Organize/Explain -> Replaces static architectural text with clickable structural zones (Albero floor, thick masonry, timber trusses, high Atlantic vents) showing thermal/hygrometric functions. 4. Urban Plot Allocation Bar/Doughnut Chart (Chart.js Canvas) -> Goal: Compare/Quantify -> Visualizes the 2,337.35 m² plot division (>1,300 m² sports reuse vs. 11 VPO housing footprint). All graphics strictly avoid SVG and Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased selection:bg-[#7A2E21] selection:text-[#FAF7F2]">
+
+    <header class="bg-[#F2ECE1] border-b border-[#E2D8C8] sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-[#7A2E21]">
+                        <span>Archivo Histórico & Patrimonial</span>
+                        <span>•</span>
+                        <span>El Puerto de Santa María</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mt-0.5">Bodegas Campbell (1842)</h1>
+                </div>
+                <nav class="flex flex-wrap gap-2" aria-label="Navegación principal">
+                    <button onclick="switchTab('historia')" id="btn-historia" class="nav-btn active px-3.5 py-2 rounded-lg text-sm font-medium border border-[#D5C8B4] text-[#2C2621] hover:bg-[#E8DFD1] transition">
+                        1. Trayectoria e Historia
+                    </button>
+                    <button onclick="switchTab('protagonistas')" id="btn-protagonistas" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium border border-[#D5C8B4] text-[#2C2621] hover:bg-[#E8DFD1] transition">
+                        2. Red de Protagonistas
+                    </button>
+                    <button onclick="switchTab('arquitectura')" id="btn-arquitectura" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium border border-[#D5C8B4] text-[#2C2621] hover:bg-[#E8DFD1] transition">
+                        3. Arquitectura Bioclimática
+                    </button>
+                    <button onclick="switchTab('urbanismo')" id="btn-urbanismo" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium border border-[#D5C8B4] text-[#2C2621] hover:bg-[#E8DFD1] transition">
+                        4. Reconversión Urbana
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-4 rounded-xl border border-[#E2D8C8] shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#6E6359]">Edificación Original</p>
+                <p class="text-2xl sm:text-3xl font-serif font-bold text-[#7A2E21] mt-1">1842</p>
+                <p class="text-xs text-[#5A5047] mt-1">Maestro Antonio Ruiz Tagle</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-[#E2D8C8] shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#6E6359]">Superficie del Solar</p>
+                <p class="text-2xl sm:text-3xl font-serif font-bold text-[#3B5249] mt-1">2.337,35 m²</p>
+                <p class="text-xs text-[#5A5047] mt-1">C/ Valdés esq. San Bartolomé</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-[#E2D8C8] shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#6E6359]">Diplomacia Británica</p>
+                <p class="text-2xl sm:text-3xl font-serif font-bold text-[#7A2E21] mt-1">49 Años</p>
+                <p class="text-xs text-[#5A5047] mt-1">Viceconsulado (1834 – 1883)</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-[#E2D8C8] shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#6E6359]">Nave Histórica</p>
+                <p class="text-2xl sm:text-3xl font-serif font-bold text-[#3B5249] mt-1">&gt;1.300 m²</p>
+                <p class="text-xs text-[#5A5047] mt-1">Reuso deportivo + 11 VPO</p>
+            </div>
+        </section>
+
+        <!-- TAB 1: TRAYECTORIA E HISTORIA -->
+        <div id="tab-historia" class="tab-content space-y-8">
+            <div class="bg-white p-6 rounded-2xl border border-[#E2D8C8] shadow-sm">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mb-2">De las Plantaciones Atlánticas al Marco de Jerez</h2>
+                <p class="text-sm sm:text-base text-[#4A4139] leading-relaxed">
+                    Esta sección sintetiza la evolución histórica de la casa comercial Campbell desde sus antecedentes mercantiles en la Guayana británica y Oporto hasta la consolidación de su bodega catedral en El Puerto de Santa María y su posterior transición patrimonial. <strong>Interactúe con los hitos cronológicos inferiores</strong> para explorar cada etapa histórica y sus implicaciones socioeconómicas.
+                </p>
+
+                <div class="mt-6">
+                    <div class="flex flex-wrap gap-2 border-b border-[#E2D8C8] pb-4" id="timeline-buttons"></div>
+                    <div id="timeline-detail" class="mt-6 bg-[#FAF7F2] p-6 rounded-xl border border-[#E2D8C8]"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-[#E2D8C8] shadow-sm">
+                    <div class="flex items-center gap-2 text-[#7A2E21] font-semibold text-sm uppercase tracking-wider mb-2">
+                        <span>🍇</span><span>Toponimia y Producción</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#2C2621] mb-3">La Viña María Luisa y el Origen de "Locambre"</h3>
+                    <p class="text-sm text-[#4A4139] leading-relaxed mb-3">
+                        Para asegurar el abastecimiento propio de mostos de alta graduación sin depender de cosecheros externos, Charles Sutton Campbell adquirió una estratégica finca en el afamado <strong>Pago de Balbaína</strong>, bautizándola como <em>Viña María Luisa</em> en honor a su primera esposa, María Luisa Walsh Lynch.
+                    </p>
+                    <p class="text-sm text-[#4A4139] leading-relaxed">
+                        La proyección social del bodeguero británico provocó que los trabajadores del campo y la población local adaptaran fonéticamente su apellido, pasando a denominar popularmente a la finca como <strong>viña o pago "Locambre"</strong>, un topónimo menor que perdura en la historiografía vitivinícola de la Bahía de Cádiz. Las botas expedidas desde la calle Valdés hacia Londres llevaban marcada a fuego la enseña <strong>"Campbell"</strong>.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-[#E2D8C8] shadow-sm">
+                    <div class="flex items-center gap-2 text-[#3B5249] font-semibold text-sm uppercase tracking-wider mb-2">
+                        <span>🏛️</span><span>Acción Cívica y Diplomática</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#2C2621] mb-3">El Viceconsulado Británico y el Cementerio Inglés</h3>
+                    <p class="text-sm text-[#4A4139] leading-relaxed mb-3">
+                        Nombrado en <strong>1834</strong> vicecónsul honorario (no remunerado) del Reino Unido en El Puerto de Santa María, Charles Sutton Campbell ejerció esta magistratura durante casi medio siglo, hasta su retiro en <strong>1883</strong>, asistiendo a la numerosa colonia mercantil anglosajona.
+                    </p>
+                    <p class="text-sm text-[#4A4139] leading-relaxed">
+                        Entre sus hitos institucionales sobresale la fundación en <strong>1878</strong> del <strong>Cementerio Inglés de El Puerto de Santa María</strong>, proyectado junto al cónsul británico en Cádiz, Sir John Brackenbury, en terrenos que hoy ocupa el centro comercial <em>El Paseo</em>, dando respuesta a las necesidades funerarias de los súbditos protestantes.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: RED DE PROTAGONISTAS -->
+        <div id="tab-protagonistas" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 rounded-2xl border border-[#E2D8C8] shadow-sm">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mb-2">Catálogo Biográfico y Red Social de la Bodega</h2>
+                <p class="text-sm sm:text-base text-[#4A4139] leading-relaxed">
+                    El devenir de Bodegas Campbell articula a constructores neoclásicos, inversores atlánticos, diplomáticos británicos, herederos familiares y gestores contemporáneos. <strong>Utilice los filtros por esfera de actuación o el buscador</strong> para examinar el perfil, cargo y vinculación directa de los 15 protagonistas documentados.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6 items-center">
+                    <div class="lg:col-span-1 bg-[#FAF7F2] p-4 rounded-xl border border-[#E2D8C8]">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-center text-[#2C2621] mb-2">Distribución por Esfera</h3>
+                        <div class="chart-container" style="height: 240px;">
+                            <canvas id="protagonistsChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-[#5A5047] mt-2">Clasificación funcional de los 15 actores clave.</p>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="search-person" placeholder="Buscar por nombre, cargo o relación..." class="flex-1 px-4 py-2.5 rounded-lg border border-[#D5C8B4] bg-[#FAF7F2] text-sm focus:outline-none focus:border-[#7A2E21]">
+                            <select id="filter-category" class="px-4 py-2.5 rounded-lg border border-[#D5C8B4] bg-[#FAF7F2] text-sm font-medium focus:outline-none focus:border-[#7A2E21]">
+                                <option value="all">Todas las esferas (15)</option>
+                                <option value="comercio">Comercio y Bodega (5)</option>
+                                <option value="familia">Familia y Archivo (5)</option>
+                                <option value="arquitectura">Arquitectura y Política (3)</option>
+                                <option value="diplomacia">Diplomacia Británica (2)</option>
+                            </select>
+                        </div>
+                        <div id="protagonists-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: ARQUITECTURA BIOCLIMÁTICA -->
+        <div id="tab-arquitectura" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 rounded-2xl border border-[#E2D8C8] shadow-sm">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mb-2">Ingeniería Pasiva y Tipología de "Bodega Catedral"</h2>
+                <p class="text-sm sm:text-base text-[#4A4139] leading-relaxed">
+                    Levantada en <strong>1842</strong> por el maestro de obras <strong>Antonio Ruiz Tagle</strong> (coetánea a su Bodega de San José) y adquirida por Charles Sutton Campbell tras el fallecimiento del constructor en 1845, la nave ejemplifica la arquitectura industrial neoclásica andaluza. <strong>Haga clic en cada elemento constructivo del esquema interactivo</strong> para comprender cómo regula la temperatura, la luz y la humedad sin medios mecánicos.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+                    <div class="lg:col-span-7 bg-[#FAF7F2] p-5 rounded-xl border border-[#E2D8C8] flex flex-col justify-between">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[#6E6359] mb-3 flex justify-between">
+                            <span>Sección Transversal Esquemática (1842)</span>
+                            <span>Seleccione un componente</span>
+                        </div>
+                        
+                        <!-- Diagrama Arquitectónico HTML/CSS Interactivo (NO SVG) -->
+                        <div class="border-2 border-[#8C7B6B] rounded-lg p-4 bg-white space-y-3 relative">
+                            <button onclick="selectArchPart('cubierta')" id="arch-btn-cubierta" class="bioclimatic-hotspot active w-full py-3 px-4 rounded-lg border-2 border-[#7A2E21] bg-[#F2ECE1] text-left flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-bold uppercase block text-[#7A2E21]">1. Cubierta a Dos Aguas y Cerchas</span>
+                                    <span class="text-sm font-semibold">Armadura de madera, teja curva y cámara superior de aire</span>
+                                </div>
+                                <span class="text-lg">▲</span>
+                            </button>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button onclick="selectArchPart('vanos')" id="arch-btn-vanos" class="bioclimatic-hotspot py-3 px-4 rounded-lg border border-[#D5C8B4] bg-[#FAF7F2] text-left">
+                                    <span class="text-xs font-bold uppercase block text-[#3B5249]">2. Vanos Altos Orientados</span>
+                                    <span class="text-sm font-semibold">Captación de Poniente / Bloqueo de Levante</span>
+                                </button>
+                                <button onclick="selectArchPart('muros')" id="arch-btn-muros" class="bioclimatic-hotspot py-3 px-4 rounded-lg border border-[#D5C8B4] bg-[#FAF7F2] text-left">
+                                    <span class="text-xs font-bold uppercase block text-[#3B5249]">3. Muros de Mampostería</span>
+                                    <span class="text-sm font-semibold">Gran espesor e inercia térmica</span>
+                                </button>
+                            </div>
+
+                            <button onclick="selectArchPart('arquerias')" id="arch-btn-arquerias" class="bioclimatic-hotspot w-full py-3 px-4 rounded-lg border border-[#D5C8B4] bg-[#FAF7F2] text-left flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-bold uppercase block text-[#7A2E21]">4. Crujías y Arquerías de Medio Punto</span>
+                                    <span class="text-sm font-semibold">Pilares regulares para andanas de botas en varios niveles</span>
+                                </div>
+                                <span class="text-lg">🏛️</span>
+                            </button>
+
+                            <button onclick="selectArchPart('albero')" id="arch-btn-albero" class="bioclimatic-hotspot w-full py-3 px-4 rounded-lg border border-[#D5C8B4] bg-[#E8DFD1] text-left flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-bold uppercase block text-[#2C2621]">5. Pavimento Continuo de Albero</span>
+                                    <span class="text-sm font-semibold">Tierra apisonada permeable para riego e higrometría</span>
+                                </div>
+                                <span class="text-lg">🟫</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 flex flex-col justify-between bg-[#F2ECE1] p-6 rounded-xl border border-[#D5C8B4]">
+                        <div id="arch-detail-panel"></div>
+                        
+                        <div class="mt-6 pt-4 border-t border-[#D5C8B4]">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-[#2C2621] mb-2">Ficha Técnica Sintética</h4>
+                            <ul class="text-xs space-y-1.5 text-[#4A4139]">
+                                <li><strong>Emplazamiento:</strong> C/ Valdés esq. C/ San Bartolomé</li>
+                                <li><strong>Autoría:</strong> Antonio Ruiz Tagle (Maestro de obras, 1842)</li>
+                                <li><strong>Estilo:</strong> Arquitectura industrial neoclásica andaluza</li>
+                                <li><strong>Protección:</strong> Tutela de la Consejería de Cultura (Junta de Andalucía)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: RECONVERSIÓN URBANA -->
+        <div id="tab-urbanismo" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 rounded-2xl border border-[#E2D8C8] shadow-sm">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mb-2">Destino Contemporáneo, Enajenación y Reuso Adaptativo</h2>
+                <p class="text-sm sm:text-base text-[#4A4139] leading-relaxed">
+                    Situada como charnela urbana entre el casco histórico, la Plaza de Toros y el barrio de Crevillet, la parcela de <strong>2.337,35 m²</strong> ha transitado de propiedad municipal (<em>Impulsa El Puerto</em>) a manos privadas tras su subasta concursal, articulando un proyecto de hibridación dotacional y residencial no exento de debate ciudadano.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6 items-center">
+                    <div class="bg-[#FAF7F2] p-5 rounded-xl border border-[#E2D8C8]">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-center text-[#2C2621] mb-2">Distribución Espacial del Proyecto (2.337,35 m²)</h3>
+                        <div class="chart-container">
+                            <canvas id="urbanPlotChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-[#5A5047] mt-2">
+                            Comparativa entre la nave bodeguera conservada (&gt;1.300 m²) y la bolsa de suelo anexa para 11 VPO.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-[#FAF7F2] border border-[#E2D8C8]">
+                            <h3 class="text-lg font-bold text-[#3B5249] mb-1">1. Reuso Adaptativo y Conservación Formal</h3>
+                            <p class="text-sm text-[#4A4139] leading-relaxed">
+                                Bajo supervisión de la Consejería de Cultura de la Junta de Andalucía, el proyecto preserva íntegramente las fachadas, arquerías de medio punto y volumetría de la nave histórica de 1842, reacondicionando sus más de <strong>1.300 m²</strong> interiores como macroinstalación deportiva público-privada. En la bolsa de suelo sobrante se edificarán <strong>11 viviendas de protección oficial (VPO)</strong>.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-[#FAF7F2] border border-[#E2D8C8]">
+                            <h3 class="text-lg font-bold text-[#7A2E21] mb-1">2. Controversia Patrimonial y Liquidación Pública</h3>
+                            <p class="text-sm text-[#4A4139] leading-relaxed">
+                                Tras el concurso de acreedores y liquidación de la empresa municipal <em>Impulsa El Puerto</em>, el inmueble fue adjudicado en subasta a promotoras privadas (<em>C&G Activos Rentables</em> e <em>Ikesa Real Estate</em>). La operación generó un intenso debate político liderado por el portavoz de Izquierda Unida, <strong>José Luis Bueno</strong>, frente al gobierno municipal del alcalde <strong>Germán Beardo</strong>, cuestionando la pérdida de titularidad pública de un bien identitario.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-[#F2ECE1] border-t border-[#E2D8C8] mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#5A5047]">
+            <p>Síntesis Histórico-Arquitectónica • Bodegas Campbell (El Puerto de Santa María)</p>
+            <p>Fuentes documentales: Archivo Municipal, fondos de John V. Drysdale Wilson (1997) y Prof. Andrew Campbell.</p>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            {
+                year: "1808 – 1826",
+                title: "Antecedentes Atlánticos y el «Pánico de 1826»",
+                badge: "Orígenes Mercantiles",
+                text: "Charles Campbell padre y su socio James Bowden explotaban plantaciones de azúcar ('Dunrobin') y algodón ('Hamburg') en la Guayana británica, además de poseer la casa exportadora de Oporto Taylor's (1808-1826) y comerciar con John Mousley en El Puerto (1809-1823). La crisis financiera británica de 1826 provocó la quiebra de Campbell Bowden and Co, impulsando la reorientación estratégica hacia el vino de Jerez."
+            },
+            {
+                year: "1827 – 1834",
+                title: "Eje Londres–El Puerto y Viceconsulado",
+                badge: "Implantación en Cádiz",
+                text: "En 1827, Charles padre y su hijo menor Dawson fundan una importadora en Charing Cross (Londres). Hacia 1830, el primogénito Charles Sutton Campbell (nacido en Edmonton en 1805) se instala en El Puerto para adquirir soleras y criaderas. En 1834 es nombrado vicecónsul británico (cargo ejercido hasta 1883) y contrae matrimonio con María Luisa Walsh Lynch."
+            },
+            {
+                year: "1842 – 1845",
+                title: "Edificación por Ruiz Tagle y Adquisición Campbell",
+                badge: "Hito Arquitectónico",
+                text: "En 1842, el maestro de obras local Antonio Ruiz Tagle levanta la bodega catedral de la calle Valdés esquina San Bartolomé, siguiendo cánones industriales neoclásicos. Tras el fallecimiento prematuro de Ruiz Tagle en 1845, sus herederos venden el inmueble a Charles Sutton Campbell, quien centraliza allí el trasiego, clarificación y embotellado hacia el Imperio Británico."
+            },
+            {
+                year: "1849 – 1885",
+                title: "Apogeo, Viña Locambre y Fragmentación Hereditaria",
+                badge: "Consolidación y Crisis",
+                text: "Viudo desde 1843, Campbell casa en 1849 con Margaret Murray y adquiere la Viña María Luisa en Balbaína (conocida popularmente como 'Locambre'). En 1872 su hijo Charles Lewis asume la dirección operativa y en 1878 funda junto a Sir John Brackenbury el Cementerio Inglés. Al morir Charles Sutton en 1885, lega todos sus bienes a su segunda esposa e hijos, excluyendo a la rama primogénita y precipitando el declive ante la crisis de la filoxera."
+            },
+            {
+                year: "1997 – Actualidad",
+                title: "Recuperación Documental y Reuso Adaptativo",
+                badge: "Patrimonio Contemporáneo",
+                text: "Descendientes como John V. Drysdale Wilson (1997) y el catedrático Andrew Campbell donan los archivos históricos al Centro Municipal de Patrimonio. Tras pertenecer a la empresa municipal Impulsa El Puerto y ser subastada en liquidación a promotoras privadas (C&G Activos Rentables e Ikesa Real Estate), la nave (>1.300 m²) se reconvierte en instalación deportiva junto a 11 VPO."
+            }
+        ];
+
+        const protagonistsData = [
+            { name: "Charles Sutton Campbell", role: "Comerciante, bodeguero y vicecónsul británico", period: "1830 – 1885", category: "comercio", desc: "Fundador de la firma en El Puerto, comprador de la bodega en 1845 e impulsor de la exportación hacia Londres." },
+            { name: "Antonio Ruiz Tagle", role: "Maestro de obras y constructor", period: "1842 – 1845", category: "arquitectura", desc: "Proyectista y edificador original de la bodega catedralicia de la calle Valdés en 1842." },
+            { name: "Charles Campbell (padre)", role: "Inversor y mercader colonial", period: "1808 – 1830", category: "comercio", desc: "Patriarca familiar; cofundador de la casa importadora de vino de Jerez en Charing Cross, Londres." },
+            { name: "James Bowden", role: "Socio mercantil e inversor", period: "1808 – 1826", category: "comercio", desc: "Socio de Charles padre en plantaciones de Guayana y en la firma exportadora de Oporto Taylor's." },
+            { name: "Dawson Campbell", role: "Importador de vino en Londres", period: "1827 – s. XIX", category: "comercio", desc: "Hermano menor de Charles Sutton; responsable del embotellado y distribución en el Reino Unido." },
+            { name: "John Mousley", role: "Exportador de vino en El Puerto", period: "1809 – 1823", category: "comercio", desc: "Socio comercial británico primario de Charles Campbell padre en la Bahía de Cádiz." },
+            { name: "María Luisa Walsh Lynch", role: "Propietaria de origen hispano-irlandés", period: "1834 – 1843", category: "familia", desc: "Primera esposa de Charles Sutton; dio nombre a la Viña María Luisa ('Locambre') en Balbaína." },
+            { name: "Margaret Murray", role: "Propietaria y heredera universal", period: "1849 – s. XIX", category: "familia", desc: "Segunda esposa de Charles Sutton; heredera única de la bodega y patrimonio tras el testamento de 1885." },
+            { name: "Charles Lewis Campbell", role: "Director bodeguero y vicecónsul interino", period: "1860 – 1885", category: "diplomacia", desc: "Primogénito del primer matrimonio; gestor operativo de la bodega desde 1872." },
+            { name: "Sir John Brackenbury", role: "Cónsul del Reino Unido en Cádiz", period: "c. 1878", category: "diplomacia", desc: "Impulsor institucional, junto a Charles Sutton Campbell, de la creación del Cementerio Inglés en 1878." },
+            { name: "Alexandrina Eleanor Campbell", role: "Élite burguesa anglo-andaluza", period: "1860 – 1927", category: "familia", desc: "Cuarta hija de Charles Sutton; preservó la línea genealógica y documental de la familia." },
+            { name: "John V. Drysdale Wilson", role: "Investigador familiar y bisnieto", period: "1997", category: "familia", desc: "Aportó los primeros fondos documentales de la saga al Archivo Municipal en 1997." },
+            { name: "Andrew Campbell", role: "Catedrático universitario y tataranieto", period: "Contemporáneo", category: "familia", desc: "Recuperó el fondo fotográfico e histórico de las marcas y etiquetas de Bodegas Campbell." },
+            { name: "Germán Beardo", role: "Alcalde de El Puerto de Santa María", period: "2019 – Presente", category: "arquitectura", desc: "Regidor bajo cuyo mandato se produjo la subasta concursal y el proyecto de uso deportivo y VPO." },
+            { name: "José Luis Bueno", role: "Portavoz municipal de Izquierda Unida", period: "Contemporáneo", category: "arquitectura", desc: "Fiscalizó y denunció públicamente la enajenación del inmueble municipal a promotoras privadas." }
+        ];
+
+        const architectureParts = {
+            cubierta: {
+                title: "Cubierta a Dos Aguas y Cerchas de Madera",
+                tag: "Termorregulación Superior",
+                desc: "Resuelta mediante armaduras de madera de grandes luces y terminación en teja cerámica curva. Crea una amplia cámara de aire diáfana en la zona superior donde se estratifica el aire caliente ascendente, evitando que la radiación solar directa sobre el tejado afecte a las botas situadas en los niveles inferiores."
+            },
+            vanos: {
+                title: "Vanos Altos Orientados a los Vientos Dominantes",
+                tag: "Ventilación Cruzada Selectiva",
+                desc: "Ventanales rectangulares situados a gran altura en los paramentos laterales para evacuar la bolsa de aire caliente. Su orientación está calculada para captar las brisas húmedas y frescas procedentes del Atlántico (viento de Poniente) y bloquear los flujos cálidos y desecantes del Levante."
+            },
+            muros: {
+                title: "Muros Perimetrales de Mampostería Gruesa",
+                tag: "Inercia Térmica Pasiva",
+                desc: "Fábrica de mampostería de extraordinario espesor y reducidas aperturas exteriores. Esta elevada masa térmica actúa como un amortiguador natural de la onda calórica, estabilizando la temperatura interior tanto en los rigores estivales como en invierno, además de garantizar la penumbra necesaria para la crianza."
+            },
+            arquerias: {
+                title: "Crujías y Arquerías de Medio Punto",
+                tag: "Modulación Espacial Neoclásica",
+                desc: "El espacio interior se articula mediante hileras de pilares que sostienen arquerías de medio punto de sobrio lenguaje neoclásico. Esta modulación estructural permite organizar las andanas de botas de roble en varios niveles de altura sin interrumpir la circulación laminar del aire."
+            },
+            albero: {
+                title: "Pavimento Continuo de Tierra Apisonada (Albero)",
+                tag: "Control Higrométrico Natural",
+                desc: "Suelo permeable de albero tradicional que permite el riego directo periódico por parte de los operarios. Al evaporarse lentamente el agua retenida en la tierra, se mantiene constante el elevado grado de humedad relativa exigido para evitar la merma del vino a través de la madera y conservar activo el velo de flor."
+            }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active');
+        }
+
+        function initTimeline() {
+            const btnContainer = document.getElementById('timeline-buttons');
+            timelineData.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition ${index === 0 ? 'bg-[#7A2E21] text-white border-[#7A2E21]' : 'bg-[#FAF7F2] text-[#2C2621] border-[#D5C8B4] hover:bg-[#E8DFD1]'}`;
+                btn.textContent = item.year;
+                btn.onclick = () => renderTimelineDetail(index);
+                btn.id = `tl-btn-${index}`;
+                btnContainer.appendChild(btn);
+            });
+            renderTimelineDetail(0);
+        }
+
+        function renderTimelineDetail(index) {
+            timelineData.forEach((_, idx) => {
+                const b = document.getElementById(`tl-btn-${idx}`);
+                if (idx === index) {
+                    b.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-[#7A2E21] text-white border-[#7A2E21]';
+                } else {
+                    b.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-[#FAF7F2] text-[#2C2621] border-[#D5C8B4] hover:bg-[#E8DFD1]';
+                }
+            });
+
+            const item = timelineData[index];
+            document.getElementById('timeline-detail').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#E8DFD1] text-[#7A2E21]">${item.badge}</span>
+                    <span class="text-sm font-bold text-[#3B5249]">${item.year}</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-[#2C2621] mb-2">${item.title}</h3>
+                <p class="text-sm sm:text-base text-[#4A4139] leading-relaxed">${item.text}</p>
+            `;
+        }
+
+        function renderProtagonists() {
+            const searchTerm = document.getElementById('search-person').value.toLowerCase();
+            const category = document.getElementById('filter-category').value;
+            const grid = document.getElementById('protagonists-grid');
+            
+            const filtered = protagonistsData.filter(p => {
+                const matchesCat = category === 'all' || p.category === category;
+                const matchesText = p.name.toLowerCase().includes(searchTerm) || 
+                                    p.role.toLowerCase().includes(searchTerm) || 
+                                    p.desc.toLowerCase().includes(searchTerm);
+                return matchesCat && matchesText;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p class="col-span-2 text-sm text-[#6E6359] py-6 text-center">No se encontraron protagonistas con los criterios seleccionados.</p>`;
+                return;
+            }
+
+            const badgeColors = {
+                comercio: 'bg-[#7A2E21]/10 text-[#7A2E21]',
+                familia: 'bg-[#8C7B6B]/15 text-[#5A5047]',
+                arquitectura: 'bg-[#3B5249]/15 text-[#3B5249]',
+                diplomacia: 'bg-[#2C2621]/10 text-[#2C2621]'
+            };
+
+            const catNames = {
+                comercio: 'Comercio y Bodega',
+                familia: 'Familia y Archivo',
+                arquitectura: 'Arquitectura y Política',
+                diplomacia: 'Diplomacia Británica'
+            };
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E2D8C8] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-1">
+                            <h4 class="font-bold text-sm text-[#2C2621]">${p.name}</h4>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded whitespace-nowrap ${badgeColors[p.category]}">${catNames[p.category]}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-[#7A2E21] mb-1.5">${p.role} (${p.period})</p>
+                        <p class="text-xs text-[#4A4139] leading-relaxed">${p.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectArchPart(partKey) {
+            document.querySelectorAll('.bioclimatic-hotspot').forEach(el => {
+                el.classList.remove('active', 'border-2', 'border-[#7A2E21]');
+                el.classList.add('border', 'border-[#D5C8B4]');
+            });
+            const activeBtn = document.getElementById('arch-btn-' + partKey);
+            activeBtn.classList.add('active', 'border-2', 'border-[#7A2E21]');
+            activeBtn.classList.remove('border', 'border-[#D5C8B4]');
+
+            const data = architectureParts[partKey];
+            document.getElementById('arch-detail-panel').innerHTML = `
+                <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#7A2E21] text-[#FAF7F2] mb-3">${data.tag}</span>
+                <h3 class="text-xl sm:text-2xl font-bold text-[#2C2621] mb-3">${data.title}</h3>
+                <p class="text-sm text-[#4A4139] leading-relaxed">${data.desc}</p>
+            `;
+        }
+
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > 16) {
+                    if (currentLine) lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            });
+            if (currentLine) lines.push(currentLine.trim());
+            return lines;
+        }
+
+        function initCharts() {
+            const ctxProt = document.getElementById('protagonistsChart').getContext('2d');
+            new Chart(ctxProt, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Comercio y Bodega', 'Familia y Archivo', 'Arquitectura y Política', 'Diplomacia Británica'].map(wrapLabel),
+                    datasets: [{
+                        data: [5, 5, 3, 2],
+                        backgroundColor: ['#7A2E21', '#8C7B6B', '#3B5249', '#D5C8B4'],
+                        borderWidth: 2,
+                        borderColor: '#FAF7F2'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11, family: 'Plus Jakarta Sans' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.parsed} protagonistas documentados`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctxUrban = document.getElementById('urbanPlotChart').getContext('2d');
+            new Chart(ctxUrban, {
+                type: 'bar',
+                data: {
+                    labels: ['Solar Total Parcela', 'Nave Histórica (Uso Deportivo)', 'Suelo Restante (11 VPO)'].map(wrapLabel),
+                    datasets: [{
+                        label: 'Superficie (m²)',
+                        data: [2337.35, 1300, 1037.35],
+                        backgroundColor: ['#8C7B6B', '#3B5249', '#7A2E21'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const prefix = context.dataIndex === 1 ? 'Más de ' : '';
+                                    return ` ${prefix}${context.parsed.y.toLocaleString('es-ES')} m²`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { size: 11 } },
+                            grid: { color: '#E2D8C8' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTimeline();
+            renderProtagonists();
+            selectArchPart('cubierta');
+            initCharts();
+
+            document.getElementById('search-person').addEventListener('input', renderProtagonists);
+            document.getElementById('filter-category').addEventListener('change', renderProtagonists);
+        });
+    </script>
+</body>
+</html>

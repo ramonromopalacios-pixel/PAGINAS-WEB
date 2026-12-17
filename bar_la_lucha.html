@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Bar La Lucha y la Casa de la Aduana (1897–1998)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            warm: '#fbf8f3',
+                            card: '#f4efe6',
+                            border: '#e2d7c5',
+                            accent: '#9e3d23', // Sienna / Almagre
+                            navy: '#1d2a3a',   // Azul cobalto / aduana
+                            gold: '#b8860b',   // Dorado latón
+                            dark: '#2c221e',   // Madera oscura
+                            muted: '#6b5e52'
+                        }
+                    },
+                    fontFamily: {
+                        title: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f4efe6;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c5b6a0;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<!-- Chosen Palette: Warm Andalusian Maritime (Warm Cream #FBF8F3, Sienna Accent #9E3D23, Navy Royal Customs #1D2A3A, Dark Timber #2C221E) -->
+<!-- Application Structure Plan:
+     The application transforms a 100-year historical document into an engaging single-page research experience.
+     1. Hero Header & Overview: High-level metric key figures and introduction.
+     2. Chronological Explorer: Interactive timeline slider & filter for the 6 major stages of the Casa de la Aduana and Bar La Lucha.
+     3. Architectural Structural Blueprint: HTML/CSS breakdown of the Neoclassical building (11 arches, RFBC monogram balcony, Imperial Staircase, Clock Tower) with details on click.
+     4. Interactive "Zafar" Financial Calculator: A practical simulation of the maritime fish sale account clearing ritual held at Bar La Lucha.
+     5. Crime Case File (1929): Interactive investigation view of "El Crimen del Sabonés".
+     6. Character Directory: Live searchable database of 13 key actors with role filter tags.
+     7. Dynamic Timeline Chart: Chart.js representation of functional transformations across 300+ years.
+-->
+<!-- Visualization & Content Choices:
+     - Building Structure -> CSS Grid/Flex Architectural Canvas -> Interactive click-to-inspect -> Clean visual understanding without SVG.
+     - "Zafar" Ritual -> Interactive JS Monetary Calculator -> User input for gross sale & expenses -> Translates qualitative historical ritual into experiential quantitative logic.
+     - Character Directory -> Filterable Card Grid -> Instant Search + Category Badges -> Maximizes accessibility of tabular data.
+     - Functional History -> Chart.js Bar & Horizontal Timeline -> Visualizes longevity of each usage phase.
+     - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<body class="bg-brand-warm text-brand-dark font-sans antialiased selection:bg-brand-accent selection:text-white">
+
+    <!-- TOP NAVIGATION -->
+    <header class="sticky top-0 z-50 bg-brand-warm/95 backdrop-blur border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">⚓</span>
+                <div>
+                    <h1 class="font-title font-bold text-lg md:text-xl text-brand-dark tracking-wider uppercase">Bar La Lucha</h1>
+                    <p class="text-xs text-brand-accent font-semibold tracking-widest uppercase">El Puerto de Santa María (1897–1998)</p>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-brand-muted">
+                <button onclick="scrollToSection('contexto')" class="px-3 py-2 rounded-md hover:text-brand-accent hover:bg-brand-card transition-colors">Historia</button>
+                <button onclick="scrollToSection('arquitectura')" class="px-3 py-2 rounded-md hover:text-brand-accent hover:bg-brand-card transition-colors">La Aduana</button>
+                <button onclick="scrollToSection('bar-lucha')" class="px-3 py-2 rounded-md hover:text-brand-accent hover:bg-brand-card transition-colors">El Bar</button>
+                <button onclick="scrollToSection('zafar')" class="px-3 py-2 rounded-md hover:text-brand-accent hover:bg-brand-card transition-colors">El Zafar</button>
+                <button onclick="scrollToSection('personajes')" class="px-3 py-2 rounded-md hover:text-brand-accent hover:bg-brand-card transition-colors">Personajes</button>
+            </nav>
+
+            <a href="#zafar" class="hidden sm:inline-flex items-center gap-2 bg-brand-accent hover:bg-red-800 text-white text-xs uppercase tracking-wider font-bold px-4 py-2.5 rounded-lg transition-colors shadow-sm">
+                <span>⚡</span> Simular "El Zafar"
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- HERO & STATS SECTION -->
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-6 sm:p-10 relative overflow-hidden shadow-sm">
+            <div class="max-w-3xl relative z-10">
+                <div class="inline-flex items-center gap-2 bg-brand-warm border border-brand-border px-3 py-1 rounded-full text-xs font-bold text-brand-navy uppercase tracking-widest mb-4">
+                    <span>🏛️</span> Memoria Histórica y Patrimonial
+                </div>
+                <h2 class="font-title text-3xl sm:text-5xl font-extrabold text-brand-dark leading-tight mb-4">
+                    Un Siglo de Sociabilidad Marinera en la Casa de la Aduana
+                </h2>
+                <p class="text-base sm:text-lg text-brand-muted leading-relaxed mb-8">
+                    Ubicado en el número 2 de la calle Pintor Veneroni, en pleno entorno de la Pescadería y el río Guadalete, el antiguo estaminete y bar <strong>La Lucha</strong> articuló la vida económica, social y cotidiana de la comunidad armadora y pesquera portuense durante más de 100 años.
+                </p>
+
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-brand-border">
+                    <div class="bg-brand-warm p-4 rounded-xl border border-brand-border/60">
+                        <p class="text-3xl font-extrabold font-title text-brand-accent">101</p>
+                        <p class="text-xs text-brand-muted font-medium uppercase mt-1">Años de Actividad (1897–1998)</p>
+                    </div>
+                    <div class="bg-brand-warm p-4 rounded-xl border border-brand-border/60">
+                        <p class="text-3xl font-extrabold font-title text-brand-navy">11</p>
+                        <p class="text-xs text-brand-muted font-medium uppercase mt-1">Arcos Neoclásicos Ilustrados</p>
+                    </div>
+                    <div class="bg-brand-warm p-4 rounded-xl border border-brand-border/60">
+                        <p class="text-3xl font-extrabold font-title text-brand-gold">6</p>
+                        <p class="text-xs text-brand-muted font-medium uppercase mt-1">Transformaciones del Inmueble</p>
+                    </div>
+                    <div class="bg-brand-warm p-4 rounded-xl border border-brand-border/60">
+                        <p class="text-3xl font-extrabold font-title text-brand-dark">13+</p>
+                        <p class="text-xs text-brand-muted font-medium uppercase mt-1">Personajes Clave Identificados</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: HISTORIC TIMELINE & EVOLUTION -->
+        <section id="contexto" class="space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-title text-2xl sm:text-3xl font-bold text-brand-dark">1. Evolución Histórico-Urbana del Inmueble</h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Esta sección examina la transformación del solar desde la residencia mercantil holandesa del siglo XVII hasta la sede administrativa de la Real Hacienda y su posterior reconversión en finca de vecinos con comercios marineros. Explore cada hito para actualizar los detalles históricos.
+                </p>
+            </div>
+
+            <!-- Interactive Timeline Controls -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Era Selector Buttons -->
+                <div class="lg:col-span-5 space-y-3" id="timeline-buttons">
+                    <!-- Dynamic Javascript Timeline buttons -->
+                </div>
+
+                <!-- Era Detail Card -->
+                <div class="lg:col-span-7 bg-brand-card border border-brand-border rounded-2xl p-6 sm:p-8 min-h-[380px] flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between gap-4 mb-4">
+                            <span id="era-badge" class="bg-brand-navy text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                Periodo Histórico
+                            </span>
+                            <span id="era-years" class="font-title font-bold text-xl text-brand-accent">
+                                ---
+                            </span>
+                        </div>
+                        <h4 id="era-title" class="font-title text-2xl font-bold text-brand-dark mb-3">
+                            Seleccione una época
+                        </h4>
+                        <p id="era-description" class="text-brand-dark/90 leading-relaxed text-sm sm:text-base">
+                            Cargando información del período...
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-brand-border/80 bg-brand-warm/60 p-4 rounded-xl">
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl">📜</span>
+                            <div>
+                                <p class="text-xs font-bold text-brand-muted uppercase tracking-wider">Hito Destacado / Contexto</p>
+                                <p id="era-highlight" class="text-xs sm:text-sm font-medium text-brand-dark mt-0.5">
+                                    --
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Container for Timeline -->
+            <div class="bg-brand-card border border-brand-border rounded-2xl p-6 shadow-sm mt-8">
+                <h4 class="font-title font-bold text-lg text-brand-dark mb-2">Línea de Vida Operativa del Inmueble (Siglos XVII–XXI)</h4>
+                <p class="text-xs text-brand-muted mb-4">Representación cronológica de la duración de cada función desempeñada por el inmueble de la calle Pintor Veneroni nº 2.</p>
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: NEOCLASSICAL ARCHITECTURE -->
+        <section id="arquitectura" class="space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-title text-2xl sm:text-3xl font-bold text-brand-dark">2. La Casa de la Aduana: Análisis Arquitectónico</h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Esta sección analiza la arquitectura civil neoclásica del inmueble, erigido por la Real Hacienda en 1785. Haga clic en los componentes arquitectónicos del alzado interactivo para descubrir su función estructural y artística.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Architectural Visual Visualizer (Interactive pure CSS/HTML Facade) -->
+                <div class="lg:col-span-7 bg-brand-dark text-brand-warm rounded-2xl p-6 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
+                            <span class="text-xs font-mono uppercase tracking-widest text-brand-gold">
+                                Alzado Esquemático - Fachada Pintor Veneroni / Guadalete
+                            </span>
+                            <span class="text-xs bg-white/10 px-2.5 py-1 rounded text-gray-300">Neoclásico (1785-1799)</span>
+                        </div>
+
+                        <!-- Architectural Interactive Diagram -->
+                        <div class="space-y-3 my-4">
+                            <!-- Templete y Reloj -->
+                            <button onclick="inspectArch('templete')" class="w-full bg-stone-800 hover:bg-brand-accent/80 border border-brand-gold/40 rounded-lg p-3 text-center transition-colors group">
+                                <div class="text-xs text-brand-gold font-bold uppercase tracking-wider">🔔 Templete & Reloj de Campana (1785)</div>
+                                <p class="text-[11px] text-gray-300 mt-1">Reloj municipal donado a cambio de 2 pajas de agua de la Piedad para la fábrica</p>
+                            </button>
+
+                            <!-- Balcón corrido y Monograma -->
+                            <button onclick="inspectArch('balcon')" class="w-full bg-stone-800 hover:bg-brand-accent/80 border border-white/20 rounded-lg p-4 text-center transition-colors group">
+                                <div class="text-xs text-white font-bold uppercase tracking-wider">🏛️ Planta Superior & Balcón Corrido (Monograma RFBC)</div>
+                                <p class="text-[11px] text-gray-300 mt-1">Forja institucional de hierro con las siglas de la Real Fábrica</p>
+                            </button>
+
+                            <!-- Arquería Inferior (11 Arcos) -->
+                            <div class="bg-stone-800 border border-white/20 rounded-lg p-4">
+                                <div class="text-xs text-brand-gold font-bold uppercase tracking-wider mb-2 text-center">
+                                    🏢 Planta Baja: Arquería Neoclásica de 11 Portales (Pumarejo / 1785)
+                                </div>
+                                <div class="grid grid-cols-11 gap-1 my-2">
+                                    <div onclick="inspectArch('bar')" class="h-10 bg-brand-accent hover:opacity-80 rounded flex items-center justify-center text-[10px] font-bold cursor-pointer transition-opacity text-white" title="Bar La Lucha">Bar</div>
+                                    <div onclick="inspectArch('estanco')" class="h-10 bg-amber-700 hover:opacity-80 rounded flex items-center justify-center text-[10px] font-bold cursor-pointer transition-opacity text-white" title="Estanco">Est.</div>
+                                    <div onclick="inspectArch('portales')" class="h-10 bg-stone-700 hover:bg-stone-600 rounded flex items-center justify-center text-[9px] cursor-pointer text-gray-300">3</div>
+                                    <div onclick="inspectArch('patio')" class="h-10 bg-brand-navy border border-brand-gold/50 hover:bg-blue-900 rounded flex items-center justify-center text-[9px] font-bold cursor-pointer text-white" title="Acceso Patio">Patio</div>
+                                    <div onclick="inspectArch('portales')" class="h-10 bg-stone-700 hover:bg-stone-600 rounded flex items-center justify-center text-[9px] cursor-pointer text-gray-300">5</div>
+                                    <div onclick="inspectArch('portales')" class="h-10 bg-stone-700 hover:bg-stone-600 rounded flex items-center justify-center text-[9px] cursor-pointer text-gray-300">6</div>
+                                    <div onclick="inspectArch('patio')" class="h-10 bg-brand-navy border border-brand-gold/50 hover:bg-blue-900 rounded flex items-center justify-center text-[9px] font-bold cursor-pointer text-white" title="Acceso Escalera">Esc.</div>
+                                    <div onclick="inspectArch('portales')" class="h-10 bg-stone-700 hover:bg-stone-600 rounded flex items-center justify-center text-[9px] cursor-pointer text-gray-300">8</div>
+                                    <div onclick="inspectArch('portales')" class="h-10 bg-stone-700 hover:bg-stone-600 rounded flex items-center justify-center text-[9px] cursor-pointer text-gray-300">9</div>
+                                    <div onclick="inspectArch('portales')" class="h-10 bg-stone-700 hover:bg-stone-600 rounded flex items-center justify-center text-[9px] cursor-pointer text-gray-300">10</div>
+                                    <div onclick="inspectArch('portales')" class="h-10 bg-stone-700 hover:bg-stone-600 rounded flex items-center justify-center text-[9px] cursor-pointer text-gray-300">11</div>
+                                </div>
+                                <p class="text-[10px] text-stone-400 text-center">Arcos 1 y 2: Bar La Lucha y Estanco | Arcos 4 y 7: Únicos pasos abiertos tras la reforma de 1859</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-stone-400 text-center italic mt-2">
+                        Haz clic en cualquiera de las zonas señaladas para examinar sus detalles artísticos e históricos.
+                    </p>
+                </div>
+
+                <!-- Architectural Detail Panel -->
+                <div class="lg:col-span-5 bg-brand-card border border-brand-border rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-brand-warm px-3 py-1 rounded-full text-xs font-bold text-brand-accent uppercase tracking-wider mb-4 border border-brand-border">
+                            🔍 Inspector Arquitectónico
+                        </div>
+                        <h4 id="arch-title" class="font-title text-2xl font-bold text-brand-dark mb-3">
+                            Elementos Fachada y Estructura
+                        </h4>
+                        <div id="arch-content" class="text-sm text-brand-dark space-y-3 leading-relaxed">
+                            <p>
+                                Seleccione un elemento del esquema de la izquierda para desplegar el análisis formal del inmueble neoclásico.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-brand-border text-xs text-brand-muted space-y-2">
+                        <p><strong>Pintor Inmortalizador:</strong> José Aparicio e Inglada (1823–1828) en su obra sobre el desembarco de Fernando VII.</p>
+                        <p><strong>Influencia Estilística:</strong> Real Academia de San Fernando / Proyectos neoclásicos de Francisco Sabatini.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: BAR LA LUCHA HISTORY & CRIME CASE FILE -->
+        <section id="bar-lucha" class="space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-title text-2xl sm:text-3xl font-bold text-brand-dark">3. El Bar La Lucha: Trayectoria y Sucesos (1897–1998)</h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Esta sección detalla los momentos cumbres en los 101 años del establecimiento: la fundación, el trágico tiroteo de 1929, la regencia de la familia Cortínez-Barrera y la división comercial del negocio.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Card 1: Fundacion -->
+                <div class="bg-brand-card border border-brand-border rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-brand-accent transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">🏪</span>
+                            <span class="text-xs font-bold bg-brand-warm border border-brand-border px-2.5 py-1 rounded-full text-brand-dark">1897–1929</span>
+                        </div>
+                        <h4 class="font-title font-bold text-xl text-brand-dark mb-2">Fundación y Estaminete</h4>
+                        <p class="text-xs sm:text-sm text-brand-muted leading-relaxed">
+                            Concebido originalmente como un negocio de doble vertiente: expendeduría oficial de tabacos (estanco) y taberna para marineros. Abierto a las 06:30 AM para servir copas y cafés calentitos a las tripulaciones de las mallas que salían al Guadalete.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-brand-border/60 text-xs font-semibold text-brand-accent">
+                        Regente inicial: José Tomeu
+                    </div>
+                </div>
+
+                <!-- Card 2: El Crimen del Sabones -->
+                <div class="bg-red-950 text-stone-100 rounded-2xl p-6 flex flex-col justify-between shadow-md border border-red-900">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">⚖️</span>
+                            <span class="text-xs font-bold bg-red-800 px-2.5 py-1 rounded-full text-red-100 uppercase tracking-widest">Suceso 1929</span>
+                        </div>
+                        <h4 class="font-title font-bold text-xl text-amber-200 mb-2">"El Crimen del Sabonés"</h4>
+                        <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+                            El armador Francisco García Rico (*Paco el Sabonés*), ahogado por deudas, citó a José Tomeu (propietario de La Lucha) y a Primo Díaz (del Resbaladero). Los disparó mortalmente con una escopeta de caza en la calle Pintor Veneroni.
+                        </p>
+                    </div>
+                    <button onclick="toggleCrimeModal()" class="mt-4 pt-3 border-t border-red-800/80 text-xs font-bold text-amber-300 hover:text-white flex items-center justify-between w-full">
+                        <span>Ver expediente del crimen</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+
+                <!-- Card 3: Etapa Cortinez-Barrera -->
+                <div class="bg-brand-card border border-brand-border rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-brand-accent transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">👨‍‍👩‍👧‍👦</span>
+                            <span class="text-xs font-bold bg-brand-warm border border-brand-border px-2.5 py-1 rounded-full text-brand-dark">Post-1929</span>
+                        </div>
+                        <h4 class="font-title font-bold text-xl text-brand-dark mb-2">Reorganización Familiar</h4>
+                        <p class="text-xs sm:text-sm text-brand-muted leading-relaxed">
+                            Ezequiel Cortínez reabrió el local tras el crimen. A su fallecimiento, su viuda Carmen Barrera matriarcalmente dividió el negocio entre sus hijos: Manolín (Bar La Lucha) y Joselete (Estanco adjunto).
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-brand-border/60 text-xs font-semibold text-brand-navy">
+                        División física y administrativa
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Profile Spotlight: Gonzalo Camacho "Pepito" -->
+            <div class="bg-brand-warm border border-brand-border rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-brand-card border-2 border-brand-accent flex items-center justify-center text-4xl flex-shrink-0 shadow-inner">
+                    ☕
+                </div>
+                <div class="space-y-2 text-center sm:text-left">
+                    <div class="inline-flex items-center gap-2 bg-brand-card border border-brand-border px-3 py-0.5 rounded-full text-xs font-bold text-brand-accent uppercase">
+                        El Alma del Mostrador (1952–década 1990)
+                    </div>
+                    <h4 class="font-title font-bold text-2xl text-brand-dark">Gonzalo Camacho ("Pepito")</h4>
+                    <p class="text-xs sm:text-sm text-brand-muted leading-relaxed">
+                        Incorporado por Ezequiel Cortínez en 1952, Pepito sirvió tras la barra durante más de cuatro décadas. Mantenía abierta la taberna desde las 6:30 de la mañana, sirviendo la célebre copa de ponche castellano, el brandy de las bodegas locales y manteniendo lista la sartén con aceite hirviendo para freír los pescados que traían los propios marineros.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: SOCIOLOGY & INTERACTIVE "ZAFAR" SIMULATOR -->
+        <section id="zafar" class="space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-title text-2xl sm:text-3xl font-bold text-brand-dark">4. Sociología Marítima y el Ritual del "Zafar"</h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Esta sección explica las costumbres informales de la flota pesquera portuense y presenta una simulación interactiva del repartimento de ganancias (*el zafar*) que los marineros realizaban en las mesas de La Lucha tras desembarcar en la lonja.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Explanatory Context -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-6 space-y-4 shadow-sm">
+                        <h4 class="font-title font-bold text-xl text-brand-dark">¿En qué consistía "Zafar"?</h4>
+                        <p class="text-xs sm:text-sm text-brand-muted leading-relaxed">
+                            Tras vender la marea en la Lonja de Pescados, los patrones, armadores y tripulantes se reunían en las mesas del Bar La Lucha. Sobre la base del importe bruto cosechado (<strong>Monte Mayor</strong>), se deducían los costes operativos de la salida al mar.
+                        </p>
+
+                        <div class="space-y-2 text-xs text-brand-dark">
+                            <div class="flex items-center gap-2 bg-brand-warm p-2.5 rounded-lg border border-brand-border">
+                                <span>⛽</span> <span><strong>Gastos Operativos:</strong> Gasoil, aceites, compra de hielo y víveres.</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-brand-warm p-2.5 rounded-lg border border-brand-border">
+                                <span>🏛️</span> <span><strong>Tasas e Impuestos:</strong> Tasas de lonja y cuotas de Seguridad Social.</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-brand-warm p-2.5 rounded-lg border border-brand-border">
+                                <span>🍳</span> <span><strong>Gastronomía de la Sartén:</strong> En el bar no había carta; se frito en el acto el pescado fresco aportado por los propios marineros.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Simulator -->
+                <div class="lg:col-span-7 bg-brand-card border border-brand-border rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                        <h4 class="font-title font-bold text-lg sm:text-xl text-brand-navy">
+                            🧮 Calculadora de Cuentas del "Zafar"
+                        </h4>
+                        <span class="text-xs bg-brand-accent text-white font-bold px-2.5 py-1 rounded uppercase">
+                            Simulación de Marea
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1">
+                                Monte Mayor (Venta Bruta Lonja €)
+                            </label>
+                            <input type="number" id="monte-mayor" value="3500" oninput="calculateZafar()" class="w-full bg-brand-warm border border-brand-border rounded-lg px-3 py-2 text-sm font-bold text-brand-dark focus:outline-none focus:border-brand-accent">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1">
+                                Combustible y Aceite (€)
+                            </label>
+                            <input type="number" id="costo-gasoil" value="800" oninput="calculateZafar()" class="w-full bg-brand-warm border border-brand-border rounded-lg px-3 py-2 text-sm text-brand-dark focus:outline-none focus:border-brand-accent">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1">
+                                Hielo y Víveres de a bordo (€)
+                            </label>
+                            <input type="number" id="costo-hielo" value="350" oninput="calculateZafar()" class="w-full bg-brand-warm border border-brand-border rounded-lg px-3 py-2 text-sm text-brand-dark focus:outline-none focus:border-brand-accent">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1">
+                                Tasas Lonja & Seg. Social (€)
+                            </label>
+                            <input type="number" id="costo-tasas" value="450" oninput="calculateZafar()" class="w-full bg-brand-warm border border-brand-border rounded-lg px-3 py-2 text-sm text-brand-dark focus:outline-none focus:border-brand-accent">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-brand-dark uppercase tracking-wider mb-1">
+                                Nº de Marineros en Tripulación
+                            </label>
+                            <input type="number" id="num-marineros" value="5" min="1" max="15" oninput="calculateZafar()" class="w-full bg-brand-warm border border-brand-border rounded-lg px-3 py-2 text-sm text-brand-dark focus:outline-none focus:border-brand-accent">
+                        </div>
+                    </div>
+
+                    <!-- Output Results -->
+                    <div class="bg-brand-warm border border-brand-border rounded-xl p-4 space-y-3">
+                        <div class="flex justify-between items-center text-xs font-bold text-brand-muted">
+                            <span>MONTE MENOR (Remanente Neto a Repartir):</span>
+                            <span id="res-monte-menor" class="text-base font-title font-extrabold text-brand-accent">€ 1.900,00</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-brand-border/60">
+                            <div class="bg-brand-card p-3 rounded-lg border border-brand-border">
+                                <p class="text-[10px] text-brand-muted uppercase font-bold">Parte Parte Armador / Barco (50%)</p>
+                                <p id="res-armador" class="text-sm font-bold text-brand-navy mt-0.5">€ 950,00</p>
+                            </div>
+                            <div class="bg-brand-card p-3 rounded-lg border border-brand-border">
+                                <p class="text-[10px] text-brand-muted uppercase font-bold">Parte por Marinero (50% / Tripulación)</p>
+                                <p id="res-marinero" class="text-sm font-bold text-brand-gold mt-0.5">€ 190,00 / pers.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: CHARACTER DIRECTORY -->
+        <section id="personajes" class="space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-title text-2xl sm:text-3xl font-bold text-brand-dark">5. Directorio Prosopográfico de Personajes Vinculados</h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Esta sección recopila los 13 personajes históricos identificados en la documentación del inmueble y del negocio. Filtre por categoría o use la búsqueda dinámica por nombre o cargo.
+                </p>
+            </div>
+
+            <!-- Filters and Search bar -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-brand-card p-4 rounded-xl border border-brand-border">
+                <!-- Search Input -->
+                <div class="w-full sm:w-72">
+                    <input type="text" id="character-search" oninput="filterCharacters()" placeholder="Buscar personaje, cargo o época..." class="w-full bg-brand-warm border border-brand-border rounded-lg px-3 py-2 text-xs text-brand-dark focus:outline-none focus:border-brand-accent">
+                </div>
+
+                <!-- Category Filters -->
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto text-xs" id="character-filter-tags">
+                    <button onclick="setCharFilter('all')" class="char-filter-btn px-3 py-1.5 rounded-lg font-bold bg-brand-accent text-white">Todos</button>
+                    <button onclick="setCharFilter('propietarios')" class="char-filter-btn px-3 py-1.5 rounded-lg font-medium bg-brand-warm border border-brand-border text-brand-dark hover:bg-brand-card">Propietarios</button>
+                    <button onclick="setCharFilter('hosteleros')" class="char-filter-btn px-3 py-1.5 rounded-lg font-medium bg-brand-warm border border-brand-border text-brand-dark hover:bg-brand-card">Hosteleros/Bar</button>
+                    <button onclick="setCharFilter('arte')" class="char-filter-btn px-3 py-1.5 rounded-lg font-medium bg-brand-warm border border-brand-border text-brand-dark hover:bg-brand-card">Arte/Cultura</button>
+                    <button onclick="setCharFilter('suceso')" class="char-filter-btn px-3 py-1.5 rounded-lg font-medium bg-brand-warm border border-brand-border text-brand-dark hover:bg-brand-card">Sucesos 1929</button>
+                </div>
+            </div>
+
+            <!-- Character Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="characters-grid">
+                <!-- JS Populated Cards -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CRIME DETAILS MODAL -->
+    <div id="crime-modal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-stone-900 text-stone-100 border border-red-900 rounded-2xl max-w-xl w-full p-6 sm:p-8 space-y-4 relative shadow-2xl">
+            <button onclick="toggleCrimeModal()" class="absolute top-4 right-4 text-stone-400 hover:text-white text-xl font-bold">✕</button>
+            <div class="flex items-center gap-2 text-red-500 font-bold text-xs uppercase tracking-widest">
+                <span>⚠️</span> Sumario Histórico de Crónica Negra (1929)
+            </div>
+            <h3 class="font-title text-2xl font-bold text-amber-200">El "Crimen del Sabonés"</h3>
+            <div class="text-xs sm:text-sm text-stone-300 space-y-3 leading-relaxed max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
+                <p>
+                    <strong>Fecha e hito:</strong> Año 1929 en las inmediaciones del Bar La Lucha.
+                </p>
+                <p>
+                    <strong>Protagonistas:</strong> Francisco García Rico (*Paco el Sabonés*, armador pesquero endeudado), José Tomeu (propietario del Bar La Lucha) y Primo Díaz (propietario de la posada *El Resbaladero*).
+                </p>
+                <p>
+                    <strong>Resumen de los hechos:</strong> García Rico citó en su oficina contigua a Tomeu y a Díaz bajo la promesa de saldar sus compromisos financieros. Una vez reunidos, disparó a ambos comerciantes con una escopeta de caza.
+                </p>
+                <p>
+                    <strong>Desenlace:</strong> Tomeu y Díaz salieron malheridos a la calle Pintor Veneroni, falleciendo a las puertas del Bar La Lucha. El agresor fue condenado a presidio, aunque disfrutó de régimen penitenciario abierto en sus últimos años tras influencias políticas.
+                </p>
+            </div>
+            <div class="pt-4 border-t border-red-900/60 flex justify-end">
+                <button onclick="toggleCrimeModal()" class="bg-red-800 hover:bg-red-700 text-white font-bold text-xs px-4 py-2 rounded-lg">Cerrar Expediente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-card border-t border-brand-border mt-16 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+            <p class="font-title font-bold text-brand-dark text-lg">El Bar La Lucha y la Casa de la Aduana</p>
+            <p class="text-xs text-brand-muted max-w-xl mx-auto">
+                Basado en el estudio historiográfico, arquitectónico y sociológico sobre el patrimonio de la ribera del Guadalete en El Puerto de Santa María (1897–1998).
+            </p>
+            <p class="text-[11px] text-brand-muted/70 pt-2">PEPRICHYE - Plan Especial de Protección del Conjunto Histórico</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // DATA STRUCTURES
+
+        // 1. Eras Data
+        const erasData = [
+            {
+                id: 'era-s17',
+                period: 'Último cuarto S. XVII – 1702',
+                title: 'Residencia Mercantil e Incautación',
+                years: '1675–1702',
+                description: 'El comerciante holandés Gilberto de Mels edifica una finca con almacenes, bodegas y horno para bizcochos navales. Tras el ataque anglo-holandés a la bahía en 1702, la Corona incauta la propiedad y la convierte en la Posada del Rey.',
+                highlight: 'Propiedad de Gilberto de Mels -> Confiscación real en la Guerra de Sucesión.'
+            },
+            {
+                id: 'era-s18',
+                period: 'Mediados S. XVIII – 1785',
+                title: 'Los Portales de Pumarejo',
+                years: 'c. 1750–1785',
+                description: 'El mercader sevillano Pedro Pumarejo acuerda con la Real Hacienda la edificación de portales en la planta baja y viviendas de alquiler arriba. El Ayuntamiento lo aprueba para dar cobijo público a transeúntes y marineros.',
+                highlight: 'Creación del espacio porticado de pública utilidad en la ribera.'
+            },
+            {
+                id: 'era-s18-fabrica',
+                period: '1785 – 1813',
+                title: 'Real Fábrica de Aguardientes y Licores',
+                years: '1785–1813',
+                description: 'La Real Hacienda erige la sede monumental de la Fábrica de Licores y Naipes por su cercanía al embarcadero del Guadalete. Acuerdan con el Cabildo la cesión de 2 pajas de agua a cambio del reloj público para el barrio de Guía.',
+                highlight: 'Construcción neoclásica monumental (conclusión de obras en 1799).'
+            },
+            {
+                id: 'era-s19-aduana',
+                period: '1813 – 1859',
+                title: 'Sede de la Real Aduana',
+                years: '1813–1859',
+                description: 'Tras la ocupación francesa, el Estado ubica aquí la Real Aduana tras trasladarla de la Plaza de Colón. En este periodo la fachada es inmortalizada por el pintor neoclásico José Aparicio e Inglada.',
+                highlight: 'Uso como centro oficial fiscal y de control del comercio marítimo.'
+            },
+            {
+                id: 'era-s19-vecinos',
+                period: '1859 – 1897',
+                title: 'Casa de Vecinos y Subasta',
+                years: '1859–1897',
+                description: 'El inversor Críspulo Martínez adquiere el inmueble en subasta pública y lo transforma en finca residencial de alquiler. Se ciegan 9 de los 11 arcos inferiores, dejando solo 2 para accesos.',
+                highlight: 'Transformación edilicia en casa de vecinos y locales comerciales.'
+            },
+            {
+                id: 'era-lucha',
+                period: '1897 – 1998',
+                title: 'El Bar La Lucha y Estanco',
+                years: '1897–1998',
+                description: 'Apertura oficial del bar/estanco La Lucha. Durante 101 años sirvió de epicentro de sociabilidad marinera, rituales del zafar y despacho de tabacos. Tras sobrevivir al tiroteo de 1929, cerró sus puertas en 1998.',
+                highlight: 'Un siglo continuo de actividad gastronómica y gremial pesquera.'
+            }
+        ];
+
+        // 2. Architectural Info Data
+        const archInfoData = {
+            'templete': {
+                title: '🔔 Templete Circular y Reloj Público (1785)',
+                desc: 'Ubicado en el coronamiento del edificio sobre la cubierta de azotea. La Real Hacienda cedió este reloj municipal a la ciudad de El Puerto a cambio de "dos pajas de agua de la Piedad" para abastecer la destilería de aguardientes. Permitió dar los toques horarios al barrio de Guía.'
+            },
+            'balcon': {
+                title: '🏛️ Cuerpo Central y Monograma RFBC',
+                desc: 'La segunda planta residencial exhibe un balcón corrido con un antepecho de cerrajería forjada neoclásica. Muestra el monograma entrelazado RFBC (Real Fábrica de Cazas/Cervezas o Real Fábrica de Aguardientes). Refleja el lenguaje neoclásico influenciado por la Real Academia de San Fernando.'
+            },
+            'bar': {
+                title: '🍷 Estancia del Bar La Lucha (Arco 1)',
+                desc: 'Local comercial situado en el retranqueo de la planta baja. Contaba con una barra de atención rápida, cocina con sartén lista para freír el pescado fresco traído por marineros, y mesas para partidas de naipes con barajas de bodegas Osborne.'
+            },
+            'estanco': {
+                title: '🚬 Expendeduría de Tabacos (Arco 2)',
+                desc: 'Local anexo al bar. Tras la bipartición ordenada por Carmen Barrera a mediados del S. XX, fue regentado por José Gómez Barrera ("Joselete") y ha permanecido abierto de forma continuada en los bajos de la Aduana.'
+            },
+            'patio': {
+                title: '🚪 Pasos Abiertos y Patio Interior (Arcos 4 y 7)',
+                desc: 'En la reforma de 1859 ejecutada por Críspulo Martínez, se cegaron 9 de los 11 arcos. Los arcos 4 y 7 se mantuvieron abiertos como portadas monumentales para ingresar al patio central y a la escalera imperial.'
+            },
+            'portales': {
+                title: '🏢 Arquería Neoclásica Ciega',
+                desc: 'Estructura original de 11 arcos de medio punto erigida a mediados del siglo XVIII por Pedro Pumarejo para crear una galería cubierta de pública utilidad para refugio de marineros. Fueron tabicados en 1859 para habilitar locales independientes.'
+            }
+        };
+
+        // 3. Characters List
+        const charactersData = [
+            { name: 'Gilberto de Mels', role: 'Comerciante indiano holandés', category: 'propietarios', period: 'Fin S. XVII – 1702', bio: 'Primer propietario conocido del solar; edificó la finca original con almacenes y horno de bizcocho.' },
+            { name: 'Pedro Pumarejo', role: 'Mercader sevillano', category: 'propietarios', period: 'Mediados S. XVIII', bio: 'Promotor privado de la arquería inferior con portales de cobijo público y viviendas de alquiler.' },
+            { name: 'Críspulo Martínez', role: 'Inversor inmobiliario', category: 'propietarios', period: '1859', bio: 'Adquirió el inmueble estatal en subasta pública y lo reconvirtió en casa de vecinos ciega.' },
+            { name: 'José Aparicio e Inglada', role: 'Pintor Neoclásico de Cámara', category: 'arte', period: '1823–1828', bio: 'Inmortalizó la fachada de la Real Aduana en su célebre cuadro sobre el desembarco de Fernando VII.' },
+            { name: 'Domingo Veneroni', role: 'Director de banda y músico', category: 'arte', period: 'S. XIX – 1921', bio: 'Ilustre músico local cuyo apellido da nombre a la calle donde se ubicó La Lucha.' },
+            { name: 'José Tomeu', role: 'Industrial hostelero', category: 'hosteleros', period: 'Años 1920 – 1929', bio: 'Propietario de La Lucha; asesinado en 1929 en el suceso del Crimen del Sabonés.' },
+            { name: 'Francisco García Rico ("Paco el Sabonés")', role: 'Armador pesquero', category: 'suceso', period: '1929', bio: 'Autor de los disparos de escopeta que causaron la muerte de Tomeu y Primo Díaz.' },
+            { name: 'Primo Díaz', role: 'Comerciante y posadero', category: 'suceso', period: '1929', bio: 'Propietario del establecimiento vecino "El Resbaladero", víctima del tiroteo de 1929.' },
+            { name: 'Ezequiel Cortínez García', role: 'Industrial cántabro', category: 'hosteleros', period: '1929 – Mediados S. XX', bio: 'Reabrió el Bar La Lucha tras el crimen de 1929 y refundó la estabilidad del negocio.' },
+            { name: 'Carmen Barrera Terrada', role: 'Matriarca comercial', category: 'propietarios', period: 'Mediados S. XX – 1970', bio: 'Propietaria matriarcal; dispuso la partición entre sus hijos del Bar y el Estanco.' },
+            { name: 'Manuel Gómez Barrera ("Manolín")', role: 'Exfutbolista y hostelero', category: 'hosteleros', period: 'Década 1970 – 1998', bio: 'Hijo de Carmen Barrera; regente del Bar La Lucha hasta su definitivo cierre en 1998.' },
+            { name: 'José Gómez Barrera ("Joselete")', role: 'Estanquero', category: 'hosteleros', period: 'Década 1970 – Actualidad', bio: 'Hijo de Carmen Barrera; responsable de la gestión continuada del Estanco.' },
+            { name: 'Gonzalo Camacho ("Pepito")', role: 'Encargado de mostrador', category: 'hosteleros', period: '1952 – Años 1990', bio: 'Mítico camarero que atendió la barra de La Lucha durante más de 40 años consecutivos.' }
+        ];
+
+        let activeCharFilter = 'all';
+
+        // INITIALIZATION
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimelineButtons();
+            selectEra('era-s17');
+            initTimelineChart();
+            renderCharacters();
+            calculateZafar();
+        });
+
+        // TIMELINE CONTROLS
+        function renderTimelineButtons() {
+            const container = document.getElementById('timeline-buttons');
+            container.innerHTML = erasData.map((era) => `
+                <button onclick="selectEra('${era.id}')" id="btn-${era.id}" class="timeline-btn w-full text-left p-4 rounded-xl border border-brand-border bg-brand-card hover:border-brand-accent transition-all flex items-center justify-between group">
+                    <div>
+                        <p class="text-xs font-bold text-brand-accent uppercase">${era.years}</p>
+                        <p class="font-title font-bold text-sm sm:text-base text-brand-dark group-hover:text-brand-accent">${era.title}</p>
+                    </div>
+                    <span class="text-brand-muted group-hover:translate-x-1 transition-transform">➔</span>
+                </button>
+            `).join('');
+        }
+
+        function selectEra(eraId) {
+            const era = erasData.find(e => e.id === eraId);
+            if (!era) return;
+
+            // Highlight active button
+            document.querySelectorAll('.timeline-btn').forEach(btn => {
+                btn.classList.remove('border-brand-accent', 'bg-brand-warm', 'shadow-sm');
+                btn.classList.add('bg-brand-card');
+            });
+            const activeBtn = document.getElementById(`btn-${eraId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-brand-accent', 'bg-brand-warm', 'shadow-sm');
+            }
+
+            // Update content card
+            document.getElementById('era-badge').innerText = era.period;
+            document.getElementById('era-years').innerText = era.years;
+            document.getElementById('era-title').innerText = era.title;
+            document.getElementById('era-description').innerText = era.description;
+            document.getElementById('era-highlight').innerText = era.highlight;
+        }
+
+        // ARCHITECTURAL INSPECTOR
+        function inspectArch(key) {
+            const info = archInfoData[key];
+            if (!info) return;
+            document.getElementById('arch-title').innerText = info.title;
+            document.getElementById('arch-content').innerHTML = `<p>${info.desc}</p>`;
+        }
+
+        // TIMELINE CHART.JS
+        function initTimelineChart() {
+            const ctx = document.getElementById('timelineChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Finca Mels (1675-1702)',
+                        'Portales Pumarejo (1750-1785)',
+                        'Real Fábrica (1785-1813)',
+                        'Real Aduana (1813-1859)',
+                        'Casa Vecinos (1859-1897)',
+                        'Bar La Lucha (1897-1998)'
+                    ],
+                    datasets: [{
+                        label: 'Duración en Años de la Función',
+                        data: [27, 35, 28, 46, 38, 101],
+                        backgroundColor: [
+                            '#1d2a3a',
+                            '#6b5e52',
+                            '#b8860b',
+                            '#1d2a3a',
+                            '#8c7a6b',
+                            '#9e3d23'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => ` Permanencia: ${context.raw} años continuados`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Años de permanencia', font: { size: 11 } }
+                        },
+                        x: {
+                            ticks: {
+                                callback: function(value) {
+                                    const label = this.getLabelForValue(value);
+                                    return label.length > 16 ? label.substring(0, 16) + '...' : label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // CALCULATOR "EL ZAFAR"
+        function calculateZafar() {
+            const monteMayor = parseFloat(document.getElementById('monte-mayor').value) || 0;
+            const costoGasoil = parseFloat(document.getElementById('costo-gasoil').value) || 0;
+            const costoHielo = parseFloat(document.getElementById('costo-hielo').value) || 0;
+            const costoTasas = parseFloat(document.getElementById('costo-tasas').value) || 0;
+            const numMarineros = parseInt(document.getElementById('num-marineros').value) || 1;
+
+            const totalGastos = costoGasoil + costoHielo + costoTasas;
+            const monteMenor = Math.max(0, monteMayor - totalGastos);
+
+            const parteArmador = monteMenor * 0.5;
+            const parteTripulacion = monteMenor * 0.5;
+            const parteMarinero = numMarineros > 0 ? (parteTripulacion / numMarineros) : 0;
+
+            document.getElementById('res-monte-menor').innerText = `€ ${monteMenor.toLocaleString('es-ES', {minimumFractionDigits: 2})}`;
+            document.getElementById('res-armador').innerText = `€ ${parteArmador.toLocaleString('es-ES', {minimumFractionDigits: 2})}`;
+            document.getElementById('res-marinero').innerText = `€ ${parteMarinero.toLocaleString('es-ES', {minimumFractionDigits: 2})} / pers.`;
+        }
+
+        // CHARACTERS DIRECTORY
+        function setCharFilter(filter) {
+            activeCharFilter = filter;
+            document.querySelectorAll('.char-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-accent', 'text-white');
+                btn.classList.add('bg-brand-warm', 'border', 'border-brand-border', 'text-brand-dark');
+            });
+            event.target.classList.remove('bg-brand-warm', 'border', 'border-brand-border', 'text-brand-dark');
+            event.target.classList.add('bg-brand-accent', 'text-white');
+            renderCharacters();
+        }
+
+        function filterCharacters() {
+            renderCharacters();
+        }
+
+        function renderCharacters() {
+            const search = document.getElementById('character-search').value.toLowerCase();
+            const grid = document.getElementById('characters-grid');
+
+            const filtered = charactersData.filter(c => {
+                const matchesCategory = activeCharFilter === 'all' || c.category === activeCharFilter;
+                const matchesSearch = c.name.toLowerCase().includes(search) || 
+                                      c.role.toLowerCase().includes(search) || 
+                                      c.bio.toLowerCase().includes(search);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-brand-muted">No se encontraron personajes que coincidan con la búsqueda.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => `
+                <div class="bg-brand-card border border-brand-border rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-bold text-brand-accent uppercase bg-brand-warm px-2 py-0.5 rounded border border-brand-border">${c.period}</span>
+                            <span class="text-[10px] uppercase tracking-wider text-brand-navy font-bold">${c.category}</span>
+                        </div>
+                        <h4 class="font-title font-bold text-lg text-brand-dark">${c.name}</h4>
+                        <p class="text-xs font-semibold text-brand-gold mb-2">${c.role}</p>
+                        <p class="text-xs text-brand-muted leading-relaxed">${c.bio}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // CRIME MODAL TOGGLE
+        function toggleCrimeModal() {
+            const modal = document.getElementById('crime-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // SMOOTH SCROLL NAV
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>

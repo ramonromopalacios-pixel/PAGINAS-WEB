@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bernardo Antonio de Barrios Leal - Estudio Histórico e Interactivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#fcfaf7',
+                        warmneutral: '#f4efe8',
+                        calatrava: '#8c1d1d',
+                        goldaccent: '#c59b27',
+                        ink: '#2c2825',
+                        stoneborder: '#e2d9cd'
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-parchment text-ink font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Warm Parchment & Calatrava Gold (stone-50/parchment background, stone-900/ink typography, calatrava red and gold accents, warm neutral card surfaces) -->
+
+    <!-- Application Structure Plan: 
+         1. Header & Dynamic Hero Dashboard: Key metric summary cards highlighting pivotal dates and attributes (1694 Monteagudo, Calatrava, Real Aduana, 45 Tinajas, 1836 Osborne).
+         2. Navigation Bar: Tabbed sections allowing non-linear exploration.
+         3. Section 1: Biografía Rígida y Ficha Técnica (Comprehensive personal bio with narrative prose and a dedicated biographical registry).
+         4. Section 2: Integración Económica y Comercio Indias (Vertical integration visual model, Cargadores a Indias stats, Chart.js breakdown of asset/trade portfolio).
+         5. Section 3: Arquitectura y Evolución de la Casa-Palacio (Interactive floorplan/room selector detailing the Calle Nueva de San Francisco estate + interactive timeline from 1694 to Osborne era).
+         6. Section 4: Prosopografía y Red Social (Interactive filterable gallery of 8 connected historical key figures: Francisca, Jacinto, Catalina, Vicuña, Böhl de Faber, Osborne).
+         7. Section 5: Síntesis e Impacto Histórico (Conclusions, historical takeaways, dynamic knowledge checker).
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Core Bio: Text prose + Tabular summary.
+         - Economic Model: Chart.js Bar & Doughnut dynamic charts for business composition and trade logistics.
+         - Architecture Explorer: Interactive HTML/CSS click-to-reveal spatial diagram (No SVG, purely HTML/Tailwind containers) detailing bodegas, 45 tinajas, noria, and garden extension.
+         - Historical Timeline: HTML horizontal/vertical dynamic step system with filterable eras.
+         - People Network: Dynamic JS filtered card deck with detail modal views.
+         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Canvas elements used for Chart.js.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Navigation Header -->
+    <header class="bg-ink text-parchment sticky top-0 z-50 shadow-md border-b-2 border-goldaccent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center py-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🏛️</span>
+                <div>
+                    <h1 class="text-lg md:text-xl font-serif font-bold text-goldaccent leading-tight">Bernardo Antonio de Barrios Leal</h1>
+                    <p class="text-xs text-stone-300">El Puerto de Santa María (Siglos XVII - XVIII)</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex space-x-1 lg:space-x-2 text-sm font-medium mt-2 md:mt-0">
+                <button onclick="switchTab('biografia')" id="tab-biografia" class="nav-btn px-3 py-2 rounded-md transition-colors text-goldaccent bg-stone-800">1. Datos y Biografía</button>
+                <button onclick="switchTab('economia')" id="tab-economia" class="nav-btn px-3 py-2 rounded-md hover:bg-stone-800 transition-colors">2. Economía y Aduana</button>
+                <button onclick="switchTab('palacio')" id="tab-palacio" class="nav-btn px-3 py-2 rounded-md hover:bg-stone-800 transition-colors">3. La Casa-Palacio</button>
+                <button onclick="switchTab('red')" id="tab-red" class="nav-btn px-3 py-2 rounded-md hover:bg-stone-800 transition-colors">4. Red de Relaciones</button>
+                <button onclick="switchTab('sintesis')" id="tab-sintesis" class="nav-btn px-3 py-2 rounded-md hover:bg-stone-800 transition-colors">5. Síntesis Histórica</button>
+            </nav>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div class="md:hidden flex overflow-x-auto py-2 px-4 space-x-2 bg-stone-900 border-t border-stone-800 text-xs">
+            <button onclick="switchTab('biografia')" class="px-2 py-1 rounded bg-stone-800 whitespace-nowrap text-goldaccent">1. Biografía</button>
+            <button onclick="switchTab('economia')" class="px-2 py-1 rounded bg-stone-800 whitespace-nowrap">2. Economía</button>
+            <button onclick="switchTab('palacio')" class="px-2 py-1 rounded bg-stone-800 whitespace-nowrap">3. Casa-Palacio</button>
+            <button onclick="switchTab('red')" class="px-2 py-1 rounded bg-stone-800 whitespace-nowrap">4. Red Social</button>
+            <button onclick="switchTab('sintesis')" class="px-2 py-1 rounded bg-stone-800 whitespace-nowrap">5. Síntesis</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Hero Metric Dashboard -->
+        <div class="bg-warmneutral border border-stoneborder rounded-xl p-5 mb-8 shadow-sm">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 text-center">
+                <div class="p-3 bg-white rounded-lg border border-stoneborder shadow-xs">
+                    <span class="block text-xs uppercase tracking-wider text-stone-500 font-semibold">Rango Hidalgo</span>
+                    <span class="text-sm font-serif font-bold text-calatrava">Caballero de Calatrava</span>
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-stoneborder shadow-xs">
+                    <span class="block text-xs uppercase tracking-wider text-stone-500 font-semibold">Adquisición Monteagudo</span>
+                    <span class="text-xl font-serif font-bold text-ink">1694</span>
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-stoneborder shadow-xs">
+                    <span class="block text-xs uppercase tracking-wider text-stone-500 font-semibold">Cargo Institucional</span>
+                    <span class="text-xs font-serif font-bold text-stone-800">Admin. Real Aduana</span>
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-stoneborder shadow-xs">
+                    <span class="block text-xs uppercase tracking-wider text-stone-500 font-semibold">Capacidad Almacén</span>
+                    <span class="text-xl font-serif font-bold text-amber-800">45 Tinajas</span>
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-stoneborder shadow-xs">
+                    <span class="block text-xs uppercase tracking-wider text-stone-500 font-semibold">Inquilinos Célibes (1822)</span>
+                    <span class="text-xs font-serif font-bold text-stone-800">Böhl de Faber</span>
+                </div>
+                <div class="p-3 bg-white rounded-lg border border-stoneborder shadow-xs">
+                    <span class="block text-xs uppercase tracking-wider text-stone-500 font-semibold">Venta Sede (1836)</span>
+                    <span class="text-xl font-serif font-bold text-stone-800">Osborne</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: BIOGRAFÍA Y DATOS PERSONALES -->
+        <section id="sec-biografia" class="tab-content block space-y-6">
+            <div class="bg-white border border-stoneborder rounded-xl p-6 shadow-sm">
+                <div class="border-b border-stoneborder pb-4 mb-4">
+                    <h2 class="text-2xl font-serif font-bold text-calatrava">1. Datos Personales y Trayectoria Vital Registrada</h2>
+                    <p class="text-stone-600 text-sm mt-1">
+                        Esta sección reúne el análisis documental exhaustivo de los orígenes, hidalguía, marco institucional y parámetros personales de Bernardo Antonio de Barrios Leal, fundador del linaje principal en la Bahía de Cádiz.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4 text-justify leading-relaxed text-stone-800">
+                        <p>
+                            <strong class="text-ink">Bernardo Antonio de Barrios Leal</strong> constituye una de las figuras más representativas de la confluencia entre la aristocracia nobiliaria, la alta burocracia fiscal de la Corona castellana y el empresariado mercantil articulado en torno a la Carrera de Indias durante la transición de los siglos XVII al XVIII. Considerado el patriarca consolidador de su casa en El Puerto de Santa María, su perfil encarna el modelo del hidalgo-mercader del Antiguo Régimen.
+                        </p>
+                        <p>
+                            En lo que concierne a sus <strong>datos de nacimiento</strong>, las fuentes documentales y los vaciados parroquiales del Reino de Sevilla sitúan su nacimiento de forma indeterminada durante la <em>segunda mitad del siglo XVII</em> en el ámbito geográfico de la Bahía de Cádiz / Reino de Sevilla. Su estatus y plena madurez operativa quedan refrendados a partir de 1694, fecha en la que protocoliza la compra del emblemático Cortijo de Monteagudo en el término municipal de Sanlúcar de Barrameda.
+                        </p>
+                        <p>
+                            Barrios Leal poseía una sólida capacitación técnica e intelectual en contabilidad mercantil, legislación arancelaria y gestión señorial de explotaciones agropecuarias. Esta formación integral le permitió ejercer con solvencia el reputado cargo público de <strong>Administrador de la Real Aduana de El Puerto de Santa María</strong>. En el terreno honorífico, alcanzó la investidura como <strong>Caballero de la Orden de Calatrava</strong>, la cual ratificaba documentalmente la limpieza de sangre y la hidalguía de su linaje.
+                        </p>
+                        <p>
+                            Su núcleo familiar primario se estructuró mediante su matrimonio con <strong>Francisca de San Juan Guevara</strong>. De este enlace nacieron sus dos continuadores principales: <em>Jacinto José de Barrios San Juan</em>, quien heredó la jefatura del negocio y la casa-palacio; y <em>Catalina de Barrios</em>, que en 1720 enlazó con Lorenzo Rodríguez Cortés de Osorio.
+                        </p>
+                        <p>
+                            Bernardo Antonio de Barrios Leal falleció en El Puerto de Santa María a <strong>mediados del siglo XVIII</strong>. Su óbito dio lugar a la confección de un detallado inventario notarial de bienes que constituye la principal fuente para reconstruir su elevado patrimonio rústico y urbano.
+                        </p>
+                    </div>
+
+                    <!-- Ficha Registral -->
+                    <div class="bg-warmneutral p-5 rounded-lg border border-stoneborder">
+                        <h3 class="font-serif font-bold text-lg text-ink mb-3 flex items-center gap-2">
+                            <span>📜</span> Registro Biográfico Oficial
+                        </h3>
+                        <div class="space-y-3 text-xs md:text-sm">
+                            <div class="border-b border-stoneborder pb-1">
+                                <span class="font-bold text-stone-600 block">Nombre Completo:</span>
+                                <span class="text-ink font-medium">Bernardo Antonio de Barrios Leal</span>
+                            </div>
+                            <div class="border-b border-stoneborder pb-1">
+                                <span class="font-bold text-stone-600 block">Nacimiento:</span>
+                                <span class="text-ink font-medium">Segunda mitad S. XVII (Reino de Sevilla / Bahía de Cádiz)</span>
+                            </div>
+                            <div class="border-b border-stoneborder pb-1">
+                                <span class="font-bold text-stone-600 block">Rango y Título:</span>
+                                <span class="text-calatrava font-bold">Caballero de la Orden de Calatrava</span>
+                            </div>
+                            <div class="border-b border-stoneborder pb-1">
+                                <span class="font-bold text-stone-600 block">Profesión y Cargos:</span>
+                                <span class="text-ink font-medium">Cargador a Indias, Administrador de la Real Aduana de El Puerto, Cosechero</span>
+                            </div>
+                            <div class="border-b border-stoneborder pb-1">
+                                <span class="font-bold text-stone-600 block">Cónyuge:</span>
+                                <span class="text-ink font-medium">Francisca de San Juan Guevara</span>
+                            </div>
+                            <div class="border-b border-stoneborder pb-1">
+                                <span class="font-bold text-stone-600 block">Descendencia Directa:</span>
+                                <span class="text-ink font-medium">Jacinto José de Barrios San Juan, Catalina de Barrios</span>
+                            </div>
+                            <div class="pb-1">
+                                <span class="font-bold text-stone-600 block">Fallecimiento:</span>
+                                <span class="text-ink font-medium">Mediados del Siglo XVIII (El Puerto de Santa María)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ECONOMÍA Y REAL ADUANA -->
+        <section id="sec-economia" class="tab-content hidden space-y-6">
+            <div class="bg-white border border-stoneborder rounded-xl p-6 shadow-sm">
+                <div class="border-b border-stoneborder pb-4 mb-4">
+                    <h2 class="text-2xl font-serif font-bold text-calatrava">2. Articulación Económica y la Administración de la Real Aduana</h2>
+                    <p class="text-stone-600 text-sm mt-1">
+                        Explicación del modelo de integración vertical agro-mercantil, la explotación del Cortijo de Monteagudo y el papel fiscal de la aduana fluvial y marítima de El Puerto.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                    <div class="space-y-4 text-stone-800 text-justify">
+                        <h3 class="text-lg font-serif font-bold text-ink">El Modelo de Integración Agro-Exportadora</h3>
+                        <p>
+                            La estrategia de acumulación patrimonial de Bernardo Antonio de Barrios Leal respondió a la perfección al patrón de integración vertical que dominó la era dorada de los Cargadores a Indias. Para amortiguar las fluctuaciones y riesgos del comercio atlántico, combinó la titularidad de activos agrícolas primarios con la logística comercial y el control fiscal directo.
+                        </p>
+                        <p>
+                            En <strong>1694</strong> formalizó la compra del <strong>Cortijo de Monteagudo</strong> en Sanlúcar de Barrameda. Esta explotación agrícola dotó a la familia de cosechas regulares de oleaginosos y vides de alta calidad, asegurando un suministro constante de aceite de oliva y caldos vitivinícolas para su embarque con destino a las colonias hispanoamericanas.
+                        </p>
+                        <h3 class="text-lg font-serif font-bold text-ink">Supervisión Fiscal: Administrador de la Real Aduana</h3>
+                        <p>
+                            El nombramiento como <strong>Administrador de la Real Aduana de El Puerto de Santa María</strong> consolidó su hegemonía institucional. Desde esta posición, supervisó la fiscalidad del tránsito fluvial por el río Guadalete y el puerto marítimo, liquidando los derechos de alcabalas, almojarifazgos y averías. Esto le proporcionó un conocimiento privilegiado de las rutas, volúmenes de carga y actores del comercio indianista.
+                        </p>
+                    </div>
+
+                    <!-- Dynamic Chart Container -->
+                    <div class="bg-warmneutral p-4 rounded-xl border border-stoneborder flex flex-col items-center">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2 text-center">
+                            Estructura del Portafolio Económico y Logístico (Barrios Leal)
+                        </h4>
+                        <div class="chart-container">
+                            <canvas id="chartEconomia"></canvas>
+                        </div>
+                        <p class="text-xs text-stone-500 mt-2 text-center">
+                            Estimación basada en inventarios testamentarios y registros de la Carrera de Indias.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Three pillars of economic power -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                    <div class="p-4 bg-warmneutral rounded-lg border border-stoneborder">
+                        <div class="text-2xl mb-2">🌾</div>
+                        <h4 class="font-serif font-bold text-ink mb-1">1. Producción Rústica</h4>
+                        <p class="text-xs text-stone-700">
+                            Explotación del Cortijo de Monteagudo (1694). Garantía de suministro de olivares y viñedos de Sanlúcar y la Bahía.
+                        </p>
+                    </div>
+                    <div class="p-4 bg-warmneutral rounded-lg border border-stoneborder">
+                        <div class="text-2xl mb-2">🏛️</div>
+                        <h4 class="font-serif font-bold text-ink mb-1">2. Control Fiscal Real</h4>
+                        <p class="text-xs text-stone-700">
+                            Dirección de la Aduana Real de El Puerto. Regulación de aranceles y liquidación de impuestos del comercio marítimo.
+                        </p>
+                    </div>
+                    <div class="p-4 bg-warmneutral rounded-lg border border-stoneborder">
+                        <div class="text-2xl mb-2">🚢</div>
+                        <h4 class="font-serif font-bold text-ink mb-1">3. Carga e Inversión Atlántica</h4>
+                        <p class="text-xs text-stone-700">
+                            Exportación directa a Ultramar. Su hijo Jacinto José continuaría ampliando la flota como armador con buques propios.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: LA CASA-PALACIO Y SU EVOLUCIÓN -->
+        <section id="sec-palacio" class="tab-content hidden space-y-6">
+            <div class="bg-white border border-stoneborder rounded-xl p-6 shadow-sm">
+                <div class="border-b border-stoneborder pb-4 mb-4">
+                    <h2 class="text-2xl font-serif font-bold text-calatrava">3. Arquitectura y Trayectoria de la Casa-Palacio</h2>
+                    <p class="text-stone-600 text-sm mt-1">
+                        Análisis del inmueble señorial situado en la calle Nueva de San Francisco (actual Fernán Caballero) haciendo esquina con Jesús Nazareno. Explore sus dependencias interactivas y su evolución a lo largo de tres siglos.
+                    </p>
+                </div>
+
+                <!-- Interactive Floorplan / Dependency Explorer -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                    <div class="lg:col-span-7 bg-warmneutral p-5 rounded-xl border border-stoneborder">
+                        <h3 class="font-serif font-bold text-ink mb-3 text-sm uppercase tracking-wider">
+                            🗺️ Mapa Interactivo de las Dependencias de la Casa-Palacio (Según Inventario)
+                        </h3>
+                        <p class="text-xs text-stone-600 mb-4">
+                            Haga clic en las distintas zonas del mapa conceptual para examinar su función residencial o logística:
+                        </p>
+
+                        <!-- Conceptual HTML Grid Floorplan -->
+                        <div class="grid grid-cols-3 gap-2 text-xs text-center font-medium">
+                            <button onclick="inspectRoom('fachada')" class="room-btn p-3 bg-stone-200 border border-stone-400 rounded hover:bg-goldaccent hover:text-white transition-all col-span-3">
+                                Portada Monumental de Sillería y Fachada Principal (1752 / Osborne)
+                            </button>
+                            <button onclick="inspectRoom('bodega')" class="room-btn p-4 bg-white border border-stone-300 rounded hover:bg-goldaccent hover:text-white transition-all">
+                                🍷 Bodegas de Crianza
+                            </button>
+                            <button onclick="inspectRoom('aceite')" class="room-btn p-4 bg-white border border-stone-300 rounded hover:bg-goldaccent hover:text-white transition-all">
+                                🪔 Almacén de Aceite (45 Tinajas)
+                            </button>
+                            <button onclick="inspectRoom('granero')" class="room-btn p-4 bg-white border border-stone-300 rounded hover:bg-goldaccent hover:text-white transition-all">
+                                🌾 Graneros y Caballerizas
+                            </button>
+                            <button onclick="inspectRoom('residencia')" class="room-btn p-4 bg-amber-100 border border-amber-300 rounded hover:bg-goldaccent hover:text-white transition-all col-span-2">
+                                🛋️ Planta Noble Residencial (13 Criados en 1750)
+                            </button>
+                            <button onclick="inspectRoom('jardin')" class="room-btn p-4 bg-green-50 border border-green-300 rounded hover:bg-goldaccent hover:text-white transition-all">
+                                🌿 Jardín Interior y Noria
+                            </button>
+                            <button onclick="inspectRoom('palma')" class="room-btn p-3 bg-stone-300 border border-stone-400 rounded hover:bg-goldaccent hover:text-white transition-all col-span-2">
+                                🏠 Ampliación Jardín / Casa Calle La Palma (Residencia Böhl de Faber 1822)
+                            </button>
+                            <button onclick="inspectRoom('campillo')" class="room-btn p-3 bg-stone-200 border border-stone-300 rounded hover:bg-goldaccent hover:text-white transition-all">
+                                📦 Almacén Anejo "El Campillo"
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Room Inspector Display Panel -->
+                    <div class="lg:col-span-5 bg-ink text-parchment p-5 rounded-xl border border-stone-800 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-goldaccent uppercase tracking-widest block mb-1">Detalle del Inventario Notarial</span>
+                            <h4 id="room-title" class="text-xl font-serif font-bold text-white mb-2">Seleccione un elemento del esquema</h4>
+                            <p id="room-desc" class="text-xs leading-relaxed text-stone-300 mb-4">
+                                Haga clic en cualquiera de las dependencias señaladas a la izquierda para desplegar la descripción basada en el testamento e inventario notarial de bienes de Bernardo Antonio de Barrios Leal y sus sucesores.
+                            </p>
+                        </div>
+                        <div id="room-badge" class="mt-4 pt-3 border-t border-stone-700 text-xs text-goldaccent font-mono">
+                            Estado: Consulta patrimonial activa
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historical Timeline of Ownership -->
+                <h3 class="text-xl font-serif font-bold text-ink mb-4 border-b border-stoneborder pb-2">
+                    ⏳ Cronología Histórica de Titulares y Reformas (S. XVII - XIX)
+                </h3>
+
+                <div class="space-y-4">
+                    <div class="flex flex-col md:flex-row gap-4 p-4 bg-warmneutral rounded-lg border-l-4 border-calatrava">
+                        <div class="md:w-32 font-serif font-bold text-calatrava text-sm">1694 - c. 1750</div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-ink text-sm">Bernardo Antonio de Barrios Leal (Fundación)</h4>
+                            <p class="text-xs text-stone-700 mt-1">
+                                Edificación y consolidación de la vivienda matriz en la esquina de la calle Nueva de San Francisco y Jesús Nazareno, equipándola con cocheras, caballerizas, bodegas, almacén de aceite con 45 tinajas, graneros y jardín con noria.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-4 p-4 bg-warmneutral rounded-lg border-l-4 border-goldaccent">
+                        <div class="md:w-32 font-serif font-bold text-goldaccent text-sm">c. 1750 - 1777</div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-ink text-sm">Jacinto José de Barrios San Juan (Ampliación y Soltería)</h4>
+                            <p class="text-xs text-stone-700 mt-1">
+                                Reforma de la fachada (1752 según Hipólito Sancho). Construcción de la casa anexa en el jardín (acceso por calle La Palma) y almacén en "el Campillo". Residió con 13 criados hasta su muerte en 1777, siendo enterrado en el Convento de La Concepción.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-4 p-4 bg-warmneutral rounded-lg border-l-4 border-stone-500">
+                        <div class="md:w-32 font-serif font-bold text-stone-600 text-sm">1777 - 1836</div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-ink text-sm">María Josefa Echave y Barrios / Antonio de Vicuña / Inquilinos Böhl de Faber</h4>
+                            <p class="text-xs text-stone-700 mt-1">
+                                Transmisión por vía de herencia femenina. En 1822, la casa anexa del jardín (calle La Palma) es habitada por la célebre familia Böhl de Faber, vinculándose a la escritora Fernán Caballero.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-4 p-4 bg-warmneutral rounded-lg border-l-4 border-stone-800">
+                        <div class="md:w-32 font-serif font-bold text-stone-800 text-sm">1836 en adelante</div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-ink text-sm">Familia Osborne (Adquisición Bodeguera)</h4>
+                            <p class="text-xs text-stone-700 mt-1">
+                                Venta de la propiedad a la casa comercial y vitivinícola Osborne. Se adapta el inmueble al uso bodeguero corporativo y el escudo heráldico de la familia Barrios en la portada principal es sustituido por el blasón de Osborne.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RED DE RELACIONES Y PROSOPOGRAFÍA -->
+        <section id="sec-red" class="tab-content hidden space-y-6">
+            <div class="bg-white border border-stoneborder rounded-xl p-6 shadow-sm">
+                <div class="border-b border-stoneborder pb-4 mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-serif font-bold text-calatrava">4. Prosopografía: Red Social, Familiar y Patrimonial</h2>
+                        <p class="text-stone-600 text-sm mt-1">
+                            Relación pormenorizada de las personas más vinculadas a la vida y legado de Bernardo Antonio de Barrios Leal.
+                        </p>
+                    </div>
+                    <!-- Filter buttons -->
+                    <div class="flex flex-wrap gap-1 text-xs">
+                        <button onclick="filterPeople('all')" class="px-3 py-1.5 rounded bg-ink text-white font-medium filter-btn" id="filter-all">Todos</button>
+                        <button onclick="filterPeople('familia')" class="px-3 py-1.5 rounded bg-warmneutral hover:bg-stone-200 text-ink font-medium filter-btn" id="filter-familia">Familia Directa</button>
+                        <button onclick="filterPeople('elite')" class="px-3 py-1.5 rounded bg-warmneutral hover:bg-stone-200 text-ink font-medium filter-btn" id="filter-elite">Élite Mercantil</button>
+                        <button onclick="filterPeople('herederos')" class="px-3 py-1.5 rounded bg-warmneutral hover:bg-stone-200 text-ink font-medium filter-btn" id="filter-herederos">Herederos / Compradores</button>
+                    </div>
+                </div>
+
+                <!-- Grid of Person Cards -->
+                <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Cards will be populated dynamically or static HTML styled -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: SÍNTESIS HISTÓRICA E IMPACTO -->
+        <section id="sec-sintesis" class="tab-content hidden space-y-6">
+            <div class="bg-white border border-stoneborder rounded-xl p-6 shadow-sm">
+                <div class="border-b border-stoneborder pb-4 mb-4">
+                    <h2 class="text-2xl font-serif font-bold text-calatrava">5. Síntesis Histórico-Patrimonial y Conclusiones</h2>
+                    <p class="text-stone-600 text-sm mt-1">
+                        Valoración analítica del impacto institucional de Bernardo Antonio de Barrios Leal en la Andalucía del Antiguo Régimen.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4 text-justify leading-relaxed text-stone-800">
+                        <p>
+                            El análisis riguroso de la figura de <strong>Bernardo Antonio de Barrios Leal</strong> evidencia cómo la aristocratización de las élites mercantiles en la España del siglo XVIII no estuvo reñida con la eficiencia administrativa ni con la iniciativa empresarial. Su trayectoria ejemplifica el triunfo de los linajes de la Bahía de Cádiz que supieron articular la posesión de fincas agrícolas rústicas, el control de puestos clave en la administración fiscal de la Corona castellana y el ejercicio del monopolio comercial ultramarino.
+                        </p>
+                        <p>
+                            A través de su investidura como <em>Caballero de la Orden de Calatrava</em> y de la adquisición del <em>Cortijo de Monteagudo en 1694</em>, sentó las bases de un mayorazgo económico que perduró a lo largo de varias generaciones. Su labor al frente de la <em>Real Aduana de El Puerto de Santa María</em> garantizó una posición de preeminencia institucional frente al consulado de cargadores y la oligarquía urbana local.
+                        </p>
+                        <p>
+                            Finalmente, la <strong>Casa-Palacio de la calle Nueva de San Francisco</strong> trasciende la mera biografía individual para convertirse en un microcosmos arquitectónico e histórico de El Puerto de Santa María. Desde su concepción como complejo mixto residencial-bodeguero en el Barroco tardío, pasando por su ampliación y acogida de la saga literaria de los <em>Böhl de Faber (Fernán Caballero)</em> en el siglo XIX, hasta su conversión en sede bodeguera corporativa de la <em>familia Osborne</em> a partir de 1836, el legado edilicio de los Barrios se mantiene como uno de los pilares del patrimonio atlántico andaluz.
+                        </p>
+                    </div>
+
+                    <!-- Takeaways & Dynamic Quiz/Checker -->
+                    <div class="bg-warmneutral p-5 rounded-xl border border-stoneborder space-y-4">
+                        <h3 class="font-serif font-bold text-ink text-base">📌 Claves del Legado Histórico</h3>
+                        <ul class="text-xs space-y-2 text-stone-700 list-disc pl-4">
+                            <li><strong>Integración Agro-Atlántica:</strong> Producción directa de vino y aceite para garantizar envíos constantes a Indias.</li>
+                            <li><strong>Poder Institucional:</strong> Control aduanero de las mercancías del río Guadalete y el litoral portuense.</li>
+                            <li><strong>Evolución Patrimonial:</strong> Transformación de residencia señorial barroca a sede industrial bodeguera de Osborne.</li>
+                            <li><strong>Hito Literario:</strong> La vivienda del jardín alojó a Cecilia Böhl de Faber (Fernán Caballero).</li>
+                        </ul>
+
+                        <div class="pt-3 border-t border-stoneborder">
+                            <h4 class="font-bold text-xs uppercase tracking-wider text-ink mb-2">Comprobación de Conocimientos</h4>
+                            <p class="text-xs text-stone-600 mb-2">¿En qué año adquirió el Cortijo de Monteagudo?</p>
+                            <div class="space-y-1 text-xs">
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-2 bg-white rounded border border-stone-300 hover:bg-stone-100">A) 1720</button>
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-2 bg-white rounded border border-stone-300 hover:bg-stone-100">B) 1694</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-2 bg-white rounded border border-stone-300 hover:bg-stone-100">C) 1836</button>
+                            </div>
+                            <div id="quiz-feedback" class="text-xs font-bold mt-2 hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-ink text-stone-400 py-6 border-t border-goldaccent text-xs">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-serif text-stone-300">Estudio Histórico e Investigación Institucional: Bernardo Antonio de Barrios Leal</p>
+            <p>El Puerto de Santa María — Archivos Históricos, Testamentos y Catastro del Marqués de la Ensenada</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data Store for People Network
+        const peopleData = [
+            {
+                name: "Francisca de San Juan Guevara",
+                role: "Cónyuge y Matriarca",
+                cat: "familia",
+                desc: "Esposa de Bernardo Antonio de Barrios Leal. Cofundadora del núcleo matriz familiar y gestora de las fincas tras el fallecimiento del patriarca.",
+                icon: "👑"
+            },
+            {
+                name: "Jacinto José de Barrios San Juan",
+                role: "Hijo, Sucesor y Armador",
+                cat: "familia",
+                desc: "Continuador del negocio. Gran comerciante a Indias y propietario de buques según el Catastro de la Ensenada. Amplió la casa-palacio y residió soltero con 13 criados hasta 1777.",
+                icon: "⚓"
+            },
+            {
+                name: "Catalina de Barrios",
+                role: "Hija",
+                cat: "familia",
+                desc: "Hija de Bernardo Antonio. En 1720 protagonizó el enlace matrimonial estratégico con la elite comercial local al casar con Lorenzo Rodríguez Cortés de Osorio.",
+                icon: "💍"
+            },
+            {
+                name: "Lorenzo Rodríguez Cortés de Osorio",
+                role: "Yerno y Cargador a Indias",
+                cat: "elite",
+                desc: "Prominente miembro de la oligarquía de comerciantes de El Puerto. Su matrimonio en 1720 con Catalina consolidó las alianzas atlánticas de los Barrios.",
+                icon: "📜"
+            },
+            {
+                name: "María Josefa Echave y Barrios",
+                role: "Sobrina y Heredera Universal",
+                cat: "herederos",
+                desc: "Heredó la casa-palacio y activos familiares a la muerte de su tío Jacinto José en 1777, asegurando el traspaso del patrimonio por vía femenina.",
+                icon: "🏰"
+            },
+            {
+                name: "Antonio de Vicuña y Goenaga",
+                role: "Sobrino Político e Hidalgo",
+                cat: "elite",
+                desc: "Esposo de María Josefa Echave. Comerciante guipuzcoano y cónsul que obtuvo ejecutoria de hidalguía en 1775. Promotor en 1781 de las emblemáticas 'Casas de Vicuña'.",
+                icon: "🏛️"
+            },
+            {
+                name: "Familia Böhl de Faber",
+                role: "Inquilinos Ilustres (1822)",
+                cat: "herederos",
+                desc: "Habitaron desde 1822 la residencia anexa construida en el antiguo jardín (calle La Palma). Marco de infancia y juventud de Cecilia Böhl de Faber (Fernán Caballero).",
+                icon: "✍️"
+            },
+            {
+                name: "Familia Osborne",
+                role: "Compradores Industriales (1836)",
+                cat: "herederos",
+                desc: "Adquirieron la finca señorial en 1836. Adaptaron la casa-palacio al uso corporativo de sus bodegas y colocaron su escudo en la portada de sillería.",
+                icon: "🍷"
+            }
+        ];
+
+        // Room Inspector Data
+        const roomDetails = {
+            'fachada': {
+                title: 'Portada Monumental de Sillería (Calle Fernán Caballero)',
+                desc: 'Portada labrada con columnas dobles y balcón superior coronado con tejaroz. H. Sancho fecha una reestructuración hacia 1752 bajo Jacinto José. Tras 1836, el escudo nobiliario original de la familia Barrios fue sustituido por el blasón heráldico de la familia Osborne.',
+                badge: 'Tipología: Fachada Barroca de Cargadores a Indias'
+            },
+            'bodega': {
+                title: 'Bodegas Integradas de Crianza',
+                desc: 'Instalaciones para el acopio, crianza y envejecimiento de caldos locales destinados al consumo de la bahía y su posterior exportación ultramarina en la Carrera de Indias.',
+                badge: 'Capacidad: Múltiples andanas de botas vitivinícolas'
+            },
+            'aceite': {
+                title: 'Almacén de Aceite con 45 Tinajas',
+                desc: 'Elemento sobresaliente consignado explícitamente en el inventario notarial de bienes tras la muerte de Bernardo Antonio. Albergaba 45 tinajas de gran volumen para el almacenamiento de aceite procedentes de fincas como Monteagudo.',
+                badge: 'Cifra Clave: 45 Tinajas de gran capacidad'
+            },
+            'granero': {
+                title: 'Graneros, Cocheras y Caballerizas',
+                desc: 'Espacios funcionales destinados al resguardo de cereales, carruajes de representación señorial y tiro de tracción animal para las labores del comercio y transporte urbano.',
+                badge: 'Uso Logístico Primario'
+            },
+            'residencia': {
+                title: 'Planta Noble y Estancias Domésticas',
+                desc: 'Estructura residencial de representación social. En el Catastro del Marqués de la Ensenada consta que Jacinto José de Barrios residía en ella en condición de soltero con un numeroso séquito de 13 criados.',
+                badge: 'Servicio: 13 Criados (Mediados del S. XVIII)'
+            },
+            'jardin': {
+                title: 'Jardín Interior y Noria de Agua',
+                desc: 'Amplio patio ajardinado provisto de noria propia que garantizaba el suministro hídrico ininterrumpido para el consumo doméstico y el riego del complejo.',
+                badge: 'Abastecimiento de Agua Autónomo'
+            },
+            'palma': {
+                title: 'Casa Anexa del Jardín (Calle La Palma)',
+                desc: 'Vivienda levantada por Jacinto José de Barrios en la zona posterior del jardín con salida independiente a la calle La Palma. A partir de 1822 fue hogar de la familia Böhl de Faber (escritora Fernán Caballero).',
+                badge: 'Hito Histórico: Residencia de los Böhl de Faber desde 1822'
+            },
+            'campillo': {
+                title: 'Almacén Anejo del Campillo',
+                desc: 'Nave de almacenamiento complementaria mandada edificar por Jacinto José de Barrios en el paraje conocido como "el Campillo" para ampliar la capacidad logística.',
+                badge: 'Ampliación Logística del Siglo XVIII'
+            }
+        };
+
+        // Navigation Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+            
+            document.getElementById('sec-' + tabId).classList.remove('hidden');
+            document.getElementById('sec-' + tabId).classList.add('block');
+
+            // Button highlights
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-goldaccent', 'bg-stone-800');
+            });
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if(activeBtn) {
+                activeBtn.classList.add('text-goldaccent', 'bg-stone-800');
+            }
+
+            // Re-render chart if switching to economy
+            if(tabId === 'economia' && window.myChart) {
+                window.myChart.resize();
+            }
+        }
+
+        // Room Inspector Action
+        function inspectRoom(roomId) {
+            const info = roomDetails[roomId];
+            if(info) {
+                document.getElementById('room-title').innerText = info.title;
+                document.getElementById('room-desc').innerText = info.desc;
+                document.getElementById('room-badge').innerText = info.badge;
+            }
+        }
+
+        // Render People Grid
+        function renderPeople(filter = 'all') {
+            const grid = document.getElementById('people-grid');
+            grid.innerHTML = '';
+
+            const filtered = filter === 'all' 
+                ? peopleData 
+                : peopleData.filter(p => p.cat === filter);
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'bg-warmneutral p-4 rounded-lg border border-stoneborder flex flex-col justify-between hover:shadow-md transition-shadow';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl">${p.icon}</span>
+                            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-stone-200 text-stone-700">${p.cat}</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-ink text-sm leading-snug">${p.name}</h4>
+                        <span class="text-xs font-semibold text-calatrava block mb-2">${p.role}</span>
+                        <p class="text-xs text-stone-700 text-justify leading-relaxed">${p.desc}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterPeople(cat) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-ink', 'text-white');
+                btn.classList.add('bg-warmneutral', 'text-ink');
+            });
+            const active = document.getElementById('filter-' + cat);
+            if(active) {
+                active.classList.remove('bg-warmneutral', 'text-ink');
+                active.classList.add('bg-ink', 'text-white');
+            }
+            renderPeople(cat);
+        }
+
+        // Interactive Quiz Logic
+        function checkAnswer(btn, isCorrect) {
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden', 'text-green-700', 'text-red-700');
+            if(isCorrect) {
+                feedback.innerText = '¡Correcto! Bernardo Antonio de Barrios Leal adquirió el Cortijo de Monteagudo en 1694.';
+                feedback.classList.add('text-green-700');
+            } else {
+                feedback.innerText = 'Incorrecto. La fecha exacta documentada de compra es 1694.';
+                feedback.classList.add('text-red-700');
+            }
+        }
+
+        // Chart.js Setup
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPeople('all');
+
+            const ctx = document.getElementById('chartEconomia').getContext('2d');
+            window.myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Fincas Rústicas (Monteagudo)', 
+                        'Almacenes de Aceite (45 Tinajas)', 
+                        'Bodegas de Crianza', 
+                        'Participación Flota Indias', 
+                        'Finca Residencial Casa-Palacio'
+                    ],
+                    datasets: [{
+                        label: 'Ponderación Estimada de Bienes Patrimoniales (%)',
+                        data: [35, 20, 15, 15, 15],
+                        backgroundColor: [
+                            '#8c1d1d',
+                            '#c59b27',
+                            '#78350f',
+                            '#1e3a8a',
+                            '#44403c'
+                        ],
+                        borderWidth: 1,
+                        borderColor: '#e2d9cd'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw + '% del patrimonio articulado';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 40,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                callback: function(value) {
+                                    const label = this.getLabelForValue(value);
+                                    return label.length > 16 ? label.substr(0, 14) + '...' : label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

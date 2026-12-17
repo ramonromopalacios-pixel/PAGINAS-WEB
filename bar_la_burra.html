@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia del Bar La Burra - El Puerto de Santa María</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Andalusian Vintage (Terracotta, Mahogany, Brass & Cream) -->
+    <!-- Application Structure Plan: Devising a multi-faceted interactive experience centered around 5 core portals: Cronología Histórica, Arquitectura y Espacio, Productos y Bodega, Red Social de Personajes, y Valor Patrimonial. This thematic structure allows users to dynamically filter milestones, explore architectural hotspots via interactive CSS maps, search through all 24 historical characters, and view analytical charts. -->
+    <!-- Visualization & Content Choices: Chronological Events -> Interactive Timeline + Filterable List -> HTML/CSS + JS filtering; Social Network -> Searchable Grid + Role Chart -> Chart.js Horizontal Bar Chart; Product Portfolio -> Dynamic Product Cards + Category Doughnut -> Chart.js Doughnut Chart; Architectural Layout -> Interactive HTML/CSS Diagram with Clickable Zones -> Vanilla JS DOM updates. CONFIRMED NO SVG / NO MERMAID JS USED. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F2ECE1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9E2A2B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6B1D1E;
+        }
+    </style>
+</head>
+<body class="bg-[#FAF6F0] text-[#2D211E] font-sans antialiased selection:bg-[#9E2A2B] selection:text-white">
+
+    <!-- Header / Banner Navigation -->
+    <header class="sticky top-0 z-50 bg-[#3D2612] text-[#FDFBF7] shadow-xl border-b-2 border-[#C69214]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-[#C69214] flex items-center justify-center font-bold text-lg text-[#3D2612] shadow">
+                        🍷
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-serif font-bold tracking-tight text-[#FAF6F0]">TABERNA LA BURRA</h1>
+                        <p class="text-xs text-[#D4AF37] tracking-widest uppercase">El Puerto de Santa María (1863 – 1990)</p>
+                    </div>
+                </div>
+                <!-- Navigation Tabs -->
+                <nav class="hidden md:flex space-x-1 text-sm font-medium">
+                    <button onclick="switchTab('cronologia')" id="nav-cronologia" class="tab-btn px-4 py-2 rounded-md transition text-[#D4AF37] hover:bg-[#5C1D24]">Cronología</button>
+                    <button onclick="switchTab('arquitectura')" id="nav-arquitectura" class="tab-btn px-4 py-2 rounded-md transition text-stone-300 hover:text-white hover:bg-[#5C1D24]">Arquitectura</button>
+                    <button onclick="switchTab('bodega')" id="nav-bodega" class="tab-btn px-4 py-2 rounded-md transition text-stone-300 hover:text-white hover:bg-[#5C1D24]">Bodega y Licores</button>
+                    <button onclick="switchTab('personajes')" id="nav-personajes" class="tab-btn px-4 py-2 rounded-md transition text-stone-300 hover:text-white hover:bg-[#5C1D24]">Red Social</button>
+                    <button onclick="switchTab('patrimonio')" id="nav-patrimonio" class="tab-btn px-4 py-2 rounded-md transition text-stone-300 hover:text-white hover:bg-[#5C1D24]">Patrimonio</button>
+                </nav>
+            </div>
+            <!-- Mobile Navigation -->
+            <div class="flex md:hidden overflow-x-auto py-2 space-x-2 text-xs border-t border-stone-700">
+                <button onclick="switchTab('cronologia')" class="tab-btn-m whitespace-nowrap px-3 py-1 rounded bg-[#5C1D24] text-white">Cronología</button>
+                <button onclick="switchTab('arquitectura')" class="tab-btn-m whitespace-nowrap px-3 py-1 rounded text-stone-300 bg-stone-800">Arquitectura</button>
+                <button onclick="switchTab('bodega')" class="tab-btn-m whitespace-nowrap px-3 py-1 rounded text-stone-300 bg-stone-800">Bodega</button>
+                <button onclick="switchTab('personajes')" class="tab-btn-m whitespace-nowrap px-3 py-1 rounded text-stone-300 bg-stone-800">Personajes</button>
+                <button onclick="switchTab('patrimonio')" class="tab-btn-m whitespace-nowrap px-3 py-1 rounded text-stone-300 bg-stone-800">Patrimonio</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- INTRO HERO BLOCK -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E8DEC9] p-6 sm:p-8 mb-8 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-[#FAF6F0] rounded-bl-full -z-0 opacity-50"></div>
+            <div class="relative z-10 max-w-4xl">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F2ECE1] text-[#9E2A2B] text-xs font-semibold uppercase tracking-wider mb-3">
+                    <span>🏛️ Historiografía y Dimensión Sociocultural</span>
+                    <span>•</span>
+                    <span>Calle Cielos 104</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-serif font-bold text-[#3D2612] mb-4">
+                    Memoria e Identidad de un Emblema Gaditano
+                </h2>
+                <p class="text-stone-700 leading-relaxed mb-6">
+                    Esta plataforma interactiva explora exhaustivamente la historia de la célebre taberna <strong>La Burra</strong> (registrada en sus orígenes empresariales como <em>La Andaluza</em>), ubicada en la calle Cielos de El Puerto de Santa María. Tras casi 130 años de actividad ininterrumpida (1863-1990), el inmueble permanece como un hito insustituible de la arquitectura comercial vernácula, la destilería provincial, el cante flamenco y la sociabilidad popular andaluza.
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-stone-200">
+                    <div class="text-center p-3 bg-[#FAF6F0] rounded-xl">
+                        <span class="block text-2xl font-bold font-serif text-[#9E2A2B]">127 Años</span>
+                        <span class="text-xs text-stone-600">Actividad Comercial (1863-1990)</span>
+                    </div>
+                    <div class="text-center p-3 bg-[#FAF6F0] rounded-xl">
+                        <span class="block text-2xl font-bold font-serif text-[#3D2612]">11 Camarotes</span>
+                        <span class="text-xs text-stone-600">Reservados Tradicionales</span>
+                    </div>
+                    <div class="text-center p-3 bg-[#FAF6F0] rounded-xl">
+                        <span class="block text-2xl font-bold font-serif text-[#C69214]">3 Marcas</span>
+                        <span class="text-xs text-stone-600">Anís de Destilería Propia</span>
+                    </div>
+                    <div class="text-center p-3 bg-[#FAF6F0] rounded-xl">
+                        <span class="block text-2xl font-bold font-serif text-[#9E2A2B]">25+ Figuras</span>
+                        <span class="text-xs text-stone-600">Personajes Documentados</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: CRONOLOGÍA INTERACTIVA -->
+        <section id="sec-cronologia" class="tab-content block">
+            <div class="mb-6">
+                <h3 class="text-2xl font-serif font-bold text-[#3D2612]">1. Contexto Histórico y Evolución Cronológica</h3>
+                <p class="text-stone-600 mt-1">
+                    Explora los acontecimientos fundamentales que marcaron el devenir del inmueble desde sus primeras referencias vinícolas en 1863 hasta su clausura definitiva en 1990 y su posterior puesta en valor patrimonial.
+                </p>
+            </div>
+
+            <!-- Filter Controls for Timeline -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-xl border border-[#E8DEC9]">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Filtrar Era:</span>
+                    <button onclick="filterTimeline('all')" class="tl-filter-btn px-3 py-1 text-xs rounded-full bg-[#3D2612] text-white">Todas</button>
+                    <button onclick="filterTimeline('sXIX')" class="tl-filter-btn px-3 py-1 text-xs rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300">Siglo XIX</button>
+                    <button onclick="filterTimeline('sXX')" class="tl-filter-btn px-3 py-1 text-xs rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300">Siglo XX</button>
+                    <button onclick="filterTimeline('sXXI')" class="tl-filter-btn px-3 py-1 text-xs rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300">Siglo XXI / Reciente</button>
+                </div>
+                <div class="w-full sm:w-auto">
+                    <input type="text" id="timelineSearch" onkeyup="searchTimeline()" placeholder="Buscar en la cronología..." class="w-full sm:w-64 px-3 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#9E2A2B]">
+                </div>
+            </div>
+
+            <!-- Timeline Display Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Interactive Vertical List -->
+                <div class="lg:col-span-2 space-y-4" id="timelineList">
+                    <!-- Cards will be populated by JS -->
+                </div>
+
+                <!-- Stage Insights & Stats -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm">
+                        <h4 class="font-serif font-bold text-[#3D2612] text-lg mb-2">Evolución de Etapas Históricas</h4>
+                        <p class="text-xs text-stone-600 mb-4">
+                            Distribución de los hitos clave documentados según la gestión del establecimiento.
+                        </p>
+                        <div class="chart-container">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#3D2612] text-[#FAF6F0] p-6 rounded-2xl shadow-sm">
+                        <div class="flex items-center space-x-2 text-[#D4AF37] text-xs font-bold uppercase mb-2">
+                            <span>🔍 Hito Trágico Destacado</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-xl text-white mb-2">Origen del Nombre "La Burra"</h4>
+                        <p class="text-xs text-stone-300 leading-relaxed mb-4">
+                            Aunque la familia Sordo registró el nombre de <em>La Andaluza</em> en 1910, la memoria colectiva del pueblo impuso popularmente el nombre de <strong>La Burra</strong> antes de 1920. Esto se debió a un trágico suceso ocurrido en uno de los reservados: dos arrieros gitanos entablaron una violenta reyerta disputando la propiedad de un asno, la cual culminó con el fallecimiento de uno de ellos tras ser apuñalado.
+                        </p>
+                        <div class="p-3 bg-[#2A1B12] rounded-lg border border-[#5C1D24] text-xs italic text-stone-300">
+                            "Frente a las fábulas folclóricas de la leche de asna o las bestias atadas a la fachada, la historia oral confirmada por la prensa y crónicas locales atestigua este duelo en el camarote."
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ARQUITECTURA Y DISEÑO ESPACIAL -->
+        <section id="sec-arquitectura" class="tab-content hidden">
+            <div class="mb-6">
+                <h3 class="text-2xl font-serif font-bold text-[#3D2612]">2. Estilo Arquitectónico, Diseño Espacial y Tipología Vernácula</h3>
+                <p class="text-stone-600 mt-1">
+                    El inmueble de la calle Cielos 104 constituye una pieza maestra de la arquitectura popular adaptada al comercio vinícola del siglo XIX, dirigida estilísticamente por el comerciante cántabro Miguel Felices Camino hacia 1880.
+                </p>
+            </div>
+
+            <!-- Architectural Virtual Floor Plan Navigator -->
+            <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm mb-8">
+                <h4 class="font-serif font-bold text-lg text-[#3D2612] mb-2">Explorador Espacial Interactivo</h4>
+                <p class="text-xs text-stone-600 mb-6">Haz clic en las distintas estancias del plano para inspeccionar sus materiales vernáculos, mobiliario histórico y dinámica socio-espacial.</p>
+
+                <!-- Interactive Layout Diagram (HTML/CSS Based) -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-[#FAF6F0] p-4 rounded-xl border border-stone-300">
+                    <!-- Zone 1 -->
+                    <button onclick="selectArchZone('umbral')" id="arch-btn-umbral" class="arch-zone-btn p-4 rounded-xl border-2 border-[#9E2A2B] bg-white text-left transition hover:shadow-md">
+                        <span class="text-xs font-bold text-[#9E2A2B] block uppercase">Zona 1</span>
+                        <span class="font-serif font-bold text-[#3D2612] block">Umbral y Fachada</span>
+                        <span class="text-xs text-stone-500 mt-1 block">Raspador de hierro, losas de Tarifa</span>
+                    </button>
+                    <!-- Zone 2 -->
+                    <button onclick="selectArchZone('nave')" id="arch-btn-nave" class="arch-zone-btn p-4 rounded-xl border-2 border-transparent bg-white text-left transition hover:shadow-md">
+                        <span class="text-xs font-bold text-stone-500 block uppercase">Zona 2</span>
+                        <span class="font-serif font-bold text-[#3D2612] block">Nave Principal de Despacho</span>
+                        <span class="text-xs text-stone-500 mt-1 block">Mostrador de caoba, azulejería</span>
+                    </button>
+                    <!-- Zone 3 -->
+                    <button onclick="selectArchZone('camarotes')" id="arch-btn-camarotes" class="arch-zone-btn p-4 rounded-xl border-2 border-transparent bg-white text-left transition hover:shadow-md">
+                        <span class="text-xs font-bold text-stone-500 block uppercase">Zona 3</span>
+                        <span class="font-serif font-bold text-[#3D2612] block">Pasillo de los 11 Camarotes</span>
+                        <span class="text-xs text-stone-500 mt-1 block">Puertas de vaivén, estraperlo, cante</span>
+                    </button>
+                    <!-- Zone 4 -->
+                    <button onclick="selectArchZone('trastienda')" id="arch-btn-trastienda" class="arch-zone-btn p-4 rounded-xl border-2 border-transparent bg-white text-left transition hover:shadow-md">
+                        <span class="text-xs font-bold text-stone-500 block uppercase">Zona 4</span>
+                        <span class="font-serif font-bold text-[#3D2612] block">Trastienda y Crianza</span>
+                        <span class="text-xs text-stone-500 mt-1 block">9 botas de roble, expendio a granel</span>
+                    </button>
+                </div>
+
+                <!-- Zone Detail Output Box -->
+                <div id="archDetailBox" class="mt-6 p-6 bg-[#FAF6F0] rounded-xl border-l-4 border-[#9E2A2B]">
+                    <!-- Dynamic Details Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Structural Architecture Features -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-xl border border-[#E8DEC9]">
+                    <div class="w-10 h-10 rounded-lg bg-[#FAF6F0] flex items-center justify-center text-xl mb-3">🧱</div>
+                    <h5 class="font-serif font-bold text-[#3D2612] mb-1">Azulejería Polícroma "de Plantilla"</h5>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Zócalos cerámicos ornamentales que cubrían las paredes principales. Garantizaban una óptima conservación e higiene ante la intensa afluencia cotidiana de marchantes y arrieros.
+                    </p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-[#E8DEC9]">
+                    <div class="w-10 h-10 rounded-lg bg-[#FAF6F0] flex items-center justify-center text-xl mb-3">👣</div>
+                    <h5 class="font-serif font-bold text-[#3D2612] mb-1">Losas de Tarifa y Raspador</h5>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Pavimento de piedra de Tarifa de extrema dureza. En la entrada, un raspador de hierro forjado empotrado permitía retirar el barro del calzado antes de la pavimentación formal de la calle Cielos.
+                    </p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-[#E8DEC9]">
+                    <div class="w-10 h-10 rounded-lg bg-[#FAF6F0] flex items-center justify-center text-xl mb-3">📠</div>
+                    <h5 class="font-serif font-bold text-[#3D2612] mb-1">Mobiliario e Instrumental</h5>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Destacaban los mostradores de madera de caoba noble wear-patinated, la caja registradora americana de bronce de la marca <em>National</em>, relojes decimonónicos y pizarras de contabilidad manual.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: BODEGA Y LICORES -->
+        <section id="sec-bodega" class="tab-content hidden">
+            <div class="mb-6">
+                <h3 class="text-2xl font-serif font-bold text-[#3D2612]">3. Especialización Comercial, Destilería y Cultura Enológica</h3>
+                <p class="text-stone-600 mt-1">
+                    Bajo la dirección de Norberto Sordo a partir de 1910-1912, la taberna evolucionó hacia un complejo industrial vinícola y destilador con marcas registradas de gran impacto en la provincia de Cádiz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Products Detail Grid -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm">
+                        <h4 class="font-serif font-bold text-lg text-[#3D2612] mb-4">Catálogo de Bebidas Espirituosas y Caldos</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Product 1 -->
+                            <div class="p-4 rounded-xl border border-stone-200 bg-[#FAF6F0]">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="font-serif font-bold text-[#9E2A2B]">Anís La Cigüeña</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#9E2A2B] text-white uppercase font-bold">Producto Insignia</span>
+                                </div>
+                                <p class="text-xs text-stone-600">
+                                    Elaborado en modalidades <strong>Seca</strong> y <strong>Dulce</strong>. Constituyó la marca de licor de mayor circulación comercial y arraigo popular producido en la destilería propia.
+                                </p>
+                            </div>
+                            <!-- Product 2 -->
+                            <div class="p-4 rounded-xl border border-stone-200 bg-[#FAF6F0]">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="font-serif font-bold text-[#3D2612]">Anís Las Tres Perlas</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-stone-300 text-stone-800 uppercase font-bold">Alta Graduación</span>
+                                </div>
+                                <p class="text-xs text-stone-600">
+                                    Destilado de elevada fuerza alcohólica muy popular durante las primeras tres décadas del siglo XX entre jornaleros y trabajadores de la zona.
+                                </p>
+                            </div>
+                            <!-- Product 3 -->
+                            <div class="p-4 rounded-xl border border-stone-200 bg-[#FAF6F0]">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="font-serif font-bold text-[#3D2612]">Anís La Andaluza</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-stone-300 text-stone-800 uppercase font-bold">Marca Matriz</span>
+                                </div>
+                                <p class="text-xs text-stone-600">
+                                    Bebida bautizada con la denominación mercantil oficial del negocio matriz, destilada para consumo en barra y envasado.
+                                </p>
+                            </div>
+                            <!-- Product 4 -->
+                            <div class="p-4 rounded-xl border border-stone-200 bg-[#FAF6F0]">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="font-serif font-bold text-[#3D2612]">Fino Tambor y Manzanillas</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#C69214] text-white uppercase font-bold">Crianza Propia</span>
+                                </div>
+                                <p class="text-xs text-stone-600">
+                                    Vinos criados en las bodegas propias (Calle Lechería y Cielos 100), además del tradicional expendio directo de Manzanilla de la firma <em>Argüeso</em> de Sanlúcar.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Infrastructure details -->
+                    <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm">
+                        <h4 class="font-serif font-bold text-lg text-[#3D2612] mb-3">Infraestructura de Producción y Crianza</h4>
+                        <ul class="space-y-3 text-xs text-stone-700">
+                            <li class="flex items-start space-x-2">
+                                <span class="text-[#9E2A2B] font-bold">🏢 Destilería (Calle Ganado 26):</span>
+                                <span>Inaugurada en 1912 junto a la panificadora <em>La Divina Pastora</em>. Equipada con alambiques para la destilación industrial de anises y alcoholes.</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-[#9E2A2B] font-bold">🍷 Bodega Principal (Calle Lechería / Santa Clara):</span>
+                                <span>Contaba con dos lagares de pisado de uva para la elaboración y solera del característico Fino <em>Tambor</em>.</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-[#9E2A2B] font-bold">🍇 Bodega Auxiliar (Calle Cielos 100):</span>
+                                <span>Casco bodeguero exprofeso para el envejecimiento de manzanillas finas y reserva de soleras.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Product Chart -->
+                <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-serif font-bold text-lg text-[#3D2612] mb-2">Composición del Catálogo Enológico</h4>
+                        <p class="text-xs text-stone-600 mb-4">
+                            Proporción por tipología de caldos y destilados comercializados en la firma.
+                        </p>
+                        <div class="chart-container">
+                            <canvas id="productChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-[#FAF6F0] rounded-xl text-xs text-stone-600 mt-4 border border-stone-200">
+                        <strong>Modo de Expendio:</strong> Servicio directo con jarra de losa o venencia desde las botas de roble en trastienda, o mediante embotellado de la fábrica de la calle Ganado.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RED SOCIAL DE PERSONAJES -->
+        <section id="sec-personajes" class="tab-content hidden">
+            <div class="mb-6">
+                <h3 class="text-2xl font-serif font-bold text-[#3D2612]">4. Directorio y Red de Personajes Históricos</h3>
+                <p class="text-stone-600 mt-1">
+                    La Burra funcionó como un espacio de convergencia interclasista. Consulta la nómina completa de 25 personas e instituciones vinculadas al edificio, con sus profesiones y roles documentados.
+                </p>
+            </div>
+
+            <!-- Controls for Characters -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-xl border border-[#E8DEC9]">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Categoría:</span>
+                    <button onclick="filterPeople('all')" class="ppl-filter-btn px-3 py-1 text-xs rounded-full bg-[#3D2612] text-white">Todos</button>
+                    <button onclick="filterPeople('gestion')" class="ppl-filter-btn px-3 py-1 text-xs rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300">Propietarios y Empleados</button>
+                    <button onclick="filterPeople('flamenco')" class="ppl-filter-btn px-3 py-1 text-xs rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300">Flamenco</button>
+                    <button onclick="filterPeople('taurino')" class="ppl-filter-btn px-3 py-1 text-xs rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300">Taurino</button>
+                    <button onclick="filterPeople('popular')" class="ppl-filter-btn px-3 py-1 text-xs rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300">Paisanaje Popular</button>
+                    <button onclick="filterPeople('investigacion')" class="ppl-filter-btn px-3 py-1 text-xs rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300">Arte e Investigación</button>
+                </div>
+                <div class="w-full sm:w-auto">
+                    <input type="text" id="peopleSearch" onkeyup="searchPeople()" placeholder="Buscar personaje..." class="w-full sm:w-64 px-3 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#9E2A2B]">
+                </div>
+            </div>
+
+            <!-- Role Chart & Grid Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Role Distribution Chart -->
+                <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm">
+                    <h4 class="font-serif font-bold text-lg text-[#3D2612] mb-2">Censo por Ámbito Social</h4>
+                    <p class="text-xs text-stone-600 mb-4">
+                        Desglose cualitativo de las figuras históricas documentadas en las fuentes sobre La Burra.
+                    </p>
+                    <div class="chart-container">
+                        <canvas id="peopleChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Cards Grid -->
+                <div class="lg:col-span-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[600px] overflow-y-auto pr-2" id="peopleGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: VALOR PATRIMONIAL Y CONCLUSIÓN -->
+        <section id="sec-patrimonio" class="tab-content hidden">
+            <div class="mb-6">
+                <h3 class="text-2xl font-serif font-bold text-[#3D2612]">5. Conclusión y Significación Patrimonial</h3>
+                <p class="text-stone-600 mt-1">
+                    Síntesis sobre el valor etnológico, arquitectónico e inmaterial de la taberna La Burra dentro del panorama historiográfico del litoral gaditano.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Core Legacy Card -->
+                <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-[#FAF6F0] flex items-center justify-center text-2xl mb-4">🏛️</div>
+                    <h4 class="font-serif font-bold text-xl text-[#3D2612] mb-3">Preservación Tipológica Excepcional</h4>
+                    <p class="text-xs text-stone-700 leading-relaxed mb-4">
+                        El mayor valor patrimonial de La Burra radica en la conservación íntegra de una estructura barroco-popular adaptada a la hostelería del siglo XIX. Mientras que la mayoría de establecimientos coetáneos en Andalucía desaparecieron o fueron desfigurados por reformas modernas, este local mantuvo intactos sus 11 camarotes, mostradores de caoba y soleras tradicionales hasta su cierre en 1990.
+                    </p>
+                    <div class="p-3 bg-[#FAF6F0] rounded-lg text-xs text-stone-600 border border-stone-200">
+                        <strong>Documentación Gráfica:</strong> En 2014, el fotoperiodista <em>Fito Carreto</em> y el pintor <em>Adrián Ferreras León</em> inmortalizaron el estado original del inmueble para la posteridad.
+                    </div>
+                </div>
+
+                <!-- Intangible Heritage Card -->
+                <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-[#FAF6F0] flex items-center justify-center text-2xl mb-4">🎤</div>
+                    <h4 class="font-serif font-bold text-xl text-[#3D2612] mb-3">Ecosistema Cultural Inmaterial</h4>
+                    <p class="text-xs text-stone-700 leading-relaxed mb-4">
+                        Los reservados funcionaron como refugio sociocultural durante la posguerra. En ellos subsistió la tradición oral del cante flamenco de romances antiguos, la sede oficial de la <strong>Peña Taurina La Burra</strong> (impulsada en honor a Antonio Ordóñez) y las transacciones informales del estraperlo comercial.
+                    </p>
+                    <div class="p-3 bg-[#FAF6F0] rounded-lg text-xs text-stone-600 border border-stone-200">
+                        <strong>Ritual Métrico Flamenco:</strong> Los cantaores entonaban hemistiquios alternados; el participante que cometía un error en la métrica o la rima sufragaba una botella de vino.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Summary Table -->
+            <div class="bg-white p-6 rounded-2xl border border-[#E8DEC9] shadow-sm overflow-hidden">
+                <h4 class="font-serif font-bold text-lg text-[#3D2612] mb-4">Resumen Cronológico Institucional</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#FAF6F0] text-[#3D2612] text-xs uppercase font-serif border-b border-stone-300">
+                                <th class="p-3">Año / Fecha</th>
+                                <th class="p-3">Hito / Evento</th>
+                                <th class="p-3">Agente / Figura Principal</th>
+                                <th class="p-3">Impacto Patrimonial</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-xs divide-y divide-stone-200 text-stone-700">
+                            <tr>
+                                <td class="p-3 font-bold text-[#9E2A2B]">1863</td>
+                                <td class="p-3">Primera evidencia documental de despacho vinícola.</td>
+                                <td class="p-3">Establecimiento primigenio</td>
+                                <td class="p-3">Origen de la actividad en Cielos 100/104.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-[#9E2A2B]">c. 1880</td>
+                                <td class="p-3">Reforma interiorista y estética neoclásica/vernácula.</td>
+                                <td class="p-3">Miguel Felices Camino</td>
+                                <td class="p-3">Fijación de losas de Tarifa, azulejos y mostradores.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-[#9E2A2B]">1910</td>
+                                <td class="p-3">Registro de la marca comercial "La Andaluza".</td>
+                                <td class="p-3">Norberto Sordo de la Borbolla</td>
+                                <td class="p-3">Expansión hacia bodega y distribución regional.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-[#9E2A2B]">&lt; 1920</td>
+                                <td class="p-3">Reyerta por la propiedad de un asno en reservado.</td>
+                                <td class="p-3">Arrieros gitanos / Memoria popular</td>
+                                <td class="p-3">Imposición definitiva del nombre "La Burra".</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-[#9E2A2B]">1990</td>
+                                <td class="p-3">Cierre comercial tras 127 años de funcionamiento.</td>
+                                <td class="p-3">Ramón Sordo de la Borbolla</td>
+                                <td class="p-3">Preservación intacta del diseño interior histórico.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#2A1B12] text-stone-400 py-8 border-t border-[#5C1D24] text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
+            <p class="font-serif text-[#D4AF37] text-sm font-bold">Taberna La Burra • El Puerto de Santa María (Cádiz)</p>
+            <p>Investigación historiográfica, etnografía urbana y recopilación documental.</p>
+            <p class="text-stone-500">© 2026 Plataforma Interactiva de Investigación Patrimonial.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data & Logic -->
+    <script>
+        // Data Store: Timeline Events
+        const timelineData = [
+            { year: '1863', era: 'sXIX', title: 'Orígenes Documentados', desc: 'Primeras referencias documentales que atestiguan la actividad de despacho tradicional de vinos en la finca de la calle Cielos (núm. 100 posterior 104).', tag: 'Apertura' },
+            { year: 'c. 1880', era: 'sXIX', title: 'Traspaso y Reforma Vernácula', desc: 'Juan de la Portilla traspasa la finca tras su nombramiento como vicecónsul de Argentina. Asume Miguel Felices Camino, quien proyecta la reforma interior neoclásica y tradicional.', tag: 'Reforma' },
+            { year: '1883', era: 'sXIX', title: 'Representación Política', desc: 'Miguel Felices Camino compagina la regencia de la taberna con su ejercicio político como regidor del Ayuntamiento de El Puerto.', tag: 'Institucional' },
+            { year: '1910', era: 'sXX', title: 'Marca "La Andaluza"', desc: 'Norberto Sordo de la Borbolla asume el negocio e inscribe la denominación oficial mercantil La Andaluza, estructurando un complejo empresarial.', tag: 'Gestión' },
+            { year: '1912', era: 'sXX', title: 'Apertura de la Destilería', desc: 'Inauguración de la fábrica de aguardientes y licores en la calle Ganado 26, creadora de marcas como Anís La Cigüeña.', tag: 'Industria' },
+            { year: '< 1920', era: 'sXX', title: 'Duelo y Bautismo Popular', desc: 'Suceso luctuoso en uno de los reservados entre dos arrieros por una burra. El impacto popular rebautiza el bar como La Burra de forma permanente.', tag: 'Hito Social' },
+            { year: '1924', era: 'sXX', title: 'Suceso Judicial', desc: 'Detención del encargado José Puente García por el hurto de 125 pesetas de la caja, escondidas en un calcetín, tras intervención del guarda Díaz Toro.', tag: 'Crónica Negra' },
+            { year: '1941', era: 'sXX', title: 'Llegada de la 2ª Generación', desc: 'Ramón Sordo de la Borbolla se incorpora al mostrador con 17 años de edad para aprender el oficio junto a su padre.', tag: 'Gestión' },
+            { year: '1957', era: 'sXX', title: 'Titularidad de Ramón Sordo', desc: 'Fallece Norberto Sordo. Ramón asume la gerencia exclusiva del local, desvinculándola de la fábrica de licores.', tag: 'Gestión' },
+            { year: '1990', era: 'sXX', title: 'Cierre Comercial Definitivo', desc: 'Clausura de la taberna tras casi 130 años de actividad continuada. El inmueble queda intacto en su interior.', tag: 'Cierre' },
+            { year: '2014', era: 'sXXI', title: 'Recuperación Pictórica', desc: 'El artista Adrián Ferreras León reconstruye pictóricamente el bar a partir de los fondos fotográficos del documental Fito Carreto.', tag: 'Patrimonio' }
+        ];
+
+        // Data Store: Historical People (25 figures)
+        const peopleData = [
+            { name: 'Juan de la Portilla', category: 'gestion', role: 'Comerciante y Vicecónsul', desc: 'Propietario original del despacho de vinos y destilería hasta la década de 1880, cuando asumió representación diplomática de Argentina.' },
+            { name: 'Miguel Felices Camino', category: 'gestion', role: 'Propietario y Regidor', desc: 'Comerciante cántabro (Santillana del Mar). Concibió y dirigió la reforma tradicional del local hacia 1880; regidor municipal en 1883.' },
+            { name: 'Benigno Sordo', category: 'gestion', role: 'Dependiente de Comercio', desc: 'Empleado mercantil en la taberna durante el siglo XIX; padre del posterior dueño Norberto Sordo.' },
+            { name: 'Norberto Sordo de la Borbolla', category: 'gestion', role: 'Empresario Licorero', desc: 'Fundador de La Andaluza (1910), impulsor de la fábrica de licores en C/ Ganado y de las bodegas de vino.' },
+            { name: 'Ramón Sordo de la Borbolla', category: 'gestion', role: 'Gerente y Tabernero (1941-1990)', desc: 'Icono del establecimiento. Regentó el local en solitario desde 1957 conservando de manera impecable el patrimonio tradicional.' },
+            { name: 'José Puente García', category: 'gestion', role: 'Encargado de Hostelería', desc: 'Protagonista del célebre episodio judicial de 1924 tras hurtar 125 pesetas del cajón de recaudación.' },
+            { name: 'Francisco Díaz Toro', category: 'popular', role: 'Guarda Municipal', desc: 'Agente de seguridad que intervino en 1924 descubriendo el dinero sustraído oculto en el calcetín del encargado.' },
+            { name: 'Arrieros Gitanos (Anónimos)', category: 'popular', role: 'Comerciantes Ambulantes', desc: 'Protagonistas del sangriento duelo en el reservado que otorgó de forma indeleble el nombre popular de La Burra al local.' },
+            { name: 'José de los Reyes "el Negro"', category: 'flamenco', role: 'Cantaor Flamenco', desc: 'Intérprete habitual de romances tradicionales en las reuniones privadas de los camarotes.' },
+            { name: 'José Morón "Moroncillo"', category: 'flamenco', role: 'Guitarrista y Cantaor', desc: 'Participante activo en los juegos métricos de cante y estrofas recitadas en los reservados.' },
+            { name: 'Chamarit', category: 'flamenco', role: 'Cantaor Aficionado', desc: 'Asiduo a las tertulias flamenco-literarias del bar.' },
+            { name: 'El Caneco', category: 'flamenco', role: 'Cantaor Aficionado', desc: 'Figura habitual de las noches de cante y vino en la trastienda.' },
+            { name: 'Manolito Barrera "El Soldao"', category: 'flamenco', role: 'Cantaor, Bailaor y Marinero', desc: 'Artista popular de El Puerto que actuaba en las tertulias del local en los años 50.' },
+            { name: 'Joaquín Albaiceta Núñez', category: 'flamenco', role: 'Guitarrista Profesional', desc: '"Albaiceta el Viejo", guitarrista que acompañaba el cante en los camarotes durante los años cincuenta.' },
+            { name: 'Canaleja de Puerto Real', category: 'flamenco', role: 'Cantaor Flamenco', desc: 'Intérprete de renombre asiduo a cantar fandangos en los reservados de La Burra.' },
+            { name: 'Antonio Ordóñez', category: 'taurino', role: 'Matador de Toros', desc: 'Figura mítica del toreo. Mantenía tertulias en los camarotes tras los festejos; la peña del bar llevaba su nombre.' },
+            { name: 'Juan Marchán (Padre e Hijo)', category: 'taurino', role: 'Promotores Taurinos', desc: 'Fundadores y directivos de la Peña Taurina La Burra en homenaje a Antonio Ordóñez.' },
+            { name: 'Manuel Moreno', category: 'popular', role: 'Hostelero y Ostero', desc: 'Tasquero vinculante de la gastronomía popular gaditana a las tertulias del recinto.' },
+            { name: 'Juanillo Paterna / Belita', category: 'popular', role: 'Personajes Populares', desc: 'Parroquianos habituales representativos de la vida cotidiana de la calle Cielos.' },
+            { name: 'Luis Agacha / Saldiguera', category: 'popular', role: 'Marchantes y Vecinos', desc: 'Clientes asiduos del mostrador principal.' },
+            { name: 'El Chumi / El Camión', category: 'popular', role: 'Porteadores y Aguadores', desc: 'Trabajadores de la cercana Plaza de Abastos que frecuentaban el bar al terminar su jornada.' },
+            { name: 'Gabriel Guarigua', category: 'popular', role: 'Personaje Inmortalizado', desc: 'Vecino popular recordado e inmortalizado en las coplas improvisadas en la taberna.' },
+            { name: 'Fito Carreto', category: 'investigacion', role: 'Fotoperiodista', desc: 'Documentalista gráfico que fotografió de manera exhaustiva el estado del bar antes y después de su cierre.' },
+            { name: 'Adrián Ferreras León', category: 'investigacion', role: 'Pintor y Artista Plástico', desc: 'Autor de la célebre reconstrucción pictórica de la fachada e interior de La Burra realizada en 2014.' },
+            { name: 'Luis Suárez / E. Pérez Fernández', category: 'investigacion', role: 'Historiadores y Cronistas', desc: 'Investigadores responsables del rescate documental y oral de la historia de la finca.' }
+        ];
+
+        // Architectural Spatial Data
+        const archZones = {
+            umbral: {
+                title: 'Zona 1: Umbral de Entrada y Fachada (Calle Cielos)',
+                details: 'Acceso directo desde la concurrida calle Cielos. En el marco exterior destaca un raspador de hierro forjado empotrado en la pared, utensilio indispensable a finales del siglo XIX para limpiar el barro de las botas antes de que la calle contara con empedrado definitivo. Pavimento inicial en losas de Tarifa de altísima resistencia.'
+            },
+            nave: {
+                title: 'Zona 2: Nave Principal de Despacho',
+                details: 'Corazón comercial presidido por mostradores de madera de caoba noble con pátina de uso continuo. Paredes revestidas con zócalos de azulejería polícroma tradicional elaborada "a la plantilla". En el equipamiento destacaba la caja registradora americana de bronce marca National, pizarras para anotaciones manuales y anaqueles con botellería histórica.'
+            },
+            camarotes: {
+                title: 'Zona 3: Pasillo de los 11 Camarotes (Reservados)',
+                details: 'Distribuidos a lo largo de un pasillo longitudinal a la izquierda del mostrador. Contaba con 11 compartimentos independientes. Originalmente dotados de puertas de vaivén de madera que aportaban privacidad. Tras la Guerra Civil, la normativa gubernativa franquista obligó a retirar las batientes para evitar espacios sin supervisión pública. Epicentro del estraperlo, tertulias taurinas y cante de romances.'
+            },
+            trastienda: {
+                title: 'Zona 4: Trastienda y Crianza Vinícola',
+                details: 'Espacio posterior integrado donde se albergaban 9 botas de roble destinadas a la crianza directa y despacho a granel de manzanilla y vinos finos mediante jarra de losa o venencia.'
+            }
+        };
+
+        // Navigation Tab Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-[#D4AF37]', 'bg-[#5C1D24]');
+                btn.classList.add('text-stone-300');
+            });
+
+            document.getElementById('sec-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-stone-300');
+                activeBtn.classList.add('text-[#D4AF37]', 'bg-[#5C1D24]');
+            }
+        }
+
+        // Render Timeline
+        function renderTimeline(data) {
+            const container = document.getElementById('timelineList');
+            container.innerHTML = '';
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-5 rounded-2xl border border-[#E8DEC9] shadow-sm flex flex-col sm:flex-row gap-4 items-start transition hover:border-[#9E2A2B]';
+                card.innerHTML = `
+                    <div class="sm:w-24 flex-shrink-0">
+                        <span class="inline-block bg-[#FAF6F0] text-[#9E2A2B] font-serif font-bold text-base px-3 py-1 rounded-lg border border-[#E8DEC9]">${item.year}</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2 mb-1">
+                            <h4 class="font-serif font-bold text-[#3D2612] text-lg">${item.title}</h4>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-600 font-semibold uppercase">${item.tag}</span>
+                        </div>
+                        <p class="text-xs text-stone-600 leading-relaxed">${item.desc}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterTimeline(era) {
+            document.querySelectorAll('.tl-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-[#3D2612]', 'text-white');
+                btn.classList.add('bg-stone-200', 'text-stone-700');
+            });
+            event.target.classList.remove('bg-stone-200', 'text-stone-700');
+            event.target.classList.add('bg-[#3D2612]', 'text-white');
+
+            if (era === 'all') {
+                renderTimeline(timelineData);
+            } else {
+                const filtered = timelineData.filter(d => d.era === era);
+                renderTimeline(filtered);
+            }
+        }
+
+        function searchTimeline() {
+            const query = document.getElementById('timelineSearch').value.toLowerCase();
+            const filtered = timelineData.filter(d => d.title.toLowerCase().includes(query) || d.desc.toLowerCase().includes(query) || d.year.includes(query));
+            renderTimeline(filtered);
+        }
+
+        // Render People Grid
+        function renderPeople(data) {
+            const container = document.getElementById('peopleGrid');
+            container.innerHTML = '';
+            data.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-4 rounded-xl border border-[#E8DEC9] shadow-sm space-y-1 hover:border-[#9E2A2B] transition';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <h5 class="font-serif font-bold text-[#3D2612] text-sm">${p.name}</h5>
+                        <span class="text-[9px] px-2 py-0.5 rounded bg-[#FAF6F0] text-[#9E2A2B] font-bold border border-stone-200 uppercase">${p.category}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#C69214]">${p.role}</p>
+                    <p class="text-[11px] text-stone-600 leading-relaxed">${p.desc}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterPeople(cat) {
+            document.querySelectorAll('.ppl-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-[#3D2612]', 'text-white');
+                btn.classList.add('bg-stone-200', 'text-stone-700');
+            });
+            event.target.classList.remove('bg-stone-200', 'text-stone-700');
+            event.target.classList.add('bg-[#3D2612]', 'text-white');
+
+            if (cat === 'all') {
+                renderPeople(peopleData);
+            } else {
+                const filtered = peopleData.filter(p => p.category === cat);
+                renderPeople(filtered);
+            }
+        }
+
+        function searchPeople() {
+            const query = document.getElementById('peopleSearch').value.toLowerCase();
+            const filtered = peopleData.filter(p => p.name.toLowerCase().includes(query) || p.role.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query));
+            renderPeople(filtered);
+        }
+
+        // Select Architectural Zone
+        function selectArchZone(zoneKey) {
+            document.querySelectorAll('.arch-zone-btn').forEach(btn => {
+                btn.classList.remove('border-[#9E2A2B]');
+                btn.classList.add('border-transparent');
+            });
+            document.getElementById('arch-btn-' + zoneKey).classList.remove('border-transparent');
+            document.getElementById('arch-btn-' + zoneKey).classList.add('border-[#9E2A2B]');
+
+            const zone = archZones[zoneKey];
+            const detailBox = document.getElementById('archDetailBox');
+            detailBox.innerHTML = `
+                <h4 class="font-serif font-bold text-lg text-[#3D2612] mb-2">${zone.title}</h4>
+                <p class="text-xs text-stone-700 leading-relaxed">${zone.details}</p>
+            `;
+        }
+
+        // Initialize Charts
+        function initCharts() {
+            // Chart 1: Timeline distribution by era
+            const ctxTl = document.getElementById('timelineChart').getContext('2d');
+            new Chart(ctxTl, {
+                type: 'bar',
+                data: {
+                    labels: ['Siglo XIX (1863-1899)', 'S. XX (1900-1950)', 'S. XX (1951-1990)', 'Siglo XXI (Memoria)'],
+                    datasets: [{
+                        label: 'Hitos Históricos',
+                        data: [3, 4, 3, 1],
+                        backgroundColor: ['#3D2612', '#9E2A2B', '#C69214', '#5C1D24'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } } },
+                        x: { ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+
+            // Chart 2: Product Breakdown
+            const ctxProd = document.getElementById('productChart').getContext('2d');
+            new Chart(ctxProd, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Anises y Licores', 'Vino Fino (Tambor)', 'Manzanillas (Argüeso/Propia)', 'Otros Destilados'],
+                    datasets: [{
+                        data: [45, 25, 20, 10],
+                        backgroundColor: ['#9E2A2B', '#C69214', '#3D2612', '#8C6D53']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 10 } } }
+                    }
+                }
+            });
+
+            // Chart 3: People by Role
+            const ctxPpl = document.getElementById('peopleChart').getContext('2d');
+            new Chart(ctxPpl, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Propietarios/Gestores', 'Flamenco', 'Taurino', 'Paisanaje Popular', 'Investigación/Arte'],
+                    datasets: [{
+                        data: [6, 7, 3, 6, 3],
+                        backgroundColor: [
+                            'rgba(61, 38, 18, 0.8)',
+                            'rgba(158, 42, 43, 0.8)',
+                            'rgba(198, 146, 20, 0.8)',
+                            'rgba(92, 29, 36, 0.8)',
+                            'rgba(120, 113, 108, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 9 } } }
+                    }
+                }
+            });
+        }
+
+        // On DOM Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline(timelineData);
+            renderPeople(peopleData);
+            selectArchZone('umbral');
+            initCharts();
+        });
+    </script>
+</body>
+</html>

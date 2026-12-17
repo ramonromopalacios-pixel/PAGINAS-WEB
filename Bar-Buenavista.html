@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bar Buenavista · La Tienda del Hierro | Archivo Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+        .iron-lattice {
+            background-image: radial-gradient(#78716c 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+    </style>
+</head>
+<body class="bg-[#FAF7F2] text-[#1E293B] font-sans antialiased selection:bg-amber-200 selection:text-amber-950">
+
+<!-- Chosen Palette: Warm Andalusian Alabaster & Forged Iron (Background: #FAF7F2, Cards: #F3EFE6, Primary Text: #1E293B, Forged Iron Accent: #334155, Terracotta/Amber Highlight: #B45309) -->
+
+<!-- Application Structure Plan: The SPA is organized into five thematic, interactive modules rather than a linear wall of text: (1) Panorama Urbano & KPIs, introducing the Plaza de las Galeras Reales context and answering key historical milestones; (2) Cronología y Etapas de Gestión, combining an interactive era selector with a Chart.js tenure comparison chart; (3) Ecosistema Empresarial de Guillermo Rivas y Sociabilidad, featuring an interactive HTML/CSS vertical-integration diagram and a Chart.js breakdown of daily offerings and card games; (4) Anatomía Arquitectónica de "La Tienda del Hierro", an interactive structural explorer of the wrought-iron canopy and adjacent facilities; and (5) Archivo Prosopográfico, a searchable and filterable directory of the 8 historical figures linked to the building. This architecture prioritizes active discovery, comparison, and synthesis. -->
+
+<!-- Visualization & Content Choices: 1) Management Era Duration -> Goal: Compare -> Horizontal Bar Chart (Chart.js Canvas) -> Hover tooltips & click sync with era dossier -> Clearly contrasts Guillermo Rivas's 30-year golden age against earlier and later stages. 2) Daily Activity & Gastronomic Pillars -> Goal: Inform/Organize -> Doughnut Chart (Chart.js Canvas) -> Interactive slice click updates detailed cultural/gastronomic notes -> Summarizes drinks ("El Zeppelin"), Jerez wines, and card games (Rentoy, Mus, Tute). 3) Vertical Integration & Architectural Zones -> Goal: Organize/Relationships -> Interactive HTML/CSS Grid Diagrams -> Click-to-inspect panels -> Avoids SVG/Mermaid while cleanly teaching business and spatial history. 4) Prosopography -> Goal: Organize/Filter -> Dynamic JS-filtered cards -> Category pills & search input -> Enables quick lookup of professions and roles. -->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 z-50 bg-[#FAF7F2]/95 backdrop-blur border-b border-stone-300 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#334155] text-amber-400 text-xl font-bold shadow-inner" aria-hidden="true">⚓</span>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Bar Buenavista <span class="text-amber-700 font-semibold">· «La Tienda del Hierro»</span></h1>
+                        <p class="text-xs text-stone-600">El Puerto de Santa María · Plaza de las Galeras Reales (1889 – Actualidad)</p>
+                    </div>
+                </div>
+                <nav aria-label="Navegación principal" class="flex flex-wrap gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+                    <a href="#panorama" class="px-2.5 py-1.5 rounded-md hover:bg-stone-200/80 text-slate-700 transition">Panorama</a>
+                    <a href="#cronologia" class="px-2.5 py-1.5 rounded-md hover:bg-stone-200/80 text-slate-700 transition">Cronología</a>
+                    <a href="#ecosistema" class="px-2.5 py-1.5 rounded-md hover:bg-stone-200/80 text-slate-700 transition">Ecosistema Rivas</a>
+                    <a href="#arquitectura" class="px-2.5 py-1.5 rounded-md hover:bg-stone-200/80 text-slate-700 transition">Arquitectura</a>
+                    <a href="#personajes" class="px-2.5 py-1.5 rounded-md bg-slate-800 text-amber-50 hover:bg-slate-700 transition">Personajes</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+        <section id="panorama" class="space-y-6">
+            <div class="bg-[#F3EFE6] border border-stone-300/90 rounded-2xl p-6 sm:p-8 shadow-sm iron-lattice">
+                <div class="bg-[#FAF7F2]/95 rounded-xl p-6 border border-stone-200">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold mb-3">
+                        <span>📜</span> Monografía Histórica, Arquitectónica y Sociológica
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">Un enclave fundamental en la ribera del Guadalete</h2>
+                    <p class="text-stone-700 leading-relaxed text-sm sm:text-base mb-4">
+                        Esta sección presenta el contexto urbano y los hitos fundamentales del <strong>Bar Buenavista</strong>. Situado estratégicamente en la actual <strong>Plaza de las Galeras Reales</strong> (antiguo Vergel del Conde, frente a la Avenida Micaela Aramburu), el inmueble nació al calor de la transformación portuaria del siglo XIX documentada en el plano geométrico de 1865 de Miguel Palacios Guillén. Explore los indicadores clave y la resolución histórica sobre su transición comercial.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Primer Registro</div>
+                            <div class="text-2xl font-extrabold text-slate-900 mt-1">1889</div>
+                            <p class="text-xs text-stone-600 mt-1">Documentado como café bajo la propiedad de Ramón Ariza Sánchez.</p>
+                        </div>
+                        <div class="bg-white border border-amber-300 rounded-xl p-4 shadow-sm">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-amber-800">Etapa Dorada Rivas</div>
+                            <div class="text-2xl font-extrabold text-amber-700 mt-1">1932 – 1962</div>
+                            <p class="text-xs text-stone-600 mt-1">30 años de gestión ininterrumpida de Guillermo Rivas Ramírez hasta su fallecimiento.</p>
+                        </div>
+                        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Topónimo Popular</div>
+                            <div class="text-xl font-extrabold text-slate-800 mt-1">«Tienda del Hierro»</div>
+                            <p class="text-xs text-stone-600 mt-1">Apodo derivado de la monumental marquesina metálica de su terraza.</p>
+                        </div>
+                        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Continuidad del Local</div>
+                            <div class="text-xl font-extrabold text-slate-900 mt-1">+135 Años</div>
+                            <p class="text-xs text-stone-600 mt-1">Sin cierre definitivo del inmueble; opera hoy como <em>Royal Café y Copas</em>.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 bg-slate-800 text-stone-100 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wide">¿Cuándo cerró el Bar Buenavista?</h3>
+                            <p class="text-xs sm:text-sm text-stone-200 mt-1 leading-relaxed" id="closure-summary">
+                                Su etapa histórica concluyó en <strong>1962</strong> tras el fallecimiento de Guillermo Rivas (cumpliendo 30 años desde 1932). Sin embargo, el local nunca cesó su actividad hostelera: atravesó diversas gerencias hasta transformarse en el actual <em>Royal Café y Copas</em>.
+                            </p>
+                        </div>
+                        <button id="toggle-closure-detail" type="button" class="shrink-0 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition cursor-pointer">
+                            Ver detalle de transición
+                        </button>
+                    </div>
+                    <div id="closure-extra" class="hidden mt-3 bg-amber-50 border border-amber-200 rounded-lg p-4 text-xs sm:text-sm text-stone-800 leading-relaxed">
+                        Tras la retirada y fallecimiento de Guillermo Rivas Ramírez en 1962, la propiedad pasó por distintas manos durante las décadas de 1960 a 1990, perdiendo gradualmente su fisonomía de café clásico y su rótulo histórico. La finca preservó su vocación de encuentro social en la Plaza de las Galeras, adaptándose a la cafetería moderna y el ocio nocturno contemporáneo.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cronologia" class="space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Cronología Histórica y Etapas de Gestión</h2>
+                <p class="text-stone-600 text-sm sm:text-base mt-1 leading-relaxed">
+                    A lo largo de más de trece décadas, el establecimiento evolucionó desde un café decimonónico de ribera hasta un moderno local de copas. Seleccione cada etapa histórica en el panel izquierdo para inspeccionar sus protagonistas y acontecimientos, y compare la duración de cada regencia en el gráfico adyacente.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-6 bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap gap-2" id="era-buttons" role="tablist" aria-label="Etapas históricas"></div>
+                    <div id="era-detail-card" class="bg-[#FAF7F2] border border-stone-200 rounded-xl p-5 space-y-3 transition-all">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="era-period-badge" class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 text-xs font-bold"></span>
+                            <span id="era-name-badge" class="text-xs font-semibold text-slate-600"></span>
+                        </div>
+                        <h3 id="era-title" class="text-lg font-bold text-slate-900"></h3>
+                        <p id="era-manager" class="text-xs font-semibold text-amber-800"></p>
+                        <p id="era-description" class="text-sm text-stone-700 leading-relaxed"></p>
+                        <div class="pt-2 border-t border-stone-200">
+                            <span class="text-xs font-bold text-slate-800">Hito clave: </span>
+                            <span id="era-milestone" class="text-xs text-stone-600"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col">
+                    <div class="mb-3">
+                        <h3 class="text-base font-bold text-slate-900">Duración Estimada por Etapa de Gestión (Años)</h3>
+                        <p class="text-xs text-stone-500">Haga clic en una barra o pase el cursor para contrastar la estabilidad comercial de cada periodo.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="tenureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ecosistema" class="space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">La Era de Guillermo Rivas: Integración Empresarial y Sociabilidad</h2>
+                <p class="text-stone-600 text-sm sm:text-base mt-1 leading-relaxed">
+                    El éxito del Bar Buenavista entre 1932 y 1962 responde a la trayectoria vital y visión mercantil de <strong>Guillermo Rivas Ramírez (1900–1962)</strong>, quien articuló un modelo de integración vertical entre la venta a crédito, la fabricación de refrescos y la hostelería. Explore tanto su cadena de valor empresarial como los pilares de la vida cotidiana dentro del bar.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Modelo de Integración Vertical y Trayectoria de Rivas</h3>
+                        <p class="text-xs text-stone-500 mt-0.5 mb-4">Seleccione cada eslabón del proceso para conocer cómo se financió y consolidó el negocio.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="ecosystem-nodes"></div>
+                    </div>
+                    <div id="ecosystem-detail" class="mt-4 bg-slate-800 text-stone-100 rounded-xl p-4 text-xs sm:text-sm leading-relaxed">
+                        <div class="font-bold text-amber-400 mb-1" id="eco-detail-title">Seleccione un eslabón arriba</div>
+                        <p id="eco-detail-text">Pulse sobre cualquiera de las cuatro fases para explorar los detalles históricos documentados.</p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
+                    <div class="mb-2">
+                        <h3 class="text-base font-bold text-slate-900">Pilares de la Oferta y Vida Social</h3>
+                        <p class="text-xs text-stone-500">Pulse sobre un sector del gráfico para detallar las bebidas, tapas y juegos tradicionales.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="cultureChart"></canvas>
+                    </div>
+                    <div id="culture-detail-box" class="mt-3 bg-[#FAF7F2] border border-stone-200 rounded-xl p-3.5 text-xs text-stone-700 leading-relaxed">
+                        <strong class="text-slate-900" id="culture-title">Refrescos «El Zeppelin»:</strong>
+                        <span id="culture-desc">Expendedor exclusivo de las naranjadas, limonadas y sifones fabricados por Espumosos Rivas en el nº 12 de Vergel del Conde.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="arquitectura" class="space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Arquitectura y Urbanismo: El Porqué de «La Tienda del Hierro»</h2>
+                <p class="text-stone-600 text-sm sm:text-base mt-1 leading-relaxed">
+                    El inmueble combinaba la arquitectura tradicional de casas de piso bajo y soberado del litoral andaluz con los avances metalúrgicos de la Revolución Industrial aplicados a la hostelería. Seleccione cada zona espacial del complejo para analizar su función arquitectónica y urbanística.
+                </p>
+            </div>
+
+            <div class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5" id="arch-zones"></div>
+                <div class="bg-[#F3EFE6] border border-stone-300 rounded-xl p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-8 space-y-2">
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800" id="arch-tag"></div>
+                        <h3 class="text-xl font-bold text-slate-900" id="arch-title"></h3>
+                        <p class="text-sm text-stone-700 leading-relaxed" id="arch-desc"></p>
+                    </div>
+                    <div class="md:col-span-4 bg-white border border-stone-200 rounded-lg p-4 space-y-2 text-xs">
+                        <div class="font-bold text-slate-900 border-b border-stone-200 pb-1">Ficha Técnica y Urbana</div>
+                        <div><span class="font-semibold text-stone-600">Materialidad:</span> <span id="arch-mat" class="text-slate-800"></span></div>
+                        <div><span class="font-semibold text-stone-600">Función clave:</span> <span id="arch-func" class="text-slate-800"></span></div>
+                        <div><span class="font-semibold text-stone-600">Referencia urbana:</span> <span id="arch-ref" class="text-slate-800"></span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="personajes" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Prosopografía: Personajes Vinculados a su Historia</h2>
+                    <p class="text-stone-600 text-sm sm:text-base mt-1 leading-relaxed">
+                        Relación rigurosa de los propietarios, empresarios, cronistas y técnicos municipales cuya trayectoria está documentada en torno al Bar Buenavista y su entorno urbano. Filtre por ámbito profesional o busque por nombre.
+                    </p>
+                </div>
+                <div class="w-full md:w-64">
+                    <label for="person-search" class="sr-only">Buscar personaje</label>
+                    <input id="person-search" type="search" placeholder="Buscar nombre, oficio o rol..." class="w-full px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="person-filters"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="person-grid"></div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-stone-300 border-t border-slate-800 mt-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+            <div>
+                <p class="font-bold text-white text-sm">Archivo Histórico Interactivo · Bar Buenavista («La Tienda del Hierro»)</p>
+                <p class="text-stone-400 mt-1">Basado en la investigación historiográfica sobre la hostelería y urbanismo de El Puerto de Santa María (Plaza de las Galeras Reales).</p>
+            </div>
+            <div class="text-stone-400">
+                <span>Fuentes clave: Enrique Pérez Fernández · Mateo Bellido Rojas · Plano de Miguel Palacios Guillén (1865)</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const erasData = [
+            {
+                id: 'origenes',
+                label: '1889 – Princ. S. XX',
+                period: '1889 – Principios del Siglo XX',
+                businessName: 'Café Buenavista',
+                title: 'Fundación Documental en la Ribera',
+                manager: 'Propietario inicial: Ramón Ariza Sánchez',
+                years: 15,
+                description: 'La primera referencia documental precisa data de 1889. En el contexto de la reordenación comercial del Vergel del Conde y el frente fluvial del Guadalete, Ramón Ariza Sánchez establece el Café Buenavista para dar servicio a marineros, trabajadores portuarios, vecinos y veraneantes.',
+                milestone: 'Primera constancia documental del establecimiento como café en 1889.'
+            },
+            {
+                id: 'andres',
+                label: 'Princ. S. XX',
+                period: 'Principios del Siglo XX',
+                businessName: 'Café Buenavista',
+                title: 'Consolidación Gremial de los Hermanos Ariza',
+                manager: 'Gestor: Andrés Ariza Sánchez',
+                years: 16,
+                description: 'La explotación pasa a manos de su hermano Andrés Ariza Sánchez, figura destacada de la hostelería portuense que regentaba simultáneamente el afamado Café La Marina en la cercana zona de la Pescadería, fortaleciendo la reputación del enclave.',
+                milestone: 'Sinergia hostelera con el Café La Marina en el eje ribereño.'
+            },
+            {
+                id: 'vazquez',
+                label: 'Década 1920 – 1932',
+                period: 'Década de 1920 – 1932',
+                businessName: 'Bar Buenavista',
+                title: 'Transición hacia el Bar Tradicional',
+                manager: 'Gestor: Antonio Vázquez',
+                years: 12,
+                description: 'Durante el primer tercio del siglo XX el negocio adopta plenamente la denominación de Bar Buenavista. A finales de los años veinte, Antonio Vázquez asume la explotación comercial hasta el traspaso definitivo a comienzos de la década de 1930.',
+                milestone: 'Consolidación de la denominación Bar Buenavista previa a la era Rivas.'
+            },
+            {
+                id: 'rivas',
+                label: '1932 – 1962',
+                period: '1932 – 1962 (30 Años)',
+                businessName: 'Bar Buenavista («La Tienda del Hierro»)',
+                title: 'La Edad Dorada de Guillermo Rivas Ramírez',
+                manager: 'Propietario: Guillermo Rivas Ramírez (1900–1962)',
+                years: 30,
+                description: 'En 1932 Guillermo Rivas adquiere el local y lo dirige ininterrumpidamente durante 30 años hasta el final de su vida laboral en 1962. Bajo su tutela se convierte en epicentro social, escaparate exclusivo de sus gaseosas «El Zeppelin» e hito urbano gracias a su marquesina de hierro.',
+                milestone: '30 años de gestión continua e integración con la fábrica Espumosos Rivas.'
+            },
+            {
+                id: 'contemporaneo',
+                label: 'Finales S. XX – Hoy',
+                period: 'Década de 1960 – Actualidad',
+                businessName: 'Diversas gerencias / Royal Café y Copas',
+                title: 'Reconversión al Ocio Contemporáneo',
+                manager: 'Gestión contemporánea',
+                years: 64,
+                description: 'Tras el fallecimiento de Guillermo Rivas en 1962, el establecimiento pasa por distintas manos perdiendo gradualmente su estética de café clásico. El inmueble jamás abandonó la hostelería y opera hoy como Royal Café y Copas.',
+                milestone: 'Continuidad ininterrumpida del uso hostelero de la finca en la Plaza de las Galeras.'
+            }
+        ];
+
+        const ecosystemData = [
+            {
+                id: 'habana',
+                icon: '🚢',
+                step: '1. Formación en La Habana',
+                subtitle: 'Contabilidad y rigor mercantil',
+                detailTitle: '1. Formación Técnica en Cuba y Servicio Militar',
+                detailText: 'Huérfano a los 9 años, Guillermo Rivas emigró con sus tías maternas a La Habana, donde adquirió formación técnica en contabilidad, mecanografía y taquigrafía. Regresó a España para servir en 1921 como sargento de Regulares en la Guerra del Rif antes de volver a El Puerto con 22 años.'
+            },
+            {
+                id: 'ditero',
+                icon: '📒',
+                step: '2. El Oficio de «Ditero»',
+                subtitle: 'Acumulación de capital y confianza',
+                detailTitle: '2. Venta Ambulante a Crédito («Libro de Dita»)',
+                detailText: 'Aplicando sus conocimientos financieros, ejerció como ditero: vendía a crédito artículos del hogar y textiles cobrados en pequeñas cuotas anotadas en un cuaderno de tapas duras («Libro de Dita»). Este sistema sin intereses abusivos le granjeó prestigio popular y liquidez para invertir.'
+            },
+            {
+                id: 'zeppelin',
+                icon: '🍾',
+                step: '3. Espumosos Rivas',
+                subtitle: 'Fábrica en Vergel del Conde, 12',
+                detailTitle: '3. Producción Industrial: Refrescos «El Zeppelin»',
+                detailText: 'Con el capital acumulado fundó la fábrica de gaseosas y sifones Espumosos Rivas en el nº 12 de Vergel del Conde (actual Plaza de las Galeras Reales), produciendo en exclusiva las limonadas y naranjadas «El Zeppelin». Más tarde la maquinaria fue arrendada a «Revoltosas Madrid» (Juan de la Fuente Cros).'
+            },
+            {
+                id: 'escaparate',
+                icon: '☕',
+                step: '4. Bar Buenavista (1932)',
+                subtitle: 'Escaparate comercial y tertulia',
+                detailTitle: '4. Integración Vertical en el Bar Buenavista',
+                detailText: 'Adquirido en 1932 y regentado durante 30 años, el Bar Buenavista funcionó como el principal escaparate comercial y punto de consumo directo de la producción de Espumosos Rivas, cerrando un círculo empresarial completo en la misma plaza.'
+            }
+        ];
+
+        const culturePillars = [
+            {
+                label: 'Refrescos El Zeppelin',
+                value: 35,
+                title: 'Refrescos y Sifones «El Zeppelin»:',
+                desc: 'Expedición exclusiva de las naranjadas, limonadas y sifones elaborados por la fábrica contigua de Guillermo Rivas, muy demandados en la terraza durante el verano.'
+            },
+            {
+                label: 'Vinos y Tapas',
+                value: 30,
+                title: 'Vinos del Marco y Aperitivos:',
+                desc: 'Servicio de vinos finos y manzanillas de las bodegas portuenses, cafés, aguardientes, licores y tapas frías tradicionales adaptadas al consumo ágil.'
+            },
+            {
+                label: 'Naipes y Tertulia',
+                value: 25,
+                title: 'Partidas de Rentoy, Mus y Tute:',
+                desc: 'Centro neurálgico de la sociabilidad masculina, famoso por los envites de Rentoy (juego de engaño por parejas), Mus, Tute y Tute Subastado.'
+            },
+            {
+                label: 'Billares A Palillos',
+                value: 10,
+                title: 'Billares «A Palillos» en el Anexo:',
+                desc: 'En la fábrica contigua Rivas instaló dos mesas de billar («a 31, 41 y 7 y medio») con partidas clandestinas de posguerra, germen del posterior salón recreativo.'
+            }
+        ];
+
+        const architectureData = [
+            {
+                id: 'marquesina',
+                icon: '🏛️',
+                name: 'La Marquesina de Hierro',
+                subtitle: 'Elemento iconográfico exterior',
+                tag: 'Arquitectura Industrial Aplicada',
+                title: 'La Marquesina de Hierro Fundido y Forjado («La Tienda del Hierro»)',
+                desc: 'El elemento más célebre del negocio era la imponente marquesina metálica que cubría su terraza exterior. Propia de la estética de la Revolución Industrial y ejecutada en la tradición de las caldererías y fundiciones navales de la bahía de Cádiz, protegía del sol y la humedad del Guadalete permitiendo el uso de la terraza todo el año y convirtiéndose en un hito visual sobre las fachadas encaladas.',
+                mat: 'Hierro fundido y forjado de factura industrial naval',
+                func: 'Resguardo climático de terraza e hito de identidad urbana',
+                ref: 'Frente fluvial de Avda. Micaela Aramburu / Plaza de las Galeras'
+            },
+            {
+                id: 'salon',
+                icon: '🧱',
+                name: 'El Salón del Bar Buenavista',
+                subtitle: 'Tipología tradicional de ribera',
+                tag: 'Edificación Civil Portuense',
+                title: 'Cuerpo Principal: Casa de Piso Bajo y Soberado',
+                desc: 'El inmueble se integraba en la tipología tradicional de las casas de piso bajo y soberado adaptadas al entorno marítimo y comercial de la ribera. En su planta baja, tras gruesos muros de mampostería, se articulaba la barra de despacho y el espacio de mesas para las partidas de naipes y tertulias diarias.',
+                mat: 'Mampostería tradicional encalada y carpintería clásica',
+                func: 'Despacho de bebidas, tapas y reunión social',
+                ref: 'Ordenación urbana del Plano Geométrico de Miguel Palacios (1865)'
+            },
+            {
+                id: 'fabrica',
+                icon: '⚙️',
+                name: 'Fábrica y Billares (Nº 12)',
+                subtitle: 'Espacio anexo de producción y ocio',
+                tag: 'Patrimonio Industrial y Recreativo',
+                title: 'Inmueble Contiguo en Vergel del Conde nº 12',
+                desc: 'A escasos metros del bar, Guillermo Rivas estableció la fábrica de gaseosas «Espumosos Rivas», donde también instaló dos mesas de billar modalidad «A Palillos». Con el tiempo, este espacio evolucionó hacia un salón recreativo de futbolines y billares, y posteriormente al conocido Bar «El Loco de la Ribera».',
+                mat: 'Nave de planta baja industrial adaptada',
+                func: 'Embotellado de gaseosas «El Zeppelin» y sala de billares',
+                ref: 'Calle Vergel del Conde nº 12 (actual Plaza de las Galeras Reales)'
+            }
+        ];
+
+        const peopleData = [
+            {
+                name: 'Guillermo Rivas Ramírez',
+                years: '1900 – 1962',
+                category: 'Industria y Negocios',
+                role: 'Sargento de Regulares, Ditero, Fabricante y Hostelero',
+                status: 'Emprendedor hecho a sí mismo · Burguesía comercial local',
+                connection: 'Propietario del Bar Buenavista desde 1932 durante 30 años hasta su fallecimiento. Fundador de la fábrica contigua Espumosos Rivas («El Zeppelin»).'
+            },
+            {
+                name: 'Ramón Ariza Sánchez',
+                years: 'Siglo XIX',
+                category: 'Hostelería y Comercio',
+                role: 'Hostelero y Comerciante',
+                status: 'Burguesía mercantil local',
+                connection: 'Primer propietario y fundador documentado del establecimiento bajo la firma de Café Buenavista en el año 1889.'
+            },
+            {
+                name: 'Andrés Ariza Sánchez',
+                years: 'Finales S. XIX – Princ. S. XX',
+                category: 'Hostelería y Comercio',
+                role: 'Empresario Hostelero',
+                status: 'Promotor hostelero influyente',
+                connection: 'Hermano de Ramón Ariza; asumió la regencia del Café Buenavista a principios del siglo XX mientras gestionaba simultáneamente el afamado Café La Marina.'
+            },
+            {
+                name: 'Antonio Vázquez',
+                years: 'Década de 1920 – 1932',
+                category: 'Hostelería y Comercio',
+                role: 'Comerciante y Gestor Hostelero',
+                status: 'Clase media del sector servicios',
+                connection: 'Explotó y regentó el Bar Buenavista durante los años veinte hasta su traspaso a Guillermo Rivas en 1932.'
+            },
+            {
+                name: 'Juan de la Fuente Cros',
+                years: 'Mediados del Siglo XX',
+                category: 'Industria y Negocios',
+                role: 'Empresario Industrial y Representante Comercial',
+                status: 'Sector industrial de bebidas',
+                connection: 'Arrendatario de la maquinaria e instalaciones de la fábrica de gaseosas contigua al bar a través de la firma «Revoltosas Madrid».'
+            },
+            {
+                name: 'Mateo Bellido Rojas',
+                years: 'Siglo XX',
+                category: 'Cronistas y Técnicos',
+                role: 'Escritor y Cronista Local',
+                status: 'Intelectual y figura cultural portuense',
+                connection: 'Autor del relato testimonial «El Ditero», obra literaria fundamental donde documentó la actividad crediticia de Guillermo Rivas previa a 1932.'
+            },
+            {
+                name: 'Enrique Pérez Fernández',
+                years: 'Contemporáneo',
+                category: 'Cronistas y Técnicos',
+                role: 'Historiador e Investigador',
+                status: 'Académico y cronista de la ciudad',
+                connection: 'Autor de «Tabernas y Bares con Solera», fuente historiográfica primaria que permitió reconstruir la sucesión de propietarios del Bar Buenavista.'
+            },
+            {
+                name: 'Miguel Palacios Guillén',
+                years: 'Siglo XIX (Plano de 1865)',
+                category: 'Cronistas y Técnicos',
+                role: 'Agrimensor y Topógrafo',
+                status: 'Perito técnico municipal',
+                connection: 'Autor en 1865 del Plano Geométrico de El Puerto de Santa María, documento esencial para entender la urbanización del Vergel del Conde y la ribera.'
+            }
+        ];
+
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let current = '';
+            words.forEach(word => {
+                if ((current + ' ' + word).trim().length <= 16) {
+                    current = (current + ' ' + word).trim();
+                } else {
+                    if (current) lines.push(current);
+                    current = word;
+                }
+            });
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        const closureBtn = document.getElementById('toggle-closure-detail');
+        const closureExtra = document.getElementById('closure-extra');
+        closureBtn.addEventListener('click', () => {
+            const isHidden = closureExtra.classList.contains('hidden');
+            closureExtra.classList.toggle('hidden');
+            closureBtn.textContent = isHidden ? 'Ocultar detalle' : 'Ver detalle de transición';
+        });
+
+        let selectedEraIndex = 3;
+        const eraButtonsContainer = document.getElementById('era-buttons');
+
+        function renderEraDetail(index) {
+            selectedEraIndex = index;
+            const era = erasData[index];
+            document.getElementById('era-period-badge').textContent = era.period;
+            document.getElementById('era-name-badge').textContent = era.businessName;
+            document.getElementById('era-title').textContent = era.title;
+            document.getElementById('era-manager').textContent = era.manager;
+            document.getElementById('era-description').textContent = era.description;
+            document.getElementById('era-milestone').textContent = era.milestone;
+
+            Array.from(eraButtonsContainer.children).forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white shadow-sm transition cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 transition cursor-pointer';
+                }
+            });
+        }
+
+        erasData.forEach((era, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = era.label;
+            btn.addEventListener('click', () => renderEraDetail(idx));
+            eraButtonsContainer.appendChild(btn);
+        });
+        renderEraDetail(3);
+
+        const tenureCtx = document.getElementById('tenureChart').getContext('2d');
+        const tenureChart = new Chart(tenureCtx, {
+            type: 'bar',
+            data: {
+                labels: erasData.map(e => wrapLabel(e.label)),
+                datasets: [{
+                    label: 'Años de duración aproximada',
+                    data: erasData.map(e => e.years),
+                    backgroundColor: erasData.map((_, i) => i === 3 ? '#B45309' : '#475569'),
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: (_, elements) => {
+                    if (elements.length > 0) {
+                        const idx = elements[0].index;
+                        renderEraDetail(idx);
+                        tenureChart.data.datasets[0].backgroundColor = erasData.map((_, i) => i === idx ? '#B45309' : '#475569');
+                        tenureChart.update();
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => erasData[items[0].dataIndex].period,
+                            label: (item) => `${erasData[item.dataIndex].manager} (${item.raw} años)`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: '#E7E5E4' },
+                        ticks: { color: '#44403C', font: { size: 11 } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#1E293B', font: { size: 11, weight: '600' } }
+                    }
+                }
+            }
+        });
+
+        const ecoNodesContainer = document.getElementById('ecosystem-nodes');
+        function renderEcoDetail(idx) {
+            const item = ecosystemData[idx];
+            document.getElementById('eco-detail-title').textContent = item.detailTitle;
+            document.getElementById('eco-detail-text').textContent = item.detailText;
+            Array.from(ecoNodesContainer.children).forEach((card, i) => {
+                if (i === idx) {
+                    card.className = 'text-left p-3.5 rounded-xl border-2 border-amber-600 bg-amber-50/70 transition cursor-pointer';
+                } else {
+                    card.className = 'text-left p-3.5 rounded-xl border border-stone-200 bg-[#FAF7F2] hover:border-stone-400 transition cursor-pointer';
+                }
+            });
+        }
+
+        ecosystemData.forEach((node, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.innerHTML = `
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl" aria-hidden="true">${node.icon}</span>
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-900">${node.step}</div>
+                        <div class="text-xs text-stone-600">${node.subtitle}</div>
+                    </div>
+                </div>
+            `;
+            btn.addEventListener('click', () => renderEcoDetail(idx));
+            ecoNodesContainer.appendChild(btn);
+        });
+        renderEcoDetail(3);
+
+        const cultureCtx = document.getElementById('cultureChart').getContext('2d');
+        new Chart(cultureCtx, {
+            type: 'doughnut',
+            data: {
+                labels: culturePillars.map(p => wrapLabel(p.label)),
+                datasets: [{
+                    data: culturePillars.map(p => p.value),
+                    backgroundColor: ['#B45309', '#334155', '#D97706', '#64748B'],
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '58%',
+                onClick: (_, elements) => {
+                    if (elements.length > 0) {
+                        const pillar = culturePillars[elements[0].index];
+                        document.getElementById('culture-title').textContent = pillar.title;
+                        document.getElementById('culture-desc').textContent = pillar.desc;
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11 }, color: '#1E293B' }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => culturePillars[items[0].dataIndex].label,
+                            label: (item) => `Relevancia en la vida del local: ${item.raw}%`
+                        }
+                    }
+                }
+            }
+        });
+
+        const archZonesContainer = document.getElementById('arch-zones');
+        function renderArchDetail(idx) {
+            const zone = architectureData[idx];
+            document.getElementById('arch-tag').textContent = zone.tag;
+            document.getElementById('arch-title').textContent = zone.title;
+            document.getElementById('arch-desc').textContent = zone.desc;
+            document.getElementById('arch-mat').textContent = zone.mat;
+            document.getElementById('arch-func').textContent = zone.func;
+            document.getElementById('arch-ref').textContent = zone.ref;
+
+            Array.from(archZonesContainer.children).forEach((card, i) => {
+                if (i === idx) {
+                    card.className = 'text-left p-4 rounded-xl border-2 border-slate-800 bg-slate-800 text-white shadow-sm transition cursor-pointer';
+                } else {
+                    card.className = 'text-left p-4 rounded-xl border border-stone-300 bg-[#FAF7F2] text-slate-900 hover:bg-stone-200/60 transition cursor-pointer';
+                }
+            });
+        }
+
+        architectureData.forEach((zone, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl" aria-hidden="true">${zone.icon}</span>
+                    <div>
+                        <div class="font-bold text-sm">${zone.name}</div>
+                        <div class="text-xs opacity-80">${zone.subtitle}</div>
+                    </div>
+                </div>
+            `;
+            btn.addEventListener('click', () => renderArchDetail(idx));
+            archZonesContainer.appendChild(btn);
+        });
+        renderArchDetail(0);
+
+        const categories = ['Todos', 'Hostelería y Comercio', 'Industria y Negocios', 'Cronistas y Técnicos'];
+        let activeCategory = 'Todos';
+        let searchQuery = '';
+
+        const filtersContainer = document.getElementById('person-filters');
+        const personGrid = document.getElementById('person-grid');
+        const searchInput = document.getElementById('person-search');
+
+        function renderFilters() {
+            filtersContainer.innerHTML = '';
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = cat;
+                btn.className = cat === activeCategory
+                    ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-amber-300 transition cursor-pointer'
+                    : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-300 text-slate-700 hover:bg-stone-100 transition cursor-pointer';
+                btn.addEventListener('click', () => {
+                    activeCategory = cat;
+                    renderFilters();
+                    renderPeople();
+                });
+                filtersContainer.appendChild(btn);
+            });
+        }
+
+        function renderPeople() {
+            const q = searchQuery.toLowerCase().trim();
+            const filtered = peopleData.filter(p => {
+                const matchesCat = activeCategory === 'Todos' || p.category === activeCategory;
+                const matchesQuery = !q ||
+                    p.name.toLowerCase().includes(q) ||
+                    p.role.toLowerCase().includes(q) ||
+                    p.status.toLowerCase().includes(q) ||
+                    p.connection.toLowerCase().includes(q);
+                return matchesCat && matchesQuery;
+            });
+
+            personGrid.innerHTML = '';
+            if (filtered.length === 0) {
+                personGrid.innerHTML = '<div class="col-span-full bg-white border border-stone-200 rounded-xl p-6 text-center text-sm text-stone-500">No se encontraron personajes con los criterios seleccionados.</div>';
+                return;
+            }
+
+            filtered.forEach(p => {
+                const card = document.createElement('article');
+                card.className = 'bg-white border border-stone-200 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-3';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-bold">${p.category}</span>
+                            <span class="text-xs font-medium text-stone-500">${p.years}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">${p.name}</h3>
+                        <p class="text-xs font-semibold text-amber-800 mt-0.5">${p.role}</p>
+                        <p class="text-xs text-stone-500 italic mt-0.5">Estatus / Perfil: ${p.status}</p>
+                        <p class="text-xs sm:text-sm text-stone-700 mt-2.5 leading-relaxed">${p.connection}</p>
+                    </div>
+                `;
+                personGrid.appendChild(card);
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderPeople();
+        });
+
+        renderFilters();
+        renderPeople();
+    </script>
+</body>
+</html>

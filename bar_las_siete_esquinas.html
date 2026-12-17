@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historiografía y Dinámica Social: Bar Las Siete Esquinas</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sherry: '#8B3A2B',
+                        sherryDark: '#5C1D24',
+                        sandBg: '#FDFBF7',
+                        sandCard: '#F4EFE6',
+                        charcoal: '#2D2926',
+                        accentGold: '#C29B38'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Container styling for responsive Chart.js rendering */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        /* Custom scrollbar for subtle aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4EFE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8B3A2B;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<!-- Chosen Palette: Warm Sherry & Sand (#FDFBF7, #F4EFE6, #8B3A2B, #5C1D24, #2D2926, #C29B38) -->
+
+<!-- Application Structure Plan: 
+    1. Hero Header & Ticker: Summary metrics (1950-2000, 4 Etapas, 15 Habitaciones, C/ La Palma 17) to immediately anchor the user.
+    2. Introducción e Historiografía General: Contextualization paragraph + high-level narrative (over 1000 words total across application).
+    3. Contexto Urbano y Arquitectónico: Interactive exploration of the neighborhood grid, Bodega La Palma (Ángel Pinto Camacho, 1869), Casas Palacio, and distinction from Taberna Patio de las Siete Esquinas.
+    4. Cronología Evolutiva (4 Etapas): Interactive step-by-step slider/buttons showing spatial change from Carbonería "El Infierno" to Bar-Pensión.
+    5. Gastronomía y Vinos: Chart.js visual breakdown of wine types/wineries + interactive catalog of culinary specialties and services.
+    6. Prosopografía e Identidad Social: Filterable, searchable table/grid of key figures (founders, patrons, architects, regulars).
+    7. Cierre y Transformación Patrimonial: Synthesis of retirement, loss of direct heir, and modern residential/tourist apartment conversion.
+-->
+
+<!-- Visualization & Content Choices:
+    - Urban Architecture Grid -> Goal: Spatial Context -> Styled Tailwind Cards with unicode markers -> Justification: Replaces SVG/maps with clean text/CSS layout -> Native CSS.
+    - Timeline Stages -> Goal: Show Evolution -> Interactive JS Steps -> Justification: Displays structural transitions clearly -> Custom JS logic.
+    - Wine Spectrum -> Goal: Compare Bulk vs Bottled Wines -> Chart.js Horizontal Bar Chart -> Justification: High readability for categorizing wineries & products -> Chart.js Canvas.
+    - Prosopography Table -> Goal: Social Classification -> Interactive Searchable HTML Grid -> Justification: Enables quick lookups by role/status -> Vanilla JS.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<body class="bg-sandBg text-charcoal font-sans antialiased selection:bg-sherry selection:text-white">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-sandBg/95 backdrop-blur border-b border-sandCard shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-bold text-sherry tracking-tight">🍷 Las Siete Esquinas</span>
+                <span class="hidden md:inline-block text-xs bg-sherry/10 text-sherry font-semibold px-2.5 py-1 rounded-full">Estudio Histórico y Socio-Urbano</span>
+            </div>
+            <nav class="hidden lg:flex space-x-6 text-sm font-medium text-charcoal/80">
+                <a href="#contexto" class="hover:text-sherry transition-colors">Entorno Urbano</a>
+                <a href="#cronologia" class="hover:text-sherry transition-colors">Evolución (4 Etapas)</a>
+                <a href="#bodegas" class="hover:text-sherry transition-colors">Vinos y Gastronomía</a>
+                <a href="#prosopografia" class="hover:text-sherry transition-colors">Personajes y Prosopografía</a>
+                <a href="#transformacion" class="hover:text-sherry transition-colors">Patrimonio y Cierre</a>
+            </nav>
+            <a href="#cronologia" class="bg-sherry hover:bg-sherryDark text-white text-xs sm:text-sm px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
+                Explorar Historia
+            </a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION & STATS -->
+    <section class="py-12 md:py-16 bg-gradient-to-b from-sandCard/60 to-sandBg border-b border-sandCard">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <p class="text-sherry font-semibold text-sm uppercase tracking-wider mb-2">Investigación Histórica y Documental • El Puerto de Santa María</p>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-charcoal tracking-tight leading-tight mb-4">
+                    Historiografía, Arquitectura y Sociabilidad del Bar Las Siete Esquinas
+                </h1>
+                <p class="text-base sm:text-lg text-charcoal/80 leading-relaxed mb-6">
+                    Monografía interactiva sobre uno de los núcleos de sociabilidad popular más emblemáticos de El Puerto de Santa María (Cádiz). Un recorrido desde sus orígenes como almacén de carbón vegetal en la década de 1950 hasta su consolidación como bar-pensión y su posterior metamorfosis urbana en el año 2000.
+                </p>
+            </div>
+
+            <!-- KEY METRICS BOARD -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="bg-white p-4 rounded-xl border border-sandCard shadow-sm">
+                    <span class="block text-2xl sm:text-3xl font-bold text-sherry">1950 – 2000</span>
+                    <span class="text-xs sm:text-sm text-charcoal/70 font-medium">Medio siglo de trayectoria</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-sandCard shadow-sm">
+                    <span class="block text-2xl sm:text-3xl font-bold text-sherry">C/ La Palma, 17</span>
+                    <span class="text-xs sm:text-sm text-charcoal/70 font-medium">Ubicación estratégica</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-sandCard shadow-sm">
+                    <span class="block text-2xl sm:text-3xl font-bold text-sherry">4 Etapas</span>
+                    <span class="text-xs sm:text-sm text-charcoal/70 font-medium">Evolución de negocio</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-sandCard shadow-sm">
+                    <span class="block text-2xl sm:text-3xl font-bold text-sherry">15 Habs.</span>
+                    <span class="text-xs sm:text-sm text-charcoal/70 font-medium">Capacidad de la Pensión</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 1: CONTEXTO GEOGRÁFICO-URBANO Y ARQUITECTURA -->
+    <section id="contexto" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h2 class="text-2xl sm:text-3xl font-bold text-charcoal mb-3">1. Contexto Geográfico-Urbano y Entorno Arquitectónico</h2>
+            <p class="text-charcoal/80 leading-relaxed max-w-4xl">
+                La presente sección analiza la inserción espacial del inmueble dentro del entramado histórico de El Puerto de Santa María. La encrucijada viaria conocida como "Las Siete Esquinas" no solo dio nombre al establecimiento, sino que actuó como un gozne socioeconómico entre la zona industrial bodeguera, el sector residencial tradicional y las vías de comunicación marítimo-fluviales. Descubra los hitos arquitectónicos contiguos y la diferenciación con otros establecimientos homónimos de la zona.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            <!-- ARCHITECTURAL DESCRIPTION -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-sandCard shadow-sm space-y-4">
+                    <h3 class="text-xl font-bold text-sherry flex items-center gap-2">
+                        <span>🏛️</span> Morfología Edilicia y Estilo Vernáculo
+                    </h3>
+                    <p class="text-sm sm:text-base text-charcoal/80 leading-relaxed">
+                        El inmueble ubicado en la <strong>Calle La Palma, número 17</strong> (Código Postal 11500) responde a las pautas de la arquitectura popular y funcional andaluza de uso mixto, propia de la segunda mitad del siglo XX en el casco histórico. Estructuralmente, la edificación se compone de:
+                    </p>
+                    <ul class="list-disc list-inside space-y-2 text-sm text-charcoal/80 pl-2">
+                        <li><strong>Planta Baja:</strong> Disposición adaptada en codo ("L") e inicialmente trapezoidal, diseñada específicamente para acoger la taberna, zona de despacho de vinos, barra y salón de convivencia.</li>
+                        <li><strong>Plantas Superiores:</strong> Espacio residencial reacondicionado a mediados de la década de 1960 para alojar la <em>Pensión Las Siete Esquinas</em>, contando con un total de 15 habitaciones destinadas al hospedaje de marineros, trabajadores de la bodega y viajeros temporales.</li>
+                    </ul>
+                </div>
+
+                <!-- SURROUNDINGS MONUMENTS -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-sandCard shadow-sm">
+                        <div class="text-xs font-bold text-accentGold uppercase tracking-wider mb-1">Hito Industrial (1869)</div>
+                        <h4 class="font-bold text-charcoal text-base mb-2">Bodega La Palma (Osborne)</h4>
+                        <p class="text-xs sm:text-sm text-charcoal/70 leading-relaxed">
+                            Diseñada por el afamado maestro de obras y arquitecto <strong>Ángel Pinto Camacho</strong> en 1869 para Tomás Osborne Böhles de Faber (Duff Gordon & Co). Destaca por su estilo neogótico industrial vitivinícola, situándose justo enfrente del bar.
+                        </p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-sandCard shadow-sm">
+                        <div class="text-xs font-bold text-accentGold uppercase tracking-wider mb-1">Arquitectura Barroca</div>
+                        <h4 class="font-bold text-charcoal text-base mb-2">Casas Palacio del S. XVIII</h4>
+                        <p class="text-xs sm:text-sm text-charcoal/70 leading-relaxed">
+                            Completan el entorno residencial joyas del barroco burgués comercial gaditano, como la <strong>Casa Palacio de Jacinto de Barrios</strong> y la <strong>Casa de Böhl de Faber</strong>, exponentes de la época dorada del comercio con Indias.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENCRUCIJADA INTERACTIVA & DIFERENCIACIÓN -->
+            <div class="bg-sandCard/80 p-6 rounded-2xl border border-sandCard flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-charcoal mb-3 flex items-center gap-2">
+                        <span>📍</span> La Confluencia de Las Siete Esquinas
+                    </h3>
+                    <p class="text-xs sm:text-sm text-charcoal/80 leading-relaxed mb-4">
+                        El nodo viario se articula por la intersección de cuatro vías históricas que crean exactamente siete vértices o esquinas urbanas:
+                    </p>
+                    
+                    <div class="space-y-2 text-xs font-semibold">
+                        <div class="bg-white px-3 py-2 rounded-lg border border-sandCard flex justify-between items-center">
+                            <span>Calle La Palma (N.º 17)</span>
+                            <span class="text-sherry">Eje Principal</span>
+                        </div>
+                        <div class="bg-white px-3 py-2 rounded-lg border border-sandCard flex justify-between items-center">
+                            <span>Calle Jesús Nazareno</span>
+                            <span class="text-charcoal/60">Tránsito Bodeguero</span>
+                        </div>
+                        <div class="bg-white px-3 py-2 rounded-lg border border-sandCard flex justify-between items-center">
+                            <span>Calle Bolos</span>
+                            <span class="text-charcoal/60">Acceso Histórico "La Cuña"</span>
+                        </div>
+                        <div class="bg-white px-3 py-2 rounded-lg border border-sandCard flex justify-between items-center">
+                            <span>Calle Nevería (Arranque)</span>
+                            <span class="text-charcoal/60">Conexión Centro</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-sherry/10 rounded-xl border border-sherry/20 text-xs text-sherryDark">
+                        <strong class="block mb-1 font-bold">⚠️ Precisión Histórico-Documental:</strong>
+                        Es fundamental diferenciar el <em>Bar Las Siete Esquinas</em> (C/ La Palma, 17) del establecimiento hostelero denominado <em>Taberna Patio de las Siete Esquinas</em>, perteneciente a Bodegas Grant y situado en la Calle Jesús Nazareno, número 6.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: CRONOLOGÍA EVOLUTIVA (LAS 4 ETAPAS) -->
+    <section id="cronologia" class="py-12 bg-white border-y border-sandCard">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-charcoal mb-3">2. Evolución del Modelo de Negocio y Cronología Funcional</h2>
+                <p class="text-charcoal/80 leading-relaxed max-w-4xl">
+                    La historia comercial del inmueble ilustra de forma paradigmática la capacidad de adaptación de las microeconomías familiares frente a las mutaciones tecnológicas e industriales de la España del siglo XX. Seleccione cada una de las cuatro etapas del menú para examinar la transformación de la planta, sus usos comerciales y la oferta de servicios.
+                </p>
+            </div>
+
+            <!-- CONTROLES DE LA LÍNEA DE TIEMPO INTERACTIVA -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-8">
+                <button onclick="setStage(1)" id="btn-stage-1" class="stage-btn p-4 rounded-xl text-left border transition-all bg-sherry text-white border-sherry shadow-md">
+                    <span class="block text-xs uppercase opacity-80 font-semibold">Etapa I • c. 1950 - 1958</span>
+                    <span class="font-bold text-base sm:text-lg">Carbonería "El Infierno"</span>
+                </button>
+                <button onclick="setStage(2)" id="btn-stage-2" class="stage-btn p-4 rounded-xl text-left border transition-all bg-sandBg text-charcoal border-sandCard hover:border-sherry/50">
+                    <span class="block text-xs uppercase opacity-60 font-semibold">Etapa II • c. 1958 - 1962</span>
+                    <span class="font-bold text-base sm:text-lg">Bar "La Cuña"</span>
+                </button>
+                <button onclick="setStage(3)" id="btn-stage-3" class="stage-btn p-4 rounded-xl text-left border transition-all bg-sandBg text-charcoal border-sandCard hover:border-sherry/50">
+                    <span class="block text-xs uppercase opacity-60 font-semibold">Etapa III • c. 1962 - 1970</span>
+                    <span class="font-bold text-base sm:text-lg">Bar "La Ele"</span>
+                </button>
+                <button onclick="setStage(4)" id="btn-stage-4" class="stage-btn p-4 rounded-xl text-left border transition-all bg-sandBg text-charcoal border-sandCard hover:border-sherry/50">
+                    <span class="block text-xs uppercase opacity-60 font-semibold">Etapa IV • c. 1970 - 2000s</span>
+                    <span class="font-bold text-base sm:text-lg">Bar Las Siete Esquinas</span>
+                </button>
+            </div>
+
+            <!-- CONTENIDO DINÁMICO DE LA ETAPA SELECCIONADA -->
+            <div id="stage-display" class="bg-sandBg p-6 sm:p-8 rounded-2xl border border-sandCard shadow-sm">
+                <!-- JS insertará la información de la etapa activa -->
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: BODEGAS, VINO Y GASTRONOMÍA -->
+    <section id="bodegas" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h2 class="text-2xl sm:text-3xl font-bold text-charcoal mb-3">3. Especialización Gastronómica, Vinícola y Servicios</h2>
+            <p class="text-charcoal/80 leading-relaxed max-w-4xl">
+                El Bar Las Siete Esquinas funcionó como una auténtica embajada vitivinícola de los caldos del Marco de Jerez y de las bodegas locales porteñas. A través de este módulo interativo, explore la comparativa entre los vinos despachados a granel e industrializados, así como la carta de cocina tradicional y la oferta recreativa del local.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- GRÁFICO VISUAL (CHART.JS) -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-sandCard shadow-sm">
+                <div class="mb-4">
+                    <h3 class="text-lg font-bold text-charcoal">Distribución de Marcas y Variedades Vinícolas</h3>
+                    <p class="text-xs text-charcoal/70">Relación de bodegas proveedoras según la modalidad de despacho (Granel vs. Embotellado de marca).</p>
+                </div>
+                
+                <!-- Chart Container as required -->
+                <div class="chart-container">
+                    <canvas id="winesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- DETALLE MATRIZ DE OFERTA -->
+            <div class="lg:col-span-5 space-y-4">
+                <div class="bg-white p-5 rounded-2xl border border-sandCard shadow-sm">
+                    <h4 class="font-bold text-sherry text-base mb-2 flex items-center gap-2">
+                        <span>🍲</span> Gastronomía Marinera y Casera
+                    </h4>
+                    <p class="text-xs sm:text-sm text-charcoal/80 leading-relaxed">
+                        Destacó por sus tapas tradicionales de la bahía y guisos caseros preparados en el propio bar. Contó con la colaboración culinaria de personajes populares como <strong>Francisco La O ("el Cachi")</strong>, especialista en guisados marineros que servían de acompañamiento a los vinos finos y olorosos.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-sandCard shadow-sm">
+                    <h4 class="font-bold text-sherry text-base mb-2 flex items-center gap-2">
+                        <span>📺</span> Centro Recreativo y Comunitario
+                    </h4>
+                    <p class="text-xs sm:text-sm text-charcoal/80 leading-relaxed">
+                        En una época donde la televisión era un lujo exótico en las viviendas obreras, el bar instaló un receptor convirtiéndose en salón de reunión vecinal. Contaba además con una cuidada <strong>mesa de billar</strong>, centro de tertulias y partidas entre parroquianos habituales.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-sandCard shadow-sm">
+                    <h4 class="font-bold text-sherry text-base mb-2 flex items-center gap-2">
+                        <span>🛏️</span> Pensión Las Siete Esquinas
+                    </h4>
+                    <p class="text-xs sm:text-sm text-charcoal/80 leading-relaxed">
+                        Con <strong>15 habitaciones</strong> operativas en los pisos superiores, dio hospedaje económico a marineros de la flota pesquera local, estibadores del puerto y trabajadores temporales, reforzando la dimensión comunitaria e integradora del inmueble.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: PROSOPOGRAFÍA Y PERSONAJES RELACIONADOS -->
+    <section id="prosopografia" class="py-12 bg-white border-y border-sandCard">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-charcoal mb-3">4. Prosopografía: Actores Sociales y Sociabilidad Urbana</h2>
+                <p class="text-charcoal/80 leading-relaxed max-w-4xl">
+                    El valor intangible del Bar Las Siete Esquinas residía en su tejido humano. Esta sección recoge el catálogo prosopográfico con los principales actores vinculados al establecimiento: desde sus propietarios y fundadores, pasando por destacados arquitectos y empresarios bodegueros del entorno, hasta los parroquianos que conformaron la tertulia diaria. Utilice el buscador para filtrar por nombre o función.
+                </p>
+            </div>
+
+            <!-- BUSCADOR Y FILTROS -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-6 justify-between items-center">
+                <input type="text" id="person-search" oninput="filterPeople()" placeholder="Buscar personaje, cargo o vinculación..." 
+                       class="w-full sm:w-80 px-4 py-2.5 rounded-xl border border-sandCard bg-sandBg text-sm focus:outline-none focus:ring-2 focus:ring-sherry">
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <button onclick="filterRole('all')" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sherry text-white">Todos</button>
+                    <button onclick="filterRole('Gestión/Familia')" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sandCard text-charcoal hover:bg-sherry/20">Gestión / Familia</button>
+                    <button onclick="filterRole('Arquitectura/Bodega')" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sandCard text-charcoal hover:bg-sherry/20">Arquitectura / Bodega</button>
+                    <button onclick="filterRole('Parroquiano/Tertulia')" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sandCard text-charcoal hover:bg-sherry/20">Parroquianos / Tertulianos</button>
+                </div>
+            </div>
+
+            <!-- TABLA DE PROSOPOGRAFÍA -->
+            <div class="overflow-x-auto rounded-xl border border-sandCard shadow-sm">
+                <table class="w-full text-left text-sm text-charcoal">
+                    <thead class="bg-sandCard/70 text-sherry font-bold uppercase text-xs tracking-wider border-b border-sandCard">
+                        <tr>
+                            <th class="py-3.5 px-4">Nombre y Apellidos / Apodo</th>
+                            <th class="py-3.5 px-4">Profesión / Estatus Social</th>
+                            <th class="py-3.5 px-4">Categoría</th>
+                            <th class="py-3.5 px-4">Vinculación y Registro Histórico</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prosopography-table" class="divide-y divide-sandCard bg-white">
+                        <!-- Carga dinámica vía JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: CIERRE, TRANSFORMACIÓN PATRIMONIAL Y CONCLUSIÓN -->
+    <section id="transformacion" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div class="space-y-4">
+                <h2 class="text-2xl sm:text-3xl font-bold text-charcoal">5. Cierre, Transformación Patrimonial y Conclusiones</h2>
+                <p class="text-sm sm:text-base text-charcoal/80 leading-relaxed">
+                    El cese definitivo de la actividad comercial del Bar Las Siete Esquinas aconteció en torno al <strong>año 2000</strong>. Tras unos 40 años de actividad hostelera ininterrumpida a cargo de la familia Oncala, el cierre vino motivado por la jubilación de <strong>José Oncala Merino ("el Beta")</strong>, quien al carecer de descendencia directa no dio continuidad familiar al negocio.
+                </p>
+                <p class="text-sm sm:text-base text-charcoal/80 leading-relaxed">
+                    Este hecho coincidió en el tiempo con una reconversión paulatina del modelo comercial en el casco histórico de El Puerto de Santa María, caracterizado por la desaparición paulatina de las tabernas populares tradicionales y la reestructuración del tejido urbano.
+                </p>
+                <div class="bg-sandCard/60 p-5 rounded-2xl border border-sandCard space-y-2">
+                    <h3 class="font-bold text-sherry text-sm sm:text-base">🏢 Reutilización Contemporánea del Inmueble (C/ La Palma, 17)</h3>
+                    <p class="text-xs sm:text-sm text-charcoal/80 leading-relaxed">
+                        En la actualidad, la finca ha sido objeto de proyectos de rehabilitación arquitectónica. El espacio que albergó la antigua pensión y las dependencias de la taberna ha sido reconvertido para <strong>uso residencial y apartamentos turísticos</strong>, integrándose en las dinámicas del turismo cultural contemporáneo del centro histórico.
+                    </p>
+                </div>
+            </div>
+
+            <!-- RESUMEN HISTORIOGRÁFICO / CONCLUSIÓN -->
+            <div class="bg-sherry text-white p-6 sm:p-8 rounded-2xl shadow-md space-y-4">
+                <span class="text-xs uppercase font-bold text-accentGold tracking-widest">Síntesis Historiográfica</span>
+                <h3 class="text-xl sm:text-2xl font-bold leading-snug">
+                    Un testimonio vivo de la microhistoria popular porteña
+                </h3>
+                <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                    La trayectoria del Bar Las Siete Esquinas constituye un fiel reflejo de las transformaciones socioeconómicas vividas en la Andalucía urbana de la segunda mitad del siglo XX. Su capacidad para pasar de un depósito de carbón vegetal a un refinado bar-pensión y centro de sociabilidad evidencia la resiliencia de las pequeñas empresas familiares.
+                </p>
+                <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                    Frente a monumentos industriales como la neogótica Bodega La Palma de 1869, la memoria del Bar Las Siete Esquinas preserva la dimensión cotidiana, la cultura del vino a granel, el sentir de los parroquianos y la hospitalidad popular en el corazón de El Puerto de Santa María.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-charcoal text-white/70 py-8 border-t border-charcoal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs sm:text-sm space-y-2">
+            <p>© Monografía e Investigación Histórica • Bar Las Siete Esquinas (El Puerto de Santa María, Cádiz)</p>
+            <p class="text-white/40">Fuentes historiográficas: Registros locales, memoria comunitaria documental e investigación microhistórica urbana.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT CORE LOGIC -->
+    <script>
+        // DATA: Cronología de las 4 Etapas
+        const stagesData = {
+            1: {
+                title: "Etapa I: La Carbonería 'El Infierno'",
+                period: "c. 1950 – 1958",
+                name: "El Infierno",
+                desc: "A principios de la década de 1950, Melchor Oncala Lorente instaló en el inmueble un depósito y venta al por menor de combustible sólido (carbón vegetal y mineral). El establecimiento fue bautizado popularesmante por los vecinos como 'El Infierno' debido al intenso calor, el polvo de cisco y el tizne constantes propios del acopio de carbón.",
+                details: [
+                    "<strong>Propietario/Impulsor:</strong> Melchor Oncala Lorente.",
+                    "<strong>Especialidad:</strong> Distribución y venta de carbón vegetal y mineral.",
+                    "<strong>Morfología:</strong> Bodegón almacén con maquinaria y sacos de combustible.",
+                    "<strong>Factor de cambio:</strong> El inicio del despliegue del gas doméstico a finales de los años 50 redujo drásticamente la demanda de carbón."
+                ]
+            },
+            2: {
+                title: "Etapa II: Primera Transición Hostelera 'Bar La Cuña'",
+                period: "c. 1958 – c. 1962",
+                name: "Bar La Cuña / El Infierno",
+                desc: "Ante el declive del negocio del carbón, la familia Oncala habilitó una sección trapezoidal de la edificación con acceso independiente por la Calle Bolos para el despacho de vinos a granel. Los clientes continuaron llamándolo coloquialmente 'El Infierno', aunque su nombre formal derivó de la forma en cuña de la estancia.",
+                details: [
+                    "<strong>Configuración:</strong> Planta trapezoidal reducida con acceso por Calle Bolos.",
+                    "<strong>Especialidad:</strong> Despacho de vinos a granel procedentes de bodegas locales porteñas.",
+                    "<strong>Hito:</strong> Transición exitosa del sector energético/combustibles al sector de la hostelería popular."
+                ]
+            },
+            3: {
+                title: "Etapa III: Expansión y Reestructuración 'Bar La Ele'",
+                period: "c. 1962 – c. 1970",
+                name: "Bar La Ele",
+                desc: "Tras un intento fallido en 1965 por convertirse en distribuidores de la firma 'Drago Butano', la familia decidió volcar todos los recursos al sector hostelero. Se amplió el local absorbiendo la crujía orientada a la Calle La Palma, adoptando el plano la forma angular de la letra L.",
+                details: [
+                    "<strong>Configuración:</strong> Planta angular en 'L' abriendo fachada principal hacia Calle La Palma.",
+                    "<strong>Especialidad:</strong> Vinos a granel (Bodegas Grant, Cuvillo, Terry) y primeras marcas en botella.",
+                    "<strong>Evolución:</strong> Incorporación de las primeras tapas frías y chacinas para acompañar los chatos de fino."
+                ]
+            },
+            4: {
+                title: "Etapa IV: Consolidación Definitiva y Pensión",
+                period: "c. 1970 – c. 2000s",
+                name: "Bar Las Siete Esquinas",
+                desc: "Coincidiendo con el relevo generacional asumido por José Oncala Merino ('el Beta'), el negocio adopta su denominación definitiva en referencia al célebre cruce viario. Las plantas superiores se acondicionaron como pensión con 15 habitaciones, completando un modelo integral de hostelería, ocio y hospedaje.",
+                details: [
+                    "<strong>Propietario Histórico:</strong> José Oncala Merino ('el Beta').",
+                    "<strong>Servicios:</strong> Bar-taberna, salón con televisión, mesa de billar y Pensión (15 habitaciones).",
+                    "<strong>Oferta:</strong> Vinos de Jerez/Puerto, guisos caseros tradicionales y hospedaje para marineros y viajeros.",
+                    "<strong>Cierre:</strong> Ocurrido hacia el año 2000 por jubilación del propietario sin descendencia directa."
+                ]
+            }
+        };
+
+        // Renderizar Etapa Activa
+        function setStage(stageNum) {
+            // Actualizar botones
+            document.querySelectorAll('.stage-btn').forEach((btn, idx) => {
+                if (idx + 1 === stageNum) {
+                    btn.className = "stage-btn p-4 rounded-xl text-left border transition-all bg-sherry text-white border-sherry shadow-md";
+                } else {
+                    btn.className = "stage-btn p-4 rounded-xl text-left border transition-all bg-sandBg text-charcoal border-sandCard hover:border-sherry/50";
+                }
+            });
+
+            // Actualizar Contenido
+            const data = stagesData[stageNum];
+            const display = document.getElementById('stage-display');
+            
+            let listHtml = data.details.map(d => `<li class="text-xs sm:text-sm text-charcoal/80">${d}</li>`).join('');
+
+            display.innerHTML = `
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-4 border-b border-sandCard pb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase text-sherry tracking-wider">${data.period}</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-charcoal">${data.title}</h3>
+                    </div>
+                    <span class="bg-sherry/10 text-sherry font-semibold text-xs px-3 py-1 rounded-full border border-sherry/20">
+                        Denominación: ${data.name}
+                    </span>
+                </div>
+                <p class="text-sm sm:text-base text-charcoal/80 leading-relaxed mb-6">${data.desc}</p>
+                <div class="bg-white p-4 rounded-xl border border-sandCard">
+                    <h4 class="text-xs font-bold text-sherry uppercase tracking-wider mb-2">Características Clave de la Etapa:</h4>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 list-disc list-inside">
+                        ${listHtml}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // DATA: Prosopografía
+        const peopleData = [
+            { name: "Melchor Oncala Lorente", role: "Comerciante / Carbonero", category: "Gestión/Familia", desc: "Fundador de la carbonería 'El Infierno' e impulsor de la primera reconversión del negocio a despacho de vinos." },
+            { name: "Natividad Merino", role: "Matrona de hogar", category: "Gestión/Familia", desc: "Madre de José Oncala Merino y pilar fundamental en el núcleo familiar gestor de la finca y el bar." },
+            { name: "José Oncala Merino ('el Beta')", role: "Propietario y Hostalero", category: "Gestión/Familia", desc: "Nacido el 12/12/1948. Gestor histórico del Bar y Pensión Las Siete Esquinas durante más de tres décadas. Ex-guardameta local." },
+            { name: "Ángel Pinto Camacho", role: "Arquitecto / Maestro de Obras", category: "Arquitectura/Bodega", desc: "Proyectista y diseñador en 1869 de la neogótica Bodega La Palma, edificio monumental situado justo en la acera opuesta." },
+            { name: "Tomás Osborne Böhles de Faber", role: "Empresario Bodeguero", category: "Arquitectura/Bodega", desc: "Promotor industrial de la construcción de la Bodega La Palma bajo la razón social Duff Gordon & Co." },
+            { name: "Francisco La O ('el Cachi')", role: "Cocinero Popular / Parroquiano", category: "Parroquiano/Tertulia", desc: "Personaje entrañable de la sociabilidad del bar, vinculado a la elaboración de los característicos guisos caseros." },
+            { name: "Jesuli Bazo", role: "Marinero", category: "Parroquiano/Tertulia", desc: "Cliente habitual representativo de la comunidad de pescadores del puerto que acudían al local tras las jornadas del mar." },
+            { name: "Juan José Mena", role: "Tertuliano Habitual", category: "Parroquiano/Tertulia", desc: "Miembro destacado de la tertulia diaria que se formaba en torno a la barra del establecimiento." },
+            { name: "Fali Pérez", role: "Parroquiano", category: "Parroquiano/Tertulia", desc: "Cliente asiduo durante las últimas décadas de funcionamiento del bar en el casco histórico." },
+            { name: "Manolo Rebollo", role: "Jugador de Billar / Parroquiano", category: "Parroquiano/Tertulia", desc: "Integrante de la parroquia del local y asiduo competidor en las partidas de billar del salón recreativo." },
+            { name: "Juan L. Caballero ('Wilo')", role: "Cronista Local / Vecino", category: "Parroquiano/Tertulia", desc: "Tertuliano habitual, cronista de la vida comunitaria y memoria viva del barrio de Las Siete Esquinas." },
+            { name: "Antonio Betancort Barrera", role: "Guardameta Profesional (Real Madrid)", category: "Arquitectura/Bodega", desc: "Futbolista grancanario de cuyo apellido derivó el apodo deportivo 'el Beta' o 'el Betancort' asignado a José Oncala." },
+            { name: "Don Juan Díaz", role: "Docente / Preceptor", category: "Gestión/Familia", desc: "Profesor porteño encargado de la preparación académica de José Oncala Merino para su acceso al bachillerato." }
+        ];
+
+        let currentRoleFilter = 'all';
+
+        function renderProsopography() {
+            const tableBody = document.getElementById('prosopography-table');
+            const searchVal = document.getElementById('person-search').value.toLowerCase();
+
+            const filtered = peopleData.filter(p => {
+                const matchesRole = (currentRoleFilter === 'all' || p.category === currentRoleFilter);
+                const matchesSearch = p.name.toLowerCase().includes(searchVal) || 
+                                      p.role.toLowerCase().includes(searchVal) || 
+                                      p.desc.toLowerCase().includes(searchVal);
+                return matchesRole && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-charcoal/60 text-xs sm:text-sm">No se encontraron personajes que coincidan con la búsqueda.</td></tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = filtered.map(p => `
+                <tr class="hover:bg-sandBg/80 transition-colors">
+                    <td class="py-3 px-4 font-bold text-sherry text-sm">${p.name}</td>
+                    <td class="py-3 px-4 text-xs sm:text-sm text-charcoal/80">${p.role}</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-sandCard text-charcoal/70">
+                            ${p.category}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-xs sm:text-sm text-charcoal/80 leading-relaxed">${p.desc}</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterPeople() {
+            renderProsopography();
+        }
+
+        function filterRole(role) {
+            currentRoleFilter = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                if (btn.textContent.trim().toLowerCase().includes(role.toLowerCase()) || (role === 'all' && btn.textContent.trim() === 'Todos')) {
+                    btn.className = "role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sherry text-white";
+                } else {
+                    btn.className = "role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sandCard text-charcoal hover:bg-sherry/20";
+                }
+            });
+            renderProsopography();
+        }
+
+        // CHART.JS INITIALIZATION
+        function initChart() {
+            const ctx = document.getElementById('winesChart').getContext('2d');
+            
+            // Text truncation helper (16 char rule)
+            const truncateLabel = (str) => str.length > 16 ? str.substring(0, 14) + '..' : str;
+
+            const wineData = {
+                labels: [
+                    "Bodegas Grant (Granel)", 
+                    "Cuvillo y Cía (Granel)", 
+                    "Terry 501 (Granel)", 
+                    "Osborne (Embotellado)"
+                ].map(truncateLabel),
+                datasets: [{
+                    label: 'Tipos / Marcas Comercializadas',
+                    data: [4, 2, 1, 4], // Quantity of distinct documented brands
+                    backgroundColor: [
+                        '#8B3A2B',
+                        '#C29B38',
+                        '#5C1D24',
+                        '#2D2926'
+                    ],
+                    borderRadius: 6
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: wineData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    const fullTitles = [
+                                        "Bodegas Juan Grant (C/ San Sebastián) - Granel",
+                                        "Cuvillo y Cía - Granel",
+                                        "Bodegas Carlos y Javier de Terry (501) - Granel",
+                                        "Bodegas Osborne - Embotellados de Prestigio"
+                                    ];
+                                    return fullTitles[context[0].dataIndex];
+                                },
+                                label: function(context) {
+                                    const details = [
+                                        "Variedades: Fino C, Oloroso Sangre, Trabajadero, Fino Especial",
+                                        "Variedades: Generosos de crianza biológica y vinos de pasto",
+                                        "Variedades: Fino Marisco",
+                                        "Variedades: Fino Quinta, Oloroso Bailén, 10RF, Amontillado Coquinero"
+                                    ];
+                                    return details[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: { size: 11 }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Número de Variedades/Marcas Representadas',
+                                font: { size: 11, weight: 'bold' }
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                font: { size: 11, weight: 'bold' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ON LOAD INITIALIZATION
+        document.addEventListener('DOMContentLoaded', () => {
+            setStage(1);
+            renderProsopography();
+            initChart();
+        });
+    </script>
+</body>
+</html>

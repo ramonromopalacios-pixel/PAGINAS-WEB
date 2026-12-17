@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bodegas Sánchez Cosío - Historia, Patrimonio y Estructura Socioindustrial</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Serif for heritage elegance, Sans for clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sherry: {
+                            50: '#fdfbf7',
+                            100: '#f6f1e9',
+                            200: '#e8dbca',
+                            300: '#d7be9f',
+                            400: '#c88a35', // Amber gold / Amontillado
+                            500: '#9e3b22', // Oloroso Amber
+                            600: '#6b1d2f', // Deep Sherry Burgundy
+                            700: '#4e1320',
+                            800: '#340c14',
+                            900: '#21070d',
+                        },
+                        walnut: '#2b2625',
+                        sand: '#eae3d2'
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f6f1e9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c88a35;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<!-- Chosen Palette: Warm Sherry & Amber Neutral (Background #fdfbf7, Burgundy #6b1d2f, Amber Gold #c88a35, Charcoal Walnut #2b2625) -->
+<!-- Application Structure Plan: 
+     1. Hero & Summary Stats Header: Key factual metrics and introductory historical context.
+     2. Interactive Timeline (Cronología Histórica): Chronological exploration from Pre-1800 to 20th Century Restructuring with detailed dynamic panel.
+     3. Urban & Architecture Explorer (Calle Los Moros & Campo de Guía): Interactive component illustrating the "Bodega Catedral" microclimate logic.
+     4. Industrial & Business Model (Diversificación y Enología): Interactive Chart.js charts and tabbed matrix showing wine categories and business diversification (Brewing, Ice, Cooperage, Brandy).
+     5. Social Network & Key Figures (Relación de Personajes): Interactive profiles card network with search/filter features for family members and local elites.
+     6. Dynamic Criaderas & Soleras Simulator: Interactive conceptual workflow explaining the dynamic aging system used in the bodega.
+-->
+<!-- Visualization & Content Choices:
+     - Cronología: Interactive button timeline updating detailed text cards (Goal: Process & Change).
+     - Arquitectura: Tabbed structure diagram showcasing architectural parameters (Goal: Contextual Architecture).
+     - Visualizations: Chart.js Bar chart (Wine Profile & Aging) and Radar Chart (Business Diversification Portfolio) (Goal: Compare & Inform).
+     - Personajes: Interactive filterable grid cards with detail modals (Goal: Relational & Social Context).
+     - Solera System: Interactive cascade dynamic layout with JS step selector (Goal: Conceptual Process Flow).
+     - Confirming NO SVG used, NO Mermaid JS used. All visual highlights rely on Tailwind CSS styling, Canvas rendering, and Unicode accents.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<body class="bg-sherry-50 text-walnut font-sans antialiased selection:bg-sherry-400 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-sherry-50/95 backdrop-blur-md border-b border-sherry-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl font-serif text-sherry-600 font-bold tracking-tight">🍷</span>
+                    <div>
+                        <h1 class="font-serif text-lg sm:text-xl font-bold text-sherry-800 leading-tight">Bodegas Sánchez Cosío</h1>
+                        <p class="text-xs text-sherry-500 font-medium tracking-wide">El Puerto de Santa María • Calle Los Moros</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-6 text-sm font-semibold text-sherry-700">
+                    <a href="#historia" class="hover:text-sherry-500 transition-colors">Cronología</a>
+                    <a href="#arquitectura" class="hover:text-sherry-500 transition-colors">Arquitectura</a>
+                    <a href="#negocio" class="hover:text-sherry-500 transition-colors">Modelo de Negocio</a>
+                    <a href="#personajes" class="hover:text-sherry-500 transition-colors">Personajes</a>
+                    <a href="#soleras" class="hover:text-sherry-500 transition-colors">Criaderas y Soleras</a>
+                </nav>
+                <button onclick="toggleMobileMenu()" class="md:hidden text-sherry-800 focus:outline-none p-2 text-2xl">
+                    ☰
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-sherry-100 border-b border-sherry-200 px-4 pt-2 pb-4 space-y-2">
+            <a href="#historia" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-sherry-800 py-1">Cronología Histórica</a>
+            <a href="#arquitectura" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-sherry-800 py-1">Entorno y Arquitectura</a>
+            <a href="#negocio" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-sherry-800 py-1">Estructura y Diversificación</a>
+            <a href="#personajes" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-sherry-800 py-1">Relación de Personajes</a>
+            <a href="#soleras" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-sherry-800 py-1">Sistema de Soleras</a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- HERO SECTION -->
+        <section class="relative bg-gradient-to-br from-sherry-800 via-sherry-700 to-sherry-900 text-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-2xl overflow-hidden">
+            <div class="relative z-10 max-w-3xl space-y-6">
+                <div class="inline-flex items-center space-x-2 bg-sherry-400/20 text-sherry-200 border border-sherry-400/30 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
+                    <span>🏛️ Patrimonio Enológico e Histórico</span>
+                </div>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-sherry-100 leading-tight">
+                    Historia, Estructura Socioindustrial y Legado de Sánchez Cosío
+                </h2>
+                <p class="text-sherry-200 text-base sm:text-lg font-light leading-relaxed">
+                    Un exhaustivo recorrido por la trayectoria de una de las casas cosecheras y bodegueras más representativas de El Puerto de Santa María. Ubicada en la histórica calle Los Moros del Campo de Guía, la firma sintetizó el esplendor vitivinícola, la innovación agroindustrial y el compromiso social entre los siglos XVIII y XX.
+                </p>
+                <!-- Key Stat Indicators -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-sherry-600/60 text-center sm:text-left">
+                    <div>
+                        <span class="block text-2xl font-serif font-bold text-sherry-400">Siglo XVIII</span>
+                        <span class="text-xs text-sherry-300">Orígenes Documentados</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-serif font-bold text-sherry-400">C/ Los Moros</span>
+                        <span class="text-xs text-sherry-300">Campo de Guía</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-serif font-bold text-sherry-400">D.O. Jerez</span>
+                        <span class="text-xs text-sherry-300">Crianza y Soleras</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-serif font-bold text-sherry-400">Cerveza y Brandy</span>
+                        <span class="text-xs text-sherry-300">Diversificación Empresarial</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Decorative Accent Circle -->
+            <div class="absolute -right-16 -bottom-16 w-80 h-80 rounded-full bg-sherry-400/10 pointer-events-none blur-3xl"></div>
+        </section>
+
+        <!-- SECTION 1: HISTORICAL TIMELINE -->
+        <section id="historia" class="space-y-6">
+            <div class="border-l-4 border-sherry-600 pl-4">
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-sherry-800">Cronología Histórica y Evolución del Negocio</h3>
+                <p class="text-sm sm:text-base text-sherry-700 mt-1">
+                    Esta sección permite explorar de forma interactiva la trayectoria temporal de Bodegas Sánchez Cosío. Seleccione cualquiera de las etapas para examinar los hitos clave, los avances patrimoniales y los acontecimientos económicos que marcaron cada período.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-sherry-200 shadow-sm space-y-8">
+                <!-- Timeline Navigation Buttons -->
+                <div class="flex flex-wrap gap-2 sm:gap-4 justify-between border-b border-sherry-200 pb-4" id="timelineNav">
+                    <!-- Dynamic Buttons Generated by JS -->
+                </div>
+
+                <!-- Active Timeline Details Display -->
+                <div id="timelineDetail" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start bg-sherry-50 p-6 rounded-xl border border-sherry-200">
+                    <!-- Dynamic Content Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ARCHITECTURE & URBAN ENVIRONMENT -->
+        <section id="arquitectura" class="space-y-6">
+            <div class="border-l-4 border-sherry-600 pl-4">
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-sherry-800">Entorno Arquitectónico: Calle Los Moros y "Bodega Catedral"</h3>
+                <p class="text-sm sm:text-base text-sherry-700 mt-1">
+                    La ubicación de la bodega en el ensanche del Campo de Guía no fue fortuita. Explore los componentes clave de la tipología constructiva de la "Bodega Catedral", diseñada para optimizar la crianza biológica de los finos mediante la regulación bioclimática natural.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Architecture Component Selector -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-sherry-200 shadow-sm space-y-3">
+                    <h4 class="font-serif font-bold text-sherry-800 text-lg border-b border-sherry-100 pb-2">Elementos del Diseño Bioclimático</h4>
+                    <button onclick="selectArch('campo')" id="arch-campo" class="arch-btn w-full text-left p-3 rounded-lg text-sm font-semibold transition-all border border-sherry-300 bg-sherry-600 text-white">
+                        📍 El Campo de Guía
+                    </button>
+                    <button onclick="selectArch('catedral')" id="arch-catedral" class="arch-btn w-full text-left p-3 rounded-lg text-sm font-semibold transition-all border border-sherry-200 text-sherry-800 hover:bg-sherry-100">
+                        🏛️ Estructura "Bodega Catedral"
+                    </button>
+                    <button onclick="selectArch('poniente')" id="arch-poniente" class="arch-btn w-full text-left p-3 rounded-lg text-sm font-semibold transition-all border border-sherry-200 text-sherry-800 hover:bg-sherry-100">
+                        🌬️ Brisas de Poniente y Velo de Flor
+                    </button>
+                    <button onclick="selectArch('albariza')" id="arch-albariza" class="arch-btn w-full text-left p-3 rounded-lg text-sm font-semibold transition-all border border-sherry-200 text-sherry-800 hover:bg-sherry-100">
+                        🌾 Suelos de Albariza y Almíjar
+                    </button>
+                </div>
+
+                <!-- Architecture Content Viewer -->
+                <div class="lg:col-span-2 bg-sherry-100/60 p-6 sm:p-8 rounded-2xl border border-sherry-200 flex flex-col justify-between" id="archContent">
+                    <!-- Dynamic Architecture Detail Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: BUSINESS MODEL & DIVERSIFICATION -->
+        <section id="negocio" class="space-y-6">
+            <div class="border-l-4 border-sherry-600 pl-4">
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-sherry-800">Modelo de Negocio, Producción y Diversificación Industrial</h3>
+                <p class="text-sm sm:text-base text-sherry-700 mt-1">
+                    Bodegas Sánchez Cosío combinó la triple condición tradicional del sector (cosechero, almacenista y exportador) con una audaz visión empresarial que abarcó industrias paralelas como la cerveza, el hielo, la tonelería y los destilados.
+                </p>
+            </div>
+
+            <!-- Dashboard Grid: Charts and Tables -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Chart 1: Wine Profile & Aging -->
+                <div class="bg-white p-6 rounded-2xl border border-sherry-200 shadow-sm flex flex-col">
+                    <div class="mb-4">
+                        <h4 class="font-serif font-bold text-sherry-800 text-lg">Tipologías Enológicas y Tiempos de Crianza</h4>
+                        <p class="text-xs text-sherry-600">D.O. Jerez-Xérès-Sherry elaborados por Sánchez Cosío (Crianza biológica vs oxidativa)</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="wineChart"></canvas>
+                    </div>
+                    <p class="text-xs text-sherry-500 mt-4 text-center italic">
+                        Los finos requerían crianza biológica bajo velo de flor, mientras que olorosos y amontillados desarrollaban mayor vejez oxidativa en soleras prolongadas.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Business Diversification Portfolio -->
+                <div class="bg-white p-6 rounded-2xl border border-sherry-200 shadow-sm flex flex-col">
+                    <div class="mb-4">
+                        <h4 class="font-serif font-bold text-sherry-800 text-lg">Matriz de Diversificación Industrial</h4>
+                        <p class="text-xs text-sherry-600">Alcance operativo de las iniciativas económicas de la familia Sánchez Cosío</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="diversificationChart"></canvas>
+                    </div>
+                    <p class="text-xs text-sherry-500 mt-4 text-center italic">
+                        Representación estimada del alcance operativo entre la producción vinícola principal y las filiales como *El Mediterráneo S.A.*
+                    </p>
+                </div>
+            </div>
+
+            <!-- Matrix Table of Activities -->
+            <div class="bg-white rounded-2xl border border-sherry-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 bg-sherry-800 text-white flex justify-between items-center">
+                    <h4 class="font-serif font-bold text-lg">Resumen de Sectores Empresariales de la Saga</h4>
+                    <span class="text-xs bg-sherry-600 px-3 py-1 rounded-full text-sherry-100">Siglos XVIII - XX</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-sherry-100 text-sherry-800 font-serif border-b border-sherry-200">
+                                <th class="p-4">Sector de Actividad</th>
+                                <th class="p-4">Entidad / Iniciativa</th>
+                                <th class="p-4">Alcance Operativo y Comercial</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sherry-100 text-walnut">
+                            <tr class="hover:bg-sherry-50/50">
+                                <td class="p-4 font-semibold text-sherry-700">🍇 Producción Enológica</td>
+                                <td class="p-4 font-medium">Bodegas Sánchez Cosío (El Puerto)</td>
+                                <td class="p-4 text-sherry-700">Crianza y exportación de finos, amontillados, olorosos y dulce bajo la D.O. Jerez-Xérès-Sherry en el Campo de Guía.</td>
+                            </tr>
+                            <tr class="hover:bg-sherry-50/50">
+                                <td class="p-4 font-semibold text-sherry-700">🍺 Industria Cervecera y Frigorífica</td>
+                                <td class="p-4 font-medium">El Mediterráneo S.A.</td>
+                                <td class="p-4 text-sherry-700">Sociedad fundada junto a Alfredo Gutiérrez de Celis para la fabricación de cerveza, gaseosas y hielo industrial.</td>
+                            </tr>
+                            <tr class="hover:bg-sherry-50/50">
+                                <td class="p-4 font-semibold text-sherry-700">🪵 Destilados y Maderas</td>
+                                <td class="p-4 font-medium">Negocio Familiar / Sector Tonelero</td>
+                                <td class="p-4 text-sherry-700">Comercialización e importación de maderas de roble para tonelería y destilación de brandis, coñacs y aguardientes.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: KEY HISTORICAL FIGURES -->
+        <section id="personajes" class="space-y-6">
+            <div class="border-l-4 border-sherry-600 pl-4">
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-sherry-800">Relación de Personas y Arraigo Social</h3>
+                <p class="text-sm sm:text-base text-sherry-700 mt-1">
+                    Explore la red humana y la élite bodeguera vinculada a Sánchez Cosío. Haga clic en cualquiera de las fichas para profundizar en su rol socioeconómico, profesión, estatus social e impacto histórico en la Bahía de Cádiz.
+                </p>
+            </div>
+
+            <!-- Personas Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="peopleGrid">
+                <!-- Dynamic Person Cards Generated by JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 5: CRIADERAS & SOLERAS SIMULATOR -->
+        <section id="soleras" class="space-y-6">
+            <div class="border-l-4 border-sherry-600 pl-4">
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-sherry-800">Simulador Interactivo: Sistema de Criaderas y Soleras</h3>
+                <p class="text-sm sm:text-base text-sherry-700 mt-1">
+                    El método dinámico de solera es la seña de identidad de las bodegas catedralicias de El Puerto de Santa María. Interactúe con las diferentes escalas para comprender el recorrido del vino desde los caldos jóvenes hasta las soleras más añejas.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-sherry-200 shadow-sm space-y-6">
+                <!-- Visual Waterfall Flow Representation -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center" id="soleraCascade">
+                    <!-- Dynamic Steps Populated by JS -->
+                </div>
+
+                <!-- Solera Dynamic Description Box -->
+                <div id="soleraDetail" class="bg-sherry-800 text-white p-6 rounded-xl space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- CONCLUSION & HERITAGE SUMMARY -->
+        <section class="bg-sherry-100 rounded-2xl p-6 sm:p-10 border border-sherry-200 text-sherry-900 space-y-4">
+            <h3 class="font-serif text-2xl font-bold text-sherry-800">Conclusión: El Legado Inalienable de Sánchez Cosío</h3>
+            <p class="text-sm sm:text-base leading-relaxed text-sherry-800">
+                Bodegas Sánchez Cosío representa un testimonio fundamental para comprender la evolución socioeconómica de El Puerto de Santa María. Su asentamiento en la calle Los Moros la situó en el epicentro de la innovación enológica del Campo de Guía. Desde sus orígenes en el siglo XVIII hasta su posterior reestructuración en el siglo XX, la firma supo aunar la excelencia en la crianza de caldos con una destacada labor social y diversificación industrial. Aunque la reestructuración del sector condujo a la absorción de sus cascos y soleras por firmas colindantes, su impronta forma parte indivisible de la memoria histórica del Marco de Jerez.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-sherry-900 text-sherry-300 py-8 border-t border-sherry-800 mt-16 text-xs sm:text-sm">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-serif text-sherry-100 font-semibold">Bodegas Sánchez Cosío • Registro Histórico y Patrimonio Enológico</p>
+            <p class="text-sherry-400">El Puerto de Santa María, Cádiz, España • D.O. Jerez-Xérès-Sherry</p>
+            <p class="text-sherry-500 pt-2">Aplicación Interactiva desarrollada con HTML5, Tailwind CSS y Chart.js</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data Logic -->
+    <script>
+        // --- TIMELINE DATA & INTERACTIVITY ---
+        const timelineData = [
+            {
+                id: 't1',
+                period: 'Siglo XVIII (pre-1800)',
+                title: 'Fundación y Primeros Asentamientos Cosecheros',
+                subtitle: 'Arraigo patrimonial y devoción religiosa local',
+                description: 'La presencia de la familia Sánchez Cosío en la comarca gaditana está documentada desde la segunda mitad del siglo XVIII. Durante esta época preindustrial, la saga operaba como cosechera de viñedos en los pagos locales. Un hito que refleja su elevado estatus social fue el testamento de Doña Gregoria Sánchez Cosío en 1770, donde dispuso ser amortajada con el hábito franciscano en La Recolección.',
+                impact: 'Establecimiento del patrimonio fundacional y consolidación como familia de notables cosecheros.',
+                badge: 'Orígenes Fundacionales'
+            },
+            {
+                id: 't2',
+                period: 'c. 1820 - 1830',
+                title: 'Asentamiento en Calle Los Moros y Ensanche del Campo de Guía',
+                subtitle: 'Apogeo de las "Bodegas Catedral"',
+                description: 'La firma traslada y consolida sus naves operativas en la calle Los Moros, integrándose en el primer ensanche bodeguero planificado de España ideado por Torcuato Benjumeda y Juan Daura. La cercanía al río Guadalete optimizó la exportación marítima de finos y amontillados.',
+                impact: 'Integración en el epicentro exportador de El Puerto de Santa María junto a firmas como Osborne y Alameda.',
+                badge: 'Consolidación Urbana'
+            },
+            {
+                id: 't3',
+                period: '1900 - 1933',
+                title: 'Expansión Agrícola e Innovación con "El Mediterráneo S.A."',
+                subtitle: 'Formalización de viñedos y diversificación industrial',
+                description: 'Bajo la titularidad de Eduardo Sánchez Cosío Leal, se formaliza el registro de fincas, terrenos de almíjar y bodegas. En este período, la familia diversifica sus inversiones participando activamente en la fundación de "El Mediterráneo S.A.", empresa clave en la fabricación de cerveza, gaseosas y hielo.',
+                impact: 'Modernización tecnológica e incursión exitosa en la industria cervecera e higiénico-frigorífica.',
+                badge: 'Diversificación Industrial'
+            },
+            {
+                id: 't4',
+                period: '1940 - 1960',
+                title: 'Liderazgo Social, Político y Expansión del Brandy',
+                subtitle: 'Prestigio social e impulso institucional',
+                description: 'Etapa de máximo protagonismo público. Francisco Sánchez Cosío ejerció como Alcalde de Cádiz (destacando su liderazgo durante la catástrofe de la explosión de 1947), mientras que Francisco Sánchez-Cosío Vélez impulsó las soleras de brandy familiares y la proyección asistencial junto al Colegio SAFA.',
+                impact: 'Consolidación de la reputación institucional de la firma y fomento del mecenazgo asistencial.',
+                badge: 'Liderazgo Político y Social'
+            },
+            {
+                id: 't5',
+                period: '2ª Mitad S. XX',
+                title: 'Concentración del Sector y Reestructuración Patrimonial',
+                subtitle: 'Transición y preservación del valor monumental',
+                description: 'Debido a la reconversión global del jerez y la necesidad de economías de escala, la marca cesó gradualmente la comercialización directa. Sus valiosas soleras y cascos de bodega en la calle Los Moros fueron absorbidos por firmas colindantes o reconvertidos para usos culturales y turísticos.',
+                impact: 'Preservación de la arquitectura de la bodega catedral como patrimonio protegido de El Puerto.',
+                badge: 'Reestructuración y Legado'
+            }
+        ];
+
+        function renderTimelineNav() {
+            const container = document.getElementById('timelineNav');
+            container.innerHTML = timelineData.map((item, index) => `
+                <button onclick="selectTimeline('${item.id}')" id="btn-${item.id}" 
+                    class="timeline-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 border ${index === 0 ? 'bg-sherry-600 text-white border-sherry-600 shadow' : 'bg-sherry-100 text-sherry-800 border-sherry-200 hover:bg-sherry-200'}">
+                    ${item.period}
+                </button>
+            `).join('');
+        }
+
+        function selectTimeline(id) {
+            const item = timelineData.find(t => t.id === id);
+            if (!item) return;
+
+            // Update buttons styling
+            document.querySelectorAll('.timeline-btn').forEach(btn => {
+                btn.className = 'timeline-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 border bg-sherry-100 text-sherry-800 border-sherry-200 hover:bg-sherry-200';
+            });
+            const activeBtn = document.getElementById(`btn-${id}`);
+            if (activeBtn) {
+                activeBtn.className = 'timeline-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 border bg-sherry-600 text-white border-sherry-600 shadow';
+            }
+
+            // Update content display
+            const detailContainer = document.getElementById('timelineDetail');
+            detailContainer.innerHTML = `
+                <div class="md:col-span-2 space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-sherry-200 text-sherry-800 text-xs px-3 py-1 rounded-full font-bold">${item.badge}</span>
+                        <span class="text-xs font-semibold text-sherry-500">${item.period}</span>
+                    </div>
+                    <h4 class="font-serif font-bold text-xl text-sherry-900">${item.title}</h4>
+                    <p class="text-xs font-medium text-sherry-600 italic">${item.subtitle}</p>
+                    <p class="text-sm text-walnut leading-relaxed">${item.description}</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-sherry-200 space-y-2 shadow-sm">
+                    <h5 class="font-serif font-bold text-xs uppercase tracking-wider text-sherry-700">Impacto y Relevancia</h5>
+                    <p class="text-xs text-sherry-800 leading-relaxed">${item.impact}</p>
+                    <div class="pt-3 border-t border-sherry-100 flex items-center space-x-2 text-sherry-600 text-xs">
+                        <span>📍 Calle Los Moros, El Puerto</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- ARCHITECTURE EXPLORER DATA ---
+        const archData = {
+            campo: {
+                title: '📍 El Campo de Guía: Primer Ensanche Bodeguero Planificado',
+                desc: 'Diseñado en el primer tercio del siglo XIX por los afamados arquitectos Torcuato Benjumeda y Juan Daura, el Campo de Guía representó el primer ensanche industrial planificado de España para la logística vitivinícola.',
+                details: [
+                    'Ubicación meridional idónea cerca de la desembocadura del río Guadalete.',
+                    'Facilitaba el transporte directo en faluchos y barcazas hacia los buques exportadores.',
+                    'Concentró las más afamadas firmas: Osborne (nº 7), Alameda (nº 3) y Sánchez Cosío.'
+                ],
+                icon: '🗺️'
+            },
+            catedral: {
+                title: '🏛️ Estructura Edilicia "Bodega Catedral"',
+                desc: 'Los cascos de bodega de Sánchez Cosío adoptaron la tipología de nave catedralicia, optimizada para albergar miles de botas ordenadas en andanas.',
+                details: [
+                    'Naves de enorme altura (hasta 12-14 metros) con cubiertas a dos aguas de madera.',
+                    'Muros de mampostería de gran grosor que aíslan del calor estival del exterior.',
+                    'Suelos cubiertos de albero que absorben humedad al ser regados en época calurosa.'
+                ],
+                icon: '🏛️'
+            },
+            poniente: {
+                title: '🌬️ Ventanales Abocinados, Poniente y "Velo de Flor"',
+                desc: 'El microclima interior es indispensable para la crianza biológica. Los ventanales situados a elevada altura regulan la entrada de humedad y aire atlántico.',
+                details: [
+                    'Captación directa de las brisas húmedas del Poniente provenientes del Océano Atlántico.',
+                    'Orientación espacial diseñada para mitigar la sequedad del viento de Levante.',
+                    'Permite la supervivencia ininterrumpida de las levaduras que componen el "velo de flor".'
+                ],
+                icon: '🍷'
+            },
+            albariza: {
+                title: '🌾 Pagos de Albariza y Terrenos de Almíjar',
+                desc: 'El éxito de la casa cosechera residía en la calidad de la tierra y el tratamiento inicial de la uva Palomino en las instalaciones de la bodega.',
+                details: [
+                    'Uvas provenientes de los pagos de albariza más prestigiados del término municipal.',
+                    'Disposición de patios y almíjares para el asoleo de la uva Pedro Ximénez y Moscatel.',
+                    'Control riguroso de la fermentación antes del paso a las criaderas.'
+                ],
+                icon: '🍇'
+            }
+        };
+
+        function selectArch(key) {
+            const item = archData[key];
+            if (!item) return;
+
+            document.querySelectorAll('.arch-btn').forEach(btn => {
+                btn.className = 'arch-btn w-full text-left p-3 rounded-lg text-sm font-semibold transition-all border border-sherry-200 text-sherry-800 hover:bg-sherry-100';
+            });
+            const active = document.getElementById(`arch-${key}`);
+            if (active) {
+                active.className = 'arch-btn w-full text-left p-3 rounded-lg text-sm font-semibold transition-all border border-sherry-300 bg-sherry-600 text-white shadow-sm';
+            }
+
+            const container = document.getElementById('archContent');
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-4xl">${item.icon}</span>
+                        <h4 class="font-serif font-bold text-xl text-sherry-900">${item.title}</h4>
+                    </div>
+                    <p class="text-sm sm:text-base text-sherry-800 leading-relaxed">${item.desc}</p>
+                    <div class="bg-white p-4 rounded-xl border border-sherry-200">
+                        <h5 class="font-serif font-bold text-xs uppercase tracking-wider text-sherry-700 mb-2">Claves Arquitectónicas y Funcionales:</h5>
+                        <ul class="space-y-2 text-xs sm:text-sm text-walnut">
+                            ${item.details.map(d => `<li class="flex items-start"><span class="text-sherry-500 mr-2">•</span><span>${d}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-sherry-200 flex justify-between text-xs text-sherry-600 font-medium">
+                    <span>Configuración Bioclimática Tradicional</span>
+                    <span>Marco de Jerez</span>
+                </div>
+            `;
+        }
+
+        // --- HISTORICAL PEOPLE DATA ---
+        const peopleData = [
+            {
+                name: 'Doña Gregoria Sánchez Cosío',
+                period: 'Siglo XVIII (c. 1770)',
+                role: 'Matrona de la aristocracia local',
+                impact: 'Testimonió el alto arraigo social, económico y la religiosidad de la familia. Dispuso en su testamento de 1770 ser amortajada con el hábito franciscano en la iglesia de La Recolección.',
+                tag: 'Arraigo Familiar'
+            },
+            {
+                name: 'Don Eduardo Sánchez Cosío Leal',
+                period: 'Primer tercio S. XX (c. 1933)',
+                role: 'Cosechero y Propietario Vitivinícola',
+                impact: 'Titular de las naves de bodega en la calle Los Moros, almíjares y fincas de viñedo. Formalizó el registro de activos patrimoniales en la etapa de modernización del Marco.',
+                tag: 'Patrimonio Enológico'
+            },
+            {
+                name: 'Don Francisco Sánchez Cosío',
+                period: 'Mediados S. XX (c. 1940-1950)',
+                role: 'Industrial y Alcalde de Cádiz',
+                impact: 'Cofundador de la cervecera "El Mediterráneo S.A.". Figura política clave de la provincia que gestionó la emergencia social de la explosión de Cádiz de 1947.',
+                tag: 'Liderazgo Político'
+            },
+            {
+                name: 'Don Francisco Sánchez-Cosío Vélez',
+                period: 'Mediados S. XX (fallecido en 1973)',
+                role: 'Empresario Enológico y Patricio Urbano',
+                impact: 'Administrador principal de las soleras familiares, impulsor de la destilación de brandis y distinguido promotor de la vida cultural y asistencial de la región.',
+                tag: 'Gestión de Soleras'
+            },
+            {
+                name: 'Oligarquía Bodeguera Aliada',
+                period: 'Siglos XIX y XX',
+                role: 'Familias Osborne, Cuvillo, Merello y Terry',
+                impact: 'Vecinos de la calle Los Moros y socios en proyectos benéficos como la gestión de comedores sociales y asistenciales en el Colegio SAFA de El Puerto.',
+                tag: 'Red Socioindustrial'
+            }
+        ];
+
+        function renderPeople() {
+            const grid = document.getElementById('peopleGrid');
+            grid.innerHTML = peopleData.map(p => `
+                <div class="bg-white rounded-2xl p-6 border border-sherry-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs bg-sherry-100 text-sherry-800 font-bold px-2.5 py-1 rounded-full border border-sherry-200">${p.tag}</span>
+                            <span class="text-xs text-sherry-500 font-medium">${p.period}</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-lg text-sherry-900">${p.name}</h4>
+                        <p class="text-xs font-semibold text-sherry-600 uppercase tracking-wide">${p.role}</p>
+                        <p class="text-xs sm:text-sm text-walnut leading-relaxed">${p.impact}</p>
+                    </div>
+                    <div class="pt-4 mt-4 border-t border-sherry-100 flex items-center justify-between text-xs text-sherry-500">
+                        <span>El Puerto de Santa María</span>
+                        <span>Sánchez Cosío</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- SOLERA SIMULATOR DATA ---
+        const soleraSteps = [
+            {
+                step: 'Añadas / Sobretabla',
+                subtitle: 'Vinos Jóvenes de Fermentación',
+                desc: 'Los vinos recién fermentados se clasifican y encabezan con alcohol vínico. Se introducen en las andanas superiores para reponer las mermas de las criaderas.',
+                age: '1 - 2 Años'
+            },
+            {
+                step: '2ª Criadera',
+                subtitle: 'Inicio de la Crianza Dinámica',
+                desc: 'El vino absorbe la microflora y los matices de la madera. Se extrae una fracción (rociado) para nutrir la 1ª Criadera.',
+                age: '3 - 4 Años'
+            },
+            {
+                step: '1ª Criadera',
+                subtitle: 'Homogeneización y Maduración',
+                desc: 'Fase de alta complejidad donde el velo de flor (en finos) o la oxidación (en olorosos) alcanza su equilibrio característico.',
+                age: '5 - 7 Años'
+            },
+            {
+                step: 'Solera (Nivel Inferior)',
+                subtitle: 'Extracción Final (Saca) y Embotellado',
+                desc: 'Escala situada junto al suelo ("solera"). De aquí se efectúa la "saca" para el embotellado comercial de los caldos más vejetes de Sánchez Cosío.',
+                age: '8+ Años'
+            }
+        ];
+
+        function renderSoleras() {
+            const cascade = document.getElementById('soleraCascade');
+            cascade.innerHTML = soleraSteps.map((s, idx) => `
+                <button onclick="selectSoleraStep(${idx})" id="solera-step-${idx}" 
+                    class="p-4 rounded-xl border text-left transition-all ${idx === 3 ? 'bg-sherry-600 text-white border-sherry-600 shadow-md' : 'bg-sherry-50 text-sherry-800 border-sherry-200 hover:bg-sherry-100'}">
+                    <span class="block text-xs uppercase font-bold opacity-80">Escala ${idx + 1}</span>
+                    <span class="font-serif font-bold text-sm sm:text-base block mt-1">${s.step}</span>
+                    <span class="text-xs block mt-2 font-medium opacity-90">${s.age}</span>
+                </button>
+            `).join('');
+            selectSoleraStep(3); // default to Solera
+        }
+
+        function selectSoleraStep(idx) {
+            soleraSteps.forEach((_, i) => {
+                const btn = document.getElementById(`solera-step-${i}`);
+                if (btn) {
+                    if (i === idx) {
+                        btn.className = 'p-4 rounded-xl border text-left transition-all bg-sherry-600 text-white border-sherry-600 shadow-md';
+                    } else {
+                        btn.className = 'p-4 rounded-xl border text-left transition-all bg-sherry-50 text-sherry-800 border-sherry-200 hover:bg-sherry-100';
+                    }
+                }
+            });
+
+            const step = soleraSteps[idx];
+            const detail = document.getElementById('soleraDetail');
+            detail.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-sherry-600/60 pb-3 gap-2">
+                    <div>
+                        <span class="text-xs text-sherry-300 font-bold uppercase tracking-wider">Etapa en la Crianza de Bodegas Sánchez Cosío</span>
+                        <h4 class="font-serif font-bold text-xl text-sherry-100">${step.step} - ${step.subtitle}</h4>
+                    </div>
+                    <span class="bg-sherry-400 text-sherry-900 font-bold text-xs px-3 py-1 rounded-full">Tiempo Medio: ${step.age}</span>
+                </div>
+                <p class="text-sm text-sherry-100 leading-relaxed pt-2">${step.desc}</p>
+                <div class="text-xs text-sherry-300 flex items-center space-x-2 pt-2">
+                    <span>💡 Nota de Crianza:</span>
+                    <span>El sistema de sacas y rociados garantiza la continuidad y calidad idéntica del caldo año tras año.</span>
+                </div>
+            `;
+        }
+
+        // --- CHART JS INITIALIZATION ---
+        function initCharts() {
+            // Chart 1: Wine Aging and Profile
+            const ctxWine = document.getElementById('wineChart').getContext('2d');
+            new Chart(ctxWine, {
+                type: 'bar',
+                data: {
+                    labels: ['Vino Fino', 'Amontillado', 'Oloroso', 'Pedro Ximénez'],
+                    datasets: [
+                        {
+                            label: 'Años Promedio de Crianza',
+                            data: [5, 12, 15, 10],
+                            backgroundColor: '#c88a35',
+                            borderColor: '#9e3b22',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Índice Oxidativo (%)',
+                            data: [10, 65, 95, 80],
+                            backgroundColor: '#6b1d2f',
+                            borderColor: '#340c14',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Plus Jakarta Sans', size: 11 },
+                                color: '#2b2625'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#eae3d2' },
+                            ticks: { color: '#2b2625', font: { family: 'Plus Jakarta Sans' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#2b2625', font: { family: 'Plus Jakarta Sans', weight: '600' } }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Diversification Portfolio (Radar Chart)
+            const ctxDiv = document.getElementById('diversificationChart').getContext('2d');
+            new Chart(ctxDiv, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Producción Enológica',
+                        'Almacenista / Soleras',
+                        'Cervezas & Gaseosas',
+                        'Fabricación de Hielo',
+                        'Tonelería & Maderas',
+                        'Destilados & Brandy'
+                    ],
+                    datasets: [{
+                        label: 'Despliegue Operativo e Inversión',
+                        data: [95, 90, 80, 75, 70, 85],
+                        backgroundColor: 'rgba(200, 138, 53, 0.25)',
+                        borderColor: '#6b1d2f',
+                        pointBackgroundColor: '#c88a35',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#6b1d2f',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Plus Jakarta Sans', size: 11 },
+                                color: '#2b2625'
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: '#eae3d2' },
+                            grid: { color: '#eae3d2' },
+                            pointLabels: {
+                                font: { family: 'Plus Jakarta Sans', size: 10, weight: 'bold' },
+                                color: '#4e1320'
+                            },
+                            ticks: { display: false, beginAtZero: true }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // On DOM Load Init
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimelineNav();
+            selectTimeline('t1');
+            selectArch('campo');
+            renderPeople();
+            renderSoleras();
+            initCharts();
+        });
+    </script>
+</body>
+</html>
