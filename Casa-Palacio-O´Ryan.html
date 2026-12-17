@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa-Palacio de O'Ryan: Historia y Arquitectura</title>
+    <!-- Chosen Palette: Warm Andalusian Heritage -->
+    <!-- Application Structure Plan:
+         La aplicación se estructura en 5 secciones interactivas principales pensadas para facilitar la exploración y el aprendizaje no lineal:
+         1. Diáspora & Orígenes: Contexto socio-histórico de la inmigración gaélica, traslado de la Casa de la Contratación y la fundación de 1759.
+         2. Cuadro Prosopográfico: Buscador y filtro dinámico de los 15 actores clave (1759-1972) con fichas detalladas de estatus e impacto.
+         3. Análisis Arquitectónico: Desglose tipológico del modelo de Casa de Cargadores a Indias, ficha técnica y explorador visual interactivo de fachadas y patios.
+         4. Cronología Dominical & Transacciones: Visualización temporal interactiva de transferencias de propiedad, segregaciones y gráfico analítico de permanencia por saga.
+         5. Simbolismo Heráldico & Restauración: Explorador interactivo del blasón nobiliario de 1783 y detalles del proyecto de restauración de 1972 por Rafael Manzano Martos.
+    -->
+    <!-- Visualization & Content Choices:
+         - Contexto e Historia -> Tarjetas conceptuales interactivas -> Cambio de visibilidad -> Explicación contextual clara.
+         - Cuadro Prosopográfico -> Tabla/Tarjetas con filtrado por época y búsqueda en vivo JS -> Facilita consultar roles sociales y transacciones.
+         - Ficha Arquitectónica -> Selector de componentes (Fachada, Patio, Balcón, Pretil) -> Cambio dinámico de panel -> Aprendizaje visual sin SVG.
+         - Transacciones -> Chart.js (Gráfico de barras de tenencia dominical en años) -> Configuración de Canvas dentro de contenedor responsivo max-width/height.
+         - Heráldica -> Selector de elementos del blasón (Grifos, Rayos, Lema) -> Explicación de linaje.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #1e293b;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .tab-btn.active {
+            background-color: #7c2d12;
+            color: #ffffff;
+            border-color: #7c2d12;
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #f5f0e6 0%, #e8decb 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Header / Hero Section -->
+    <header class="hero-bg border-b border-stone-300 py-8 px-4 sm:px-8 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 text-center md:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+                    <span>🏛️ Patrimonio Monumental</span>
+                    <span>•</span>
+                    <span>El Puerto de Santa María (Cádiz)</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+                    Casa-Palacio de O'Ryan
+                </h1>
+                <p class="text-stone-700 text-sm sm:text-base max-width-2xl leading-relaxed">
+                    Plataforma interactiva para el estudio de la diáspora irlandesa, la prosopografía de sus propietarios y la arquitectura civil barroca del siglo XVIII.
+                </p>
+            </div>
+            
+            <!-- Quick Stats Badge -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center w-full md:w-auto">
+                <div class="bg-white/80 p-3 rounded-lg border border-stone-200 shadow-sm">
+                    <span class="block text-2xl font-bold text-amber-900">1759</span>
+                    <span class="text-xs text-stone-600 font-medium">Construcción</span>
+                </div>
+                <div class="bg-white/80 p-3 rounded-lg border border-stone-200 shadow-sm">
+                    <span class="block text-2xl font-bold text-amber-900">15</span>
+                    <span class="text-xs text-stone-600 font-medium">Actores Clave</span>
+                </div>
+                <div class="bg-white/80 p-3 rounded-lg border border-stone-200 shadow-sm">
+                    <span class="block text-2xl font-bold text-amber-900">4</span>
+                    <span class="text-xs text-stone-600 font-medium">Etapas Dominicales</span>
+                </div>
+                <div class="bg-white/80 p-3 rounded-lg border border-stone-200 shadow-sm">
+                    <span class="block text-2xl font-bold text-amber-900">1972</span>
+                    <span class="text-xs text-stone-600 font-medium">Restauración</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="sticky top-0 z-40 bg-stone-100 border-b border-stone-300 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 overflow-x-auto">
+            <div class="flex space-x-2 py-3 min-w-max" id="nav-container">
+                <button onclick="switchTab('historia')" class="tab-btn active px-4 py-2 rounded-md text-sm font-medium transition-colors border border-stone-300 flex items-center gap-2">
+                    <span>📜</span> Diáspora e Historia
+                </button>
+                <button onclick="switchTab('prosopografia')" class="tab-btn px-4 py-2 rounded-md text-sm font-medium bg-white text-stone-700 hover:bg-stone-200 transition-colors border border-stone-300 flex items-center gap-2">
+                    <span>👥</span> Cuadro Prosopográfico
+                </button>
+                <button onclick="switchTab('arquitectura')" class="tab-btn px-4 py-2 rounded-md text-sm font-medium bg-white text-stone-700 hover:bg-stone-200 transition-colors border border-stone-300 flex items-center gap-2">
+                    <span>🏛️</span> Análisis Arquitectónico
+                </button>
+                <button onclick="switchTab('cronologia')" class="tab-btn px-4 py-2 rounded-md text-sm font-medium bg-white text-stone-700 hover:bg-stone-200 transition-colors border border-stone-300 flex items-center gap-2">
+                    <span>⏳</span> Cronología & Transacciones
+                </button>
+                <button onclick="switchTab('heraldica')" class="tab-btn px-4 py-2 rounded-md text-sm font-medium bg-white text-stone-700 hover:bg-stone-200 transition-colors border border-stone-300 flex items-center gap-2">
+                    <span>🛡️</span> Heráldica & Restauración
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-8 py-8">
+
+        <!-- SECTION 1: HISTORIA Y DIÁSPORA -->
+        <section id="tab-historia" class="space-y-8">
+            <div class="bg-amber-50/60 border-l-4 border-amber-800 p-6 rounded-r-lg">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">Contexto Histórico: La Diáspora Irlandesa y el Asentamiento en la Bahía de Cádiz</h2>
+                <p class="text-stone-700 leading-relaxed text-sm sm:text-base">
+                    Esta sección examina el origen socio-político que propició la edificación de la casa-palacio. A través de este módulo interactivo, explore las causas del éxodo católico irlandés tras la conquista cromwelliana (década de 1650), el trasvase comercial derivado del traslado de la Real Casa de la Contratación a Cádiz en 1717 y la progresiva integración nobiliaria del linaje Ryan de Danganmore en El Puerto de Santa María.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-xl mb-4">☘️</div>
+                    <h3 class="font-serif font-bold text-lg text-stone-900 mb-2">1. El Éxodo de los "Gansos Salvajes"</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed">
+                        Durante la década de 1650, la conquista cromwelliana de Irlanda y las severas Leyes Penales británicas despojaron a las familias gaélico-católicas de sus patrimonios y derechos políticos. Esto provocó el éxodo masivo de las élites locales (*Wild Geese*) hacia la Península Ibérica, al amparo de la afinidad confesional y las alianzas geopolíticas con la Monarquía Hispánica.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-xl mb-4">⛵</div>
+                    <h3 class="font-serif font-bold text-lg text-stone-900 mb-2">2. Polo Mercantil de la Bahía (1717)</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed">
+                        El traslado de la Real Casa de la Contratación de Sevilla a Cádiz en 1717 convirtió a la Bahía de Cádiz y sus ciudades satélites en el centro del comercio colonial trasatlántico. Tomás Ryan y su esposa María Harrold, procedentes de Danganmore (Kilkenny), se establecieron en Cádiz consolidando una fortuna comercial ultramarina.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-xl mb-4">👑</div>
+                    <h3 class="font-serif font-bold text-lg text-stone-900 mb-2">3. Fundación y Hidalguía (1759-1783)</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed">
+                        Thomas Patricio Ryan de Danganmore (nacido en Cádiz en 1733) contrajo matrimonio con Margarita Terry Macnamara. En 1759 inició la edificación del palacio en la calle Larga (actual Virgen de los Milagros). En 1783, la Real Chancillería le reconoció oficialmente el título de Hidalgo de España mediante probanza aristocrática.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Deep Dive Interactive Box -->
+            <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                <h3 class="font-serif font-bold text-xl text-stone-900 mb-4 flex items-center gap-2">
+                    <span>🔍</span> Claves Socioeconómicas del Linaje Ryan / Rian
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-stone-700">
+                    <div class="p-4 bg-stone-50 rounded-lg border border-stone-100">
+                        <h4 class="font-bold text-amber-900 mb-1">Ubicación Estratégica Inmobiliaria</h4>
+                        <p>La casa se levantó en el n.º 5 de la calle Larga, en una parcela colindante a la insigne Casa Winthuyssen y cuya linde posterior daba directamente al callejón del histórico Convento del Espíritu Santo.</p>
+                    </div>
+                    <div class="p-4 bg-stone-50 rounded-lg border border-stone-100">
+                        <h4 class="font-bold text-amber-900 mb-1">Castellanización Antropológica</h4>
+                        <p>A lo largo de casi un siglo de permanencia de la saga, el patronímico anglosajón "Ryan" experimentó un proceso de asimilación cultural, evolucionando formalmente a la variante castellanizada "Rian".</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CUADRO PROSOPOGRÁFICO -->
+        <section id="tab-prosopografia" class="space-y-6 hidden">
+            <div class="bg-amber-50/60 border-l-4 border-amber-800 p-6 rounded-r-lg">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">Relación Prosopográfica de Actores Históricos (1759 - s. XX)</h2>
+                <p class="text-stone-700 leading-relaxed text-sm sm:text-base">
+                    Esta sección sintetiza el perfil social, las ocupaciones y el rol de las 15 personalidades vinculadas a la Casa-Palacio de O'Ryan a lo largo de más de dos siglos. Utilice el buscador o los filtros temporales para explorar cómo basculó la titularidad desde la oligarquía hispano-irlandesa hasta la burguesía industrial vinícola y la aristocracia contemporánea.
+                </p>
+            </div>
+
+            <!-- Controls: Filter & Search -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+                <div class="w-full sm:w-auto flex items-center gap-2 overflow-x-auto">
+                    <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Filtrar:</span>
+                    <button onclick="filterProsopography('all')" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-800 text-white border border-amber-800">Todos</button>
+                    <button onclick="filterProsopography('XVIII')" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200">Siglo XVIII</button>
+                    <button onclick="filterProsopography('XIX')" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200">Siglo XIX</button>
+                    <button onclick="filterProsopography('XX')" class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200">Siglo XX</button>
+                </div>
+                <div class="w-full sm:w-64">
+                    <input type="text" id="prosop-search" onkeyup="searchProsopography()" placeholder="Buscar por nombre o rol..." class="w-full px-3 py-1.5 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-800 bg-stone-50">
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse" id="prosopography-table">
+                        <thead>
+                            <tr class="bg-stone-100 text-stone-800 font-serif text-sm border-b border-stone-200">
+                                <th class="p-4 font-bold">Nombre del Actor Histórico</th>
+                                <th class="p-4 font-bold">Cronología</th>
+                                <th class="p-4 font-bold">Estatus / Profesión</th>
+                                <th class="p-4 font-bold">Rol e Impacto en el Edificio</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200 text-sm text-stone-700" id="prosopography-tbody">
+                            <!-- Dynamic population via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ANÁLISIS ARQUITECTÓNICO -->
+        <section id="tab-arquitectura" class="space-y-8 hidden">
+            <div class="bg-amber-50/60 border-l-4 border-amber-800 p-6 rounded-r-lg">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">Análisis Arquitectónico y Tipología de Casa de Cargadores a Indias</h2>
+                <p class="text-stone-700 leading-relaxed text-sm sm:text-base">
+                    Esta sección detalla la articulación espacial, estética y estructural de la vivienda señorial. Se examina la ordenación geométrica de su fachada de dos plantas en cinco ejes simétricos, la materialidad pétrea en cantería vista y el esquema clasicista del patio claustral interior. Seleccione los elementos en el explorador inferior para conocer sus especificaciones detalladas.
+                </p>
+            </div>
+
+            <!-- Specifications Table Component -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-stone-900 border-b border-stone-200 pb-2">Ficha Técnica Breve</h3>
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <span class="block text-xs text-stone-500 font-bold uppercase">Tipología Cívica</span>
+                            <span class="text-stone-800 font-medium">Casa de Cargadores a Indias / Palacio Barroco</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-stone-500 font-bold uppercase">Fecha Promoción</span>
+                            <span class="text-stone-800 font-medium">Circa 1759 (Siglo XVIII)</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-stone-500 font-bold uppercase">Composición Fachada</span>
+                            <span class="text-stone-800 font-medium">2 plantas / 5 ejes verticales simétricos</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-stone-500 font-bold uppercase">Materiales Principales</span>
+                            <span class="text-stone-800 font-medium">Sillería de cantería vista; Mármol blanco italiano</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-stone-500 font-bold uppercase">Linde Posterior</span>
+                            <span class="text-stone-800 font-medium">Callejón del Convento del Espíritu Santo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Architectural Explorer -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-stone-900 border-b border-stone-200 pb-2">Explorador Interactivo de Componentes</h3>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="arch-buttons">
+                        <button onclick="showArchDetail('portada')" class="arch-btn px-3 py-2 text-xs font-bold rounded-lg bg-amber-800 text-white border border-amber-800 text-center">Portada Baja</button>
+                        <button onclick="showArchDetail('balcon')" class="arch-btn px-3 py-2 text-xs font-bold rounded-lg bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200 text-center">Planta Noble</button>
+                        <button onclick="showArchDetail('patio')" class="arch-btn px-3 py-2 text-xs font-bold rounded-lg bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200 text-center">Patio Claustral</button>
+                        <button onclick="showArchDetail('pretil')" class="arch-btn px-3 py-2 text-xs font-bold rounded-lg bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200 text-center">Pretil y Jarrones</button>
+                    </div>
+
+                    <!-- Detail Panel -->
+                    <div id="arch-detail-panel" class="p-5 bg-stone-50 rounded-lg border border-stone-200 text-sm text-stone-700 space-y-2">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: CRONOLOGÍA Y TRANSACCIONES -->
+        <section id="tab-cronologia" class="space-y-8 hidden">
+            <div class="bg-amber-50/60 border-l-4 border-amber-800 p-6 rounded-r-lg">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">Evolución Dominical, Transacciones e Historial Contable (1759 - 1972)</h2>
+                <p class="text-stone-700 leading-relaxed text-sm sm:text-base">
+                    Esta sección analiza las transformaciones dominicales y los hitos económicos que marcaron al inmueble a lo largo de 213 años. Observe la gráfica interactiva para comprender la duración relativa de cada saga de propietarios y examine los hitos de enajenación y segregación bodeguera.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <!-- Timeline Interactive List -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-stone-900 border-b border-stone-200 pb-2">Hitos de Transacción y Propiedad</h3>
+                    <div class="relative border-l-2 border-amber-800 ml-4 space-y-6">
+                        <!-- Event 1 -->
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-1 w-4 h-4 rounded-full bg-amber-800 border-2 border-white"></div>
+                            <span class="text-xs font-bold text-amber-900 uppercase">1759 — Fundación</span>
+                            <h4 class="font-bold text-stone-900 text-sm">Construcción por Thomas Patricio Ryan</h4>
+                            <p class="text-xs text-stone-600 mt-1">Permanencia ininterrumpida de la saga hispano-irlandesa Ryan/Rian durante casi un siglo.</p>
+                        </div>
+                        <!-- Event 2 -->
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-1 w-4 h-4 rounded-full bg-amber-800 border-2 border-white"></div>
+                            <span class="text-xs font-bold text-amber-900 uppercase">1844 — Venta Burguesa</span>
+                            <h4 class="font-bold text-stone-900 text-sm">Ignacio Alberto Rian a Benito Ricardo</h4>
+                            <p class="text-xs text-stone-600 mt-1">Traspaso a la burguesía agraria (Benito Ricardo y Catalina Paul y Ymas) mantenido durante 50 años.</p>
+                        </div>
+                        <!-- Event 3 -->
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-1 w-4 h-4 rounded-full bg-amber-800 border-2 border-white"></div>
+                            <span class="text-xs font-bold text-amber-900 uppercase">1895 — Adquisición e Inversión (25.000 Ptas)</span>
+                            <h4 class="font-bold text-stone-900 text-sm">Ramón Jiménez Varela</h4>
+                            <p class="text-xs text-stone-600 mt-1">Compra por 25.000 pesetas. Décadas más tarde, su heredera viuda Rafaela Sancho efectúa la primera gran segregación legal de la bodega anexa.</p>
+                        </div>
+                        <!-- Event 4 -->
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-1 w-4 h-4 rounded-full bg-amber-800 border-2 border-white"></div>
+                            <span class="text-xs font-bold text-amber-900 uppercase">1954 — Etapa Bodeguera (35.000 Ptas)</span>
+                            <h4 class="font-bold text-stone-900 text-sm">Venta a Familia Caballero Noguera</h4>
+                            <p class="text-xs text-stone-600 mt-1">Venta por 35.000 pesetas a los propietarios de Bodegas Caballero.</p>
+                        </div>
+                        <!-- Event 5 -->
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-1 w-4 h-4 rounded-full bg-amber-800 border-2 border-white"></div>
+                            <span class="text-xs font-bold text-amber-900 uppercase">1972 — Restauración Monumental</span>
+                            <h4 class="font-bold text-stone-900 text-sm">Tomás Terry Merello & Rafael Manzano</h4>
+                            <p class="text-xs text-stone-600 mt-1">Adquisición por Tomás Terry Merello tras casarse con Ana Rosa Pidal. Encargo de la restauración al Dr. Arquitecto Rafael Manzano Martos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col items-center">
+                    <h3 class="font-serif font-bold text-lg text-stone-900 mb-2 text-center">Duración Dominical por Saga Familiar (Años)</h3>
+                    <p class="text-xs text-stone-500 mb-4 text-center">Estimación temporal de tenencia dominical directa entre 1759 y 1972</p>
+                    <div class="chart-container">
+                        <canvas id="ownershipChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: HERÁLDICA Y RESTAURACIÓN -->
+        <section id="tab-heraldica" class="space-y-8 hidden">
+            <div class="bg-amber-50/60 border-l-4 border-amber-800 p-6 rounded-r-lg">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">Programa Heráldico y la Restitución Monumental de 1972</h2>
+                <p class="text-stone-700 leading-relaxed text-sm sm:text-base">
+                    Esta sección aborda la simbología nobiliaria labrada en mármol en 1783 y analiza la importante intervención arquitectónica emprendida en 1972 por Rafael Manzano Martos, Catedrático de Arquitectura y Director-Conservador de los Reales Alcázares de Sevilla.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Heraldic Explorer -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                        <span>🛡️</span> El Escudo Nobiliario de Mármol (1783)
+                    </h3>
+                    <p class="text-stone-600 text-sm">
+                        Instalado en la portada tras la Real Probanza de Hidalguía en 1783, el blasón une los atributos armeros de las familias Ryan y Harrold:
+                    </p>
+                    
+                    <div class="space-y-3">
+                        <div class="p-4 bg-stone-50 rounded-lg border border-stone-200">
+                            <h4 class="font-bold text-amber-900 text-sm">🦅 Tres Cabezas de Grifo</h4>
+                            <p class="text-xs text-stone-600 mt-1">Símbolo genealógico de la casa de Ryan de Danganmore (Kilkenny), representando la combinación de fuerza e inteligencia.</p>
+                        </div>
+                        <div class="p-4 bg-stone-50 rounded-lg border border-stone-200">
+                            <h4 class="font-bold text-amber-900 text-sm">⭐ Rayos Florilagiados y Estrellas</h4>
+                            <p class="text-xs text-stone-600 mt-1">Motivos correspondientes a la familia materna Harrold, dispuestos en ocho puntas dentro de la composición heráldica.</p>
+                        </div>
+                        <div class="p-4 bg-stone-100 rounded-lg border border-stone-300 text-center">
+                            <span class="block text-xs font-bold text-stone-500 uppercase">Divisa Grabada en Latín</span>
+                            <blockquote class="font-serif italic text-base font-bold text-stone-900 my-1">
+                                «MORTEM PATI QUAM MACULAM MALLEM»
+                            </blockquote>
+                            <span class="text-xs text-stone-600">"Preferiría sufrir la muerte antes que la deshonra"</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1972 Project Detail -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                        <span>🔨</span> El Proyecto de Restauración de 1972
+                    </h3>
+                    <div class="space-y-3 text-sm text-stone-700 leading-relaxed">
+                        <div class="p-3 bg-amber-50 rounded-lg border border-amber-200">
+                            <span class="font-bold text-amber-900">Promotor y Uso:</span> Tomás Terry Merello adquirió la propiedad en 1972 tras su matrimonio con Doña Ana Rosa Pidal para restituir su carácter señorial habitacional.
+                        </div>
+                        <div class="p-3 bg-stone-50 rounded-lg border border-stone-200">
+                            <span class="font-bold text-stone-900">Dirección Arquitectónica:</span> Rafael Manzano Martos, insigne Catedrático de Historia de la Arquitectura y Director-Conservador de los Reales Alcázares de Sevilla.
+                        </div>
+                        <h4 class="font-bold text-stone-900 border-t border-stone-200 pt-3 mt-2">Criterios de Intervención Monumental:</h4>
+                        <ul class="list-disc list-inside space-y-1 text-xs text-stone-600">
+                            <li>Consolidación estructural rigurosa de los paramentos de sillería de cantería.</li>
+                            <li>Restauración de las arquerías de medio punto y columnas dóricas de mármol en el patio claustral.</li>
+                            <li>Restitución ornamental de jarrones, muretes mixtilíneos y cerrajerías de la fachada.</li>
+                            <li>Readaptación de las crujías interiores para uso habitacional contemporáneo sin desvirtuar los valores patrimoniales barrocos.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 py-6 border-t border-stone-800 text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-medium text-stone-300">Casa-Palacio de O'Ryan • El Puerto de Santa María (Cádiz)</p>
+            <p>Estudio Histórico, Prosopográfico y Caracterización Arquitectónica • Basado en investigaciones historiográficas especializadas</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- PROSOPOGRAPHY DATA ENGINE ---
+        const prosopographyData = [
+            { name: "Tomás Ryan", era: "XVIII", role: "Patriarca del linaje / Comerciante", impact: "Comerciante matriculado en Cádiz de origen gaélico; antecedente comercial de la saga en la Bahía." },
+            { name: "María Harrold", era: "XVIII", role: "Dama noble gaélica", impact: "Procedente del Condado de Kilkenny; aportó los símbolos armeros maternales al blasón palaciego." },
+            { name: "Thomas Patricio Ryan de Danganmore", era: "XVIII", role: "Comerciante a Indias / Hidalgo (1783)", impact: "Promotor, financiador y primer propietario de la Casa-Palacio hacia 1759." },
+            { name: "Margarita Terry Macnamara", era: "XVIII", role: "Oligarquía hispano-irlandesa", impact: "Co-fundadora del hogar señorial junto a Thomas Patricio." },
+            { name: "Ignacio Alberto Rian", era: "XIX", role: "Heredero de la saga Rian", impact: "Último tenedor del linaje fundador; formalizó la venta de la finca en 1844." },
+            { name: "Benito Ricardo y Ricardo", era: "XIX", role: "Burgués y terrateniente", impact: "Adquirió el conjunto residencial y bodeguero en 1844." },
+            { name: "Catalina Paul y Ymas", era: "XIX", role: "Propietaria burguesa", impact: "Mantuvo la propiedad durante medio siglo tras enviudar, hasta su venta en 1893." },
+            { name: "Ramón Jiménez Varela", era: "XIX", role: "Empresario e Inversor", impact: "Adquirió la finca en 1895 por 25.000 pesetas." },
+            { name: "Ernesto Jiménez", era: "XX", role: "Heredero inmobiliario", impact: "Mantuvo la titularidad durante las primeras décadas del siglo XX." },
+            { name: "Rafaela Sancho Mateos", era: "XX", role: "Viuda propietaria", impact: "Efectuó la primera segregación: arrendó la bodega y mantuvo el palacio residencial." },
+            { name: "Familia Caballero Noguera", era: "XX", role: "Empresarios vitivinícolas", impact: "Compraron el palacio en 1954 por 35.000 pesetas para Bodegas Caballero." },
+            { name: "Viuda de Antonio Caballero", era: "XX", role: "Propietaria corporativa", impact: "Formalizó la enajenación final de la vivienda en 1972." },
+            { name: "Tomás Terry Merello", era: "XX", role: "Aristócrata y Empresario", impact: "Adquirió la propiedad en 1972 e impulsó la restauración integral del edificio." },
+            { name: "Ana Rosa Pidal", era: "XX", role: "Dama de la alta sociedad", impact: "Residente del palacio tras su matrimonio con Tomás Terry." },
+            { name: "Rafael Manzano Martos", era: "XX", role: "Catedrático / Arquitecto", impact: "Director-conservador que dirigió la restauración monumental en 1972." }
+        ];
+
+        // --- ARCHITECTURAL EXPLORER DATA ---
+        const archDetails = {
+            portada: {
+                title: "Planta Baja y Portada Central",
+                desc: "Construida íntegramente en sillería de cantería vista para transmitir solidez tectónica e imbuir un lenguaje de ostentación institucional. La portada central presenta un vano adintelado enmarcado por molduras de baquetones quebrados y ondulados (dinamismo barroco gaditano) flanqueado por pilastras de fuste rehundido. A ambos lados se abren 4 ventanales protegidos por cierros metálicos entre pilastras toscanas."
+            },
+            balcon: {
+                title: "Planta Noble y Balcón Triple",
+                desc: "La planta alta sigue la cadencia de los 5 ejes verticales inferiores. El centro compositivo está dominado por un monumental balcón triple en voladizo, cuyo hueco principal está rematado por un arco rebajado decorado con molduras de piedra ondulantes apoyadas sobre ménsulas esculpidas. Todos los vanos están resguardados por guardapolvos continuos."
+            },
+            patio: {
+                title: "Patio Claustral Central",
+                desc: "Organización de trazado clasicista andaluz. El patio de planta cuadrada destaca por sus arquerías de medio punto apoyadas sobre elegantes columnas dóricas de mármol blanco italiano. Este espacio distribuye las circulaciones hacia las salas nobles y servía de núcleo acústico y térmico de la residencia."
+            },
+            pretil: {
+                title: "Pretil Superior y Coronación",
+                desc: "El remate del edificio queda resuelto mediante un antepecho o pretil compuesto por muretes de perfil mixtilíneo intercalados con pedestales alineados con los ejes verticales. Sobre dichos pedestales se yergue una señera serie de jarrones decorativos esculpidos en cantería."
+            }
+        };
+
+        // --- TAB SWITCHING LOGIC ---
+        function switchTab(tabId) {
+            const tabs = ['historia', 'prosopografia', 'arquitectura', 'cronologia', 'heraldica'];
+            tabs.forEach(id => {
+                const element = document.getElementById(`tab-${id}`);
+                if (element) {
+                    if (id === tabId) {
+                        element.classList.remove('hidden');
+                    } else {
+                        element.classList.add('hidden');
+                    }
+                }
+            });
+
+            // Update Tab Button Styles
+            const buttons = document.querySelectorAll('#nav-container .tab-btn');
+            buttons.forEach(btn => {
+                if (btn.getAttribute('onclick').includes(tabId)) {
+                    btn.classList.add('active');
+                    btn.classList.remove('bg-white', 'text-stone-700', 'hover:bg-stone-200');
+                } else {
+                    btn.classList.remove('active');
+                    btn.classList.add('bg-white', 'text-stone-700', 'hover:bg-stone-200');
+                }
+            });
+
+            // Initialize Chart if switching to Cronologia
+            if (tabId === 'cronologia') {
+                initChart();
+            }
+        }
+
+        // --- PROSOPOGRAPHY RENDER & FILTER ENGINE ---
+        function renderProsopography(data) {
+            const tbody = document.getElementById('prosopography-tbody');
+            tbody.innerHTML = '';
+            
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-amber-50/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-stone-900">${item.name}</td>
+                    <td class="p-4"><span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 border border-stone-200">Siglo ${item.era}</span></td>
+                    <td class="p-4 text-stone-800 font-medium">${item.role}</td>
+                    <td class="p-4 text-xs leading-relaxed text-stone-600">${item.impact}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterProsopography(era) {
+            // Update filter button UI
+            const btns = document.querySelectorAll('.filter-btn');
+            btns.forEach(btn => {
+                if ((era === 'all' && btn.innerText.includes('Todos')) || btn.innerText.includes(era)) {
+                    btn.className = 'filter-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-800 text-white border border-amber-800';
+                } else {
+                    btn.className = 'filter-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200';
+                }
+            });
+
+            if (era === 'all') {
+                renderProsopography(prosopographyData);
+            } else {
+                const filtered = prosopographyData.filter(item => item.era === era);
+                renderProsopography(filtered);
+            }
+        }
+
+        function searchProsopography() {
+            const query = document.getElementById('prosop-search').value.toLowerCase();
+            const filtered = prosopographyData.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.role.toLowerCase().includes(query) ||
+                item.impact.toLowerCase().includes(query)
+            );
+            renderProsopography(filtered);
+        }
+
+        // --- ARCHITECTURAL EXPLORER LOGIC ---
+        function showArchDetail(key) {
+            const data = archDetails[key];
+            const panel = document.getElementById('arch-detail-panel');
+            panel.innerHTML = `
+                <h4 class="font-serif font-bold text-base text-amber-900">${data.title}</h4>
+                <p class="leading-relaxed text-stone-700">${data.desc}</p>
+            `;
+
+            // Update Active Button Style
+            const btns = document.querySelectorAll('#arch-buttons .arch-btn');
+            btns.forEach(btn => {
+                if (btn.getAttribute('onclick').includes(key)) {
+                    btn.className = 'arch-btn px-3 py-2 text-xs font-bold rounded-lg bg-amber-800 text-white border border-amber-800 text-center';
+                } else {
+                    btn.className = 'arch-btn px-3 py-2 text-xs font-bold rounded-lg bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200 text-center';
+                }
+            });
+        }
+
+        // --- CHART.JS INITIALIZATION ---
+        let chartInstance = null;
+        function initChart() {
+            if (chartInstance) return; // Prevent recreation
+
+            const ctx = document.getElementById('ownershipChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Saga Ryan / Rian (1759-1844)', 
+                        'Pareja Ricardo - Paul (1844-1895)', 
+                        'Familia Jiménez (1895-1954)', 
+                        'Bodegas Caballero (1954-1972)'
+                    ],
+                    datasets: [{
+                        label: 'Años de Tenencia Dominical',
+                        data: [85, 51, 59, 18],
+                        backgroundColor: [
+                            '#7c2d12',
+                            '#b45309',
+                            '#78716c',
+                            '#d97706'
+                        ],
+                        borderColor: '#44403c',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Duración: ${context.raw} años de propiedad`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Años de Propiedad',
+                                color: '#44403c',
+                                font: { size: 12, weight: 'bold' }
+                            },
+                            ticks: { color: '#57534e' }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#57534e',
+                                font: { size: 10 },
+                                callback: function(value, index) {
+                                    const label = this.getLabelForValue(index);
+                                    return label.length > 16 ? label.substr(0, 16) + '...' : label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProsopography(prosopographyData);
+            showArchDetail('portada');
+        });
+    </script>
+</body>
+</html>

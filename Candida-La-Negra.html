@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cándida «la Negra» (1845–1951) | Archivo Biográfico Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAF7F2;
+            color: #292524;
+        }
+        h1, h2, h3, .font-serif-display {
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 290px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 330px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900">
+    <!-- Chosen Palette: Warm Terracotta & Parchment Archive (#FAF7F2 background, #F3EDE2 cards, #292524 charcoal text, #B45309 terracotta accent, #3F6212 olive verification badge) -->
+    <!-- Application Structure Plan: The SPA is architected into four thematic, task-oriented modules rather than a linear wall of text: (1) Ficha Biográfica & Rigor Documental (synthesizing personal data and letting users filter facts by epistemic certainty: Verified Archive vs. Oral Tradition vs. Urban Myth); (2) Travesía Atlántica e Hipótesis de Llegada (comparing the Valdelagrana shipwreck hypothesis vs. Cádiz-Havana trafficking escape, alongside an interactive 1845-1951 life timeline); (3) Cartografía Vital en El Puerto (an interactive HTML/CSS spatial guide of her local landmarks and municipal census evolution 1940-1950); and (4) Red de Vínculos y Memoria Histórica (Chart.js quantitative breakdown of source types/memory recovery + filterable directory of key people). This design prioritizes critical historical literacy and active exploration. -->
+    <!-- Visualization & Content Choices: 1. Epistemic Rigor Filter (Interactive Cards + JS filter) -> Goal: Inform & Distinguish Fact vs. Legend -> Justification: Core requirement of the report is separating archival proof from folklore. 2. Life Timeline & Arrival Comparator (Interactive Tabs + Dynamic Detail Panel) -> Goal: Change & Compare -> Justification: Allows direct side-by-side comparison of Pacheco's vs. García de Romeu's hypotheses. 3. Evidentiary Basis by Life Stage (Chart.js Stacked Bar, Canvas) -> Goal: Compare -> Justification: Shows visually why childhood/arrival relies on oral history while 1940-1951 is archival. 4. Memory Recovery & Dissemination 1951-2020 (Chart.js Line/Bar Chart, Canvas) -> Goal: Change -> Justification: Illustrates decades of silence followed by historiographical and artistic rescue. 5. Local Topographical Map & Relationship Network (Styled HTML Grid + JS Filter) -> Goal: Organize -> Justification: Maps El Puerto locations and key individuals cleanly without SVG or Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-amber-800 text-[#FAF7F2] font-serif-display font-bold text-lg">C</span>
+                    <div>
+                        <p class="text-xs uppercase tracking-widest text-amber-800 font-semibold">Archivo Histórico · El Puerto de Santa María</p>
+                        <h1 class="text-xl sm:text-2xl font-bold text-stone-900 leading-none">Cándida Jiménez Huelva</h1>
+                    </div>
+                </div>
+                <nav class="flex flex-wrap gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+                    <a href="#datos-personales" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-amber-800 hover:text-white transition-colors">Datos Personales</a>
+                    <a href="#esclavitud-llegada" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-amber-800 hover:text-white transition-colors">Esclavitud y Llegada</a>
+                    <a href="#vida-puerto" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-amber-800 hover:text-white transition-colors">Vida en El Puerto</a>
+                    <a href="#personas-vinculadas" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-amber-800 hover:text-white transition-colors">Personas Vinculadas</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+
+        <section class="bg-[#F3EDE2] rounded-2xl p-6 sm:p-10 border border-stone-300/70 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-900/10 text-amber-900 text-xs font-semibold tracking-wide uppercase">
+                        <span>&#9670;</span> Investigación Biográfica y Memoria Portuense
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-bold text-stone-900 leading-tight">
+                        Cándida «la Negra»: de la Luanda colonial a la memoria de El Puerto de Santa María
+                    </h2>
+                    <p class="text-stone-700 text-base sm:text-lg leading-relaxed">
+                        Nacida en condición de esclavitud en el África portuguesa y fallecida en El Puerto de Santa María a mediados del siglo XX, la trayectoria de <strong>Cándida Jiménez Huelva</strong> entrelaza la trata atlántica decimonónica con la historia social gaditana. Esta plataforma interactiva sintetiza la investigación documental y oral para distinguir con rigor entre los registros administrativos constatados, las hipótesis historiográficas sobre su arribo y el folclore urbano construido en torno a su figura.
+                    </p>
+                </div>
+                <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+                    <div class="bg-[#FAF7F2] p-4 rounded-xl border border-stone-200">
+                        <p class="text-xs text-stone-500 uppercase font-semibold">Nacimiento</p>
+                        <p class="text-2xl font-serif-display font-bold text-stone-900 mt-1">2 Mayo 1845</p>
+                        <p class="text-xs text-stone-600 mt-1">Luanda (Angola portuguesa)</p>
+                    </div>
+                    <div class="bg-[#FAF7F2] p-4 rounded-xl border border-stone-200">
+                        <p class="text-xs text-stone-500 uppercase font-semibold">Fallecimiento</p>
+                        <p class="text-2xl font-serif-display font-bold text-stone-900 mt-1">22 Enero 1951</p>
+                        <p class="text-xs text-stone-600 mt-1">Hospital San Juan de Dios</p>
+                    </div>
+                    <div class="bg-[#FAF7F2] p-4 rounded-xl border border-stone-200">
+                        <p class="text-xs text-stone-500 uppercase font-semibold">Edad Documentada</p>
+                        <p class="text-2xl font-serif-display font-bold text-amber-800 mt-1">105 años</p>
+                        <p class="text-xs text-stone-600 mt-1">Frente a 110 en la leyenda</p>
+                    </div>
+                    <div class="bg-[#FAF7F2] p-4 rounded-xl border border-stone-200">
+                        <p class="text-xs text-stone-500 uppercase font-semibold">Domicilio Estable</p>
+                        <p class="text-2xl font-serif-display font-bold text-stone-900 mt-1">C/ Lechería, 5</p>
+                        <p class="text-xs text-stone-600 mt-1">Actual calle Cervantes</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="datos-personales" class="space-y-6">
+            <div class="border-b border-stone-300 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-800">Sección 01 · Filiación y Estado Civil</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-stone-900 mt-1">Datos Personales y Contraste Documental</h2>
+                <p class="text-stone-600 mt-2 text-base leading-relaxed">
+                    En este apartado se expone de forma redactada e íntegra la filiación personal de Cándida Jiménez Huelva —nacimiento, genealogía, formación, oficio, matrimonio y defunción—, acompañada de un filtro interactivo que permite auditar el grado de certeza histórica de cada dato biográfico.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <article class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-4 text-stone-800 leading-relaxed">
+                    <h3 class="text-2xl font-bold text-stone-900 border-b border-stone-100 pb-3">Síntesis Biográfica Redactada</h3>
+                    <p>
+                        <strong>Cándida Jiménez Huelva</strong>, documentada asimismo como <strong>Cándida Huelva Jiménez</strong> y conocida popularmente en toda la ciudad como <strong>Cándida «la Negra»</strong>, nació el <strong>2 de mayo de 1845 en Luanda</strong>, enclave entonces perteneciente a la colonia portuguesa de Angola. Al carecer de partida natal de origen, tanto esta fecha exacta como su procedencia africana derivan de las declaraciones realizadas por ella misma en los padrones municipales de El Puerto de Santa María correspondientes al decenio de 1940 a 1950, si bien algún testimonio posterior expresó dudas sobre si conocía con precisión matemática su edad exacta. En la documentación inicial figuró únicamente con el apellido <em>Huelva</em> —vinculado al puerto y mercado esclavista onubense por donde habría transitado—, incorporando el apellido <em>Jiménez</em> tras recibir el bautismo y regularizar su estado civil y canónico en la década de 1940.
+                    </p>
+                    <p>
+                        No existe constancia documental fiable sobre la identidad de sus padres, hermanos ni sobre su ascendencia familiar africana: la captura esclavista, la travesía atlántica y el desarraigo rompieron cualquier rastro genealógico verificable. Según la memoria oral recogida en la localidad, tras su llegada fue prohijada y acompañada hasta el fallecimiento de este por un anciano campesino y piconero de la calle Lechería; con posterioridad, mantuvo una larga convivencia con un hombre de etnia gitana, antiguo viticultor y piconero, con quien contrajo matrimonio legítimo entre 1940 y 1945 sin que conste descendencia de ninguna de sus uniones.
+                    </p>
+                    <p>
+                        Tampoco existe evidencia alguna de que recibiera educación formal ni de que supiera leer o escribir; su vida transcurrió en una marcada precariedad material que la obligó desde su juventud a desempeñar trabajos manuales de subsistencia. Su profesión habitual consistió en el servicio doméstico —realizando coladas a mano y faenas en casas acomodadas— y en la venta ambulante y reparto de picón por las calles portuenses. Falleció el <strong>22 de enero de 1951 en El Puerto de Santa María</strong>, en el Hospital de San Juan de Dios, tras permanecer diecinueve días hospitalizada a consecuencia de graves quemaduras de tercer grado en piernas y glúteos sufridas el 3 de enero al prenderse sus ropas con un brasero de picón. Recibió sepultura bajo la jurisdicción de la parroquia de San Joaquín. Aunque la prensa coetánea y la tradición popular le atribuyeron 110 años al morir, el cómputo riguroso entre la fecha de nacimiento declarada y su óbito arroja exactamente <strong>105 años de edad</strong>.
+                    </p>
+                </article>
+
+                <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                    <div class="bg-[#F3EDE2] rounded-2xl p-6 border border-stone-300/70 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-stone-900">Auditoría de Rigor Histórico</h3>
+                            <span class="text-xs font-semibold text-stone-500">Filtra por fuente</span>
+                        </div>
+                        <p class="text-xs text-stone-600">
+                            Selecciona una categoría para examinar qué aspectos de su biografía cuentan con respaldo archivístico y cuáles proceden de relatos orales o distorsiones populares.
+                        </p>
+                        <div class="flex flex-wrap gap-2" id="rigor-filters">
+                            <button data-filter="all" class="rigor-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-900 text-white transition">Todos (6)</button>
+                            <button data-filter="archivo" class="rigor-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">&#9989; Dato Archivístico</button>
+                            <button data-filter="oral" class="rigor-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">&#9888; Tradición Oral</button>
+                            <button data-filter="leyenda" class="rigor-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">&#10060; Leyenda / Error</button>
+                        </div>
+                        <div id="rigor-cards" class="space-y-3 max-h-[430px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="esclavitud-llegada" class="space-y-6">
+            <div class="border-b border-stone-300 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-800">Sección 02 · Contexto Atlánticoy Trayectoria</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-stone-900 mt-1">Esclavitud, Hipótesis de Llegada y Cronología Vital</h2>
+                <p class="text-stone-600 mt-2 text-base leading-relaxed">
+                    Nacida esclavizada en Luanda y catalogada en su niñez como «muleque», la biografía de Cándida ilustra la contradicción jurídica del siglo XIX español: la abolición peninsular de 1837 frente a la pervivencia esclavista en ultramar. Explora aquí las dos hipótesis historiográficas sobre su arribo a Cádiz y recorre los hitos documentados de sus 105 años.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-6 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                        <h3 class="text-2xl font-bold text-stone-900">¿Cómo llegó a El Puerto?</h3>
+                        <span class="text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold">Comparador de Hipótesis</span>
+                    </div>
+                    <p class="text-sm text-stone-600">
+                        Al no conservarse documentación de embarque ni aduanas, la historiografía ofrece dos reconstrucciones plausibles sobre su llegada a mediados del siglo XIX. Selecciona cada autor para comparar sus argumentos:
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-hip-pacheco" class="hip-btn p-3 rounded-xl border-2 border-amber-800 bg-amber-50/70 text-left transition">
+                            <p class="text-xs font-bold uppercase text-amber-900">Hipótesis A (2006)</p>
+                            <p class="text-sm font-bold text-stone-900 mt-0.5">Manuel Pacheco Albalate</p>
+                            <p class="text-xs text-stone-600">Naufragio en Valdelagrana</p>
+                        </button>
+                        <button id="btn-hip-romeu" class="hip-btn p-3 rounded-xl border border-stone-200 bg-stone-50 text-left hover:border-stone-400 transition">
+                            <p class="text-xs font-bold uppercase text-stone-500">Hipótesis B (2018)</p>
+                            <p class="text-sm font-bold text-stone-900 mt-0.5">Joaquín García de Romeu</p>
+                            <p class="text-xs text-stone-600">Tráfico ilegal Cádiz–La Habana</p>
+                        </button>
+                    </div>
+                    <div id="hipotesis-detail" class="bg-[#FAF7F2] rounded-xl p-5 border border-stone-200 space-y-3 text-sm text-stone-800 leading-relaxed"></div>
+
+                    <div class="bg-stone-900 text-stone-100 rounded-xl p-4 space-y-2">
+                        <p class="text-xs uppercase tracking-wider text-amber-400 font-bold">Marcas de Cautiverio y Paradoja Legal</p>
+                        <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+                            Aunque España abolió la esclavitud en la península en marzo de 1837, el tráfico clandestino continuó en puertos andaluces vinculados a Cuba y Puerto Rico. Según registró Pacheco, Cándida <strong>no fue marcada con hierro candente</strong> (ni con la «R» real ni con la carimba de un propietario), pero conservó toda su vida <strong>cicatrices de grilletes en muñecas y tobillos</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                            <h3 class="text-2xl font-bold text-stone-900">Línea Temporal Interactiva (1845–1951)</h3>
+                            <span class="text-xs text-stone-500 font-medium">Pulsa cada etapa</span>
+                        </div>
+                        <div id="timeline-buttons" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mt-4"></div>
+                        <div id="timeline-panel" class="mt-4 bg-[#F3EDE2] rounded-xl p-5 border border-stone-300/70 min-h-[175px] flex flex-col justify-center"></div>
+                    </div>
+
+                    <div class="pt-2 border-t border-stone-100">
+                        <h4 class="text-sm font-bold text-stone-800 mb-1">Soporte Documental por Etapa Biográfica (%)</h4>
+                        <p class="text-xs text-stone-500 mb-3">Proporción estimada entre evidencia archivística directa y reconstrucción oral según el periodo de su vida.</p>
+                        <div class="chart-container">
+                            <canvas id="evidenceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vida-puerto" class="space-y-6">
+            <div class="border-b border-stone-300 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-800">Sección 03 · Arraigo Urbano y Sociología</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-stone-900 mt-1">Vida Cotidiana y Cartografía en El Puerto de Santa María</h2>
+                <p class="text-stone-600 mt-2 text-base leading-relaxed">
+                    En una ciudad de más de veinte mil habitantes hacia finales de los años cuarenta —antes de la instalación de la Base Naval de Rota—, Cándida era la única mujer negra residente. Su libertad jurídica no la libró de la pobreza extrema ni de convertirse en objeto de coacción infantil («Duérmete ya, que viene Cándida la Negra»), aunque quienes la trataron destacaron su dulzura, su porte enlutado y su participación en el entorno flamenco local.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                        <h3 class="text-2xl font-bold text-stone-900">Lugares Clave de su Geografía Portuense</h3>
+                        <span class="text-xs text-stone-500">Haz clic en un enclave</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="places-grid"></div>
+                    <div id="place-detail-box" class="bg-amber-950 text-stone-100 rounded-xl p-5 transition-all"></div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-[#F3EDE2] rounded-2xl p-6 border border-stone-300/70 space-y-4">
+                        <h3 class="text-2xl font-bold text-stone-900">Evolución en los Padrones Municipales</h3>
+                        <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                            Los padrones de El Puerto de Santa María reflejan el proceso de regularización civil y religiosa impulsado por los jesuitas en la década de 1940:
+                        </p>
+                        <div class="space-y-3">
+                            <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex items-start gap-3">
+                                <span class="px-2.5 py-1 rounded bg-stone-200 text-stone-800 font-bold text-xs">1940</span>
+                                <div class="text-xs sm:text-sm">
+                                    <p class="font-bold text-stone-900">Inscrita como «huésped»</p>
+                                    <p class="text-stone-600 mt-0.5">Reside en calle Lechería nº 5 aún sin regularizar su matrimonio ni su bautismo católico.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex items-start gap-3">
+                                <span class="px-2.5 py-1 rounded bg-amber-200 text-amber-950 font-bold text-xs">1945</span>
+                                <div class="text-xs sm:text-sm">
+                                    <p class="font-bold text-stone-900">Inscrita como «casada» (sola)</p>
+                                    <p class="text-stone-600 mt-0.5">Ya bautizada como Cándida Jiménez Huelva y casada canónicamente; figura sola en la hoja padronal por ausencia temporal de su marido.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex items-start gap-3">
+                                <span class="px-2.5 py-1 rounded bg-emerald-200 text-emerald-950 font-bold text-xs">1950</span>
+                                <div class="text-xs sm:text-sm">
+                                    <p class="font-bold text-stone-900">Matrimonio inscrito conjuntamente</p>
+                                    <p class="text-stone-600 mt-0.5">Ambos cónyuges figuran empadronados juntos en C/ Lechería 5 un año antes del fatal accidente con el brasero.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-3">
+                        <h3 class="text-xl font-bold text-stone-900">Recuperación de su Memoria (1951–2020)</h3>
+                        <p class="text-xs text-stone-600">Hitos historiográficos, literarios, artísticos y audiovisuales que rescataron su figura del olvido tras su fallecimiento.</p>
+                        <div class="chart-container">
+                            <canvas id="memoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="personas-vinculadas" class="space-y-6">
+            <div class="border-b border-stone-300 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-800">Sección 04 · Prosopografía y Legado</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-stone-900 mt-1">Relación de Personas Más Vinculadas a su Vida</h2>
+                <p class="text-stone-600 mt-2 text-base leading-relaxed">
+                    A continuación se presenta el directorio exhaustivo de las personas, colectivos e investigadores que marcaron su supervivencia en El Puerto de Santa María, acompañaron su cotidianeidad o reconstruyeron su biografía para la posteridad. Filtra por ámbito de relación para explorar cada perfil.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="people-filters">
+                <button data-role="all" class="people-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-900 text-white transition">Todas las Personas (12)</button>
+                <button data-role="entorno-intimo" class="people-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">Entorno Íntimo y Rescate</button>
+                <button data-role="vecindad-institucion" class="people-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">Vecindad, Comercio e Iglesia</button>
+                <button data-role="investigadores" class="people-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">Historiadores, Escritores y Artistas</button>
+            </div>
+
+            <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <footer class="bg-stone-900 text-stone-300 rounded-2xl p-6 sm:p-8 text-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-700 pb-4">
+                <p class="font-serif-display text-xl font-bold text-white">Síntesis Historiográfica · Cándida la Negra</p>
+                <span class="text-xs uppercase tracking-widest text-amber-400">El Puerto de Santa María (Cádiz)</span>
+            </div>
+            <p class="text-stone-400 leading-relaxed text-xs sm:text-sm">
+                Cándida Jiménez Huelva no fue una mera anécdota del folclore local ni un espectro para atemorizar niños, sino una superviviente de la esclavitud atlántica que halló en El Puerto de Santa María un espacio donde trabajar y envejecer en libertad jurídica, aunque bajo el peso de la pobreza y la alteridad racial. Considerada con prudencia por Manuel Pacheco Albalate como la probable última esclava reconocida públicamente en la provincia de Cádiz, su historia invita a comprender la memoria portuense desde una mirada crítica, rigurosa y humana.
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        const rigorData = [
+            {
+                type: 'archivo',
+                badge: 'Dato Archivístico',
+                badgeClass: 'bg-emerald-100 text-emerald-900',
+                title: 'Nacimiento: 2 de mayo de 1845 en Luanda (Angola)',
+                detail: 'Declarado por la propia Cándida en los padrones municipales de El Puerto de Santa María (1940-1950). Es el dato biográfico más sólido de su origen, pese a no conservarse partida bautismal africana.'
+            },
+            {
+                type: 'archivo',
+                badge: 'Dato Archivístico',
+                badgeClass: 'bg-emerald-100 text-emerald-900',
+                title: 'Defunción: 22 de enero de 1951 (105 años)',
+                detail: 'Falleció en el Hospital de San Juan de Dios tras 19 días ingresada por quemaduras de tercer grado sufridas el 3 de enero con un brasero de picón. Sepultada bajo la parroquia de San Joaquín.'
+            },
+            {
+                type: 'archivo',
+                badge: 'Dato Archivístico',
+                badgeClass: 'bg-emerald-100 text-emerald-900',
+                title: 'Apellidos Huelva y Jiménez',
+                detail: 'Usó inicialmente «Huelva» (vinculado al puerto esclavista onubense) e incorporó «Jiménez» tras ser bautizada y casada canónicamente en la década de 1940 a instancias de los jesuitas.'
+            },
+            {
+                type: 'oral',
+                badge: 'Tradición Oral / Hipótesis',
+                badgeClass: 'bg-amber-100 text-amber-900',
+                title: 'Rescate en Valdelagrana tras un naufragio',
+                detail: 'Reconstrucción oral recogida por Manuel Pacheco (2006): un sacerdote la habría puesto en una canasta de mimbre al naufragar un buque esclavista, recalando en la Isleta de los Conejos.'
+            },
+            {
+                type: 'oral',
+                badge: 'Tradición Oral / Hipótesis',
+                badgeClass: 'bg-amber-100 text-amber-900',
+                title: 'Fuga en descarga ilegal Cádiz–La Habana',
+                detail: 'Hipótesis alternativa formulada por Joaquín García de Romeu (2018), quien considera más factible que escapara durante una operación clandestina de desembarco en la bahía.'
+            },
+            {
+                type: 'leyenda',
+                badge: 'Leyenda Urbana / Error',
+                badgeClass: 'bg-rose-100 text-rose-900',
+                title: 'Edad de 110 años, origen cubano y «coco» infantil',
+                detail: 'La prensa de 1951 y el boca a boca le atribuyeron 110 años (tenía 105), la llamaron erróneamente «cubana» y usaron la frase «Duérmete ya, que viene Cándida la Negra» como coacción infantil.'
+            }
+        ];
+
+        const hipotesisData = {
+            pacheco: {
+                title: 'Hipótesis del Naufragio en la Isleta de los Conejos (Manuel Pacheco Albalate, 2006)',
+                points: [
+                    '<strong>Origen del relato:</strong> Reconstruido a partir de testimonios orales de vecinos mayores que conocieron a Cándida antes de que ella guardara silencio sobre su pasado.',
+                    '<strong>Travesía y siniestro:</strong> Hacia mediados del siglo XIX habría zarpado desde Huelva rumbo a ultramar como menor esclavizada («muleque»), sufriendo el buque una tempestad frente a la bahía de Cádiz.',
+                    '<strong>Salvamento:</strong> Abandonada a bordo, un sacerdote la habría colocado en una canasta de mimbre antes de arrojarse al mar, llegando la niña a la playa de la Isleta de los Conejos (actual Valdelagrana), donde un anciano campesino y piconero la recogió y prohijó.'
+                ]
+            },
+            romeu: {
+                title: 'Hipótesis de la Fuga en Tráfico Clandestino (Joaquín García de Romeu, 2018)',
+                points: [
+                    '<strong>Contexto marítimo:</strong> Tras la prohibición peninsular de la esclavitud en 1837, las rutas marítimas entre Cádiz y La Habana mantuvieron redes de tráfico ilegal de personas esclavizadas.',
+                    '<strong>Mecanismo de llegada:</strong> El escritor y abogado portuense plantea como explicación más verosímil que Cándida aprovechara una maniobra nocturna o clandestina de descarga en El Puerto para huir.',
+                    '<strong>Inserción como mujer libre:</strong> Tras escapar de sus captores, habría encontrado refugio en los barrios populares portuenses, iniciando su vida en libertad de facto bajo la protección vecinal.'
+                ]
+            }
+        };
+
+        const timelineStages = [
+            {
+                year: '1845',
+                label: 'Luanda',
+                title: '2 de mayo de 1845 · Nacimiento en cautividad',
+                text: 'Nace en Luanda, enclave estratégico del comercio atlántico de personas esclavizadas en la Angola colonial portuguesa. Se desconoce la identidad de sus padres o familiares.'
+            },
+            {
+                year: '1850s',
+                label: 'Travesía',
+                title: 'Década de 1850 · Catalogada como «muleque»',
+                text: 'Siendo niña o adolescente (entre 6 y 14 años, edad del término esclavista «muleque»), es trasladada por mar. Nunca fue marcada con hierro candente, pero conservó cicatrices de grilletes en muñecas y tobillos.'
+            },
+            {
+                year: 'S. XIX',
+                label: 'Acogida',
+                title: 'Segunda mitad del siglo XIX · Calle Lechería nº 5',
+                text: 'Se establece en el patio de vecinos del número 5 de la calle Lechería (actual Cervantes), donde vivirá toda su vida. Trabaja haciendo coladas a mano, tareas domésticas y repartiendo picón.'
+            },
+            {
+                year: '1920-40',
+                label: 'Folclore',
+                title: 'Años veinte a cuarenta · Figura icónica del Mercado',
+                text: 'Vestida de negro con toquilla, mandil y cesto de picón, recorre la plaza de Abastos. Su singularidad racial en una ciudad sin población negra alimenta la coacción infantil «Duérmete ya, que viene Cándida la Negra».'
+            },
+            {
+                year: '1940-45',
+                label: 'Bautismo',
+                title: 'Década de 1940 · Bautismo y matrimonio canónico',
+                text: 'Impulsada por los jesuitas de El Puerto, recibe el bautismo adoptando el nombre de Cándida Jiménez Huelva y legaliza su matrimonio con su compañero gitano, antiguo viticultor y piconero.'
+            },
+            {
+                year: '1951',
+                label: 'Óbito',
+                title: '3 al 22 de enero de 1951 · Accidente y fallecimiento',
+                text: 'El 3 de enero sufre quemaduras de tercer grado con un brasero de picón, siendo ingresada a las 18:20 h en el Hospital de San Juan de Dios. Fallece el 22 de enero a los 105 años y es sepultada bajo San Joaquín.'
+            }
+        ];
+
+        const placesData = [
+            {
+                name: 'Calle Lechería, nº 5 (actual C/ Cervantes)',
+                tag: 'Residencia Vital',
+                summary: 'Patio de vecinos próximo al mercado con medio centenar de moradores.',
+                detail: 'Fue su único hogar documentado en El Puerto de Santa María desde el siglo XIX hasta 1951. Allí fue acogida inicialmente por el anciano campesino, convivió luego con su esposo gitano y fue auxiliada por sus vecinos el 3 de enero de 1951 tras quemarse con el brasero.'
+            },
+            {
+                name: 'Mercado de Abastos y La Placilla',
+                tag: 'Trabajo y Comercio',
+                summary: 'Epicentro diario de su venta ambulante de picón y recados.',
+                detail: 'Los vecinos la veían caminar pausadamente con su pelo blanco ensortijado, toquilla, mandil y canasta de picón. Frecuentaba el puesto de fruta de Agustín Vela en La Placilla, quien le tenía gran aprecio y le obsequiaba género.'
+            },
+            {
+                name: 'Esquina Calles Lechería y Rosa',
+                tag: 'Sustento Familiar',
+                summary: 'Carbonería regentada por su marido gitano junto a una fragua.',
+                detail: 'Su compañero sentimental y posterior esposo legal, antiguo viticultor y piconero, despachaba carbón y picón en este local contiguo a la fragua del herrero gitano «El Cohete», con quien algunas crónicas posteriores llegaron a confundirlo.'
+            },
+            {
+                name: 'Fragua de Diego El Gurrino (C/ Espelete)',
+                tag: 'Sociabilidad y Flamenco',
+                summary: 'Espacio de encuentro con la comunidad gitana y flamenca portuense.',
+                detail: 'Lejos de la imagen lúgubre del cuento infantil, quienes la trataron recuerdan su carácter afable y cómo acudía a recoger jornales de su marido y llegaba a arrancarse a bailar por bulerías en la fragua de Diego El Gurrino.'
+            },
+            {
+                name: 'Hospital de San Juan de Dios',
+                tag: 'Atención Médica y Óbito',
+                summary: 'Lugar donde permaneció ingresada 19 días hasta su muerte.',
+                detail: 'Ingresó el 3 de enero de 1951 a las 18:20 horas con quemaduras graves en piernas y glúteos (suceso reseñado el 5 de enero en el semanario Cruzados). Falleció en este centro benéfico el 22 de enero de 1951.'
+            },
+            {
+                name: 'Parroquia de San Joaquín',
+                tag: 'Registro Parroquial y Sepultura',
+                summary: 'Inscripción de defunción y lugar de enterramiento.',
+                detail: 'En los libros parroquiales de San Joaquín quedó asentada su partida de defunción como «natural de Portugal, de estado casada» —al haber nacido en la Luanda colonial portuguesa—, recibiendo sepultura bajo su feligresía.'
+            }
+        ];
+
+        const peopleData = [
+            {
+                name: 'Anciano campesino y piconero de C/ Lechería',
+                role: 'entorno-intimo',
+                roleLabel: 'Entorno Íntimo y Rescate',
+                years: 'Siglo XIX',
+                desc: 'Según la tradición oral recogida por Manuel Pacheco, encontró a la niña Cándida en Valdelagrana tras el naufragio, la prohijó en su casa de la calle Lechería y fue su primer compañero hasta su fallecimiento.'
+            },
+            {
+                name: 'Su esposo gitano (viticultor y piconero)',
+                role: 'entorno-intimo',
+                roleLabel: 'Entorno Íntimo y Rescate',
+                years: 'Convivencia hasta 1951',
+                desc: 'Antiguo trabajador de la viña que regentaba una carbonería en la esquina de Lechería y Rosa. Convivió con Cándida durante décadas y legalizó su matrimonio canónico y civil entre 1940 y 1945 sin descendencia conocida.'
+            },
+            {
+                name: 'El sacerdote anónimo del buque siniestrado',
+                role: 'entorno-intimo',
+                roleLabel: 'Entorno Íntimo y Rescate',
+                years: 'Mediados s. XIX',
+                desc: 'Religioso presente en la narración oral del naufragio que habría depositado a Cándida en una canasta de mimbre para salvarla de perecer ahogada frente a las costas portuenses.'
+            },
+            {
+                name: 'Los Jesuitas de El Puerto de Santa María',
+                role: 'vecindad-institucion',
+                roleLabel: 'Vecindad, Comercio e Iglesia',
+                years: 'Década de 1940',
+                desc: 'Impulsaron su catequesis, su bautismo formal bajo el nombre de Cándida Jiménez Huelva y la regularización canónica y padronal de su matrimonio.'
+            },
+            {
+                name: 'Agustín Vela (frutero de La Placilla)',
+                role: 'vecindad-institucion',
+                roleLabel: 'Vecindad, Comercio e Iglesia',
+                years: 'Primera mitad s. XX',
+                desc: 'Comerciante del entorno del Mercado de Abastos con quien Cándida mantenía trato cotidiano y amistoso durante sus jornadas de venta de picón.'
+            },
+            {
+                name: 'Juan Durán, «Juanito Malete»',
+                role: 'vecindad-institucion',
+                roleLabel: 'Vecindad, Comercio e Iglesia',
+                years: 'Años 1940',
+                desc: 'Vecino portuense retratado junto a Cándida en la única fotografía conocida que se conserva de ella, testimonio gráfico imprescindible de su aspecto en la vejez.'
+            },
+            {
+                name: 'Diego El Gurrino y el entorno flamenco',
+                role: 'vecindad-institucion',
+                roleLabel: 'Vecindad, Comercio e Iglesia',
+                years: 'Primera mitad s. XX',
+                desc: 'Herrero gitano de la calle Espelete en cuya fragua Cándida compartía tertulia y bailaba por bulerías, mostrando su faceta más vital frente al mito tenebroso.'
+            },
+            {
+                name: 'Vecinos del patio de C/ Lechería, nº 5',
+                role: 'vecindad-institucion',
+                roleLabel: 'Vecindad, Comercio e Iglesia',
+                years: 'Hasta 1951',
+                desc: 'Comunidad de unos cincuenta residentes que compartieron patio con ella y la socorrieron de inmediato cuando sus ropas ardieron con un brasero el 3 de enero de 1951.'
+            },
+            {
+                name: 'Manuel Pacheco Albalate',
+                role: 'investigadores',
+                roleLabel: 'Historiadores, Escritores y Artistas',
+                years: '2006',
+                desc: 'Historiador portuense autor del estudio fundacional «Una cara de la esclavitud: la apasionante historia de Cándida la negra», donde analizó padrones, cicatrices y fuentes orales.'
+            },
+            {
+                name: 'Joaquín García de Romeu',
+                role: 'investigadores',
+                roleLabel: 'Historiadores, Escritores y Artistas',
+                years: '2018',
+                desc: 'Escritor y abogado portuense que noveló su biografía en «La última negra» (2018), aportando la hipótesis alternativa de su fuga durante una descarga esclavista Cádiz–La Habana.'
+            },
+            {
+                name: 'Luis Suárez Ávila y Lola Alba',
+                role: 'investigadores',
+                roleLabel: 'Historiadores, Escritores y Artistas',
+                years: '1987 – s. XXI',
+                desc: 'El investigador Luis Suárez Ávila recopiló testimonios sobre su figura, mientras la poeta Lola Alba le dedicó versos en 1987 reivindicando su memoria local.'
+            },
+            {
+                name: 'María Bueno, documental «Cachita» y Diputación',
+                role: 'investigadores',
+                roleLabel: 'Historiadores, Escritores y Artistas',
+                years: '2019 – 2020',
+                desc: 'La artista María Bueno la retrató en la serie «FridAfro» (2019); el documental «Cachita» (2020) y la Diputación de Cádiz divulgaron su historia como símbolo de la memoria afroandaluza.'
+            }
+        ];
+
+        function renderRigorCards(filter) {
+            const container = document.getElementById('rigor-cards');
+            const filtered = filter === 'all' ? rigorData : rigorData.filter(item => item.type === filter);
+            container.innerHTML = filtered.map(item => `
+                <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-1.5">
+                    <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold ${item.badgeClass}">${item.badge}</span>
+                    <h4 class="text-sm font-bold text-stone-900">${item.title}</h4>
+                    <p class="text-xs text-stone-600 leading-relaxed">${item.detail}</p>
+                </div>
+            `).join('');
+        }
+
+        document.querySelectorAll('.rigor-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.rigor-btn').forEach(b => {
+                    b.classList.remove('bg-stone-900', 'text-white');
+                    b.classList.add('bg-white', 'text-stone-700');
+                });
+                btn.classList.remove('bg-white', 'text-stone-700');
+                btn.classList.add('bg-stone-900', 'text-white');
+                renderRigorCards(btn.dataset.filter);
+            });
+        });
+
+        function renderHipotesis(key) {
+            const data = hipotesisData[key];
+            const detailBox = document.getElementById('hipotesis-detail');
+            detailBox.innerHTML = `
+                <h4 class="font-bold text-stone-900 text-base">${data.title}</h4>
+                <ul class="space-y-2 list-disc pl-4 text-stone-700">
+                    ${data.points.map(pt => `<li>${pt}</li>`).join('')}
+                </ul>
+            `;
+            const btnP = document.getElementById('btn-hip-pacheco');
+            const btnR = document.getElementById('btn-hip-romeu');
+            if (key === 'pacheco') {
+                btnP.className = 'hip-btn p-3 rounded-xl border-2 border-amber-800 bg-amber-50/70 text-left transition';
+                btnR.className = 'hip-btn p-3 rounded-xl border border-stone-200 bg-stone-50 text-left hover:border-stone-400 transition';
+            } else {
+                btnR.className = 'hip-btn p-3 rounded-xl border-2 border-amber-800 bg-amber-50/70 text-left transition';
+                btnP.className = 'hip-btn p-3 rounded-xl border border-stone-200 bg-stone-50 text-left hover:border-stone-400 transition';
+            }
+        }
+
+        document.getElementById('btn-hip-pacheco').addEventListener('click', () => renderHipotesis('pacheco'));
+        document.getElementById('btn-hip-romeu').addEventListener('click', () => renderHipotesis('romeu'));
+
+        function initTimeline() {
+            const btnContainer = document.getElementById('timeline-buttons');
+            const panel = document.getElementById('timeline-panel');
+
+            function selectStage(idx) {
+                const st = timelineStages[idx];
+                panel.innerHTML = `
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-800">${st.year} · ${st.label}</span>
+                    <h4 class="text-xl font-bold text-stone-900 mt-1">${st.title}</h4>
+                    <p class="text-sm text-stone-700 mt-2 leading-relaxed">${st.text}</p>
+                `;
+                document.querySelectorAll('.tl-btn').forEach((b, i) => {
+                    if (i === idx) {
+                        b.className = 'tl-btn py-2 px-2 rounded-lg text-center bg-amber-800 text-white font-bold text-xs shadow-sm transition';
+                    } else {
+                        b.className = 'tl-btn py-2 px-2 rounded-lg text-center bg-stone-100 text-stone-700 hover:bg-stone-200 font-semibold text-xs transition';
+                    }
+                });
+            }
+
+            btnContainer.innerHTML = timelineStages.map((st, idx) => `
+                <button class="tl-btn" data-idx="${idx}">
+                    <span class="block">${st.year}</span>
+                    <span class="block text-[10px] opacity-80">${st.label}</span>
+                </button>
+            `).join('');
+
+            btnContainer.querySelectorAll('.tl-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectStage(Number(btn.dataset.idx)));
+            });
+
+            selectStage(0);
+        }
+
+        function initPlaces() {
+            const grid = document.getElementById('places-grid');
+            const detail = document.getElementById('place-detail-box');
+
+            function selectPlace(idx) {
+                const p = placesData[idx];
+                detail.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">${p.tag}</span>
+                        <span class="text-xs text-stone-400">Enclave ${idx + 1} de ${placesData.length}</span>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mt-1">${p.name}</h4>
+                    <p class="text-sm text-stone-300 mt-2 leading-relaxed">${p.detail}</p>
+                `;
+                document.querySelectorAll('.place-card').forEach((c, i) => {
+                    if (i === idx) {
+                        c.className = 'place-card text-left p-4 rounded-xl border-2 border-amber-800 bg-amber-50/70 transition cursor-pointer';
+                    } else {
+                        c.className = 'place-card text-left p-4 rounded-xl border border-stone-200 bg-[#FAF7F2] hover:border-stone-400 transition cursor-pointer';
+                    }
+                });
+            }
+
+            grid.innerHTML = placesData.map((p, idx) => `
+                <button class="place-card" data-idx="${idx}">
+                    <span class="text-[11px] font-bold uppercase text-amber-800">${p.tag}</span>
+                    <h4 class="text-sm font-bold text-stone-900 mt-0.5">${p.name}</h4>
+                    <p class="text-xs text-stone-600 mt-1">${p.summary}</p>
+                </button>
+            `).join('');
+
+            grid.querySelectorAll('.place-card').forEach(card => {
+                card.addEventListener('click', () => selectPlace(Number(card.dataset.idx)));
+            });
+
+            selectPlace(0);
+        }
+
+        function renderPeople(roleFilter) {
+            const grid = document.getElementById('people-grid');
+            const list = roleFilter === 'all' ? peopleData : peopleData.filter(p => p.role === roleFilter);
+            grid.innerHTML = list.map(person => `
+                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-amber-800">${person.roleLabel}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-600">${person.years}</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-stone-900 mt-1.5">${person.name}</h3>
+                        <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">${person.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.querySelectorAll('.people-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.people-btn').forEach(b => {
+                    b.className = 'people-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition';
+                });
+                btn.className = 'people-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-900 text-white transition';
+                renderPeople(btn.dataset.role);
+            });
+        });
+
+        function wrapLabel(str) {
+            if (str.length <= 16) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let current = '';
+            words.forEach(w => {
+                if ((current + ' ' + w).trim().length <= 16) {
+                    current = (current + ' ' + w).trim();
+                } else {
+                    if (current) lines.push(current);
+                    current = w;
+                }
+            });
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        function initCharts() {
+            const ctxEvidence = document.getElementById('evidenceChart').getContext('2d');
+            new Chart(ctxEvidence, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        wrapLabel('Infancia en Luanda (1845)'),
+                        wrapLabel('Llegada a El Puerto (s. XIX)'),
+                        wrapLabel('Vida vecinal (1900–1939)'),
+                        wrapLabel('Padrones y Óbito (1940–1951)')
+                    ],
+                    datasets: [
+                        {
+                            label: 'Registro Documental / Padrón',
+                            data: [35, 10, 40, 95],
+                            backgroundColor: '#92400E',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Testimonio Oral / Hipótesis',
+                            data: [65, 90, 60, 5],
+                            backgroundColor: '#D6D3D1',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, ticks: { font: { size: 11 } } },
+                        y: { stacked: true, max: 100, ticks: { callback: val => val + '%', font: { size: 11 } } }
+                    }
+                }
+            });
+
+            const ctxMemory = document.getElementById('memoryChart').getContext('2d');
+            new Chart(ctxMemory, {
+                type: 'line',
+                data: {
+                    labels: [
+                        wrapLabel('1951 Necrológica Cruzados'),
+                        wrapLabel('1987 Poema Lola Alba'),
+                        wrapLabel('2006 Estudio Manuel Pacheco'),
+                        wrapLabel('2018 Novela García de Romeu'),
+                        wrapLabel('2019–2020 Arte y Doc. Cachita')
+                    ],
+                    datasets: [{
+                        label: 'Impacto Historiográfico y Cultural',
+                        data: [20, 35, 75, 90, 100],
+                        borderColor: '#B45309',
+                        backgroundColor: 'rgba(180, 83, 9, 0.14)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#292524'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const notes = [
+                                        'Reseña del accidente en el semanario Cruzados (1951)',
+                                        'Reivindicación poética local por Lola Alba (1987)',
+                                        'Primera investigación archivística rigurosa (2006)',
+                                        'Difusión nacional con la novela La última negra (2018)',
+                                        'Serie FridAfro, documental Cachita y Diputación (2019-20)'
+                                    ];
+                                    return notes[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { font: { size: 10 } } },
+                        y: { display: false, min: 0, max: 115 }
+                    }
+                }
+            });
+        }
+
+        renderRigorCards('all');
+        renderHipotesis('pacheco');
+        initTimeline();
+        initPlaces();
+        renderPeople('all');
+        initCharts();
+    </script>
+</body>
+</html>

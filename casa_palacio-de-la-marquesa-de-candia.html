@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casa-Palacio de la Marquesa de Candia | Historia y Arquitectura</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            stonebg: '#FAF8F5',
+            sandcard: '#F3EFE8',
+            sandborder: '#E2D9C8',
+            ink: '#2A231D',
+            inkmuted: '#5C5044',
+            terracotta: '#8C4A32',
+            terracottalight: '#F5E8E3',
+            portteal: '#2E5250',
+            portteallight: '#E4ECEB',
+            ochre: '#B38036'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 400px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .tab-active {
+      background-color: #8C4A32;
+      color: #FAF8F5;
+      border-color: #8C4A32;
+    }
+    .blueprint-active {
+      border-color: #8C4A32;
+      background-color: #F5E8E3;
+      box-shadow: 0 4px 12px rgba(140, 74, 50, 0.12);
+    }
+  </style>
+</head>
+<body class="bg-stonebg text-ink font-sans antialiased selection:bg-terracotta selection:text-white overflow-x-hidden">
+<!-- Chosen Palette: Piedra Ostionera y Terracota Portuense (Warm alabaster #FAF8F5, soft sand #F3EFE8, deep walnut ink #2A231D, terracotta bodega #8C4A32, and Atlantic port teal #2E5250) -->
+<!-- Application Structure Plan: The application is organized into four thematic, task-oriented interactive views within a cohesive dashboard layout rather than a linear wall of text: 1) Síntesis y Contexto Urbano (KPIs & spatial orientation in Barrio Bajo), 2) Evolución Histórica y Contraste Documental (interactive 7-stage timeline + archival vs. popular historiography comparator), 3) Anatomía Arquitectónica e Iconografía (interactive 3-story structural schematic, dual-house Pagador 1 & 3 comparator, material palette, and stylistic radar chart), and 4) Protagonistas, Linajes y Legado Cultural (searchable/filterable prosopographical directory, property tenure bar chart, and cultural/museum transition explorer). This non-linear structure empowers researchers, students, and visitors to cross-reference historical owners with architectural interventions and verify historiographical nuances effortlessly. -->
+<!-- Visualization & Content Choices: 1) Historiographical Rigor Comparator (Interactive HTML toggle cards -> Goal: Compare archival records vs. tourist/blog attributions -> Justification: Resolves confusion around 1742/Villareal, Ventura Rodríguez, and 1882 typo). 2) Interactive Architectural Elevation & Floor Explorer (Interactive CSS/HTML schematic -> Goal: Organize spatial layout & iconography -> Justification: Allows clicking facade, 3 floors, patio, staircase, fresquera, and moral busts without SVG). 3) Stylistic & Material Composition Chart (Chart.js Radar Canvas -> Goal: Inform & compare architectural influences -> Justification: Visualizes the blend of Late Portuense Baroque, Jerez palace model, Indias merchant typology, and Neoclassical/Isabelline additions). 4) Property Tenure & Use Timeline Chart (Chart.js Horizontal Bar Canvas -> Goal: Show change over time -> Justification: Quantifies the duration of Enciso, Álvarez Pimentel, Segregated/19th c., Osborne-Candía, and Municipal/Cultural eras). 5) Prosopographical Directory (JS-filtered grid -> Goal: Organize 13+ historical figures by social status and role). -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="sticky top-0 z-40 bg-stonebg/95 backdrop-blur border-b border-sandborder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-terracotta text-stonebg font-serif font-bold text-lg shadow-sm" aria-hidden="true">🏛️</span>
+          <div>
+            <p class="text-xs uppercase tracking-widest text-terracotta font-semibold">El Puerto de Santa María · Calle Pagador n.º 1</p>
+            <h1 class="font-serif text-lg sm:text-xl font-bold text-ink leading-tight">Casa-Palacio de la Marquesa de Candia</h1>
+          </div>
+        </div>
+        <nav aria-label="Navegación principal" class="flex flex-wrap gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+          <a href="#resumen" class="px-3 py-1.5 rounded-md hover:bg-sandcard transition-colors text-ink">Contexto</a>
+          <a href="#historia" class="px-3 py-1.5 rounded-md hover:bg-sandcard transition-colors text-ink">Historia y Crítica</a>
+          <a href="#arquitectura" class="px-3 py-1.5 rounded-md hover:bg-sandcard transition-colors text-ink">Arquitectura</a>
+          <a href="#protagonistas" class="px-3 py-1.5 rounded-md hover:bg-sandcard transition-colors text-ink">Protagonistas</a>
+          <a href="#museo" class="px-3 py-1.5 rounded-md hover:bg-sandcard transition-colors text-ink">Legado Cultural</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+    <section id="resumen" class="space-y-6">
+      <div class="bg-sandcard border border-sandborder rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="max-w-4xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracottalight text-terracotta text-xs font-semibold tracking-wide uppercase">
+            <span>📜</span> Informe Histórico-Artístico Interactivo
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-snug">
+            Esplendor Barroco y Memoria Señorial en el Barrio Bajo Portuense
+          </h2>
+          <p class="text-inkmuted text-sm sm:text-base leading-relaxed">
+            También conocida como <strong>Palacio de la Marquesa de la Candía</strong>, esta residencia erigida en el número 1 de la calle Pagador —junto a la plaza de España, frente a la Basílica de Nuestra Señora de los Milagros (Iglesia Mayor Prioral), contigua al convento de Santo Domingo y lindante por su trasera con el antiguo palacio del duque de Medinaceli— constituye uno de los testimonios más singulares de la arquitectura civil del siglo XVIII en El Puerto de Santa María (Cádiz). Esta aplicación permite explorar de forma interactiva su evolución documental, deslindar las atribuciones tradicionales de los datos archivísticos rigurosos, recorrer su arquitectura de tres plantas y consultar la prosopografía completa de sus propietarios, artistas e instituciones.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+          <div class="bg-stonebg border border-sandborder rounded-xl p-4">
+            <div class="flex items-center justify-between text-terracotta mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider">Hito Constructivo</span>
+              <span aria-hidden="true">📅</span>
+            </div>
+            <p class="font-serif text-2xl font-bold text-ink">1782</p>
+            <p class="text-xs text-inkmuted mt-1">Reforma barroca promovida por los Álvarez Pimentel sobre finca documentada desde c. 1700–1710.</p>
+          </div>
+
+          <div class="bg-stonebg border border-sandborder rounded-xl p-4">
+            <div class="flex items-center justify-between text-portteal mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider">Tipología y Escala</span>
+              <span aria-hidden="true">🏛️</span>
+            </div>
+            <p class="font-serif text-2xl font-bold text-ink">3 Plantas</p>
+            <p class="text-xs text-inkmuted mt-1">Casa-palacio de cargadores a Indias con fachada unitaria dual (Pagador 1 y 3) y patio porticado.</p>
+          </div>
+
+          <div class="bg-stonebg border border-sandborder rounded-xl p-4">
+            <div class="flex items-center justify-between text-ochre mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider">Autoría Documentada</span>
+              <span aria-hidden="true">📐</span>
+            </div>
+            <p class="font-serif text-2xl font-bold text-ink">Anónima</p>
+            <p class="text-xs text-inkmuted mt-1">Alarifes y canteros locales bajo el programa intelectual del presbítero José Pablo Álvarez Pimentel.</p>
+          </div>
+
+          <div class="bg-stonebg border border-sandborder rounded-xl p-4">
+            <div class="flex items-center justify-between text-terracotta mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider">Uso Contemporáneo</span>
+              <span aria-hidden="true">🎨</span>
+            </div>
+            <p class="font-serif text-2xl font-bold text-ink">1973 – Act.</p>
+            <p class="text-xs text-inkmuted mt-1">Sede de la Academia de Bellas Artes Santa Cecilia y Museo Municipal (en traslado a El Hospitalito).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="historia" class="space-y-6">
+      <div class="border-l-4 border-terracotta pl-4 space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Primera Parte · Trayectoria Histórica</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Cronología Documentada y Rigor Historiográfico</h2>
+        <p class="text-sm sm:text-base text-inkmuted max-w-4xl">
+          En esta sección se analiza la secuencia histórica del inmueble desde el auge comercial atlántico del siglo XVIII hasta su municipalización en el siglo XX. Seleccione cada etapa en la línea temporal interactiva para examinar los hechos acreditados y utilice el comparador inferior para contrastar los estudios archivísticos (González Luque, Aguayo Cobo) frente a las confusiones habituales en guías turísticas y blogs divulgativos.
+        </p>
+      </div>
+
+      <div class="bg-sandcard border border-sandborder rounded-2xl p-5 sm:p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sandborder pb-4">
+          <h3 class="font-serif text-lg font-bold text-ink">Línea Temporal Interactiva (1700 – 2026)</h3>
+          <span class="text-xs text-inkmuted">Haga clic en un periodo para desplegar su análisis</span>
+        </div>
+
+        <div id="timeline-buttons" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2" role="tablist" aria-label="Etapas históricas"></div>
+
+        <div id="timeline-detail" class="bg-stonebg border border-sandborder rounded-xl p-5 sm:p-6 transition-all"></div>
+      </div>
+
+      <div class="bg-stonebg border border-sandborder rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-ink">Auditoría Historiográfica: Archivo vs. Divulgación</h3>
+            <p class="text-xs sm:text-sm text-inkmuted mt-1">
+              La investigación rigurosa exige depurar errores repetidos en portales digitales sobre fechas, promotores y arquitectos. Explore cada punto crítico:
+            </p>
+          </div>
+          <div id="rigor-tabs" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="rigor-content" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <section id="arquitectura" class="space-y-6">
+      <div class="border-l-4 border-portteal pl-4 space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-portteal">Segunda Parte · Análisis Arquitectónico</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Estructura Dual, Materiales e Iconografía Moral</h2>
+        <p class="text-sm sm:text-base text-inkmuted max-w-4xl">
+          Esta sección desglosa la configuración espacial, constructiva y simbólica del palacio. Mediante el explorador estructural puede seleccionar las distintas partes del edificio —fachada barroca, plantas, patio toscano, escalera con fresquera y programa iconográfico— para consultar sus especificaciones técnicas, materiales y el perfil estilístico reflejado en el gráfico comparativo.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-sandcard border border-sandborder rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-sandborder pb-3">
+            <h3 class="font-serif text-lg font-bold text-ink">Explorador Espacial y Constructivo</h3>
+            <span class="text-xs font-medium px-2.5 py-1 rounded bg-portteallight text-portteal">Calle Pagador n.º 1 y n.º 3</span>
+          </div>
+
+          <div id="arch-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <div id="arch-display" class="bg-stonebg border border-sandborder rounded-xl p-5 space-y-4"></div>
+
+          <div class="bg-stonebg/80 border border-sandborder rounded-xl p-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-terracotta mb-2">Paleta de Materiales Documentados</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-sandcard border border-sandborder">
+                <p class="font-bold text-ink">Piedra y Sillería</p>
+                <p class="text-inkmuted mt-0.5">Sillería labrada, arenisca de Sierra de San Cristóbal y piedra ostionera.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-sandcard border border-sandborder">
+                <p class="font-bold text-ink">Mármoles</p>
+                <p class="text-inkmuted mt-0.5">Columnas toscanas del patio, portadas principales y solerías nobles.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-sandcard border border-sandborder">
+                <p class="font-bold text-ink">Maderas de Indias</p>
+                <p class="text-inkmuted mt-0.5">Vigas y carpinterías en maderas nobles americanas: cedro, caoba y nogal.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-sandcard border border-sandborder">
+                <p class="font-bold text-ink">Fábrica y Ornato</p>
+                <p class="text-inkmuted mt-0.5">Ladrillo en muros y forjados, revestimientos encalados, yeserías y azulejos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-stonebg border border-sandborder rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
+            <div class="mb-3">
+              <h3 class="font-serif text-lg font-bold text-ink">Síntesis Estilística del Inmueble</h3>
+              <p class="text-xs text-inkmuted mt-1">
+                Ponderación cualitativa de las corrientes arquitectónicas y tipológicas presentes en la fábrica actual (1700–siglo XX).
+              </p>
+            </div>
+            <div class="chart-container">
+              <canvas id="styleRadarChart"></canvas>
+            </div>
+            <p class="text-xs text-inkmuted mt-3 leading-relaxed border-t border-sandborder pt-3">
+              <strong>Clave interpretativa:</strong> Predomina el <em>barroco dieciochesco portuense tardío</em> (1782) con fuerte influjo del palacio barroco jerezano sobre la planta de casa de cargadores a Indias, matizado por reformas neoclásicas e isabelinas posteriores.
+            </p>
+          </div>
+
+          <div class="bg-portteallight/60 border border-portteal/25 rounded-2xl p-5 space-y-2">
+            <h4 class="font-serif text-base font-bold text-portteal">Dualidad Arquitectónica: N.º 1 vs. N.º 3</h4>
+            <p class="text-xs sm:text-sm text-ink leading-relaxed">
+              Concebido como un conjunto exterior armónico de tres plantas, el inmueble integra dos viviendas sin comunicación interior y con patios propios. Tras la segregación jurídica hacia <strong>1828</strong>, el <strong>n.º 1</strong> retuvo la portada monumental labrada, el balcón corrido exento y la denominación señorial, mientras el <strong>n.º 3</strong> (arrendado a Francisco Enciso entre 1771–1797 y comprado luego por Juan María Añino) presenta fachada sobria y patio menor sin ornato.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="protagonistas" class="space-y-6">
+      <div class="border-l-4 border-ochre pl-4 space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-ochre">Prosopografía y Linajes</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Personas Vinculadas a la Historia del Edificio</h2>
+        <p class="text-sm sm:text-base text-inkmuted max-w-4xl">
+          Explore la relación exhaustiva de propietarios, promotores, miembros de la nobleza y figuras culturales relacionadas con la Casa-Palacio. Filtre por categoría social o busque por nombre para consultar su cargo, estatus y vinculación exacta, junto con el gráfico de duración de las etapas de propiedad y uso.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-sandcard border border-sandborder rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3 justify-between">
+            <div class="flex flex-wrap gap-1.5" id="person-filters"></div>
+            <input type="search" id="person-search" placeholder="Buscar persona o cargo..." aria-label="Buscar persona o cargo" class="px-3 py-1.5 text-xs sm:text-sm bg-stonebg border border-sandborder rounded-lg focus:outline-none focus:border-terracotta text-ink w-full sm:w-56">
+          </div>
+
+          <div id="person-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[540px] overflow-y-auto pr-1"></div>
+          <p id="person-count" class="text-xs text-inkmuted text-right"></p>
+        </div>
+
+        <div class="lg:col-span-5 bg-stonebg border border-sandborder rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
+          <div class="mb-3">
+            <h3 class="font-serif text-lg font-bold text-ink">Ciclos de Propiedad y Uso (1705 – 2026)</h3>
+            <p class="text-xs text-inkmuted mt-1">
+              Duración aproximada en años de las grandes etapas históricas documentadas en la calle Pagador n.º 1.
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="tenureBarChart"></canvas>
+          </div>
+          <div class="mt-4 bg-sandcard border border-sandborder rounded-xl p-3.5 text-xs text-inkmuted space-y-1.5">
+            <p class="font-bold text-ink">Precisiones sobre el título de Candía:</p>
+            <p>
+              Tomás Osborne adquirió el palacio en <strong>1920</strong> y lo heredó su hija <strong>Elisa Osborne Vázquez</strong>, casada con <strong>Antonio Cólogan y Zulueta</strong> (1891–1934), V marqués de la Candía desde 1908 y jesuita. Elisa ostentó el título como marquesa consorte y viuda (habitando la casa hasta los años 70), mientras la titularidad nobiliaria recayó sucesivamente en sus hijos <strong>Tomás</strong> (1935–1938) y <strong>Leopoldo María Cólogan y Osborne</strong> (desde 1956).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="museo" class="space-y-6">
+      <div class="border-l-4 border-terracotta pl-4 space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Patrimonio, Arte y Futuro</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Municipalización, Academia Santa Cecilia y Museo Municipal</h2>
+        <p class="text-sm sm:text-base text-inkmuted max-w-4xl">
+          Conozca cómo la permuta municipal de 1971–1973 salvó el palacio de una posible demolición y lo transformó en epicentro cultural portuense, así como las colecciones artísticas y paleontológicas que ha albergado y su estatus de protección patrimonial actual.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-sandcard border border-sandborder rounded-2xl p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-terracottalight text-terracotta flex items-center justify-center font-bold" aria-hidden="true">🤝</span>
+            <h3 class="font-serif text-base font-bold text-ink">Permuta y Academia (1971–1973)</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+            El <strong>22 de noviembre de 1971</strong> el Ayuntamiento inició una permuta con la propiedad —cediendo un edificio en la plaza del Polvorista n.º 3— para evitar el derribo del palacio deshabitado. El <strong>28 de febrero de 1973</strong> el Pleno aprobó su cesión gratuita a la <strong>Academia de Bellas Artes Santa Cecilia</strong>, formalizada el <strong>30 de marzo de 1973</strong> por el alcalde <strong>Fernando Terry</strong> y el presidente académico <strong>Eligio Pastor</strong> para uso exclusivo docente.
+          </p>
+        </div>
+
+        <div class="bg-sandcard border border-sandborder rounded-2xl p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-portteallight text-portteal flex items-center justify-center font-bold" aria-hidden="true">🏺</span>
+            <h3 class="font-serif text-base font-bold text-ink">Museo y Artistas Portuenses</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+            Fundado en <strong>1980</strong> por el arqueólogo <strong>Francisco Giles Pacheco</strong>, el Museo Municipal abrió en <strong>1982</strong> en la planta baja (inscrito en el Registro de Museos de Andalucía en 1997). Expuso paleontología local (cetáceos, escualos, mastodontes) y obras de creadores ligados a la ciudad y la Academia: <strong>Rafael Alberti</strong>, <strong>Juan Lara</strong> (con aula propia desde 1975), <strong>Enrique Ochoa</strong>, <strong>Manolo Prieto</strong>, <strong>Francisco Lameyer</strong>, <strong>Fernando Jesús</strong>, <strong>Serny</strong> y <strong>Costus</strong>.
+          </p>
+        </div>
+
+        <div class="bg-sandcard border border-sandborder rounded-2xl p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-ochre/20 text-ochre flex items-center justify-center font-bold" aria-hidden="true">🛡️</span>
+            <h3 class="font-serif text-base font-bold text-ink">Protección y Traslado (2024–2026)</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+            El inmueble goza de protección integral tanto en el catálogo urbanístico municipal (<strong>PEPRICHYE / PGOU</strong>) como en el listado de bienes protegidos de la <strong>Junta de Andalucía</strong>. Entre <strong>2024 y 2026</strong>, el consistorio ha impulsado el traslado definitivo de las colecciones museísticas al neoclásico <em>Hospital de la Divina Providencia</em> («El Hospitalito», de 1753), preservando la integridad monumental de Pagador n.º 1.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-sandborder bg-sandcard mt-16 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-inkmuted">
+      <p>Síntesis interactiva basada en investigación histórico-artística sobre la <strong>Casa-Palacio de la Marquesa de Candia</strong> (El Puerto de Santa María, Cádiz).</p>
+      <p>Fuentes documentales: F. González Luque (2003), A. Aguayo Cobo (2017), Catálogo PEPRICHYE/PGOU y registros nobiliarios.</p>
+    </div>
+  </footer>
+
+  <script>
+    const timelineData = [
+      {
+        id: 't1',
+        year: '1700–1710',
+        label: 'Orígenes (Enciso)',
+        title: 'Primera ocupación documentada en el Barrio Bajo',
+        badge: 'Documentado en Archivo',
+        summary: 'En el contexto de expansión portuaria de El Puerto de Santa María —impulsado por el comercio con Indias, el traslado de la Casa de Contratación a Cádiz (1717) y la incorporación de la ciudad a la Corona (1729)—, los estudios de F. González Luque (2003) y Antonio Aguayo Cobo (2017) acreditan que la parcela de la calle Pagador ya estaba edificada y habitada desde la primera década del siglo XVIII por Diego Enciso, primer propietario documentado.',
+        highlights: ['Emplazamiento estratégico junto a la Plaza de España e Iglesia Mayor Prioral.', 'Primer titular documentado: Diego Enciso.', 'Estructura base de casa-palacio de cargadores a Indias.']
+      },
+      {
+        id: 't2',
+        year: '1742 / 1752',
+        label: 'Tradición vs. Archivo',
+        title: 'Contraste de atribuciones del siglo XVIII medio',
+        badge: 'Revisión Crítica',
+        summary: 'Diversas guías turísticas sitúan una primera obra en 1742 bajo Agustín Ortuño y Ramírez, I marqués de Villareal y Purullena; sin embargo, el catálogo urbanístico municipal ubica dicho palacio en la calle Cruces n.º 92. Asimismo, la mención a Ventura Rodríguez (1752) y José Serrano (1763) bajo el marqués de la Regalía y Bernardo de Grimaldo corresponde a la anexa Casa Grande y carece de refrendo archivístico para Pagador n.º 1.',
+        highlights: ['Palacio de Villareal y Purullena: ubicado en calle Cruces n.º 92.', 'Ventura Rodríguez y José Serrano: sin constancia documental en Pagador n.º 1.', 'Necesidad de rigor frente a la fusión de parcelas colindantes.']
+      },
+      {
+        id: 't3',
+        year: '1771–1782',
+        label: 'Reforma Barroca',
+        title: 'Compra por los Álvarez Pimentel y fachada de 1782',
+        badge: 'Hito Monumental',
+        summary: 'En 1771 los herederos de Diego Enciso vendieron la finca a la familia Álvarez Pimentel. Claudio (o José Claudio) Álvarez Pimentel, regidor entre 1771 y 1794, figura como copropietario, mientras el presbítero José Pablo Álvarez Pimentel actuó como promotor directo de la monumental reforma concluida en 1782 —fecha labrada en el friso del balcón central— y autor intelectual de su singular programa iconográfico moral.',
+        highlights: ['Fecha inscrita en el friso central: 1782 (no 1882).', 'Promotor e ideólogo iconográfico: presbítero José Pablo Álvarez Pimentel.', 'Copropietario y regidor municipal: Claudio Álvarez Pimentel (1771–1794).']
+      },
+      {
+        id: 't4',
+        year: '1828',
+        label: 'Segregación Dual',
+        title: 'División jurídica de los números 1 y 3 de calle Pagador',
+        badge: 'Configuración Urbana',
+        summary: 'Aunque el edificio fue proyectado con una fachada unitaria y continua que abarcaba los números 1 y 3 de la calle Pagador, estaba organizado interiormente como dos viviendas independientes sin comunicación entre sí. Hacia 1828 se formalizó su segregación jurídica en dos casas separadas: el n.º 1 consolidó la identidad palaciega, mientras el n.º 3 (arrendado a Francisco Enciso entre 1771 y 1797 y adquirido luego por Juan María Añino) mantuvo un carácter más sobrio.',
+        highlights: ['Separación legal en dos fincas independientes hacia 1828.', 'Incorporaciones interiores posteriores de estilo neoclásico e isabelino.', 'Continuidad visual exterior entre Pagador 1 y Pagador 3.']
+      },
+      {
+        id: 't5',
+        year: '1920–1970',
+        label: 'Osborne y Candía',
+        title: 'La etapa de Elisa Osborne, marquesa de la Candía',
+        badge: 'Denominación Actual',
+        summary: 'En 1920 el empresario bodeguero Tomás Osborne adquirió el inmueble, que pasó por herencia a su hija Elisa Osborne Vázquez, casada con Antonio Cólogan y Zulueta (1891–1934), V marqués de la Candía y religioso jesuita. Elisa habitó la residencia desde los años treinta hasta la década de 1970 como marquesa consorte y viuda, otorgando al palacio el nombre popular con el que ha llegado hasta hoy.',
+        highlights: ['Compra en 1920 por Tomás Osborne.', 'Residencia de Elisa Osborne Vázquez durante cuatro décadas.', 'Sucesión del marquesado en sus hijos Tomás (1935) y Leopoldo María (1956).']
+      },
+      {
+        id: 't6',
+        year: '1971–1982',
+        label: 'Uso Cultural',
+        title: 'Permuta municipal, Academia Santa Cecilia y Museo',
+        badge: 'Salvaguarda Patrimonial',
+        summary: 'Tras quedar deshabitado, el Ayuntamiento inició el 22 de noviembre de 1971 una permuta con la propiedad (entregando plaza del Polvorista n.º 3) para impedir su demolición. En 1973 se cedió gratuitamente a la Academia de Bellas Artes Santa Cecilia (acuerdo firmado por Fernando Terry y Eligio Pastor). En 1980 Francisco Giles Pacheco fundó el Museo Municipal, inaugurado en 1982 en la planta baja.',
+        highlights: ['Permuta iniciada el 22 de noviembre de 1971.', 'Cesión oficial a la Academia Santa Cecilia el 30 de marzo de 1973.', 'Apertura del Museo Municipal en 1982 en la planta baja.']
+      },
+      {
+        id: 't7',
+        year: '2024–2026',
+        label: 'Etapa Actual',
+        title: 'Protección integral y traslado museístico a El Hospitalito',
+        badge: 'Actualidad',
+        summary: 'Catalogado con protección municipal (PEPRICHYE/PGOU) y autonómica por la Junta de Andalucía, el palacio afronta entre 2024 y 2026 una nueva etapa tras el impulso municipal para trasladar definitivamente las colecciones del Museo Municipal al neoclásico Hospital de la Divina Providencia («El Hospitalito», de 1753), garantizando la conservación arquitectónica de la casa-palacio.',
+        highlights: ['Protección doble: Ayuntamiento de El Puerto y Junta de Andalucía.', 'Traslado de fondos museísticos al edificio de 1753 «El Hospitalito».', 'Vigilancia sobre la conservación de las yeserías de la escalera principal.']
+      }
+    ];
+
+    const rigorData = [
+      {
+        id: 'r1',
+        label: 'Origen 1700 vs. 1742',
+        archivalTitle: 'Rigor Archivístico (González Luque / Aguayo Cobo)',
+        archivalText: 'La parcela de Pagador n.º 1 ya estaba edificada y ocupada en la primera década del siglo XVIII por Diego Enciso, cuyos herederos la vendieron en 1771 a los Álvarez Pimentel.',
+        popularTitle: 'Confusión en Guías Turísticas',
+        popularText: 'Atribuyen la construcción en 1742 a Agustín Ortuño y Ramírez, I marqués de Villareal y Purullena; sin embargo, el catálogo urbanístico municipal sitúa su palacio en la calle Cruces n.º 92.'
+      },
+      {
+        id: 'r2',
+        label: 'Promotor y Fecha 1782',
+        archivalTitle: 'Rigor Archivístico e Inscripción Epigráfica',
+        archivalText: 'La fecha grabada sobre el vano central del balcón es 1782. Fue promovida por el presbítero José Pablo Álvarez Pimentel y su copropietario, el regidor Claudio (José Claudio) Álvarez Pimentel.',
+        popularTitle: 'Erratas y Omisiones Divulgativas',
+        popularText: 'Un blog local desliza la errata tipográfica «1882» junto a 1782, y las reseñas institucionales suelen citar solo al regidor Claudio omitiendo el papel intelectual del sacerdote José Pablo.'
+      },
+      {
+        id: 'r3',
+        label: 'Arquitectos del S. XVIII',
+        archivalTitle: 'Rigor Archivístico (Autoría Anónima)',
+        archivalText: 'No existe constancia documental de ningún arquitecto firmado para la reforma de 1782 de Pagador n.º 1, ejecutada verosímilmente por maestros de obras y canteros locales.',
+        popularTitle: 'Confusión con la Anexa Casa Grande',
+        popularText: 'Se mencionan trazas de Ventura Rodríguez (1752) y obras de José Serrano (1763) bajo el marqués de la Regalía y Bernardo de Grimaldo, datos referidos a la colindante Casa Grande sin respaldo en Pagador n.º 1.'
+      },
+      {
+        id: 'r4',
+        label: 'Título Marquesa de Candía',
+        archivalTitle: 'Rigor Nobiliario y Genealógico',
+        archivalText: 'Elisa Osborne Vázquez heredó la casa de su padre Tomás Osborne (comprada en 1920) y fue marquesa consorte y viuda de Antonio Cólogan y Zulueta (†1934). El título pasó a sus hijos Tomás (1935) y Leopoldo María (1956).',
+        popularTitle: 'Simplificación en Crónicas Locales',
+        popularText: 'Algunas reseñas afirman que tras fallecer su esposo en 1935 el marquesado recayó directamente en Elisa como titular, cuando en realidad lo ostentó como consorte y viuda.'
+      }
+    ];
+
+    const archElements = [
+      {
+        id: 'fachada',
+        icon: '🏛️',
+        name: 'Fachada Barroca (1782)',
+        subtitle: 'Alzado monumental y balcón corrido exento',
+        description: 'Articula el lenguaje del barroco dieciochesco portuense tardío mediante grandes pilastras superpuestas, molduras, ménsulas, líneas quebradas y onduladas, un festón de pinjantes y portada labrada en piedra de sillería. Sobre la cornisa rematada por pináculos destaca un balcón exento, diáfano y continuo de extremo a extremo con tres vanos centrales ricamente ornamentados y el friso fechado en 1782.',
+        specs: ['Estilo: Barroco final portuense con influjo jerezano', 'Elemento singular: Balcón corrido exento y diáfano', 'Unidad visual con el edificio colindante Pagador n.º 3']
+      },
+      {
+        id: 'plantas',
+        icon: '🏢',
+        name: 'Distribución en 3 Plantas',
+        subtitle: 'Tipología de casa de cargadores a Indias',
+        description: 'El inmueble responde al esquema funcional de las residencias mercantiles gaditanas y portuenses de los siglos XVII–XVIII, modificado posteriormente con detalles neoclásicos e isabelinos. Un zaguán con tres peldaños salva el desnivel de la calle y da acceso al patio distribuidor.',
+        specs: ['Entresuelo: Escritorios comerciales y almacenes', 'Planta Noble: Salones luminosos de altísimos techos', 'Planta Superior: Dependencias de servicio y salida a azotea']
+      },
+      {
+        id: 'patio',
+        icon: '⛲',
+        name: 'Patio Porticado Toscano',
+        subtitle: 'Eje ordenador central de la residencia',
+        description: 'Organiza las crujías alrededor de un espacio abierto porticado en tres de sus frentes, permaneciendo el cuarto lado ciego. Cinco columnas de mármol con capiteles toscanos sostienen seis arcos de medio punto rebajados, sobre los cuales se abren seis balcones correspondientes a la segunda planta.',
+        specs: ['Soporte: 5 columnas de mármol con capiteles toscanos', 'Arquería: 6 arcos de medio punto rebajados en 3 frentes', 'Segunda planta: 6 balcones abiertos al espacio central']
+      },
+      {
+        id: 'escalera',
+        icon: '🪜',
+        name: 'Escalera y Fresquera',
+        subtitle: 'Caja de escalera con óculo elíptico y alacena',
+        description: 'Desde el flanco izquierdo del patio, a través de una arcada ornamentada, arranca la amplia escalera principal de dos tramos con barandilla de hierro y pasamanos de madera. Se ilumina mediante un óculo elíptico y está cubierta por una techumbre adintelada con yeserías geométricas, poligonales y estrelladas (cuyo estado de conservación requiere atención). En su primer tramo conserva una singular «fresquera» o alacena para conservar alimentos y mercancías.',
+        specs: ['Estructura: Dos tramos con barandilla de hierro y madera', 'Cubierta: Yeserías estrelladas y poligonales + óculo elíptico', 'Elemento doméstico: Fresquera conservada en el primer tramo']
+      },
+      {
+        id: 'iconografia',
+        icon: '🦁',
+        name: 'Programa Iconográfico Moral',
+        subtitle: 'Alegoría religiosa diseñada por José Pablo Álvarez Pimentel',
+        description: 'A diferencia de otros palacios nobiliarios, carece de escudos heráldicos familiares. En su lugar, el presbítero José Pablo Álvarez Pimentel concibió un programa simbólico moralizante: yeserías con águilas, sierpes y leones guardianes, acompañadas en los ángulos del patio por dos bustos esculpidos —un musulmán con bigote y turbante y un judío barbado con gorro puntiagudo— representados con los ojos cerrados como alegoría, según Aguayo Cobo, de la ceguera ante la fe verdadera.',
+        specs: ['Autor intelectual: Presbítero José Pablo Álvarez Pimentel', 'Bustos angulares: Musulmán y judío con ojos cerrados', 'Bestiario simbólico: Águilas, sierpes y leones guardianes']
+      }
+    ];
+
+    const peopleData = [
+      {
+        name: 'Diego Enciso',
+        role: 'Propietario particular',
+        category: 'propietarios',
+        period: 'Primera década S. XVIII',
+        relation: 'Primer titular y residente documentado del solar en la calle Pagador; sus herederos vendieron la finca en 1771.'
+      },
+      {
+        name: 'José Pablo Álvarez Pimentel',
+        role: 'Presbítero (sacerdote)',
+        category: 'propietarios',
+        period: '1771–1782',
+        relation: 'Promotor directo de la gran reforma barroca de 1782 y diseñador intelectual de su programa iconográfico moral.'
+      },
+      {
+        name: 'Claudio (José Claudio) Álvarez Pimentel',
+        role: 'Regidor municipal (1771–1794) y oligarca',
+        category: 'propietarios',
+        period: '1771–1794',
+        relation: 'Copropietario del inmueble junto a su familia durante las obras que definieron la fachada barroca de 1782.'
+      },
+      {
+        name: 'Francisco Enciso y Juan María Añino',
+        role: 'Arrendatario y posterior propietario',
+        category: 'propietarios',
+        period: '1771–1797 / S. XIX',
+        relation: 'Enciso fue inquilino del número 3 entre 1771 y 1797; Añino adquirió posteriormente dicha casa anexa.'
+      },
+      {
+        name: 'Tomás Osborne',
+        role: 'Empresario bodeguero',
+        category: 'nobleza',
+        period: '1920',
+        relation: 'Adquirió el palacio en 1920, integrándolo en el patrimonio de la familia bodeguera Osborne.'
+      },
+      {
+        name: 'Elisa Osborne Vázquez',
+        role: 'Heredera; marquesa consorte y viuda de la Candía',
+        category: 'nobleza',
+        period: 'Años 1930 – 1970',
+        relation: 'Heredó el palacio de su padre Tomás Osborne y lo habitó durante cuatro décadas, dándole su nombre popular.'
+      },
+      {
+        name: 'Antonio Cólogan y Zulueta',
+        role: 'V marqués de la Candía (1908); jesuita',
+        category: 'nobleza',
+        period: '1891–1934',
+        relation: 'Esposo de Elisa Osborne Vázquez y titular del marquesado cuyo nombre quedó asociado al palacio.'
+      },
+      {
+        name: 'Tomás y Leopoldo María Cólogan y Osborne',
+        role: 'VI y VII marqueses de la Candía',
+        category: 'nobleza',
+        period: '1935–1938 / desde 1956',
+        relation: 'Hijos del matrimonio Cólogan-Osborne, sucesores legales en la titularidad nobiliaria del marquesado.'
+      },
+      {
+        name: 'Fernando Terry y Eligio Pastor',
+        role: 'Alcalde y Presidente de la Academia Santa Cecilia',
+        category: 'cultura',
+        period: '1973',
+        relation: 'Suscribieron el 30 de marzo de 1973 el acuerdo municipal de cesión gratuita del palacio para enseñanza artística.'
+      },
+      {
+        name: 'Francisco Giles Pacheco',
+        role: 'Arqueólogo y fundador del Museo Municipal',
+        category: 'cultura',
+        period: '1980–1982',
+        relation: 'Fundó en 1980 el Museo Municipal de El Puerto de Santa María, inaugurado en 1982 en la planta baja del edificio.'
+      },
+      {
+        name: 'Rafael Alberti y Juan Lara',
+        role: 'Poeta y pintor-profesor académicos',
+        category: 'cultura',
+        period: 'Desde 1973 / 1975',
+        relation: 'Figuras insignes vinculadas a la Academia Santa Cecilia instalada en el palacio; Lara recibió aula propia en 1975.'
+      },
+      {
+        name: 'Enrique Ochoa, Manolo Prieto y otros artistas',
+        role: 'Pintores y grabadores portuenses',
+        category: 'cultura',
+        period: 'S. XX',
+        relation: 'Antiguos alumnos o artistas representados en la sala de Bellas Artes del Museo junto a Lameyer, Fernando Jesús, Serny y Costus.'
+      },
+      {
+        name: 'Agustín Ortuño y Ramírez',
+        role: 'I marqués de Villareal y Purullena',
+        category: 'atribuciones',
+        period: '1742 (atribuido)',
+        relation: 'Citado erróneamente en guías turísticas como promotor de 1742; el catálogo municipal ubica su palacio en calle Cruces n.º 92.'
+      },
+      {
+        name: 'Ventura Rodríguez y José Serrano',
+        role: 'Arquitectos del siglo XVIII',
+        category: 'atribuciones',
+        period: '1752 / 1763 (atribuido)',
+        relation: 'Mencionados en un blog local para la anexa Casa Grande bajo el marqués de la Regalía y Bernardo de Grimaldo, sin constancia en Pagador n.º 1.'
+      }
+    ];
+
+    let activeTimelineId = 't3';
+    let activeRigorId = 'r1';
+    let activeArchId = 'fachada';
+    let activePersonFilter = 'todos';
+    let personSearchQuery = '';
+
+    function renderTimeline() {
+      const btnContainer = document.getElementById('timeline-buttons');
+      const detailContainer = document.getElementById('timeline-detail');
+
+      btnContainer.innerHTML = timelineData.map(item => {
+        const isActive = item.id === activeTimelineId;
+        return `
+          <button type="button" data-id="${item.id}" class="timeline-btn text-left p-2.5 rounded-xl border transition-all ${isActive ? 'tab-active shadow-sm' : 'bg-stonebg border-sandborder hover:border-terracotta/50 text-ink'}">
+            <span class="block text-xs font-bold ${isActive ? 'text-terracottalight' : 'text-terracotta'}">${item.year}</span>
+            <span class="block text-xs font-semibold truncate mt-0.5">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const current = timelineData.find(d => d.id === activeTimelineId);
+      detailContainer.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">${current.year}</span>
+            <h4 class="font-serif text-xl font-bold text-ink">${current.title}</h4>
+          </div>
+          <span class="inline-flex self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-portteallight text-portteal">
+            ${current.badge}
+          </span>
+        </div>
+        <p class="text-sm text-inkmuted leading-relaxed mb-4">${current.summary}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${current.highlights.map(h => `
+            <div class="bg-sandcard/70 border border-sandborder rounded-lg p-2.5 text-xs text-ink font-medium flex items-start gap-2">
+              <span class="text-terracotta font-bold">▪</span>
+              <span>${h}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      btnContainer.querySelectorAll('.timeline-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTimelineId = btn.getAttribute('data-id');
+          renderTimeline();
+        });
+      });
+    }
+
+    function renderRigor() {
+      const tabsContainer = document.getElementById('rigor-tabs');
+      const contentContainer = document.getElementById('rigor-content');
+
+      tabsContainer.innerHTML = rigorData.map(item => {
+        const isActive = item.id === activeRigorId;
+        return `
+          <button type="button" data-id="${item.id}" class="rigor-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${isActive ? 'tab-active' : 'bg-sandcard border-sandborder text-ink hover:border-terracotta'}">
+            ${item.label}
+          </button>
+        `;
+      }).join('');
+
+      const current = rigorData.find(d => d.id === activeRigorId);
+      contentContainer.innerHTML = `
+        <div class="bg-portteallight/50 border border-portteal/30 rounded-xl p-4 space-y-2">
+          <div class="flex items-center gap-2 text-portteal font-bold text-xs uppercase tracking-wider">
+            <span aria-hidden="true">✅</span>
+            <span>${current.archivalTitle}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-ink leading-relaxed">${current.archivalText}</p>
+        </div>
+        <div class="bg-terracottalight/50 border border-terracotta/30 rounded-xl p-4 space-y-2">
+          <div class="flex items-center gap-2 text-terracotta font-bold text-xs uppercase tracking-wider">
+            <span aria-hidden="true">⚠️</span>
+            <span>${current.popularTitle}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-ink leading-relaxed">${current.popularText}</p>
+        </div>
+      `;
+
+      tabsContainer.querySelectorAll('.rigor-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRigorId = btn.getAttribute('data-id');
+          renderRigor();
+        });
+      });
+    }
+
+    function renderArchitecture() {
+      const selector = document.getElementById('arch-selector');
+      const display = document.getElementById('arch-display');
+
+      selector.innerHTML = archElements.map(el => {
+        const isActive = el.id === activeArchId;
+        return `
+          <button type="button" data-id="${el.id}" class="arch-btn text-left p-3 rounded-xl border transition-all ${isActive ? 'blueprint-active' : 'bg-stonebg border-sandborder hover:border-terracotta/40'}">
+            <span class="text-lg block mb-1" aria-hidden="true">${el.icon}</span>
+            <span class="block text-xs font-bold text-ink leading-tight">${el.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const current = archElements.find(e => e.id === activeArchId);
+      display.innerHTML = `
+        <div class="flex items-start gap-3">
+          <span class="text-2xl p-2 bg-sandcard rounded-xl border border-sandborder" aria-hidden="true">${current.icon}</span>
+          <div>
+            <h4 class="font-serif text-lg sm:text-xl font-bold text-ink">${current.name}</h4>
+            <p class="text-xs font-semibold text-portteal uppercase tracking-wide">${current.subtitle}</p>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">${current.description}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-sandborder">
+          ${current.specs.map(s => `
+            <div class="bg-sandcard rounded-lg p-2.5 text-xs text-ink font-medium">
+              ${s}
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      selector.querySelectorAll('.arch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeArchId = btn.getAttribute('data-id');
+          renderArchitecture();
+        });
+      });
+    }
+
+    function renderPeople() {
+      const filterContainer = document.getElementById('person-filters');
+      const gridContainer = document.getElementById('person-grid');
+      const countContainer = document.getElementById('person-count');
+
+      const categories = [
+        { id: 'todos', label: 'Todos (14)' },
+        { id: 'propietarios', label: 'S. XVIII y Propietarios' },
+        { id: 'nobleza', label: 'Osborne y Candía' },
+        { id: 'cultura', label: 'Academia y Museo' },
+        { id: 'atribuciones', label: 'Atribuciones Rebatidas' }
+      ];
+
+      filterContainer.innerHTML = categories.map(cat => {
+        const isActive = cat.id === activePersonFilter;
+        return `
+          <button type="button" data-cat="${cat.id}" class="person-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${isActive ? 'tab-active' : 'bg-stonebg border-sandborder text-ink hover:border-terracotta'}">
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+
+      const filtered = peopleData.filter(p => {
+        const matchesCat = activePersonFilter === 'todos' || p.category === activePersonFilter;
+        const q = personSearchQuery.toLowerCase().trim();
+        const matchesQuery = !q || p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q) || p.relation.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      const badgeStyles = {
+        propietarios: 'bg-terracottalight text-terracotta',
+        nobleza: 'bg-ochre/20 text-ink',
+        cultura: 'bg-portteallight text-portteal',
+        atribuciones: 'bg-sandborder/60 text-inkmuted'
+      };
+
+      const badgeNames = {
+        propietarios: 'Promoción / Propiedad',
+        nobleza: 'Linaje Osborne-Candía',
+        cultura: 'Cultura y Gestión',
+        atribuciones: 'Atribución Revisada'
+      };
+
+      if (filtered.length === 0) {
+        gridContainer.innerHTML = `<div class="col-span-full p-6 text-center text-sm text-inkmuted bg-stonebg rounded-xl border border-sandborder">No se encontraron protagonistas con los criterios seleccionados.</div>`;
+      } else {
+        gridContainer.innerHTML = filtered.map(p => `
+          <article class="bg-stonebg border border-sandborder rounded-xl p-3.5 flex flex-col justify-between gap-2 hover:border-terracotta/50 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded ${badgeStyles[p.category]}">${badgeNames[p.category]}</span>
+                <span class="text-[11px] font-medium text-inkmuted">${p.period}</span>
+              </div>
+              <h4 class="font-serif text-sm font-bold text-ink">${p.name}</h4>
+              <p class="text-xs font-semibold text-terracotta mt-0.5">${p.role}</p>
+            </div>
+            <p class="text-xs text-inkmuted leading-relaxed border-t border-sandborder/70 pt-2">${p.relation}</p>
+          </article>
+        `).join('');
+      }
+
+      countContainer.textContent = `Mostrando ${filtered.length} de ${peopleData.length} registros prosopográficos documentados.`;
+
+      filterContainer.querySelectorAll('.person-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activePersonFilter = btn.getAttribute('data-cat');
+          renderPeople();
+        });
+      });
+    }
+
+    function wrapChartLabels(labels, maxLen = 16) {
+      return labels.map(label => {
+        if (label.length <= maxLen) return label;
+        const words = label.split(' ');
+        const lines = [];
+        let currentLine = '';
+        words.forEach(word => {
+          if ((currentLine + ' ' + word).trim().length <= maxLen) {
+            currentLine = (currentLine + ' ' + word).trim();
+          } else {
+            if (currentLine) lines.push(currentLine);
+            currentLine = word;
+          }
+        });
+        if (currentLine) lines.push(currentLine);
+        return lines;
+      });
+    }
+
+    function initCharts() {
+      const styleCtx = document.getElementById('styleRadarChart').getContext('2d');
+      const rawStyleLabels = [
+        'Barroco Tardío Portuense (1782)',
+        'Modelo Palacial Jerezano',
+        'Casa Cargadores a Indias',
+        'Reformas Neoclásicas e Isabelinas',
+        'Iconografía Moral Religiosa'
+      ];
+
+      new Chart(styleCtx, {
+        type: 'radar',
+        data: {
+          labels: wrapChartLabels(rawStyleLabels, 16),
+          datasets: [{
+            label: 'Presencia Arquitectónica (%)',
+            data: [95, 85, 90, 45, 80],
+            backgroundColor: 'rgba(140, 74, 50, 0.2)',
+            borderColor: '#8C4A32',
+            pointBackgroundColor: '#2E5250',
+            pointBorderColor: '#FAF8F5',
+            pointRadius: 4,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              beginAtZero: true,
+              max: 100,
+              ticks: {
+                stepSize: 25,
+                font: { size: 10 },
+                color: '#5C5044',
+                backdropColor: 'transparent'
+              },
+              pointLabels: {
+                font: { size: 11, family: 'Plus Jakarta Sans' },
+                color: '#2A231D'
+              },
+              grid: { color: '#E2D9C8' },
+              angleLines: { color: '#E2D9C8' }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2A231D',
+              titleFont: { family: 'Plus Jakarta Sans', size: 12 },
+              bodyFont: { family: 'Plus Jakarta Sans', size: 12 },
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  return rawStyleLabels[idx];
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const tenureCtx = document.getElementById('tenureBarChart').getContext('2d');
+      const rawTenureLabels = [
+        'Familia Enciso (1705–1771)',
+        'Álvarez Pimentel y Segregación (1771–1828)',
+        'Transición Siglo XIX–XX (1828–1920)',
+        'Familia Osborne y Candía (1920–1971)',
+        'Uso Cultural Municipal (1973–2026)'
+      ];
+
+      new Chart(tenureCtx, {
+        type: 'bar',
+        data: {
+          labels: wrapChartLabels(rawTenureLabels, 18),
+          datasets: [{
+            label: 'Duración aproximada (años)',
+            data: [66, 57, 92, 51, 53],
+            backgroundColor: [
+              '#B38036',
+              '#8C4A32',
+              '#A69888',
+              '#2E5250',
+              '#4A7C79'
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Años documentados por etapa',
+                font: { size: 11, family: 'Plus Jakarta Sans' },
+                color: '#5C5044'
+              },
+              ticks: { font: { size: 10 }, color: '#5C5044' },
+              grid: { color: '#E2D9C8' }
+            },
+            y: {
+              ticks: { font: { size: 11, family: 'Plus Jakarta Sans' }, color: '#2A231D' },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2A231D',
+              callbacks: {
+                title: (items) => rawTenureLabels[items[0].dataIndex],
+                label: (ctx) => `Duración estimada: ${ctx.parsed.x} años`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTimeline();
+      renderRigor();
+      renderArchitecture();
+      renderPeople();
+      initCharts();
+
+      const searchInput = document.getElementById('person-search');
+      searchInput.addEventListener('input', (e) => {
+        personSearchQuery = e.target.value;
+        renderPeople();
+      });
+    });
+  </script>
+</body>
+</html>

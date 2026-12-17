@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa Palacio de la Familia Santiesteban | Archivo Histórico y Arquitectónico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        alabaster: '#F9F7F3',
+                        sandstone: '#EFECE6',
+                        limestone: '#E2DDD3',
+                        terracotta: '#9A4B36',
+                        roseMarble: '#C48B82',
+                        slateNavy: '#1E293B',
+                        ochreGold: '#B8863B',
+                        ink: '#292524',
+                        mutedInk: '#57534E'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9F7F3;
+            color: #292524;
+            overflow-x: hidden;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 290px;
+            max-height: 360px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 320px;
+            }
+        }
+        .shield-shape {
+            border-radius: 0 0 50% 50% / 0 0 38% 38%;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-terracotta selection:text-white">
+
+    <!-- Chosen Palette: Piedra de San Cristóbal y Mármol Rosado (Warm Alabaster #F9F7F3, Sandstone #EFECE6, Terracotta #9A4B36, Rose Marble #C48B82, Slate Navy #1E293B) -->
+    <!-- Application Structure Plan: The SPA is organized into four thematic, task-oriented exploratory modules rather than a linear wall of text: (1) Contexto y Cronología Interactiva, situating the palace in the Atlantic trade of El Puerto ("Ciudad de los Cien Palacios") with filterable historical milestones; (2) Protagonistas, Patrimonio y Red Navarra, combining quantitative data visualizations (González Beltrán's demographic cohort and the 1750 Catastro de Ensenada real estate yield) with a searchable/filterable prosopographical table and a critical homonymy alert; (3) Anatomía Arquitectónica y Heráldica, featuring a clickable 4-story structural cross-section and an interactive CSS/Unicode heraldic shield inspector; and (4) Matriz de Contraste Documental, enabling users to cross-check discrepancies and agreements across Betilo, González Beltrán/Archivo Municipal, PEPRICHyE, and preliminary reports. This architecture prioritizes synthesis, visual comparison, and active inquiry. -->
+    <!-- Visualization & Content Choices: 1. Navarrese Ruling Class Metrics -> Goal: Compare demographic & institutional integration -> Viz: Horizontal Bar Chart (Chart.js Canvas) showing cohort breakdown (23 total, 10 multi-generational, 7 with clergy, 6 with hidalguía) -> Interaction: Hover tooltips and dynamic narrative sync -> Justification: Clearly quantifies the social network described in Part I without SVG. 2. Catastro de Ensenada (1750) Assets -> Goal: Inform & organize estate composition -> Viz: Doughnut Chart (Chart.js Canvas) of the 6 properties generating 5,520 reales/year -> Interaction: Segment click/hover updates asset details -> Justification: Highlights the economic base of the Santiesteban heirs. 3. 4-Level Palace Elevation & Heraldic Shield -> Goal: Organize spatial & symbolic architecture -> Viz: Interactive HTML/CSS/Tailwind structural elevation and CSS heraldic blazon -> Interaction: Clickable floors and shield quarters updating contextual panels -> Justification: Replaces static text descriptions with spatial exploration adhering strictly to NO SVG. 4. Source Contrast Matrix -> Goal: Compare historiographical rigor -> Viz: Interactive filterable comparison cards/table -> Interaction: Topic selector buttons -> Justification: Directly answers the user's request to contrast the attached text with archival research. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 z-40 bg-alabaster/95 backdrop-blur border-b border-limestone shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slateNavy text-alabaster font-serif font-bold text-lg shadow-inner">S</span>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-terracotta font-semibold">El Puerto de Santa María · Patrimonio Indias</p>
+                        <h1 class="font-serif text-base sm:text-lg font-bold text-slateNavy leading-tight">Casa Palacio Familia Santiesteban</h1>
+                    </div>
+                </div>
+                <nav aria-label="Navegación principal" class="flex flex-wrap gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+                    <a href="#historia" class="px-3 py-1.5 rounded-md bg-sandstone hover:bg-terracotta hover:text-white text-slateNavy transition-colors">I. Historia y Cronología</a>
+                    <a href="#protagonistas" class="px-3 py-1.5 rounded-md bg-sandstone hover:bg-terracotta hover:text-white text-slateNavy transition-colors">II. Linaje y Red Navarra</a>
+                    <a href="#arquitectura" class="px-3 py-1.5 rounded-md bg-sandstone hover:bg-terracotta hover:text-white text-slateNavy transition-colors">III. Arquitectura y Blasón</a>
+                    <a href="#contraste" class="px-3 py-1.5 rounded-md bg-sandstone hover:bg-terracotta hover:text-white text-slateNavy transition-colors">IV. Contraste Documental</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+        <section class="bg-sandstone border border-limestone rounded-2xl p-6 sm:p-8 lg:p-10 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-alabaster border border-limestone text-xs font-semibold text-terracotta">
+                        <span>&#127963;</span>
+                        <span>C/ Virgen de los Milagros, 139 (Antigua C/ Larga) · Esquina C/ Federico Rubio</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-slateNavy leading-tight">
+                        Residencia y centro mercantil de los Cargadores a Indias en la Bahía de Cádiz
+                    </h2>
+                    <p class="text-sm sm:text-base text-mutedInk leading-relaxed">
+                        Erigida y concluida en <strong>1709</strong> por iniciativa del comerciante y regidor navarro <strong>Miguel de Santisteban y Echarren</strong>, esta casa-palacio ejemplifica el ascenso social de la aristocracia mercantil vasco-navarra en El Puerto de Santa María. Su fábrica de cuatro alturas, patio porticado sobre columnas de mármol rosado toscano y portada almohadillada blasonada sintetiza la arquitectura barroca andaluza de influencia italianizante al servicio del comercio atlántico.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3 text-xs text-slateNavy font-medium">
+                        <span class="px-3 py-1.5 rounded-lg bg-alabaster border border-limestone">&#128197; Conclusión de obra: <strong>1709</strong> (Betilo)</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-alabaster border border-limestone">&#128220; Hidalguía: <strong>1708–1709</strong> (Cabildo)</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-alabaster border border-limestone">&#128208; Autoría: <strong>Anónima</strong> (Maestros locales)</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-alabaster border border-limestone">&#128737; Protección: <strong>PEPRICHyE N.º 206 (Nivel 3)</strong></span>
+                    </div>
+                </div>
+                <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+                    <div class="bg-alabaster border border-limestone rounded-xl p-4 text-center">
+                        <p class="text-xs uppercase tracking-wider text-mutedInk font-semibold">Renta Patrimonial</p>
+                        <p class="font-serif text-2xl sm:text-3xl font-bold text-terracotta mt-1">5.520</p>
+                        <p class="text-xs text-mutedInk mt-1">Reales/año (Catastro 1750)</p>
+                    </div>
+                    <div class="bg-alabaster border border-limestone rounded-xl p-4 text-center">
+                        <p class="text-xs uppercase tracking-wider text-mutedInk font-semibold">Inmuebles Legados</p>
+                        <p class="font-serif text-2xl sm:text-3xl font-bold text-slateNavy mt-1">6</p>
+                        <p class="text-xs text-mutedInk mt-1">3 casas, 2 almacenes, 1 granero</p>
+                    </div>
+                    <div class="bg-alabaster border border-limestone rounded-xl p-4 text-center">
+                        <p class="text-xs uppercase tracking-wider text-mutedInk font-semibold">Alturas Edificio</p>
+                        <p class="font-serif text-2xl sm:text-3xl font-bold text-slateNavy mt-1">4</p>
+                        <p class="text-xs text-mutedInk mt-1">Remate en alero de madera</p>
+                    </div>
+                    <div class="bg-alabaster border border-limestone rounded-xl p-4 text-center">
+                        <p class="text-xs uppercase tracking-wider text-mutedInk font-semibold">Galerías Patio</p>
+                        <p class="font-serif text-2xl sm:text-3xl font-bold text-terracotta mt-1">3</p>
+                        <p class="text-xs text-mutedInk mt-1">Mármol rosado toscano</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="historia" class="space-y-6">
+            <div class="border-l-4 border-terracotta pl-4">
+                <span class="text-xs uppercase tracking-widest font-bold text-terracotta">Parte I · Contexto Histórico y Evolución</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slateNavy mt-1">El Puerto de los Cargadores a Indias y la Crónica del Inmueble</h2>
+                <p class="text-sm sm:text-base text-mutedInk mt-2 max-w-4xl leading-relaxed">
+                    En esta sección se analiza el marco económico y urbano que convirtió a El Puerto de Santa María en la «Ciudad de los Cien Palacios» durante los siglos XVII y XVIII, así como la secuencia cronológica documentada de la familia Santiesteban desde su salida de Navarra hasta las intervenciones contemporáneas sobre el edificio. Utiliza los filtros de etapa para explorar cada hito histórico.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white border border-limestone rounded-xl p-5 shadow-sm space-y-3">
+                        <h3 class="font-serif text-lg font-bold text-slateNavy flex items-center gap-2">
+                            <span>&#9875;</span> El Auge Atlántico y la «Ciudad de los Cien Palacios»
+                        </h3>
+                        <p class="text-sm text-mutedInk leading-relaxed">
+                            Entre los siglos XVII y XVIII, la bahía gaditana articuló el monopolio comercial español con América. Su puerto natural y su papel de bisagra entre el interior peninsular, los mercados europeos y las rutas ultramarinas atrajeron a cosecheros, armadores y mercaderes de vino, aceite, sal, vinagres, aguardientes y textiles.
+                        </p>
+                        <p class="text-sm text-mutedInk leading-relaxed">
+                            El traslado de la <strong>Casa de Contratación de Sevilla a Cádiz en 1717</strong> consolidó la primacía económica de la bahía. Los Cargadores a Indias —con especial protagonismo de los linajes vascos y navarros— levantaron residencias señoriales que integraban en un mismo inmueble vivienda familiar, despacho mercantil y almacén. Solo tras el decreto de <strong>libre comercio de Carlos III en 1788</strong> se inició una relativa declinación portuense frente a la capital gaditana.
+                        </p>
+                    </div>
+
+                    <div class="bg-sandstone border border-limestone rounded-xl p-5 space-y-3">
+                        <h4 class="font-serif text-base font-bold text-slateNavy">Entorno Urbano Privilegiado</h4>
+                        <p class="text-xs sm:text-sm text-mutedInk leading-relaxed">
+                            El solar elegido en la antigua <strong>calle Larga (hoy Virgen de los Milagros, 139)</strong>, con vuelta a la <strong>calle Pozuelo (Federico Rubio)</strong>, situaba a la familia en el eje representativo de la élite indiana, en inmediata cercanía al <strong>Castillo de San Marcos</strong> y al pie del <strong>monasterio de la Concepción</strong>, junto a mansiones como las de Araníbar, Vizarrón, Reinoso Mendoza, Valdivieso o Purullena.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white border border-limestone rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-limestone">
+                            <h3 class="font-serif text-lg font-bold text-slateNavy">Línea Temporal Documentada (1675–2005)</h3>
+                            <div class="flex flex-wrap gap-1.5" id="timeline-filters">
+                                <button data-period="all" class="timeline-btn px-2.5 py-1 rounded text-xs font-semibold bg-slateNavy text-white transition-colors">Todos</button>
+                                <button data-period="origen" class="timeline-btn px-2.5 py-1 rounded text-xs font-semibold bg-sandstone text-slateNavy hover:bg-limestone transition-colors">Origen y Obra</button>
+                                <button data-period="apogeo" class="timeline-btn px-2.5 py-1 rounded text-xs font-semibold bg-sandstone text-slateNavy hover:bg-limestone transition-colors">Apogeo XVIII</button>
+                                <button data-period="contemporaneo" class="timeline-btn px-2.5 py-1 rounded text-xs font-semibold bg-sandstone text-slateNavy hover:bg-limestone transition-colors">Siglos XIX–XXI</button>
+                            </div>
+                        </div>
+                        <div id="timeline-list" class="mt-4 space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-mutedInk mt-4 pt-3 border-t border-limestone">
+                        * Nota historiográfica: Se distinguen expresamente las fechas constatadas en archivos locales (1708–1709, 1750) de los hitos generales del comercio gaditano (1717, 1788).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="protagonistas" class="space-y-6">
+            <div class="border-l-4 border-slateNavy pl-4">
+                <span class="text-xs uppercase tracking-widest font-bold text-slateNavy">Parte I (Continuación) · Prosopografía y Economía</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slateNavy mt-1">Protagonistas, Patrimonio Inmobiliario y Redes Navarras</h2>
+                <p class="text-sm sm:text-base text-mutedInk mt-2 max-w-4xl leading-relaxed">
+                    Esta sección cuantifica la inserción de Miguel de Santisteban y Echarren en la oligarquía mercantil portuense a partir del estudio de Jesús Manuel González Beltrán (1675–1775) y los registros del Catastro de Ensenada (1750). Incluye un directorio interactivo de personas e instituciones vinculadas al palacio y una advertencia crítica sobre homonimias documentales.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white border border-limestone rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-slateNavy">La Élite Navarra en El Puerto (1675–1775)</h3>
+                        <p class="text-xs sm:text-sm text-mutedInk mt-1 mb-4">
+                            Análisis de los <strong>23 miembros navarros</strong> de la clase dominante estudiados por González Beltrán. Los Santisteban cumplieron todos los indicadores de arraigo e institucionalización.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="navarreseChart"></canvas>
+                    </div>
+                    <div id="navarrese-insight" class="mt-4 p-3 rounded-lg bg-sandstone text-xs text-slateNavy leading-relaxed">
+                        <strong>Lectura clave:</strong> De 23 notables navarros, solo <strong>6</strong> (incluido Miguel Santisteban) presentaron ejecutoria de hidalguía ante el cabildo; <strong>7 linajes</strong> situaron miembros en el estamento eclesiástico y <strong>10 familias</strong> perduraron dos o más generaciones en la ciudad.
+                    </div>
+                </div>
+
+                <div class="bg-white border border-limestone rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-slateNavy">Patrimonio Inmobiliario según Catastro de Ensenada (1750)</h3>
+                        <p class="text-xs sm:text-sm text-mutedInk mt-1 mb-4">
+                            Composición de las <strong>6 fincas urbanas y logísticas</strong> adquiridas por Miguel de Santisteban que generaban una renta anual consolidada de <strong>5.520 reales</strong> a sus herederos.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="catastroChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 rounded-lg bg-sandstone text-xs text-slateNavy leading-relaxed">
+                        <strong>Diversificación mercantil:</strong> La combinación de 3 casas principales, 2 almacenes portuarios y 1 granero demuestra cómo los beneficios de la Carrera de Indias se reinvertían en infraestructura comercial y renta urbana local.
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-5 flex flex-col sm:flex-row gap-4 items-start">
+                <div class="w-10 h-10 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-lg shrink-0">&#9888;</div>
+                <div class="space-y-1">
+                    <h4 class="font-serif text-base font-bold text-amber-950">Rigor Prosopográfico: Cautela frente a Homonimias de Época</h4>
+                    <p class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                        Aunque González Beltrán sugirió en nota al pie que Miguel Santisteban «pudiera ser» el capitán y corregidor de Quito citado por Julio Caro Baroja, la investigación documental advierte de la existencia en El Puerto de al menos otro contemporáneo homónimo: <strong>Miguel de Santisteban de Silva</strong> (hijo de Francisco de Silva y Santisteban, documentado en 1709 en el Archivo General de la Nación del Perú), quien actuó como naturalista en el Virreinato de Nueva Granada, murió soltero y testó a favor de los hijos de su hermana Josefa. Por rigor histórico, debe evitarse confundirlo con el marido de María Ana Díez Hidalgo.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-limestone rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-slateNavy">Relación de Personas, Linajes e Instituciones Vinculadas</h3>
+                        <p class="text-xs text-mutedInk">Filtra por categoría o busca por nombre para consultar su papel social y relación con el edificio.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <input type="text" id="person-search" placeholder="Buscar nombre o cargo..." class="px-3 py-1.5 text-xs border border-limestone rounded-lg bg-alabaster focus:outline-none focus:border-terracotta">
+                        <select id="person-role-filter" class="px-3 py-1.5 text-xs border border-limestone rounded-lg bg-alabaster focus:outline-none focus:border-terracotta">
+                            <option value="all">Todos los perfiles</option>
+                            <option value="familia">Familia y Herederos</option>
+                            <option value="institucion">Instituciones y Entorno</option>
+                            <option value="homonimo">Contraste / Homonimia</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-sandstone text-slateNavy border-b border-limestone">
+                                <th class="py-3 px-4 font-serif font-bold">Persona / Entidad</th>
+                                <th class="py-3 px-4 font-serif font-bold">Relación con la Casa Palacio</th>
+                                <th class="py-3 px-4 font-serif font-bold">Profesión, Cargo o Estatus Social</th>
+                            </tr>
+                        </thead>
+                        <tbody id="people-table-body" class="divide-y divide-limestone">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="arquitectura" class="space-y-6">
+            <div class="border-l-4 border-terracotta pl-4">
+                <span class="text-xs uppercase tracking-widest font-bold text-terracotta">Parte II · Análisis Constructivo, Espacial y Heráldico</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slateNavy mt-1">Arquitectura Barroca Italianizante y Simbología del Linaje</h2>
+                <p class="text-sm sm:text-base text-mutedInk mt-2 max-w-4xl leading-relaxed">
+                    Explora la estructura física de la Casa Palacio de los Santiesteban: un edificio de cuatro alturas levantado en 1709 por maestros locales bajo el canon barroco andaluz de influencia italianizante. Selecciona cada nivel en el alzamiento esquemático interactivo o pulsa los cuarteles del escudo nobiliario para examinar sus detalles constructivos, materiales y estado de conservación.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white border border-limestone rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-serif text-lg font-bold text-slateNavy">Alzado Esquemático de Cuatro Alturas</h3>
+                        <span class="text-xs text-terracotta font-semibold">Haz clic en cada planta</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                        <div class="md:col-span-6 flex flex-col gap-2 select-none" id="floor-selector">
+                            <button data-floor="3" class="floor-btn text-left p-3.5 rounded-xl border-2 border-limestone bg-sandstone/60 hover:border-terracotta transition-all">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Nivel 4 · Coronación</span>
+                                    <span class="text-xs bg-alabaster px-2 py-0.5 rounded border border-limestone font-semibold">Ático y Alero</span>
+                                </div>
+                                <p class="font-serif font-bold text-slateNavy text-sm mt-1">Alero Volado de Madera y Servicios</p>
+                            </button>
+
+                            <button data-floor="2" class="floor-btn text-left p-3.5 rounded-xl border-2 border-terracotta bg-terracotta/10 transition-all">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Nivel 3 · Piso Principal</span>
+                                    <span class="text-xs bg-alabaster px-2 py-0.5 rounded border border-limestone font-semibold">Planta Noble</span>
+                                </div>
+                                <p class="font-serif font-bold text-slateNavy text-sm mt-1">Salones Familiares, Blasón y Alacena</p>
+                            </button>
+
+                            <button data-floor="1" class="floor-btn text-left p-3.5 rounded-xl border-2 border-limestone bg-sandstone/60 hover:border-terracotta transition-all">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Nivel 2 · Transición</span>
+                                    <span class="text-xs bg-alabaster px-2 py-0.5 rounded border border-limestone font-semibold">Entresuelo y Escalera</span>
+                                </div>
+                                <p class="font-serif font-bold text-slateNavy text-sm mt-1">Escalera de Doble Tramo y Depósitos</p>
+                            </button>
+
+                            <button data-floor="0" class="floor-btn text-left p-3.5 rounded-xl border-2 border-limestone bg-sandstone/60 hover:border-terracotta transition-all">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Nivel 1 · Cota Calle</span>
+                                    <span class="text-xs bg-alabaster px-2 py-0.5 rounded border border-limestone font-semibold">Planta Baja</span>
+                                </div>
+                                <p class="font-serif font-bold text-slateNavy text-sm mt-1">Portada Almohadillada, Patio y Almacenes</p>
+                            </button>
+                        </div>
+
+                        <div id="floor-detail-panel" class="md:col-span-6 bg-alabaster border border-limestone rounded-xl p-5 flex flex-col justify-between">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                        <div class="p-3 rounded-lg bg-sandstone border border-limestone">
+                            <p class="text-xs font-bold text-slateNavy">&#127963; Patio Porticado</p>
+                            <p class="text-xs text-mutedInk mt-1">Tres galerías de arcos semicirculares sobre robustas columnas de <strong>mármol rosado de orden toscano</strong>.</p>
+                        </div>
+                        <div class="p-3 rounded-lg bg-sandstone border border-limestone">
+                            <p class="text-xs font-bold text-slateNavy">&#129692; Elemento Vernáculo</p>
+                            <p class="text-xs text-mutedInk mt-1">Alacena con <strong>celosía de madera</strong> colocada sobre peana convexa en el muro superior junto al acceso a primera planta.</p>
+                        </div>
+                        <div class="p-3 rounded-lg bg-sandstone border border-limestone">
+                            <p class="text-xs font-bold text-slateNavy">&#129717; Escalera Principal</p>
+                            <p class="text-xs text-mutedInk mt-1">Arranca en el frente izquierdo del patio en <strong>doble tramo</strong> con balaustrada de madera torneada.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white border border-limestone rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-serif text-lg font-bold text-slateNavy">Inspector Heráldico del Blasón</h3>
+                            <span class="text-xs text-terracotta font-semibold">Pulsa cada cuartel</span>
+                        </div>
+                        <p class="text-xs text-mutedInk mt-1">
+                            Labrado en piedra sobre la portada principal de la calle Larga para proclamar la hidalguía de Miguel de Santisteban y Echarren.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col items-center py-2">
+                        <div class="text-xs font-serif tracking-widest uppercase text-ochreGold font-bold mb-1">&#9812; Timbre Nobiliario &#9812;</div>
+                        <div class="w-56 h-60 border-4 border-slateNavy shadow-md overflow-hidden grid grid-cols-2 shield-shape bg-limestone">
+                            <button data-quarter="diestro" class="heraldry-btn col-span-1 h-full bg-amber-100/90 hover:bg-amber-200 border-r-2 border-slateNavy flex flex-col items-center justify-center p-2 transition-colors text-center">
+                                <span class="text-4xl" role="img" aria-label="León rampante">&#129409;</span>
+                                <span class="text-[11px] font-serif font-bold text-slateNavy mt-2">Cuartel Diestro</span>
+                                <span class="text-[10px] text-terracotta font-semibold">Santiesteban</span>
+                            </button>
+                            <div class="col-span-1 h-full grid grid-rows-2">
+                                <button data-quarter="siniestroSup" class="heraldry-btn row-span-1 bg-sky-100/90 hover:bg-sky-200 border-b-2 border-slateNavy flex flex-col items-center justify-center p-2 transition-colors text-center">
+                                    <span class="text-xl tracking-widest" role="img" aria-label="Tres veneras">&#128026;&#128026;&#128026;</span>
+                                    <span class="text-[10px] font-serif font-bold text-slateNavy mt-1">Siniestro Sup.</span>
+                                    <span class="text-[9px] text-mutedInk">Echarren (1/2)</span>
+                                </button>
+                                <button data-quarter="siniestroInf" class="heraldry-btn row-span-1 bg-emerald-100/80 hover:bg-emerald-200 flex flex-col items-center justify-center p-2 transition-colors text-center">
+                                    <span class="text-2xl" role="img" aria-label="Lobo y árbol">&#128058;&#127795;</span>
+                                    <span class="text-[10px] font-serif font-bold text-slateNavy mt-1">Siniestro Inf.</span>
+                                    <span class="text-[9px] text-mutedInk">Echarren (2/2)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="heraldry-detail" class="p-4 rounded-xl bg-sandstone border border-limestone text-xs sm:text-sm text-slateNavy leading-relaxed">
+                    </div>
+
+                    <div class="border-t border-limestone pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-mutedInk">
+                        <span><strong>Estado actual:</strong> Transformada en casa de vecinos</span>
+                        <span><strong>Expediente:</strong> PEPRICHyE N.º 206 · 7-05/PE-002970</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contraste" class="space-y-6">
+            <div class="border-l-4 border-slateNavy pl-4">
+                <span class="text-xs uppercase tracking-widest font-bold text-slateNavy">Síntesis Crítica y Metodología</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slateNavy mt-1">Contraste Documental entre Fuentes Historiográficas</h2>
+                <p class="text-sm sm:text-base text-mutedInk mt-2 max-w-4xl leading-relaxed">
+                    Al cruzar la ficha patrimonial de la asociación Betilo con el estudio académico de Jesús Manuel González Beltrán, el catálogo urbanístico municipal (PEPRICHyE) y el Archivo Municipal de El Puerto, emergen precisiones cronológicas y prosopográficas esenciales. Selecciona una variable de análisis para comparar lo que aporta cada fuente.
+                </p>
+            </div>
+
+            <div class="bg-white border border-limestone rounded-xl p-5 sm:p-6 shadow-sm space-y-5">
+                <div class="flex flex-wrap gap-2" id="contrast-tabs">
+                    <button data-topic="fecha" class="contrast-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-terracotta text-white transition-colors">1. Fecha de Construcción (1709)</button>
+                    <button data-topic="hidalguia" class="contrast-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sandstone text-slateNavy hover:bg-limestone transition-colors">2. Hidalguía (1708 vs. 1709)</button>
+                    <button data-topic="cargos" class="contrast-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sandstone text-slateNavy hover:bg-limestone transition-colors">3. Cargo de Regidor y Patrimonio</button>
+                    <button data-topic="autoria" class="contrast-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sandstone text-slateNavy hover:bg-limestone transition-colors">4. Autoría y Conservación</button>
+                </div>
+
+                <div id="contrast-content" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slateNavy text-alabaster/90 mt-16 border-t border-limestone">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+            <div>
+                <p class="font-serif text-sm font-bold text-white">Casa Palacio de la Familia Santiesteban · El Puerto de Santa María (Cádiz)</p>
+                <p class="text-alabaster/70 mt-1">Fuentes integradas: Asociación Patrimonial Betilo, Jesús Manuel González Beltrán (1675–1775), Catastro de Ensenada (1750), Archivo Municipal de El Puerto (Papeles Antiguos), PEPRICHyE (Ficha 206) y Parlamento de Andalucía (7-05/PE-002970).</p>
+            </div>
+            <div class="text-alabaster/70 shrink-0">
+                <span>Síntesis Histórica y Arquitectónica Interactiva</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            {
+                year: 'Finales s. XVII',
+                period: 'origen',
+                title: 'Migración desde Espinal (Valle del Erro, Navarra)',
+                desc: 'Miguel de Santisteban y Echarren abandona su villa natal navarra y se establece en la Bahía de Cádiz atraído por las expectativas del comercio con América. Contrae matrimonio con la portuense María Ana Díez Hidalgo.'
+            },
+            {
+                year: '1708 – 1709',
+                period: 'origen',
+                title: 'Reconocimiento de Hidalguía ante el Cabildo',
+                desc: 'González Beltrán sitúa en 1708 la presentación de la ejecutoria de hidalguía de Miguel Santisteban ante el cabildo local (uno de solo 6 navarros en hacerlo), mientras que el catálogo Papeles Antiguos del Archivo Municipal fecha el expediente de recepción en 1709.'
+            },
+            {
+                year: '1709',
+                period: 'origen',
+                title: 'Conclusión de la Casa Palacio en Calle Larga 139',
+                desc: 'Según la documentación patrimonial de Betilo, concluye la construcción del inmueble de cuatro alturas, patio porticado sobre columnas de mármol rosado toscano y portada blasonada, concebido como residencia y centro de negocios indiano.'
+            },
+            {
+                year: '1717',
+                period: 'apogeo',
+                title: 'Traslado de la Casa de Contratación a Cádiz',
+                desc: 'El traslado institucional desde Sevilla refuerza la centralidad comercial de la Bahía de Cádiz, consolidando la actividad mercantil de cargadores como Santisteban —quien además alcanzó el cargo de regidor— y de sus sucesores.'
+            },
+            {
+                year: '1750',
+                period: 'apogeo',
+                title: 'Registro en el Catastro de Ensenada',
+                desc: 'Los bienes raíces adquiridos por Santisteban (3 casas, 2 almacenes y 1 granero) rentan a sus herederos 5.520 reales anuales, confirmando su permanencia generacional en El Puerto y la vinculación eclesiástica de un miembro del linaje.'
+            },
+            {
+                year: '1788',
+                period: 'apogeo',
+                title: 'Decreto de Libre Comercio de Carlos III',
+                desc: 'La liberalización del tráfico colonial concentra progresivamente las operaciones ultramarinas en Cádiz, marcando el inicio del declive relativo de El Puerto como cabecera mercantil de Indias.'
+            },
+            {
+                year: 'Siglos XIX–XXI',
+                period: 'contemporaneo',
+                title: 'Casa de Vecinos y Protección PEPRICHyE (N.º 206)',
+                desc: 'El interior de la antigua mansión es compartimentado para convertirse en casa de vecinos. El inmueble queda catalogado en el PEPRICHyE con el número 206 (Nivel 3) y es objeto de la pregunta parlamentaria 7-05/PE-002970 en el Parlamento de Andalucía.'
+            }
+        ];
+
+        const peopleData = [
+            {
+                name: 'Miguel de Santisteban y Echarren',
+                role: 'familia',
+                relation: 'Promotor y primer propietario documentado del palacio (obra concluida en 1709).',
+                status: 'Natural de Espinal (Navarra); Cargador a Indias, regidor de El Puerto e hijodalgo reconocido en 1708–1709.'
+            },
+            {
+                name: 'María Ana Díez Hidalgo',
+                role: 'familia',
+                relation: 'Esposa de Miguel de Santisteban y cofundadora del hogar familiar.',
+                status: 'Vecina portuense; su matrimonio articuló la integración social, política y económica del mercader navarro.'
+            },
+            {
+                name: 'Herederos de Miguel de Santisteban',
+                role: 'familia',
+                relation: 'Continuadores del patrimonio familiar y perceptores de 5.520 reales/año en 1750.',
+                status: 'Comerciantes indianos avecindados al menos dos generaciones; al menos un miembro ingresó en el clero.'
+            },
+            {
+                name: 'Cabildo de El Puerto de Santa María',
+                role: 'institucion',
+                relation: 'Corporación ante la que Santisteban presentó su ejecutoria nobiliaria.',
+                status: 'Gobierno municipal donde Miguel Santisteban llegó a ejercer como regidor.'
+            },
+            {
+                name: 'Red Navarra Portuense',
+                role: 'institucion',
+                relation: 'Entorno vecinal, mercantil y matrimonial de la familia en la calle Larga.',
+                status: 'Linajes norteños como Araníbar, Vizarrón, Eguiarreta, Iribarren, Agesta, Goyena, Imbluzqueta, Iribarrena y Portillo.'
+            },
+            {
+                name: 'Residentes Contemporáneos',
+                role: 'institucion',
+                relation: 'Ocupantes tras la reforma interior que transformó el palacio en casa de vecinos.',
+                status: 'Vecinos residentes en un inmueble catalogado con Nivel 3 de protección urbanística (Ficha 206).'
+            },
+            {
+                name: 'Miguel de Santisteban de Silva (Homonimia)',
+                role: 'homonimo',
+                relation: 'Contemporáneo homónimo vinculado a El Puerto (1709), ajeno a la línea de María Ana Díez Hidalgo.',
+                status: 'Hijo de Francisco de Silva y Santisteban (AGN Perú); naturalista en Nueva Granada, murió soltero y testó a favor de sus sobrinos.'
+            }
+        ];
+
+        const floorDetails = {
+            3: {
+                tag: 'Nivel 4 · Coronación y Cubierta',
+                title: 'Alero Volado de Madera y Ático de Servicio',
+                desc: 'A diferencia de otras casas palacio portuenses rematadas con balaustradas o cornisas de piedra arenisca de la Sierra de San Cristóbal, este inmueble corona sus cuatro alturas mediante un singular alero volado de madera.',
+                features: [
+                    'Solución de remate en madera volada en lugar de cornisa pétrea.',
+                    'Ático destinado originalmente a dependencias de servicio y acceso a cubiertas.',
+                    'Las fuentes disponibles no confirman si contó con torre vigía o mirador.'
+                ]
+            },
+            2: {
+                tag: 'Nivel 3 · Planta Noble Residencial',
+                title: 'Salones Principales, Blasón y Alacena Vernácula',
+                desc: 'Reservada al ámbito doméstico y representativo de la familia Santisteban-Díez Hidalgo, aislada del trasiego mercantil inferior y abierta hacia las galerías altas del patio.',
+                features: [
+                    'En el exterior preside el blasón pétreo con las armas de Santiesteban y Echarren.',
+                    'Junto al acceso a la primera planta destaca una alacena con celosía de madera sobre peana convexa.',
+                    'Modificada posteriormente en su compartimentación interior para casa de vecinos.'
+                ]
+            },
+            1: {
+                tag: 'Nivel 2 · Entresuelo y Comunicación Vertical',
+                title: 'Escalera de Doble Tramo y Oficinas',
+                desc: 'Articula la transición entre la planta baja logística y la planta noble mediante un núcleo de escalera representativo y estancias intermedias.',
+                features: [
+                    'Escalera monumental de doble tramo situada en el frente izquierdo del patio.',
+                    'Guarnecida con balaustrada de madera torneada de tradición barroca.',
+                    'En el modelo de Cargadores, el entresuelo alojaba despachos y depósitos.'
+                ]
+            },
+            0: {
+                tag: 'Nivel 1 · Planta Baja Mercantil',
+                title: 'Portada Almohadillada, Patio Toscano y Almacenes',
+                desc: 'Concebida como base operativa de la empresa ultramarina de Miguel de Santisteban, combinando la sobriedad monumental de acceso con espacios de almacenaje.',
+                features: [
+                    'Portada principal simétrica a calle Larga con vano rectangular, dintel y jambas almohadilladas.',
+                    'Patio porticado central con tres galerías de arcos semicirculares sobre columnas de mármol rosado toscano.',
+                    'Almacenes y oficinas mercantiles organizados en torno al eje de ventilación del patio.'
+                ]
+            }
+        };
+
+        const heraldryDetails = {
+            diestro: {
+                title: 'Cuartel Diestro · Linaje Santiesteban',
+                text: 'Ocupa toda la mitad derecha heráldica (izquierda del espectador) y ostenta un <strong>león rampante</strong>, emblema tradicional del apellido navarro Santiesteban / Santisteban.'
+            },
+            siniestroSup: {
+                title: 'Cuartel Siniestro (Mitad Superior) · Linaje Echarren',
+                text: 'La mitad izquierda heráldica aparece partida horizontalmente; su campo superior muestra <strong>tres veneras</strong> (conchas de peregrino), vinculadas a la tradición jacobea navarra del Valle del Erro.'
+            },
+            siniestroInf: {
+                title: 'Cuartel Siniestro (Mitad Inferior) · Linaje Echarren',
+                text: 'En la mitad inferior del cuartel siniestro figura un <strong>lobo pasante cruzando un tronco de árbol</strong>, divisa característica de la casa de Echarren en Espinal (Navarra).'
+            }
+        };
+
+        const contrastData = {
+            fecha: [
+                {
+                    source: 'Asociación Patrimonial Betilo',
+                    badge: 'Dato Positivo',
+                    text: 'Afirma de forma expresa que la edificación de la casa-palacio fue <strong>«concluida en 1709»</strong> bajo promoción de Miguel de Santisteban y Echarren.'
+                },
+                {
+                    source: 'PEPRICHyE e Informe Preliminar',
+                    badge: 'Omisión / Prudencia',
+                    text: 'El listado público del catálogo municipal (Ficha 206) no consigna fecha de obra y el informe preliminar señala ausencia de escritura o plano fechado.'
+                },
+                {
+                    source: 'Síntesis Historiográfica',
+                    badge: 'Conclusión',
+                    text: 'La fecha de <strong>1709</strong> es plenamente coherente con la recepción de hidalguía de Santisteban (1708–1709) y su consolidación en el comercio indiano.'
+                }
+            ],
+            hidalguia: [
+                {
+                    source: 'J. M. González Beltrán (1675–1775)',
+                    badge: 'Trámite Capitular',
+                    text: 'Documenta que Miguel Santisteban presentó su ejecutoria de hidalguía ante el cabildo en <strong>1708</strong>, siendo uno de los 6 navarros (de 23) en hacerlo.'
+                },
+                {
+                    source: 'Archivo Municipal (Papeles Antiguos)',
+                    badge: 'Registro Archivístico',
+                    text: 'El catálogo de la colección municipal recoge los documentos de recepción como hijodalgo de Miguel de Santisteban y Echarren bajo el año <strong>1709</strong>.'
+                },
+                {
+                    source: 'Síntesis Historiográfica',
+                    badge: 'Conclusión',
+                    text: 'Ambas fechas se complementan: el expediente capitular de reconocimiento nobiliario se tramitó y formalizó entre <strong>1708 y 1709</strong>.'
+                }
+            ],
+            cargos: [
+                {
+                    source: 'Informe Preliminar (PDF)',
+                    badge: 'Visión Parcial',
+                    text: 'Identifica a Santisteban como cargador a Indias e hijodalgo en 1708, sin mencionar sus cargos de gobierno municipal ni el desglose de sus fincas.'
+                },
+                {
+                    source: 'Betilo y González Beltrán',
+                    badge: 'Ampliación Documental',
+                    text: 'Aportan que <strong>«llegó a ser regidor»</strong> de El Puerto y que en el Catastro de Ensenada (1750) sus 3 casas, 2 almacenes y 1 granero rentaban <strong>5.520 reales/año</strong>.'
+                },
+                {
+                    source: 'Síntesis Historiográfica',
+                    badge: 'Conclusión',
+                    text: 'Se confirma el doble perfil de élite mercantil y oligarquía capitular, junto con la continuidad generacional y eclesiástica del linaje.'
+                }
+            ],
+            autoria: [
+                {
+                    source: 'Todas las Fuentes Consultadas',
+                    badge: 'Consenso Unánime',
+                    text: 'Ni Betilo, ni el PEPRICHyE, ni el informe preliminar documentan el nombre de un arquitecto o maestro de obras firmante.'
+                },
+                {
+                    source: 'Contexto Constructivo Local',
+                    badge: 'Práctica Habitual',
+                    text: 'En El Puerto de los siglos XVII y XVIII, estas mansiones barrocas italianizantes eran ejecutadas por <strong>maestros locales y artesanos</strong> sin firma académica.'
+                },
+                {
+                    source: 'Estado y Protección',
+                    badge: 'Situación Actual',
+                    text: 'Modificada interiormente como <strong>casa de vecinos</strong>; protegida en el PEPRICHyE (N.º 206, Nivel 3) y citada en la iniciativa parlamentaria 7-05/PE-002970.'
+                }
+            ]
+        };
+
+        function renderTimeline(period) {
+            const container = document.getElementById('timeline-list');
+            const filtered = period === 'all' ? timelineData : timelineData.filter(item => item.period === period);
+            container.innerHTML = filtered.map(item => `
+                <div class="relative pl-5 border-l-2 border-terracotta/50 pb-1">
+                    <span class="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-terracotta border-2 border-white"></span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-slateNavy text-white text-[11px] font-bold">${item.year}</span>
+                        <h4 class="font-serif font-bold text-slateNavy text-sm">${item.title}</h4>
+                    </div>
+                    <p class="text-xs sm:text-sm text-mutedInk mt-1 leading-relaxed">${item.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderPeople() {
+            const query = document.getElementById('person-search').value.toLowerCase().trim();
+            const role = document.getElementById('person-role-filter').value;
+            const tbody = document.getElementById('people-table-body');
+            const filtered = peopleData.filter(p => {
+                const matchesRole = role === 'all' || p.role === role;
+                const matchesQuery = !query || p.name.toLowerCase().includes(query) || p.relation.toLowerCase().includes(query) || p.status.toLowerCase().includes(query);
+                return matchesRole && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-mutedInk">No se encontraron registros con ese criterio de búsqueda.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => `
+                <tr class="hover:bg-alabaster/80 transition-colors ${p.role === 'homonimo' ? 'bg-amber-50/50' : ''}">
+                    <td class="py-3 px-4 font-semibold text-slateNavy align-top">${p.name}</td>
+                    <td class="py-3 px-4 text-mutedInk align-top">${p.relation}</td>
+                    <td class="py-3 px-4 text-mutedInk align-top">${p.status}</td>
+                </tr>
+            `).join('');
+        }
+
+        function selectFloor(floorId) {
+            document.querySelectorAll('.floor-btn').forEach(btn => {
+                const isSelected = btn.dataset.floor === String(floorId);
+                btn.className = isSelected
+                    ? 'floor-btn text-left p-3.5 rounded-xl border-2 border-terracotta bg-terracotta/10 transition-all'
+                    : 'floor-btn text-left p-3.5 rounded-xl border-2 border-limestone bg-sandstone/60 hover:border-terracotta transition-all';
+            });
+
+            const data = floorDetails[floorId];
+            const panel = document.getElementById('floor-detail-panel');
+            panel.innerHTML = `
+                <div class="space-y-3">
+                    <span class="inline-block px-2.5 py-0.5 rounded bg-slateNavy text-white text-[11px] font-semibold">${data.tag}</span>
+                    <h4 class="font-serif text-lg font-bold text-slateNavy leading-snug">${data.title}</h4>
+                    <p class="text-xs sm:text-sm text-mutedInk leading-relaxed">${data.desc}</p>
+                    <ul class="space-y-1.5 pt-2 border-t border-limestone">
+                        ${data.features.map(f => `<li class="text-xs text-slateNavy flex items-start gap-2"><span class="text-terracotta font-bold">&#9670;</span><span>${f}</span></li>`).join('')}
+                    </ul>
+                </div>
+                <p class="text-[11px] text-mutedInk mt-4 pt-2 border-t border-limestone">
+                    Tipología: Casa palacio barroca andaluza de influencia italianizante (1709).
+                </p>
+            `;
+        }
+
+        function selectQuarter(key) {
+            const data = heraldryDetails[key];
+            document.getElementById('heraldry-detail').innerHTML = `
+                <p class="font-serif font-bold text-terracotta text-xs sm:text-sm mb-1">${data.title}</p>
+                <p class="text-xs sm:text-sm text-slateNavy leading-relaxed">${data.text}</p>
+            `;
+        }
+
+        function renderContrast(topic) {
+            document.querySelectorAll('.contrast-btn').forEach(btn => {
+                const active = btn.dataset.topic === topic;
+                btn.className = active
+                    ? 'contrast-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-terracotta text-white transition-colors'
+                    : 'contrast-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sandstone text-slateNavy hover:bg-limestone transition-colors';
+            });
+
+            const cards = contrastData[topic];
+            document.getElementById('contrast-content').innerHTML = cards.map((card, idx) => `
+                <div class="p-4 rounded-xl border ${idx === 2 ? 'bg-sandstone border-terracotta/40' : 'bg-alabaster border-limestone'} flex flex-col justify-between space-y-2">
+                    <div>
+                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${idx === 2 ? 'bg-terracotta text-white' : 'bg-slateNavy text-white'}">${card.badge}</span>
+                        <h4 class="font-serif font-bold text-slateNavy text-sm sm:text-base mt-2">${card.source}</h4>
+                        <p class="text-xs sm:text-sm text-mutedInk mt-1.5 leading-relaxed">${card.text}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initCharts() {
+            const ctxNav = document.getElementById('navarreseChart').getContext('2d');
+            new Chart(ctxNav, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        ['Total élite', 'navarra'],
+                        ['Arraigo 2+', 'generaciones'],
+                        ['Miembros en', 'el clero'],
+                        ['Ejecutoria', 'hidalguía']
+                    ],
+                    datasets: [{
+                        label: 'Miembros / Linajes documentados',
+                        data: [23, 10, 7, 6],
+                        backgroundColor: ['#1E293B', '#57534E', '#B8863B', '#9A4B36'],
+                        borderRadius: 6,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(items) {
+                                    return items[0].label.replace(/,/g, ' ');
+                                },
+                                label: function(ctx) {
+                                    const notes = [
+                                        '23 navarros en la clase dominante (1675–1775)',
+                                        '10 familias perduraron 2+ generaciones (incl. Santiesteban)',
+                                        '7 linajes con miembros en el clero (incl. Santiesteban)',
+                                        '6 presentaron ejecutoria nobiliaria (incl. Miguel Santisteban)'
+                                    ];
+                                    return notes[ctx.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 25,
+                            grid: { color: '#E2DDD3' },
+                            ticks: { color: '#57534E', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#1E293B', font: { size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+
+            const ctxCat = document.getElementById('catastroChart').getContext('2d');
+            new Chart(ctxCat, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        ['Casas', 'principales (3)'],
+                        ['Almacenes', 'mercantiles (2)'],
+                        ['Granero', 'logístico (1)']
+                    ],
+                    datasets: [{
+                        data: [3, 2, 1],
+                        backgroundColor: ['#9A4B36', '#1E293B', '#B8863B'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#1E293B',
+                                font: { size: 11, weight: '600' },
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    return data.labels.map((label, i) => ({
+                                        text: Array.isArray(label) ? label.join(' ') : label,
+                                        fillStyle: data.datasets[0].backgroundColor[i],
+                                        strokeStyle: '#FFFFFF',
+                                        lineWidth: 2,
+                                        hidden: false,
+                                        index: i
+                                    }));
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(items) {
+                                    return items[0].label.replace(/,/g, ' ');
+                                },
+                                label: function(ctx) {
+                                    const pct = Math.round((ctx.raw / 6) * 100);
+                                    return `${ctx.raw} inmueble(s) (${pct}% del patrimonio legado de 5.520 reales/año)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline('all');
+            renderPeople();
+            selectFloor(2);
+            selectQuarter('diestro');
+            renderContrast('fecha');
+            initCharts();
+
+            document.querySelectorAll('.timeline-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.timeline-btn').forEach(b => {
+                        b.className = 'timeline-btn px-2.5 py-1 rounded text-xs font-semibold bg-sandstone text-slateNavy hover:bg-limestone transition-colors';
+                    });
+                    btn.className = 'timeline-btn px-2.5 py-1 rounded text-xs font-semibold bg-slateNavy text-white transition-colors';
+                    renderTimeline(btn.dataset.period);
+                });
+            });
+
+            document.getElementById('person-search').addEventListener('input', renderPeople);
+            document.getElementById('person-role-filter').addEventListener('change', renderPeople);
+
+            document.querySelectorAll('.floor-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectFloor(btn.dataset.floor));
+            });
+
+            document.querySelectorAll('.heraldry-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectQuarter(btn.dataset.quarter));
+            });
+
+            document.querySelectorAll('.contrast-btn').forEach(btn => {
+                btn.addEventListener('click', () => renderContrast(btn.dataset.topic));
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa Palacio de Oneto - Historia, Patrimonio y Análisis Arquitectónico</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sand: {
+                            50: '#FAF7F2',
+                            100: '#F5EFE6',
+                            200: '#EFEAE1',
+                            300: '#D8CFC4',
+                            800: '#524A42',
+                            900: '#2D2B2A',
+                        },
+                        terracotta: {
+                            100: '#F9EBE6',
+                            500: '#C86D51',
+                            600: '#B85D3B',
+                            700: '#944427',
+                        },
+                        gold: {
+                            400: '#D4AF37',
+                            500: '#C5A059',
+                            600: '#A6823C',
+                        },
+                        olive: {
+                            600: '#7B886F',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Cambria', 'serif'],
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para contenedores de Chart.js */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        /* Transiciones suaves y scroll */
+        .transition-all-custom {
+            transition: all 0.3s ease-in-out;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #EFEAE1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #B85D3B;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-sand-50 text-sand-900 font-sans antialiased min-h-screen flex flex-col selection:bg-terracotta-100 selection:text-terracotta-700">
+
+    <!-- Chosen Palette: Warm Andalusian Neutrals & Noble Accents (Cream #FAF7F2, Sand #EFEAE1, Terracotta #B85D3B, Deep Charcoal #2D2B2A, Ochre/Gold #C5A059) -->
+    <!-- Application Structure Plan:
+         Designed structure is structured functionally for optimal user learning and data exploration:
+         1. Hero Header & Key Stats Bar: Instant contextual metrics (350+ años, 1670 fundación, C/ Larga 64, 4.20m altura, mármol genovés).
+         2. Introducción y Contexto Urbano: Presentación sintética del rol del palacio dentro de El Puerto de Santa María ("Ciudad de los Cien Palacios").
+         3. Cronología Interactiva de Fases Históricas: Navegador por pestañas/épocas (Fundación 1670, Cargadores S.XVIII, Era Castro Merello S.XX, Rehabilitación S.XXI) con texto expandido y aspectos socioeconómicos.
+         4. Directorio Prosopográfico Interactivo: Filtros por categoría (Burocracia Ducal, Comercio, Política/Sociedad, Tauromaquia, Historiografía) y buscador en tiempo real con ventana modal explicativa.
+         5. Explorador Arquitectónico Espacial: Selección interactiva de estancias (Zaguán, Patio Porticado, Escalera Monumental, Planta Baja / Cuarto Toreros, Jardín Vertical) con ficha técnica de materiales y conservación.
+         6. Dashboard Analítico y Métricas: Visualización Chart.js de la clasificación de personajes históricos y parámetros morfológicos de la obra.
+         7. Conclusiones y Valoración Patrimonial: Resumen de trascendencia histórica y síntesis técnica.
+    -->
+    <!-- Visualization & Content Choices:
+         - Personajes clave por ámbito -> Donut Chart (Chart.js Canvas) -> Permite visualizar numéricamente la riqueza del ecosistema humano ligado al palacio.
+         - Parámetros Técnicos y Espaciales -> Bar Chart Radar/Horizontal (Chart.js Canvas) -> Compara magnitudes como altura libre, metraje de vivienda rehabilitada, meses de restauración y longevidad histórica.
+         - Exploración Espacial -> Selector de botones e tarjetas interactivas de detalle -> Evita sobrecarga tipográfica y permite enfocar materiales y función.
+         - Directores/Personajes -> Sistema de tarjetas con filtrado JS + Modal -> Proporciona interactividad inmediata.
+         - CONFIRMACIÓN: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navegación Superior Sticky -->
+    <header class="sticky top-0 z-40 bg-sand-50/95 backdrop-blur border-b border-sand-300 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-serif font-bold text-terracotta-600">🏛️</span>
+                <a href="#" class="font-serif font-bold text-lg sm:text-xl text-sand-900 tracking-tight hover:text-terracotta-600 transition">
+                    Casa Palacio de Oneto
+                </a>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium text-sand-800">
+                <a href="#historia" class="hover:text-terracotta-600 transition">Evolución Histórica</a>
+                <a href="#prosopografia" class="hover:text-terracotta-600 transition">Prosopografía</a>
+                <a href="#arquitectura" class="hover:text-terracotta-600 transition">Análisis Arquitectónico</a>
+                <a href="#metricas" class="hover:text-terracotta-600 transition">Métricas y Gráficos</a>
+                <a href="#conclusiones" class="hover:text-terracotta-600 transition">Valoración</a>
+            </nav>
+            <div class="md:hidden">
+                <button id="mobile-menu-btn" class="p-2 text-sand-800 hover:text-terracotta-600 focus:outline-none" aria-label="Abrir menú">
+                    ☰
+                </button>
+            </div>
+        </div>
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-sand-100 border-b border-sand-300 px-4 pt-2 pb-4 space-y-2 text-sm font-medium">
+            <a href="#historia" class="block py-1 hover:text-terracotta-600">Evolución Histórica</a>
+            <a href="#prosopografia" class="block py-1 hover:text-terracotta-600">Prosopografía</a>
+            <a href="#arquitectura" class="block py-1 hover:text-terracotta-600">Análisis Arquitectónico</a>
+            <a href="#metricas" class="block py-1 hover:text-terracotta-600">Métricas y Gráficos</a>
+            <a href="#conclusiones" class="block py-1 hover:text-terracotta-600">Valoración</a>
+        </div>
+    </header>
+
+    <!-- Hero / Encabezado Principal -->
+    <section class="bg-gradient-to-b from-sand-200 to-sand-50 py-12 md:py-16 border-b border-sand-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-block px-3 py-1 bg-terracotta-100 text-terracotta-700 rounded-full text-xs font-semibold uppercase tracking-wider mb-4 border border-terracotta-500/20">
+                Monumento Residencia Civil • El Puerto de Santa María
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-serif font-bold text-sand-900 mb-4 leading-tight">
+                Historia, Patrimonio y Análisis Arquitectónico de la Casa Palacio de Oneto
+            </h1>
+            <p class="max-w-3xl mx-auto text-base sm:text-lg text-sand-800 font-sans leading-relaxed mb-8">
+                Un recorrido interactivo y riguroso por tres siglos y medio de señorío ducal, apogeo mercantil indiano, proyección taurina y restauración patrimonial en la antigua calle Larga.
+            </p>
+
+            <!-- Tarjetas Ticker de Métricas Clave -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto mt-6 text-left">
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-sand-300">
+                    <span class="block text-xs uppercase tracking-wider text-sand-800 font-semibold">Año de Fundación</span>
+                    <span class="text-2xl font-serif font-bold text-terracotta-600">1670</span>
+                    <span class="block text-xs text-sand-800 mt-1">Promoción Ducal Medinaceli</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-sand-300">
+                    <span class="block text-xs uppercase tracking-wider text-sand-800 font-semibold">Ubicación Clave</span>
+                    <span class="text-2xl font-serif font-bold text-gold-600">C/ Larga 64</span>
+                    <span class="block text-xs text-sand-800 mt-1">Virgen de los Milagros</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-sand-300">
+                    <span class="block text-xs uppercase tracking-wider text-sand-800 font-semibold">Elemento Singularisimo</span>
+                    <span class="text-xl font-serif font-bold text-sand-900 truncate block" title="Mármol Genovés">Mármol Genovés</span>
+                    <span class="block text-xs text-sand-800 mt-1">Escalera Monumental Barroca</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-sand-300">
+                    <span class="block text-xs uppercase tracking-wider text-sand-800 font-semibold">Altura Libre Interior</span>
+                    <span class="text-2xl font-serif font-bold text-olive-600">4,20 m</span>
+                    <span class="block text-xs text-sand-800 mt-1">Viguería vista restaurada</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido Principal -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- SECCIÓN 1: INTRODUCCIÓN Y VISIÓN GENERAL -->
+        <section id="introduccion" class="space-y-6">
+            <div class="border-l-4 border-terracotta-600 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-sand-900">1. Contexto Urbano e Identidad del Palacio</h2>
+                <p class="text-sm text-sand-800 mt-1">Visión general del marco histórico-geográfico en El Puerto de Santa María.</p>
+            </div>
+            
+            <div class="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-sand-300 leading-relaxed space-y-4 text-sand-900">
+                <p>
+                    Esta sección contextualiza el papel fundamental desempeñado por la Casa Palacio de Oneto en la configuración del paisaje urbano e institucional de El Puerto de Santa María. La aplicación está estructurada para guiar al usuario desde sus orígenes nobiliarios en el siglo XVII hasta su renovación funcional en la arquitectura contemporánea.
+                </p>
+                <p>
+                    Ubicada en la histórica <strong>calle Larga</strong> (actual calle Virgen de los Milagros, nº 64), la finca se encuentra en el eje neurálgico donde la aristocracia, los altos funcionarios ducales y la pujante burguesía de cargadores a Indias levantaron sus residencias representativas. Conocida universalmente como parte del conjunto monumental de la <em>"Ciudad de los Cien Palacios"</em>, la Casa Palacio de Oneto condensa en sus estructuras los giros económicos, sociales y estéticos experimentados por la Bahía de Cádiz durante más de 350 años.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: EVOLUCIÓN HISTÓRICA Y ETAPAS (INTERACTIVO) -->
+        <section id="historia" class="space-y-6">
+            <div class="border-l-4 border-terracotta-600 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-sand-900">2. Evolución Histórica por Etapas (1670 - Siglo XXI)</h2>
+                <p class="text-sm text-sand-800 mt-1">Explore las distintas transformaciones sociales y funcionales del edificio seleccionando cada periodo.</p>
+            </div>
+
+            <p class="text-sand-800 leading-relaxed">
+                El devenir histórico del Palacio de Oneto se subdivide en cuatro grandes momentos articuladores. Haga clic en cualquiera de las fases para consultar los acontecimientos, los actores directos y las funciones del inmueble durante dicho período.
+            </p>
+
+            <!-- Pestañas de Etapas -->
+            <div class="flex flex-wrap gap-2 border-b border-sand-300 pb-2" id="era-tabs">
+                <button onclick="switchEra('era1670')" id="btn-era1670" class="era-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-terracotta-600 text-white shadow-sm">
+                    1. Fundación Señoríal (1670)
+                </button>
+                <button onclick="switchEra('eraXVIII')" id="btn-eraXVIII" class="era-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-sand-200 text-sand-800 hover:bg-sand-300">
+                    2. Saga Mercantil Oneto (S. XVIII)
+                </button>
+                <button onclick="switchEra('eraXX')" id="btn-eraXX" class="era-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-sand-200 text-sand-800 hover:bg-sand-300">
+                    3. Era Castro Merello (S. XX)
+                </button>
+                <button onclick="switchEra('eraXXI')" id="btn-eraXXI" class="era-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-sand-200 text-sand-800 hover:bg-sand-300">
+                    4. Rehabilitación Contemporánea (S. XXI)
+                </button>
+            </div>
+
+            <!-- Contenido Dinámico de Etapas -->
+            <div id="era-content" class="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-sand-300 min-h-[260px] transition-all-custom">
+                <!-- Inyectado por JS -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: PROSOPOGRAFÍA Y DIRECTORIO HISTÓRICO -->
+        <section id="prosopografia" class="space-y-6">
+            <div class="border-l-4 border-terracotta-600 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-sand-900">3. Directorio Prosopográfico y Personajes Clave</h2>
+                <p class="text-sm text-sand-800 mt-1">Relación documentada de actores históricos, sus cargos, estatus social y rol específico con la finca.</p>
+            </div>
+
+            <p class="text-sand-800 leading-relaxed">
+                Esta sección reúne la nómina completa de personajes vinculados al inmueble desde el siglo XVII hasta las investigaciones contemporáneas. Puede filtrar por ámbito profesional o buscar por nombre propio.
+            </p>
+
+            <!-- Buscador y Filtros -->
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-sand-100 p-4 rounded-xl border border-sand-300">
+                <div class="relative flex-grow">
+                    <input type="text" id="person-search" onkeyup="filterPeople()" placeholder="🔍 Buscar personaje (ej: Ordóñez, Guzmán, Medinaceli, Oneto...)..." class="w-full pl-4 pr-4 py-2 rounded-lg border border-sand-300 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600 bg-white">
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                    <button onclick="filterCategory('all')" class="cat-btn px-3 py-2 rounded-md bg-sand-800 text-white">Todos</button>
+                    <button onclick="filterCategory('Burocracia')" class="cat-btn px-3 py-2 rounded-md bg-white text-sand-800 border border-sand-300 hover:bg-sand-200">Burocracia / Nobiliario</button>
+                    <button onclick="filterCategory('Comercio')" class="cat-btn px-3 py-2 rounded-md bg-white text-sand-800 border border-sand-300 hover:bg-sand-200">Comercio Indias</button>
+                    <button onclick="filterCategory('Política')" class="cat-btn px-3 py-2 rounded-md bg-white text-sand-800 border border-sand-300 hover:bg-sand-200">Política / Sociedad</button>
+                    <button onclick="filterCategory('Tauromaquia')" class="cat-btn px-3 py-2 rounded-md bg-white text-sand-800 border border-sand-300 hover:bg-sand-200">Tauromaquia</button>
+                    <button onclick="filterCategory('Historiografía')" class="cat-btn px-3 py-2 rounded-md bg-white text-sand-800 border border-sand-300 hover:bg-sand-200">Historiografía</button>
+                </div>
+            </div>
+
+            <!-- Grilla de Tarjetas de Personajes -->
+            <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Generado por JS -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: ESTUDIO Y ANÁLISIS TÉCNICO-ARQUITECTÓNICO -->
+        <section id="arquitectura" class="space-y-6">
+            <div class="border-l-4 border-terracotta-600 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-sand-900">4. Estudio y Análisis Técnico-Arquitectónico</h2>
+                <p class="text-sm text-sand-800 mt-1">Tipología, materialidad, adscripción estilística y programa espacial del monumento.</p>
+            </div>
+
+            <p class="text-sand-800 leading-relaxed">
+                El Palacio de Oneto constituye un ejemplo señero del Barroco civil portuense de la Bahía de Cádiz. A continuación, explore de manera interactiva la secuencia funcional de sus espacios principales y los criterios aplicados en su restauración del siglo XXI.
+            </p>
+
+            <!-- Selector de Espacios Arquitectónicos -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Lista de Navegación de Espacios -->
+                <div class="space-y-2">
+                    <h3 class="text-xs font-bold text-sand-800 uppercase tracking-wider mb-2">Secuencia Espacial y Elementos</h3>
+                    <button onclick="showSpace('zaguan')" id="btn-zaguan" class="space-btn w-full text-left p-3 rounded-lg border border-sand-300 bg-white hover:bg-sand-100 font-semibold text-sm transition flex justify-between items-center text-terracotta-600">
+                        <span>1. Zaguán de Entrada</span>
+                        <span>🚪</span>
+                    </button>
+                    <button onclick="showSpace('patio')" id="btn-patio" class="space-btn w-full text-left p-3 rounded-lg border border-sand-300 bg-white hover:bg-sand-100 font-semibold text-sm transition flex justify-between items-center">
+                        <span>2. Patio Central Porticado</span>
+                        <span>🏛️</span>
+                    </button>
+                    <button onclick="showSpace('escalera')" id="btn-escalera" class="space-btn w-full text-left p-3 rounded-lg border border-sand-300 bg-white hover:bg-sand-100 font-semibold text-sm transition flex justify-between items-center">
+                        <span>3. Escalera Monumental</span>
+                        <span>✨</span>
+                    </button>
+                    <button onclick="showSpace('toreros')" id="btn-toreros" class="space-btn w-full text-left p-3 rounded-lg border border-sand-300 bg-white hover:bg-sand-100 font-semibold text-sm transition flex justify-between items-center">
+                        <span>4. Planta Baja / Cuarto de Toreros</span>
+                        <span>🐂</span>
+                    </button>
+                    <button onclick="showSpace('jardin')" id="btn-jardin" class="space-btn w-full text-left p-3 rounded-lg border border-sand-300 bg-white hover:bg-sand-100 font-semibold text-sm transition flex justify-between items-center">
+                        <span>5. Patio Jardín Vertical</span>
+                        <span>🌿</span>
+                    </button>
+                </div>
+
+                <!-- Ficha del Espacio Seleccionado -->
+                <div id="space-detail" class="lg:col-span-2 bg-white p-6 rounded-xl border border-sand-300 shadow-sm flex flex-col justify-between">
+                    <!-- Inyectado dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Tabla Resumen de Ficha Técnica Arquitectónica -->
+            <div class="mt-8 bg-white rounded-xl border border-sand-300 shadow-sm overflow-hidden">
+                <div class="bg-sand-100 px-6 py-4 border-b border-sand-300">
+                    <h3 class="font-serif font-bold text-lg text-sand-900">Especificaciones Técnicas y Cronológicas</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-sand-800">
+                        <thead class="bg-sand-50 text-xs font-semibold uppercase border-b border-sand-200">
+                            <tr>
+                                <th class="px-6 py-3">Parámetro Arquitectónico</th>
+                                <th class="px-6 py-3">Especificación Técnica y Cronológica</th>
+                                <th class="px-6 py-3">Repercusión Patrimonial</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sand-200">
+                            <tr>
+                                <td class="px-6 py-4 font-semibold text-sand-900">Cronología de Edificación</td>
+                                <td class="px-6 py-4">Fundación en 1670; reformas en S. XVIII; rehabilitación integral (14 meses) en el S. XXI.</td>
+                                <td class="px-6 py-4">Continuidad histórica ininterrumpida de más de 350 años.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-semibold text-sand-900">Estilo Arquitectónico</td>
+                                <td class="px-6 py-4">Barroco civil portuense / Casa de Cargador a Indias con influjos neoclásicos.</td>
+                                <td class="px-6 py-4">Modelo híbrido residencial, mercantil y representativo.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-semibold text-sand-900">Autoría Histórica</td>
+                                <td class="px-6 py-4">Maestros Mayores de Obras del Ducado de Medinaceli / Gremios de cantería y carpintería.</td>
+                                <td class="px-6 py-4">Ejemplo insigne de la tradición edilicia nobiliaria andaluza.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-semibold text-sand-900">Materiales Nobles</td>
+                                <td class="px-6 py-4">Piedra toscana, mármol genovés blanco, caoba, herrajes de forja, viguería de madera vistas.</td>
+                                <td class="px-6 py-4">Máxima autenticidad estético-material en la arquitectura de la Bahía.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: MÉTRICAS Y VISUALIZACIONES -->
+        <section id="metricas" class="space-y-6">
+            <div class="border-l-4 border-terracotta-600 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-sand-900">5. Análisis Métrico y Dashboard Visual</h2>
+                <p class="text-sm text-sand-800 mt-1">Cuantificación de los datos prosopográficos y estructurales extraídos del estudio del inmueble.</p>
+            </div>
+
+            <p class="text-sand-800 leading-relaxed">
+                Esta sección integra visualizaciones analíticas que sintetizan el espectro de actores sociales documentados y los parámetros dimensionales del palacio restaurado.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Gráfico 1: Clasificación de Protagonistas Historicos -->
+                <div class="bg-white p-6 rounded-xl border border-sand-300 shadow-sm flex flex-col items-center">
+                    <h3 class="font-serif font-bold text-base text-sand-900 mb-2 text-center">Distribución de Protagonistas por Ámbito Social</h3>
+                    <p class="text-xs text-sand-800 mb-4 text-center">Clasificación de las 14 figuras clave identificadas en las fuentes</p>
+                    <div class="chart-container">
+                        <canvas id="chartActors"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gráfico 2: Parámetros Técnicos y Espaciales -->
+                <div class="bg-white p-6 rounded-xl border border-sand-300 shadow-sm flex flex-col items-center">
+                    <h3 class="font-serif font-bold text-base text-sand-900 mb-2 text-center">Parámetros dimensionales y de restauración</h3>
+                    <p class="text-xs text-sand-800 mb-4 text-center">Comparativa métrica de magnitudes del proyecto de la vivienda histórica</p>
+                    <div class="chart-container">
+                        <canvas id="chartParams"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6: CONCLUSIONES Y VALORACIÓN PATRIMONIAL -->
+        <section id="conclusiones" class="space-y-6">
+            <div class="border-l-4 border-terracotta-600 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-sand-900">6. Conclusiones y Valoración Patrimonial</h2>
+                <p class="text-sm text-sand-800 mt-1">Síntesis crítica sobre la trascendencia monumental de la Casa Palacio de Oneto.</p>
+            </div>
+
+            <div class="bg-white p-6 sm:p-8 rounded-xl border border-sand-300 shadow-sm space-y-6 text-sand-900 leading-relaxed">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 bg-sand-50 rounded-lg border border-sand-200 space-y-2">
+                        <h3 class="font-serif font-bold text-lg text-terracotta-600 flex items-center space-x-2">
+                            <span>📜</span>
+                            <span>Trascendencia Histórico-Social</span>
+                        </h3>
+                        <p class="text-sm text-sand-800">
+                            La Casa Palacio de Oneto personifica de manera ejemplar el devenir socioeconómico de El Puerto de Santa María durante más de 350 años. Transicionó con éxito desde una sede burocrática del señorío ducal de Medinaceli (1670) hacia una dinámica Casa de Cargador a Indias regentada por los Oneto (S. XVIII), culminando en el siglo XX como el vibrante epicentro político, taurino y cultural capitaneado por Miguel Castro Merello.
+                        </p>
+                    </div>
+                    <div class="p-4 bg-sand-50 rounded-lg border border-sand-200 space-y-2">
+                        <h3 class="font-serif font-bold text-lg text-olive-600 flex items-center space-x-2">
+                            <span>🏛️</span>
+                            <span>Excelencia Técnico-Arquitectónica</span>
+                        </h3>
+                        <p class="text-sm text-sand-800">
+                            Arquitectónicamente, constituye un testimonio insustituible del barroco civil andaluz. Destaca por su articulación espacial perfecta (zaguán, patio porticado, escalera monumental de mármol genovés y patio ajardinado). La rehabilitación ejecutada en el siglo XXI demuestra la viabilidad de revertir mutilaciones del pasado, restituyendo techos de 4,20 metros y viguerías originales para garantizar su conservación monumental.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-terracotta-100/50 rounded-lg border border-terracotta-500/20 text-center">
+                    <p class="font-serif font-bold text-sand-900 text-base">
+                        "Un hito vivo en 'La Ciudad de los Cien Palacios' que aúna la memoria nobiliaria y mercantil con el uso residencial contemporáneo de alta calidad."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Detalle Personaje -->
+    <div id="person-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-sand-300 relative space-y-4">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-sand-800 hover:text-terracotta-600 text-xl font-bold">✕</button>
+            <div id="modal-content">
+                <!-- Contenido dinámico del modal -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de Página -->
+    <footer class="bg-sand-900 text-sand-200 border-t border-sand-800 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs space-y-2">
+            <p class="font-serif text-sm font-semibold text-gold-500">
+                Casa Palacio de Oneto • El Puerto de Santa María
+            </p>
+            <p class="text-sand-300">
+                Basado en investigaciones historiográficas y estudios de análisis arquitectónico patrimonial.
+            </p>
+            <p class="text-sand-300">
+                Aplicación Web Interactiva • Single Page Application (SPA)
+            </p>
+        </div>
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT MANDATORIA -->
+    <script>
+        // --- 1. DATOS DE ERAS HISTÓRICAS ---
+        const erasData = {
+            era1670: {
+                title: "1. Fundación Señoríal y Promoción Ducal (1670)",
+                subtitle: "El inicio burocrático bajo el patrocinio de los Medinaceli",
+                content: `
+                    <div class="space-y-4">
+                        <p>La génesis de la Casa Palacio de Oneto se inserta de pleno en el marco histórico de la consolidación urbana e institucional de El Puerto de Santa María durante la segunda mitad del siglo XVII. La construcción del inmueble se inició formalmente en el año 1670 por iniciativa directa de <strong>Don Luis Guzmán y Soto</strong>, una de las figuras burocráticas más prominentes de la administración señorial de la época, quien ejercía el relevante cargo de Contador Mayor del VIII Duque de Medinaceli, Don Juan Francisco de la Cerda Enríquez de Ribera.</p>
+                        <p>La elección de la antigua calle Larga —actualmente denominada calle Virgen de los Milagros, donde el edificio ostenta el número 64— no fue casual. Este vial constituía la arteria principal del trazado urbano portuense, concentrando los inmuebles representativos del poder político, administrativo y nobiliario de la villa.</p>
+                        <div class="p-3 bg-sand-100 rounded-lg border-l-4 border-terracotta-600 text-xs text-sand-800">
+                            <strong>Función Originaria:</strong> Residencia noble y sede de representación institucional de la alta burocracia ducal.
+                        </div>
+                    </div>
+                `
+            },
+            eraXVIII: {
+                title: "2. Consolidación Burguesa y Saga Mercantil Oneto (Siglo XVIII)",
+                subtitle: "El auge de la Casa de Cargador a Indias",
+                content: `
+                    <div class="space-y-4">
+                        <p>Durante el siglo XVIII, el devenir histórico de la propiedad experimentó una profunda transformación ligada al auge del comercio transatlántico en la Bahía de Cádiz. El traslado de la Casa de la Contratación a Cádiz en 1717 convirtió a El Puerto de Santa María en un enclave estratégico de residencia para comerciantes enriquecidos con el comercio de ultramar, lo que configuró la célebre denominación de la localidad como <em>"La Ciudad de los Cien Palacios"</em>.</p>
+                        <p>En este escenario socioeconómico, la finca fue adquirida por la <strong>familia Oneto</strong>, un destacado linaje de comerciantes de origen ligur que se había radicado en la Bahía para participar en las flotas de Indias. Bajo el dominio de los Oneto, el edificio sufrió adaptaciones ornamentales y funcionales para dar respuesta al modelo de "Casa de Cargador a Indias", integrando vivienda noble, oficinas de negocios y almacén. La impronta de esta familia perduró definitivamente en la denominación del palacio.</p>
+                        <div class="p-3 bg-sand-100 rounded-lg border-l-4 border-gold-500 text-xs text-sand-800">
+                            <strong>Inquilinos Ilustres:</strong> A finales del siglo XVIII y XIX, la alta burguesía portuense arrendó el palacio, figurando la notable familia Castro Hernández.
+                        </div>
+                    </div>
+                `
+            },
+            eraXX: {
+                title: "3. Apogeo Social y Proyección Cultural: Era Miguel Castro Merello (Siglo XX)",
+                subtitle: "El centro neurálgico de las élites políticas, taurinas y culturales",
+                content: `
+                    <div class="space-y-4">
+                        <p>El siglo XX marcó una de las etapas de mayor proyección pública y vitalidad socio-cultural para el Palacio de Oneto. La casa fue adquirida y habitada por la familia de <strong>Miguel Castro Merello</strong>, una figura señera de la vida política y económica de El Puerto de Santa María que ejercía como Alcalde de la ciudad, además de destacar como influyente empresario, cosechero y ganadero de reses bravas.</p>
+                        <p>En la planta baja del inmueble, con acceso directo desde el majestuoso zaguán de entrada, se habilitó un apartamento independiente que pasó a ser conocido popularmente en los ambientes locales como <strong>"El Cuarto de los Toreros"</strong>. En este espacio se alojaron las figuras más rutilantes de la tauromaquia de la época durante la temporada taurina, tales como Antonio Ordóñez, Luis Miguel Dominguín, Paco Camino y Manuel Benítez "El Cordobés".</p>
+                        <div class="p-3 bg-sand-100 rounded-lg border-l-4 border-olive-600 text-xs text-sand-800">
+                            <strong>Eventos Señeros:</strong> Recepción de Carmen Polo de Franco en los años 50 y balcón de saetas para la Hermandad de la Misericordia.
+                        </div>
+                    </div>
+                `
+            },
+            eraXXI: {
+                title: "4. Fragmentación, Decadencia y Rehabilitación Patrimonial (Siglo XXI)",
+                subtitle: "De gestoría alterada a recuperación residencial contemporánea de excelencia",
+                content: `
+                    <div class="space-y-4">
+                        <p>Tras el fallecimiento de Miguel Castro Merello y el paulatino cambio en los patrones habitacionales, el palacio sufrió un proceso de fragmentación. En las últimas décadas del siglo XX, la planta baja fue ocupada por una gestoría administrativa. Esta intervención desvirtuó la espacialidad barroca original mediante falsos techos de escayola que redujeron la altura, tarima flotante sobre suelos históricos y la ocultación de las vigas vistas de madera.</p>
+                        <p>A comienzos de la década de 2020, el inmueble fue objeto de una ambiciosa intervención de rehabilitación con una duración de catorce meses. El proyecto revirtió las modificaciones extemporáneas, demolió los falsos techos para devolver a las estancias sus espectaculares <strong>4,20 metros de altura libre</strong>, restauró las carpinterías originales de caoba y cuarterones del siglo XVIII y puso nuevamente en valor el jardín posterior y la escalera de mármol genovés.</p>
+                        <div class="p-3 bg-sand-100 rounded-lg border-l-4 border-terracotta-600 text-xs text-sand-800">
+                            <strong>Resultado Actual:</strong> Integración técnica entre la conservación monumental y la habitabilidad residencial contemporánea de alta gama.
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        // --- 2. DATOS DE PERSONAJES (PROSOPOGRAFÍA) ---
+        const peopleData = [
+            {
+                name: "Luis Guzmán y Soto",
+                role: "Contador Mayor del VIII Duque de Medinaceli",
+                era: "Siglo XVII (c. 1670)",
+                cat: "Burocracia",
+                icon: "📜",
+                bio: "Promotor y fundador del edificio. Encargó su edificación en 1670 como residencia burocrática señorial y representación del poder fiscal ducal en El Puerto de Santa María."
+            },
+            {
+                name: "VIII Duque de Medinaceli",
+                role: "Don Juan Francisco de la Cerda Enríquez de Ribera",
+                era: "Siglo XVII",
+                cat: "Burocracia",
+                icon: "👑",
+                bio: "Grande de España y Señor jurisdiccional de El Puerto de Santa María. Patrón institucional de Don Luis Guzmán y Soto."
+            },
+            {
+                name: "Familia Oneto",
+                role: "Comerciantes de la Carrera de Indias",
+                era: "Siglo XVIII",
+                cat: "Comercio",
+                icon: "⛵",
+                bio: "Oligarquía mercantil de origen ligur. Adquirieron y remodelaron el palacio adaptándolo como Casa de Cargador a Indias e imprimiendo su patronímico al edificio."
+            },
+            {
+                name: "Familia Castro Hernández",
+                role: "Alta Burguesía Portuense",
+                era: "Siglos XVIII – XIX",
+                cat: "Comercio",
+                icon: "🏛️",
+                bio: "Arrendatarios del palacio y conservadores de sus espacios residenciales durante la transición del siglo XVIII al XIX."
+            },
+            {
+                name: "Miguel Castro Merello",
+                role: "Alcalde de El Puerto, Ganadero y Empresario",
+                era: "Siglo XX (Décadas 1940-1960)",
+                cat: "Política",
+                icon: "🍷",
+                bio: "Propietario y anfitrión. Convirtió la finca en el centro neurálgico de la vida social, política y taurina local de la España de mediados de siglo."
+            },
+            {
+                name: "Antonio Ordóñez",
+                role: "Matador de Toros de Época",
+                era: "Siglo XX",
+                cat: "Tauromaquia",
+                icon: "🐂",
+                bio: "Figura mítica del toreo. Fue huésped célebre alojado habitualmente en el 'Cuarto de los Toreros' durante las corridas en la Plaza Real."
+            },
+            {
+                name: "Luis Miguel Dominguín",
+                role: "Matador de Toros Internacional",
+                era: "Siglo XX",
+                cat: "Tauromaquia",
+                icon: "🐂",
+                bio: "Destacado matador de toros residente temporal en el palacio por la estrecha amistad con la familia Castro Merello."
+            },
+            {
+                name: "Paco Camino",
+                role: "Matador de Toros",
+                era: "Siglo XX",
+                cat: "Tauromaquia",
+                icon: "🐂",
+                bio: "Gran maestro del toreo que pernoctó y se vistió de luces en las estancias de la planta baja del palacio."
+            },
+            {
+                name: "Manuel Benítez 'El Cordobés'",
+                role: "Matador de Toros Popular",
+                era: "Siglo XX",
+                cat: "Tauromaquia",
+                icon: "🐂",
+                bio: "Huésped estelar en las dependencias del palacio durante el apogeo taurino de los años sesenta."
+            },
+            {
+                name: "Carmen Polo de Franco",
+                role: "Esposa del Jefe del Estado Español",
+                era: "Siglo XX (Década 1950)",
+                cat: "Política",
+                icon: "🏛️",
+                bio: "Visitante ilustre recibida en sesión social y merienda privada en los salones del palacio durante una cacería oficial en la zona."
+            },
+            {
+                name: "Isabel Merello",
+                role: "Dama de la Alta Sociedad Portuense",
+                era: "Siglo XX (Década 1950)",
+                cat: "Política",
+                icon: "✨",
+                bio: "Anfitriona del palacio que presidió los encuentros de la sociedad portuense y recepciones institucionales."
+            },
+            {
+                name: "Dr. Gregorio Marañón",
+                role: "Médico, Ensagista y Académico",
+                era: "Siglo XX",
+                cat: "Historiografía",
+                icon: "📚",
+                bio: "Vinculado intelectualmente con ilustres moradores nacidos y residentes en la finca de la calle Larga."
+            },
+            {
+                name: "Prof. González Luque",
+                role: "Catedrático e Historiador del Arte",
+                era: "Siglo XXI",
+                cat: "Historiografía",
+                icon: "📐",
+                bio: "Autor de la ficha artística y del análisis tipológico-estructural del inmueble dentro del catálogo de la arquitectura local."
+            },
+            {
+                name: "Antonio Gutiérrez Ruiz",
+                role: "Historiador Local (Asociación Puertoguía)",
+                era: "Siglo XXI",
+                cat: "Historiografía",
+                icon: "🔍",
+                bio: "Cronista responsable de la reconstrucción documental de la historia social y de los inquilinos del Palacio de Oneto."
+            }
+        ];
+
+        // --- 3. DATOS DE ESPACIOS ARQUITECTÓNICOS ---
+        const spaceData = {
+            zaguan: {
+                title: "1. Zaguán de Entrada",
+                badge: "Acceso Principal",
+                desc: "Espacio de proporciones monumentales que sirve de umbral entre la arteria pública (Calle Larga) y el ámbito privado del palacio. Destaca su puerta de caoba claveteada de doble hoja del siglo XVIII y su cota de paso hacia la zona noble.",
+                mat: "Caoba noble, herrajes de forja barroca y losetas de piedra."
+            },
+            patio: {
+                title: "2. Patio Central Porticado",
+                badge: "Núcleo Articulador",
+                desc: "Patio de planta cuadrangular alrededor del cual gira toda la distribución funcional de la vivienda. Soporta su galería sobre columnas de piedra toscana que sostienen limpios arcos de medio punto, dotando de luz central a todas las crujías.",
+                mat: "Piedra toscana, arquería de rosca labrada y pavimento tradicional."
+            },
+            escalera: {
+                title: "3. Escalera Monumental",
+                badge: "Elemento Singulárisimo",
+                desc: "Adosada al patio distribuidor, esta escalera barroca labrada en mármol genovés blanco constituye una de las piezas de cantería importada más relevantes de El Puerto. Funcionaba como escenario visual de representación del prestigio de sus dueños.",
+                mat: "Mármol blanco genovés de importación transatlántica."
+            },
+            toreros: {
+                title: "4. Planta Baja y 'Cuarto de Toreros'",
+                badge: "Espacio Histórico-Residencial",
+                desc: "Vivienda restaurada de 120 m² con techos de 4,20 metros de altura libre. Mantiene las vigas vistas de madera del siglo XVII descapadas y restituidas tras la eliminación de los falsos techos de escayola de la antigua gestoría.",
+                mat: "Viguería de madera vista, carpintería de cuarterones y muros de piedra de caracol."
+            },
+            jardin: {
+                title: "5. Patio Jardín Vertical",
+                badge: "Crujía Posterior",
+                desc: "Espacio ajardinado privado que actúa como pulmón verde de la crujía trasera. Restaurado como un jardín vertical con especies botánicas tradicionales como jazmín, buganvilla e hibisco.",
+                mat: "Vegetación mediterránea, mampostería encalada y pavimento cerámico."
+            }
+        };
+
+        // --- FUNCIONES DE INTERACCIÓN ---
+
+        // Cambiar Etapa Histórica
+        function switchEra(eraKey) {
+            const era = erasData[eraKey];
+            const contentDiv = document.getElementById('era-content');
+            
+            // Actualizar estilo de botones
+            document.querySelectorAll('.era-btn').forEach(btn => {
+                btn.classList.remove('bg-terracotta-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-sand-200', 'text-sand-800');
+            });
+            const activeBtn = document.getElementById(`btn-${eraKey}`);
+            activeBtn.classList.remove('bg-sand-200', 'text-sand-800');
+            activeBtn.classList.add('bg-terracotta-600', 'text-white', 'shadow-sm');
+
+            // Renderizar contenido
+            contentDiv.style.opacity = '0';
+            setTimeout(() => {
+                contentDiv.innerHTML = `
+                    <div class="border-b border-sand-200 pb-3 mb-4">
+                        <h3 class="font-serif font-bold text-xl text-sand-900">${era.title}</h3>
+                        <p class="text-xs text-terracotta-600 font-semibold">${era.subtitle}</p>
+                    </div>
+                    ${era.content}
+                `;
+                contentDiv.style.opacity = '1';
+            }, 150);
+        }
+
+        // Renderizar Directorio Prosopográfico
+        function renderPeople(items) {
+            const grid = document.getElementById('people-grid');
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-sm text-sand-800 py-8">No se encontraron personajes que coincidan con la búsqueda.</p>`;
+                return;
+            }
+
+            items.forEach((p, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-xl border border-sand-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between cursor-pointer group";
+                card.onclick = () => openModal(p);
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-2xl">${p.icon}</span>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sand-100 text-sand-800 border border-sand-200">${p.cat}</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-base text-sand-900 group-hover:text-terracotta-600 transition">${p.name}</h4>
+                        <p class="text-xs font-semibold text-terracotta-600 mb-2">${p.role}</p>
+                        <p class="text-xs text-sand-800 line-clamp-2">${p.bio}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-sand-100 flex justify-between items-center text-[11px] text-sand-800">
+                        <span>${p.era}</span>
+                        <span class="text-terracotta-600 font-semibold group-hover:translate-x-1 transition-transform">Ver ficha →</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filtrar Personajes por búsqueda o categoría
+        let currentCategory = 'all';
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-sand-800', 'text-white');
+                btn.classList.add('bg-white', 'text-sand-800');
+            });
+            event.target.classList.remove('bg-white', 'text-sand-800');
+            event.target.classList.add('bg-sand-800', 'text-white');
+            filterPeople();
+        }
+
+        function filterPeople() {
+            const query = document.getElementById('person-search').value.toLowerCase();
+            const filtered = peopleData.filter(p => {
+                const matchesCat = (currentCategory === 'all' || p.cat === currentCategory);
+                const matchesQuery = p.name.toLowerCase().includes(query) ||
+                                     p.role.toLowerCase().includes(query) ||
+                                     p.bio.toLowerCase().includes(query);
+                return matchesCat && matchesQuery;
+            });
+            renderPeople(filtered);
+        }
+
+        // Modal Personaje
+        function openModal(person) {
+            const modal = document.getElementById('person-modal');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = `
+                <div class="flex items-center space-x-3 border-b border-sand-200 pb-3">
+                    <span class="text-3xl">${person.icon}</span>
+                    <div>
+                        <h3 class="font-serif font-bold text-xl text-sand-900">${person.name}</h3>
+                        <p class="text-xs text-terracotta-600 font-semibold">${person.role}</p>
+                    </div>
+                </div>
+                <div class="space-y-3 text-sm text-sand-800">
+                    <div>
+                        <span class="block text-xs font-bold uppercase text-sand-800">Período de Vinculación</span>
+                        <span class="font-medium text-sand-900">${person.era}</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-bold uppercase text-sand-800">Ámbito / Categoría</span>
+                        <span class="font-medium text-sand-900">${person.cat}</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-bold uppercase text-sand-800">Función e Impacto Histórico</span>
+                        <p class="mt-1 leading-relaxed">${person.bio}</p>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('person-modal').classList.add('hidden');
+        }
+
+        // Mostrar Espacio Arquitectónico
+        function showSpace(spaceKey) {
+            const s = spaceData[spaceKey];
+            const detailDiv = document.getElementById('space-detail');
+
+            document.querySelectorAll('.space-btn').forEach(btn => {
+                btn.classList.remove('border-terracotta-600', 'text-terracotta-600', 'bg-sand-100');
+            });
+            const activeBtn = document.getElementById(`btn-${spaceKey}`);
+            activeBtn.classList.add('border-terracotta-600', 'text-terracotta-600', 'bg-sand-100');
+
+            detailDiv.style.opacity = '0';
+            setTimeout(() => {
+                detailDiv.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start border-b border-sand-200 pb-3 mb-4">
+                            <h3 class="font-serif font-bold text-xl text-sand-900">${s.title}</h3>
+                            <span class="text-xs font-bold px-2.5 py-1 bg-terracotta-100 text-terracotta-700 rounded-full">${s.badge}</span>
+                        </div>
+                        <p class="text-sand-800 text-sm leading-relaxed mb-6">${s.desc}</p>
+                    </div>
+                    <div class="bg-sand-50 p-4 rounded-lg border border-sand-200">
+                        <span class="block text-xs font-bold text-sand-800 uppercase tracking-wider mb-1">Materialidad y Acabados</span>
+                        <p class="text-xs font-semibold text-sand-900">${s.mat}</p>
+                    </div>
+                `;
+                detailDiv.style.opacity = '1';
+            }, 150);
+        }
+
+        // --- INITIALIZATION & CHARTS ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Inicializar Etapa 1
+            switchEra('era1670');
+            
+            // Inicializar Personajes
+            renderPeople(peopleData);
+
+            // Inicializar Espacio Arquitectónico
+            showSpace('zaguan');
+
+            // Menú móvil
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                const menu = document.getElementById('mobile-menu');
+                menu.classList.toggle('hidden');
+            });
+
+            // --- GRÁFICO 1: Distribución de Personajes (Doughnut Chart) ---
+            const ctx1 = document.getElementById('chartActors').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Burocracia / Nobleza', 'Comercio Indias', 'Política / Sociedad', 'Tauromaquia', 'Historiografía'],
+                    datasets: [{
+                        data: [2, 2, 3, 4, 3],
+                        backgroundColor: [
+                            '#B85D3B', // Terracotta
+                            '#C5A059', // Gold
+                            '#524A42', // Dark Sand
+                            '#944427', // Deep Red/Terracotta
+                            '#7B886F'  // Olive
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FAF7F2'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11, family: 'system-ui' },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw} personas`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // --- GRÁFICO 2: Parámetros Dimensionales (Bar Chart) ---
+            const ctx2 = document.getElementById('chartParams').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        ['Altura Libre', '(Metros x 10)'],
+                        ['Antigüedad', '(Siglos)'],
+                        ['Duración Rehab.', '(Meses)'],
+                        ['Superficie baja', '(m² / 10)']
+                    ],
+                    datasets: [{
+                        label: 'Magnitud',
+                        data: [42, 35, 14, 12], // 4.2m x 10, 3.5 siglos, 14 meses, 120m2 / 10
+                        backgroundColor: '#B85D3B',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const realVals = ['4.20 metros', '3.5 siglos (356 años)', '14 meses de obra', '120 m² construidos'];
+                                    return ` Valor real: ${realVals[context.dataIndex]}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#EFEAE1' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

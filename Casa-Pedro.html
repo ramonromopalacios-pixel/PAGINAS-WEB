@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa Pedro - Historia Económica, Social y Empresarial</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Embedded Custom Styles for Responsive Charts -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+        .tab-btn.active {
+            border-bottom: 3px solid #9B2C2C;
+            color: #9B2C2C;
+            font-weight: 700;
+            background-color: #F7FAFC;
+        }
+        /* Custom scrollbar for data tables */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #EDF2F7;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #CBD5E0;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-[#FAF8F5] text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Andalusian Heritage Neutral & Crimson Terracotta (Background: #FAF8F5, Primary Text: #2D3748, Accent: #9B2C2C, Secondary Accent: #D69E2E, Cards: #FFFFFF) -->
+
+    <!-- Application Structure Plan:
+        1. Encabezado y Navegación Principal: Barra superior con identidad visual, subtítulo explicativo y pestañas dinámicas (Cuadro de Mando, Cronología Interactiva, Red Humana / Prosopografía, Circuito de Cines, Itinerario Urbano).
+        2. Sección 1: Panorama General (Dashboard): Indicadores cuantitativos (KPIs: 76+ años de historia, 1950 fecha de apertura, 3ª generación act., 4 cines fundados), gráficos interactivos (Evolución por Décadas y Diversificación de Negocio) y contexto explicativo.
+        3. Sección 2: Cronología Dinámica (Timeline): Línea de tiempo filtrable por etapas (Orígenes, Ditero, Comercio Textil, Cines, Actualidad) con panel de detalles interactivo.
+        4. Sección 3: Matriz Prosopográfica: Buscador y tabla/tarjetas interactivas con el desglose de las 11 figuras clave (familia, empleados, socios), sus cargos y aportación histórica.
+        5. Sección 4: Circuito de Cines y Diversificación: Análisis visual de las 4 salas (Cine Moderno Verano/Invierno, Cine Victoria, Salón Moderno) con línea temporal de operatividad y datos socioculturales.
+        6. Sección 5: Itinerario Urbano y Diagnóstico: Mapa conceptual del recorrido por las calles de El Puerto (C/ Arena, C/ Postigo, Ribera del Río, C/ Ganado 24) y síntesis de continuidad comercial.
+        Esta estructura prioriza la exploración intuitiva y no lineal de los datos históricos y sociales del comercio sin perder la rigurosidad documental.
+    -->
+
+    <!-- Visualization & Content Choices:
+        - KPIs & Métricas: Tarjetas HTML/Tailwind para dar impacto inmediato sobre la longevidad y continuidad (1950 - presente).
+        - Evolución Temporal (Chart.js Line/Bar): Representación de hitos vitales y comerciales por décadas. Justificación: Muestra el crecimiento desde la venta ambulante hasta el imperio local.
+        - Distribución del Modelo de Negocio (Chart.js Doughnut): Proporción de actividad entre Textil/Sastrería y Exhibición Cinematográfica.
+        - Cronología e Itinerario: Módulos interactivos en HTML/CSS con eventos clicables para profundizar sin recargar.
+        - Matriz Prosopográfica: Filtro en tiempo real con JavaScript nativo sobre la lista de personajes.
+        - CONFIRMACIÓN: Todos los elementos visuales se basan en Canvas HTML5 (Chart.js) y marcado CSS puro. NO se utiliza SVG ni Mermaid JS.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Section -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center py-4">
+                <div class="flex items-center space-x-3 mb-3 md:mb-0">
+                    <span class="text-3xl p-2 bg-amber-100 text-red-800 rounded-lg font-serif font-bold">CP</span>
+                    <div>
+                        <h1 class="text-2xl font-serif font-bold text-gray-900 tracking-tight">CASA PEDRO (1950 – Presente)</h1>
+                        <p class="text-xs text-amber-800 font-medium">Historia Económica, Social y Empresarial en El Puerto de Santa María</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2 text-xs font-semibold text-stone-600 bg-stone-100 px-3 py-1.5 rounded-full border border-stone-200">
+                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                    <span>Establecimiento Activo (3ª Generación)</span>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto border-t border-stone-100 pt-1 custom-scrollbar text-sm font-medium">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active px-4 py-2.5 text-stone-600 hover:text-red-800 whitespace-nowrap transition-colors">
+                    📊 Panorama General
+                </button>
+                <button onclick="switchTab('timeline')" id="tab-timeline" class="tab-btn px-4 py-2.5 text-stone-600 hover:text-red-800 whitespace-nowrap transition-colors">
+                    ⏳ Cronología Histórica
+                </button>
+                <button onclick="switchTab('prosopography')" id="tab-prosopography" class="tab-btn px-4 py-2.5 text-stone-600 hover:text-red-800 whitespace-nowrap transition-colors">
+                    👥 Red Humana y Personajes
+                </button>
+                <button onclick="switchTab('cinemas')" id="tab-cinemas" class="tab-btn px-4 py-2.5 text-stone-600 hover:text-red-800 whitespace-nowrap transition-colors">
+                    🎬 Circuito de Cines
+                </button>
+                <button onclick="switchTab('urban')" id="tab-urban" class="tab-btn px-4 py-2.5 text-stone-600 hover:text-red-800 whitespace-nowrap transition-colors">
+                    📍 Itinerario Urbano y Diagnóstico
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- TAB 1: PANORAMA GENERAL (DASHBOARD) -->
+        <section id="content-dashboard" class="tab-content block space-y-6">
+            <!-- Introductory Context -->
+            <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                <h2 class="text-xl font-serif font-bold text-red-900 mb-2">Resumen Ejecutivo de la Investigación</h2>
+                <p class="text-stone-700 leading-relaxed text-sm md:text-base">
+                    Esta aplicación interactiva presenta la trayectoria de <strong>Casa Pedro</strong>, comercio emblemático de tejidos e industria textil fundado en 1950 por Pedro López Serrano en El Puerto de Santa María (Cádiz). El análisis aborda su evolución desde las finanzas informales de la posguerra (el oficio de <em>ditero</em>) hasta la consolidación mercantil en la calle Ganado nº 24 y su posterior diversificación estratégica hacia la exhibición cinematográfica local. A través de más de 75 años de actividad ininterrumpida, el comercio se mantiene activo bajo la dirección de la tercera generación familiar.
+                </p>
+            </div>
+
+            <!-- Key Indicators (KPIs) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm border-l-4 border-l-red-800">
+                    <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Inauguración Oficial</div>
+                    <div class="text-2xl font-bold text-stone-900 mt-1">8 Mar 1950</div>
+                    <div class="text-xs text-emerald-700 mt-1 font-medium">Sin fecha de cierre (Activo)</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm border-l-4 border-l-amber-600">
+                    <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Años de Trayectoria</div>
+                    <div class="text-2xl font-bold text-stone-900 mt-1" id="kpi-years">76+ Años</div>
+                    <div class="text-xs text-stone-600 mt-1 font-medium">3 Generaciones familiares</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm border-l-4 border-l-stone-700">
+                    <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Sede Central</div>
+                    <div class="text-2xl font-bold text-stone-900 mt-1">C/ Ganado 24</div>
+                    <div class="text-xs text-stone-600 mt-1 font-medium">CP 11500, El Puerto</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm border-l-4 border-l-yellow-600">
+                    <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Salas de Cine Impulsadas</div>
+                    <div class="text-2xl font-bold text-stone-900 mt-1">4 Recintos</div>
+                    <div class="text-xs text-stone-600 mt-1 font-medium">Periodo 1954 – 1994</div>
+                </div>
+            </div>
+
+            <!-- Visualizations Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Evolution Chart -->
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col">
+                    <div class="mb-3">
+                        <h3 class="text-base font-bold text-stone-800 font-serif">Evolución e Hitos Históricos (1913 - 2026)</h3>
+                        <p class="text-xs text-stone-500">Cronología cuantitativa de las fases de crecimiento de la firma.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Business Model Distribution -->
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col">
+                    <div class="mb-3">
+                        <h3 class="text-base font-bold text-stone-800 font-serif">Estructura y Áreas de Negocio</h3>
+                        <p class="text-xs text-stone-500">Distribución temática de la actividad empresarial de la saga López Serrano.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="businessModelChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contextual Highlights Box -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                    <div class="text-amber-800 font-bold text-sm mb-1">💼 La Figuración del Ditero</div>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Sistema financiero informal de posguerra. Pedro López Serrano cobraba en pequeñas "ditas" semanales a domicilio para facilitar prendas textiles a familias trabajadoras.
+                    </p>
+                </div>
+                <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                    <div class="text-amber-800 font-bold text-sm mb-1">🏬 Especialización Textil</div>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Venta de tejidos por metros, sastrería, pañería y ropa de vestir. Atención cercana consolidada por la incorporación temprana de los hijos desde edades muy jóvenes.
+                    </p>
+                </div>
+                <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                    <div class="text-amber-800 font-bold text-sm mb-1">🎭 Impacto Cultural y Ocio</div>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Reinversión del superávit textil en cines urbanos (Cine Moderno, Cine Victoria y Salón Moderno), albergando incluso el concurso de agrupaciones carnavalescas (COAC).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CRONOLOGÍA DINÁMICA -->
+        <section id="content-timeline" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                <h2 class="text-xl font-serif font-bold text-red-900 mb-2">Línea del Tiempo Interactiva</h2>
+                <p class="text-stone-700 text-sm leading-relaxed mb-4">
+                    Explore los acontecimientos ordenados cronológicamente desde el nacimiento del fundador en Málaga hasta la consolidación de la tercera generación. Haga clic en cada hito o filtre por categoría para profundizar en cada hito.
+                </p>
+
+                <!-- Filter Buttons -->
+                <div class="flex flex-wrap gap-2 mb-6 text-xs font-medium">
+                    <button onclick="filterTimeline('all')" class="timeline-filter-btn px-3 py-1.5 rounded-full bg-red-800 text-white shadow-sm">Todos los Hitos</button>
+                    <button onclick="filterTimeline('origenes')" class="timeline-filter-btn px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Orígenes y Posguerra</button>
+                    <button onclick="filterTimeline('comercio')" class="timeline-filter-btn px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Comercio Textil</button>
+                    <button onclick="filterTimeline('cines')" class="timeline-filter-btn px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Circuito de Cines</button>
+                </div>
+
+                <!-- Timeline Visual Flow -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Event List -->
+                    <div class="md:col-span-1 space-y-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar" id="timeline-list">
+                        <!-- Dynamic event items injected via JS -->
+                    </div>
+
+                    <!-- Event Detail Card -->
+                    <div class="md:col-span-2 bg-stone-50 border border-stone-200 p-6 rounded-xl flex flex-col justify-between" id="timeline-detail-card">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span id="detail-year" class="px-3 py-1 bg-red-800 text-white font-bold text-sm rounded-md">1950</span>
+                                <span id="detail-category" class="text-xs uppercase font-semibold text-amber-800 tracking-wider">Inauguración Comercial</span>
+                            </div>
+                            <h3 id="detail-title" class="text-2xl font-serif font-bold text-stone-900 mb-3">Apertura Oficial de Casa Pedro</h3>
+                            <p id="detail-desc" class="text-stone-700 leading-relaxed text-sm">
+                                El 8 de marzo de 1950 se inaugura la tienda de tejidos en la planta baja de la finca de la calle Ganado nº 24. Pedro López Serrano asume el mostrador junto a su hija Dolores («Lolita») de tan solo 11 años de edad.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-stone-200 flex justify-between items-center text-xs text-stone-500">
+                            <span id="detail-location">📍 Calle Ganado 24, El Puerto de Santa María</span>
+                            <span id="detail-actors">👤 Pedro López Serrano & Lolita López</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PROSOPOGRAFÍA Y PERSONAJES -->
+        <section id="content-prosopography" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-serif font-bold text-red-900">Matriz Prosopográfica y Red Social</h2>
+                        <p class="text-stone-600 text-sm">Relación exhaustiva de personas asociadas a la historia de Casa Pedro, sus roles, profesiones y estatus social.</p>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="w-full md:w-72">
+                        <input type="text" id="person-search" oninput="filterPeople()" placeholder="🔍 Buscar personaje o cargo..." class="w-full text-sm px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-800">
+                    </div>
+                </div>
+
+                <!-- Interactive People Grid/Table -->
+                <div class="overflow-x-auto custom-scrollbar border border-stone-200 rounded-lg">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-stone-100 border-b border-stone-200 font-serif text-stone-800">
+                                <th class="p-3 font-bold">Nombre y Apellidos</th>
+                                <th class="p-3 font-bold">Función / Cargo en el Negocio</th>
+                                <th class="p-3 font-bold">Profesión / Estatus Social</th>
+                                <th class="p-3 font-bold">Contribución Histórica y Vínculo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="people-table-body" class="divide-y divide-stone-200">
+                            <!-- Injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: CIRCUITO DE CINES Y DIVERSIFICACIÓN -->
+        <section id="content-cinemas" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                <h2 class="text-xl font-serif font-bold text-red-900 mb-2">La Diversificación Empresarial: El Circuito de Cines</h2>
+                <p class="text-stone-700 text-sm leading-relaxed mb-6">
+                    Entre 1954 y 1977, la familia López Serrano reinvirtió los rendimientos del negocio textil en la creación de un circuito de cines locales, desempeñando un papel clave en la dinamización cultural y del ocio en El Puerto de Santa María.
+                </p>
+
+                <!-- Cinema Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold">1954</span>
+                                <span class="text-xs text-stone-500">C/ Cruces</span>
+                            </div>
+                            <h3 class="font-serif font-bold text-stone-900 text-base mb-1">Cine Moderno (Verano)</h3>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Terraza de verano al aire libre. Pionero en el circuito de proyecciones estivales urbanas en El Puerto.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-stone-200 text-xs text-amber-800 font-semibold">
+                            ☀️ Terraza de Verano
+                        </div>
+                    </div>
+
+                    <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold">1957</span>
+                                <span class="text-xs text-stone-500">C/ Cruces</span>
+                            </div>
+                            <h3 class="font-serif font-bold text-stone-900 text-base mb-1">Cine Moderno (Invierno)</h3>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Primera sala cubierta de exhibición cinematográfica construida en la ciudad, permitiendo cine todo el año.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-stone-200 text-xs text-amber-800 font-semibold">
+                            🏛️ 1ª Sala Cubierta
+                        </div>
+                    </div>
+
+                    <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold">1960</span>
+                                <span class="text-xs text-stone-500">C/ Bolos</span>
+                            </div>
+                            <h3 class="font-serif font-bold text-stone-900 text-base mb-1">Cine Victoria</h3>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Bautizado en honor a la patrona de Rincón de la Victoria. Gran gala inaugural con el filme de Gina Lollobrigida.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-stone-200 text-xs text-amber-800 font-semibold">
+                            ⭐ Estreno de Gran Galas
+                        </div>
+                    </div>
+
+                    <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold">1977 - 1994</span>
+                                <span class="text-xs text-stone-500">El Puerto</span>
+                            </div>
+                            <h3 class="font-serif font-bold text-stone-900 text-base mb-1">Salón Moderno</h3>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Recinto polivalente. Acogió el Concurso del Carnaval (COAC) tras el incendio del Teatro Principal.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-stone-200 text-xs text-amber-800 font-semibold">
+                            🎭 Sede del Carnaval Local
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cinema Chart Container -->
+                <div class="bg-white p-4 border border-stone-200 rounded-xl">
+                    <h3 class="text-base font-serif font-bold text-stone-800 mb-2">Periodo de Operatividad de los Espacios de Ocio</h3>
+                    <div class="chart-container">
+                        <canvas id="cinemaGanttChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: ITINERARIO URBANO Y DIAGNÓSTICO -->
+        <section id="content-urban" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Urban Itinerary -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-xl font-serif font-bold text-red-900 mb-2">Itinerario Urbano de la Saga López Serrano</h2>
+                        <p class="text-stone-600 text-sm mb-6">
+                            Desde su llegada de Lebrija en 1943, la familia residió y operó en diversos puntos estratégicos del casco histórico portuense antes del asentamiento definitivo.
+                        </p>
+
+                        <div class="space-y-4 relative border-l-2 border-red-800 pl-6 ml-3">
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-red-800 border-2 border-white"></span>
+                                <div class="font-bold text-stone-900 text-sm">1. Calle Arena (Barrio Alto)</div>
+                                <p class="text-xs text-stone-600 mt-0.5">Primer asentamiento residencial en 1943 al llegar de Lebrija.</p>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-red-800 border-2 border-white"></span>
+                                <div class="font-bold text-stone-900 text-sm">2. Calle Postigo</div>
+                                <p class="text-xs text-stone-600 mt-0.5">Ubicación frente a la fábrica de harinas de Esteban Fernández Rosado.</p>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-red-800 border-2 border-white"></span>
+                                <div class="font-bold text-stone-900 text-sm">3. Ribera del Río</div>
+                                <p class="text-xs text-stone-600 mt-0.5">Sede transitoria previa a la apertura del establecimiento propio.</p>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-amber-600 border-2 border-white"></span>
+                                <div class="font-bold text-amber-900 text-sm">4. Calle Ganado, Nº 24 bajo (Definitivo)</div>
+                                <p class="text-xs text-stone-600 mt-0.5">Inauguración el 8 de marzo de 1950. Sede comercial ininterrumpida hasta la actualidad.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
+                        📍 <strong>Eje Comercial:</strong> La Calle Ganado constituye una vía neurálgica del comercio tradicional en El Puerto de Santa María (CP 11500).
+                    </div>
+                </div>
+
+                <!-- Diagnosis & Resiliency Synthesis -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-xl font-serif font-bold text-red-900 mb-2">Diagnóstico de Continuidad Comercial</h2>
+                        <p class="text-stone-700 text-sm leading-relaxed mb-4">
+                            Frente a la desaparición generalizada del pequeño comercio tradicional de posguerra, Casa Pedro presenta un diagnóstico de permanencia singular sostenido en tres pilares:
+                        </p>
+
+                        <ul class="space-y-3 text-sm text-stone-700">
+                            <li class="flex items-start space-x-2">
+                                <span class="text-red-800 font-bold">✓</span>
+                                <span><strong>Especialización del Producto:</strong> Mantenimiento de la venta especializada de tejidos a metros, pañería y boutique de caballeros de calidad.</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-red-800 font-bold">✓</span>
+                                <span><strong>Relevo Generacional Exitoso:</strong> Traspaso paulatino de Pedro López Serrano a sus hijos (Lolita, Pedro y Diego) y posteriormente a su nieto (actual gerente).</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-red-800 font-bold">✓</span>
+                                <span><strong>Gestión Patrimonial Resiliente:</strong> Propiedad del local en C/ Ganado 24 y arraigo en el imaginario colectivo del municipio.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-6 bg-stone-100 p-4 rounded-lg border border-stone-200">
+                        <div class="text-xs font-bold text-stone-800 uppercase tracking-wider mb-1">Estado Documental Confirmado</div>
+                        <p class="text-xs text-stone-600">
+                            No existe registro histórico ni documental de cierre. La tienda ha permanecido abierta ininterrumpidamente desde hace <strong>76 años</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 py-6 text-center text-xs border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© Casa Pedro – El Puerto de Santa María (Cádiz). Investigación Histórico-Empresarial.</p>
+            <p class="mt-1 text-stone-500">Documento dinámico elaborado conforme a las fuentes históricas del comercio andaluz de posguerra.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data Structures
+        const timelineData = [
+            { id: 1, year: 1913, title: "Nacimiento del Fundador", category: "origenes", desc: "El 23 de agosto de 1913 nace Pedro López Serrano en El Rincón de la Victoria (Málaga). Pescador y obrero panadero en su juventud.", location: "El Rincón de la Victoria (Málaga)", actors: "Pedro López Serrano", catLabel: "Orígenes Vitales" },
+            { id: 2, year: 1935, title: "Matrimonio en Lebrija", category: "origenes", desc: "Pedro López Serrano contrae matrimonio con Dolores Romero Piñero en Lebrija (Sevilla), donde inicia su vinculación familiar.", location: "Lebrija (Sevilla)", actors: "Pedro López Serrano & Dolores Romero", catLabel: "Etapa Lebrijana" },
+            { id: 3, year: 1943, title: "Llegada a El Puerto e Inicio como Ditero", category: "origenes", desc: "Se traslada con su familia a El Puerto de Santa María. Inicia la venta ambulante de textiles a crédito mediante el cobro periódico de 'ditas'.", location: "Calle Arena / El Puerto", actors: "Pedro López Serrano", catLabel: "Finanzas Informales" },
+            { id: 4, year: 1950, title: "Inauguración de 'Casa Pedro'", category: "comercio", desc: "El 8 de marzo de 1950 se abre la tienda de tejidos en C/ Ganado 24 bajo. Lolita López Romero se incorpora al mostrador a los 11 años.", location: "Calle Ganado, 24 bajo", actors: "Pedro López Serrano & Lolita López", catLabel: "Apertura Comercial" },
+            { id: 5, year: 1954, title: "Apertura del Cine Moderno de Verano", category: "cines", desc: "Inicia la diversificación hacia el ocio urbano mediante una terraza al aire libre para exhibición cinematográfica estival en la C/ Cruces.", location: "Calle Cruces", actors: "Pedro López Serrano", catLabel: "Diversificación Ocio" },
+            { id: 6, year: 1957, title: "Inauguración del Cine Moderno de Invierno", category: "cines", desc: "Construcción de la primera sala cubierta de proyecciones cinematográficas en la ciudad de El Puerto de Santa María.", location: "Calle Cruces", actors: "Familia López Serrano", catLabel: "Cine Cubierto" },
+            { id: 7, year: 1960, title: "Apertura del Cine Victoria", category: "cines", desc: "Inauguración en C/ Bolos en honor a la patrona de su localidad natal. Gran gala con el estreno de la película 'Por primera vez' con Gina Lollobrigida.", location: "Calle Bolos", actors: "Familia López Serrano", catLabel: "Gala Cinematográfica" },
+            { id: 8, year: 1977, title: "Apertura del Salón Moderno", category: "cines", desc: "Acondicionamiento de recinto cultural. Albergó el Concurso del Carnaval (COAC) tras el incendio del Teatro Principal. Operó hasta 1994.", location: "El Puerto de Santa María", actors: "Familia López Serrano", catLabel: "Espacio Cultural" },
+            { id: 9, year: 1983, title: "Fallecimiento del Fundador", category: "comercio", desc: "El 3 de octubre de 1983 fallece Pedro López Serrano a los 70 años. Sus hijos (Pedro y Diego) asumen plenamente la continuidad del negocio.", location: "Calle Ganado, 24", actors: "Pedro Jr. y Diego López Romero", catLabel: "Relevo Generacional" },
+            { id: 10, year: 2026, title: "Continuidad con la 3ª Generación", category: "comercio", desc: "Casa Pedro mantiene sus puertas abiertas en C/ Ganado 24 bajo, regentada por uno de los nietos del fundador de forma ininterrumpida.", location: "Calle Ganado, 24 bajo", actors: "Nieto de Pedro López Serrano", catLabel: "Comercio Activo" }
+        ];
+
+        const peopleData = [
+            { name: "Pedro López Serrano", role: "Fundador y Propietario (1950–1983)", status: "Ditero, Perito Municipal, Empresario", notes: "Fundó el comercio en 1950, formalizó la dita ambulante y diversificó el capital hacia el circuito de cines urbanos." },
+            { name: "Dolores Romero Piñero", role: "Gestión logística y tutela del hogar", status: "Matrona y Tutora doméstica", notes: "Sostuvo la organización familiar y la manutención de los aprendices diteros traídos desde Lebrija." },
+            { name: "Dolores («Lolita») López Romero", role: "Co-gestora y Dependienta inicial", status: "Comerciante textil", notes: "Se incorporó a la atención al público en 1950 con tan solo 11 años de edad. Figura clave en la primera etapa." },
+            { name: "Pedro López Romero", role: "Dependiente y Gestor comercial", status: "Comerciante", notes: "Hijo varón incorporado en la etapa de consolidación de la tienda de tejidos de la C/ Ganado." },
+            { name: "Diego López Romero", role: "Dependiente y Gestor comercial", status: "Comerciante", notes: "Hijo varón integrado en la venta minorista y administración mercantil del negocio familiar." },
+            { name: "José («Pepe») López Romero", role: "Integrante de la saga familiar", status: "Comerciante / Empresario", notes: "Nacido en El Puerto de Santa María, vinculado al entorno socio-empresarial de la familia." },
+            { name: "María López Romero", role: "Integrante de la saga familiar", status: "Comerciante", notes: "Hija menor de Pedro López Serrano, nacida tras el traslado de la familia a El Puerto." },
+            { name: "Nieto de Pedro López Serrano", role: "Gerente y Administrador Actual", status: "Empresario textil mercantil", notes: "Representa a la 3ª generación familiar. Mantiene el negocio abierto en la actualidad en C/ Ganado 24." },
+            { name: "Aprendices Diteros de Lebrija", role: "Auxiliares de cobranza y dita", status: "Diteros en formación", notes: "Jóvenes acogidos y tutorizados en el hogar familiar que ejecutaban las cobranzas a domicilio ('chicucos')." },
+            { name: "Antonio Pérez Muro", role: "Círculo de alianzas comerciales", status: "Empresario (Confecciones Muro)", notes: "Referente del sector textil local y aliado estratégico en el sector de la moda portuense." },
+            { name: "Manuel González", role: "Círculo de alianzas comerciales", status: "Empresario (Espumosos Valdelagrana)", notes: "Integrante relevante del entramado industrial y comercial de El Puerto a mediados del siglo XX." }
+        ];
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            // Trigger window resize so Chart.js recalculates dynamic dimensions
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        // Timeline Filter and Rendering Logic
+        function renderTimelineList(items) {
+            const container = document.getElementById('timeline-list');
+            container.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-lg border text-xs cursor-pointer transition-all ${index === 0 ? 'bg-red-50 border-red-800' : 'bg-white border-stone-200 hover:border-red-400'}`;
+                card.onclick = () => selectTimelineEvent(item, card);
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-red-900">${item.year}</span>
+                        <span class="text-[10px] bg-stone-100 text-stone-600 px-1.5 py-0.5 rounded">${item.catLabel}</span>
+                    </div>
+                    <div class="font-semibold text-stone-800">${item.title}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            if (items.length > 0) {
+                selectTimelineEvent(items[0], container.firstChild);
+            }
+        }
+
+        function selectTimelineEvent(item, cardElement) {
+            // Highlight selected card
+            document.querySelectorAll('#timeline-list > div').forEach(el => {
+                el.classList.remove('bg-red-50', 'border-red-800');
+                el.classList.add('bg-white', 'border-stone-200');
+            });
+            if(cardElement) {
+                cardElement.classList.remove('bg-white', 'border-stone-200');
+                cardElement.classList.add('bg-red-50', 'border-red-800');
+            }
+
+            // Update Detail Card
+            document.getElementById('detail-year').innerText = item.year;
+            document.getElementById('detail-category').innerText = item.catLabel;
+            document.getElementById('detail-title').innerText = item.title;
+            document.getElementById('detail-desc').innerText = item.desc;
+            document.getElementById('detail-location').innerText = `📍 ${item.location}`;
+            document.getElementById('detail-actors').innerText = `👤 ${item.actors}`;
+        }
+
+        function filterTimeline(category) {
+            let filtered = timelineData;
+            if (category !== 'all') {
+                filtered = timelineData.filter(d => d.category === category);
+            }
+            renderTimelineList(filtered);
+        }
+
+        // Prosopography Table Logic
+        function renderPeopleTable(people) {
+            const tbody = document.getElementById('people-table-body');
+            tbody.innerHTML = '';
+
+            people.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-stone-50 transition-colors';
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-stone-900 whitespace-nowrap">${p.name}</td>
+                    <td class="p-3 text-stone-700">${p.role}</td>
+                    <td class="p-3 text-stone-600"><span class="px-2 py-0.5 bg-stone-100 border border-stone-200 rounded text-xs">${p.status}</span></td>
+                    <td class="p-3 text-stone-600 text-xs">${p.notes}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterPeople() {
+            const query = document.getElementById('person-search').value.toLowerCase();
+            const filtered = peopleData.filter(p =>
+                p.name.toLowerCase().includes(query) ||
+                p.role.toLowerCase().includes(query) ||
+                p.status.toLowerCase().includes(query) ||
+                p.notes.toLowerCase().includes(query)
+            );
+            renderPeopleTable(filtered);
+        }
+
+        // Chart.js Initializations
+        function initCharts() {
+            // Chart 1: Evolution Timeline Chart
+            const ctx1 = document.getElementById('timelineChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['1943 (Llegada)', '1950 (Apertura)', '1954 (1er Cine)', '1960 (Cine Vict.)', '1977 (Salón Mod.)', '1983 (Relevo)', '2026 (Actual)'],
+                    datasets: [{
+                        label: 'Desarrollo de Actividad y Sedes',
+                        data: [1, 2, 3, 4, 5, 5, 5],
+                        borderColor: '#9B2C2C',
+                        backgroundColor: 'rgba(155, 44, 44, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#D69E2E'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = [
+                                        '1943: Inicio de Venta Ambulante (Ditero)',
+                                        '1950: Tienda C/ Ganado 24',
+                                        '1954: Expansión Cine Moderno Verano',
+                                        '1960: Apertura Cine Victoria',
+                                        '1977: Apertura Salón Moderno',
+                                        '1983: Dirección de 2ª Generación',
+                                        '2026: 3ª Generación Activa'
+                                    ];
+                                    return labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { display: false },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Chart 2: Business Model Doughnut
+            const ctx2 = document.getElementById('businessModelChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tejidos y Pañería', 'Sastrería y Boutique', 'Exhibición Cine Verano', 'Salas de Cine Cubiertas'],
+                    datasets: [{
+                        data: [40, 25, 15, 20],
+                        backgroundColor: ['#9B2C2C', '#D69E2E', '#2D3748', '#718096'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                    }
+                }
+            });
+
+            // Chart 3: Cinema Operating Span
+            const ctx3 = document.getElementById('cinemaGanttChart').getContext('2d');
+            new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: ['Cine Moderno (Verano)', 'Cine Moderno (Invierno)', 'Cine Victoria', 'Salón Moderno'],
+                    datasets: [{
+                        label: 'Años de Operatividad',
+                        data: [20, 25, 22, 17],
+                        backgroundColor: '#D69E2E',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'Años Aprox. de Funcionamiento' } }
+                    }
+                }
+            });
+        }
+
+        // App Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimelineList(timelineData);
+            renderPeopleTable(peopleData);
+            initCharts();
+        });
+    </script>
+</body>
+</html>

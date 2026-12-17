@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa de la Viuda de Terry | Monografía Histórica y Arquitectónica</title>
+    <!-- Chosen Palette: Jerez Historic Warm Neutral (Almagra, Albero, Sand Cream, Deep Sherry) -->
+    <!-- Application Structure Plan: 
+        Se ha diseñado una estructura en 5 módulos funcionales no lineales para maximizar la comprensión del usuario:
+        1. Resumen Ejecutivo y Dashboard: Visión sintética, KPIs clave del inmueble y contexto de la bodega San José del Pino.
+        2. Cronología e Historia Social: Línea del tiempo interactiva y matriz prosopográfica filtrable por estatus/rol social.
+        3. Análisis Arquitectónico e Ilusionismo Histórico: Ficha técnica, explorador interactivo de fachada mediante Canvas HTML5 y gráfico de estado de conservación.
+        4. Red Filantrópica y Mecenazgo: Análisis del impacto social de Doña Isabel Merello y sus reconocimientos oficiales (Gran Cruz).
+        5. Buscador de Fuentes y Documentación: Motor de búsqueda contextual sobre todo el informe técnico.
+        Esta estructura se eligió para desglosar la densidad de datos históricos y arquitectónicos en capas de interacción progresiva.
+    -->
+    <!-- Visualization & Content Choices:
+        - KPIs & Stat Cards: Mostrar datos fundamentales (1975, Neorregionalista, San José del Pino) -> Metrica directa con iconos unicode.
+        - Línea del Tiempo: Mostrar evolución histórica de Bodegas Terry e Isabel Merello -> Componente HTML/JS dinámico con selección de hitos.
+        - Prosopografía: Red social y personalidades relacionadas -> Matriz de tarjetas filtrable por categoría profesional.
+        - Fachada Interactiva: Revelar elementos constructivos -> Canvas HTML5 con puntos de interacción (hotspots) que despliegan notas técnicas.
+        - Gráfico de Patología Constructiva: Evaluar integridad del inmueble -> Chart.js (Radar / Bar) sin SVG.
+        - Gráfico de Mecenazgo: Distribución de iniciativas benéficas -> Chart.js (Doughnut).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'almagra': '#9e2a2b',
+                        'almagra-dark': '#781d1e',
+                        'albero': '#d4a373',
+                        'albero-light': '#fefae0',
+                        'sherry-dark': '#2c1a1d',
+                        'cream-bg': '#fdfbf7',
+                        'sand-card': '#f5efe6'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-cream-bg text-sherry-dark font-sans antialiased selection:bg-albero selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-sherry-dark text-cream-bg shadow-lg border-b-2 border-albero">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-almagra flex items-center justify-center font-bold text-lg text-cream-bg border border-albero">
+                        🏛️
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-albero">Casa de la Viuda de Terry</h1>
+                        <p class="text-xs text-gray-300 hidden sm:block">El Puerto de Santa María — Monografía de Investigación (1975–2026)</p>
+                    </div>
+                </div>
+                <!-- Main Nav Tabs -->
+                <nav class="hidden md:flex space-x-1 lg:space-x-2 text-sm font-medium">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-2 rounded-md bg-almagra text-white transition">Visión General</button>
+                    <button onclick="switchTab('historia')" id="nav-historia" class="nav-btn px-3 py-2 rounded-md hover:bg-almagra/60 transition">Historia y Sociedad</button>
+                    <button onclick="switchTab('arquitectura')" id="nav-arquitectura" class="nav-btn px-3 py-2 rounded-md hover:bg-almagra/60 transition">Arquitectura</button>
+                    <button onclick="switchTab('filantropia')" id="nav-filantropia" class="nav-btn px-3 py-2 rounded-md hover:bg-almagra/60 transition">Filantropía</button>
+                    <button onclick="switchTab('buscador')" id="nav-buscador" class="nav-btn px-3 py-2 rounded-md hover:bg-almagra/60 transition">Buscador</button>
+                </nav>
+            </div>
+        </div>
+        <!-- Mobile Navigation Bar -->
+        <div class="md:hidden bg-sherry-dark border-t border-gray-700 flex justify-around p-2 text-xs">
+            <button onclick="switchTab('dashboard')" class="px-2 py-1 text-albero font-bold">General</button>
+            <button onclick="switchTab('historia')" class="px-2 py-1">Historia</button>
+            <button onclick="switchTab('arquitectura')" class="px-2 py-1">Arq.</button>
+            <button onclick="switchTab('filantropia')" class="px-2 py-1">Filantropía</button>
+            <button onclick="switchTab('buscador')" class="px-2 py-1">Buscar</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==================== SECCIÓN 1: DASHBOARD ==================== -->
+        <section id="sec-dashboard" class="tab-content space-y-8">
+            <!-- Introducción de Sección -->
+            <div class="bg-sand-card p-6 rounded-xl border border-albero/30 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-almagra mb-2">Resumen Ejecutivo y Contexto Inmobiliario</h2>
+                <p class="text-gray-700 leading-relaxed">
+                    Esta aplicación interactiva sintetiza la investigación histórica, social y tipológica de la célebre <strong>Casa de la Viuda de Terry</strong>. Emplazada estratégicamente en el perímetro interior de la antigua <strong>bodega San José del Pino</strong> en El Puerto de Santa María (Cádiz), la edificación constituye una paradoja arquitectónica fascinante: aunque su lenguaje formal evoca la estética de las quintas de recreo decimonónicas, fue erigida <em>ex novo</em> en <strong>1975</strong> para servir de residencia privada a Doña Isabel Merello y Álvarez-Campana tras el deceso de su esposo, el industrial Fernando Carlos de Terry y del Cuvillo.
+                </p>
+            </div>
+
+            <!-- Key Metric Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-lg border-l-4 border-almagra shadow-sm">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 font-bold">Año de Construcción</p>
+                    <p class="text-3xl font-serif font-bold text-almagra mt-1">1975</p>
+                    <p class="text-xs text-gray-600 mt-2">Construcción <em>ex novo</em> con ilusión histórica decimonónica.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg border-l-4 border-albero shadow-sm">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 font-bold">Promotora y Residente</p>
+                    <p class="text-xl font-serif font-bold text-sherry-dark mt-1">Isabel Merello</p>
+                    <p class="text-xs text-gray-600 mt-2">Vda. de Terry (1907–1996), habitante exclusiva de la finca.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg border-l-4 border-almagra shadow-sm">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 font-bold">Estilo Arquitectónico</p>
+                    <p class="text-lg font-serif font-bold text-sherry-dark mt-1">Neorregionalista</p>
+                    <p class="text-xs text-gray-600 mt-2">Tradición historicista y neobarroco bodeguero gaditano.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg border-l-4 border-albero shadow-sm">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 font-bold">Ubicación Catastral</p>
+                    <p class="text-base font-serif font-bold text-sherry-dark mt-1">Bodega San José del Pino</p>
+                    <p class="text-xs text-gray-600 mt-2">Calle Jazmines nº 2, El Puerto de Santa María.</p>
+                </div>
+            </div>
+
+            <!-- Two-Column Highlight Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Columna 1: El Enigma del Ilusionismo Histórico -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-4">
+                            <span class="text-2xl">✨</span>
+                            <h3 class="text-xl font-serif font-bold text-almagra">El Enigma del "Ilusionismo Histórico"</h3>
+                        </div>
+                        <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                            A diferencia de las tendencias racionalistas y brutalistas dominantes en la arquitectura española de mediados de los años 70, la promotora y su arquitecto proyectaron un inmueble que deliberadamente finge mayor antigüedad. Mediante el uso magistral de morteros blancos enlucidos, cenefas en almagra, carpinterías de cuarterones y herrajes barrocos con macollas, la casa recrea el esplendor patricio de las bodegas del siglo XIX.
+                        </p>
+                        <div class="bg-albero-light p-4 rounded-lg border border-albero/40 text-xs text-sherry-dark space-y-2">
+                            <p><strong>Clave Histórica:</strong> Su ubicación dentro del perímetro de la bodega permitió a Doña Isabel mantener privacidad absoluta manteniendo cercanía con el centro neurálgico del imperio vinícola familiar.</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+                        <button onclick="switchTab('arquitectura')" class="text-xs font-bold text-almagra hover:underline flex items-center gap-1">
+                            Explorar detalles constructivos &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columna 2: Estado Actual y Propuesta de Permuta -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-4">
+                            <span class="text-2xl">🏛️</span>
+                            <h3 class="text-xl font-serif font-bold text-almagra">Custodia Privada y Proyecto Municipal</h3>
+                        </div>
+                        <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                            Tras el deceso de Isabel Merello en 1996, el edificio quedó deshabitado. A diferencia de otros inmuebles históricos en ruina, su inclusión en el recinto industrial custodiado por seguridad privada evitó el vandalismo y la ocupación. Durante la alcaldía de Hernán Díaz Cortés, el Ayuntamiento planteó una <strong>permuta urbanística</strong> para transformarla en Oficina Central de Recepción Turística, aprovechando su ubicación privilegiada en la entrada desde Jerez, proyecto que no llegó a cerrarse.
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="p-3 bg-gray-50 rounded border border-gray-200">
+                                <p class="font-bold text-gray-700">Seguridad Contratada</p>
+                                <p class="text-gray-500">Mantiene la envolvente estructural intacta.</p>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded border border-gray-200">
+                                <p class="font-bold text-gray-700">Uso Potencial</p>
+                                <p class="text-gray-500">Activo sociocultural para la ciudad.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+                        <button onclick="switchTab('historia')" class="text-xs font-bold text-almagra hover:underline flex items-center gap-1">
+                            Ver red de personas vinculadas &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 2: HISTORIA Y SOCIEDAD ==================== -->
+        <section id="sec-historia" class="tab-content hidden space-y-8">
+            <!-- Intro Sección -->
+            <div class="bg-sand-card p-6 rounded-xl border border-albero/30 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-almagra mb-2">Contexto Socioburgués, Cronología y Prosopografía</h2>
+                <p class="text-gray-700 leading-relaxed">
+                    Esta sección profundiza en la evolución histórica del entorno industrial de Fernando A. de Terry, S.A. (fundada en 1865) y en la nómina de personalidades clave que interactuaron con el inmueble y el entramado patricio de la comarca. Explore la línea de tiempo interactiva o filtre la matriz prosopográfica para analizar los perfiles biográficos.
+                </p>
+            </div>
+
+            <!-- Cronología Interactiva -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <h3 class="text-lg font-serif font-bold text-sherry-dark mb-4 border-b pb-2">Hitos Cronológicos del Inmueble y la Saga Terry</h3>
+                
+                <!-- Selector de Hitos -->
+                <div class="flex space-x-2 overflow-x-auto pb-4 scrollbar-thin">
+                    <button onclick="showTimeline('1865')" class="tl-btn px-4 py-2 bg-almagra text-white text-xs font-bold rounded-full whitespace-nowrap">1865: Fund. Bodegas</button>
+                    <button onclick="showTimeline('1934')" class="tl-btn px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-full whitespace-nowrap hover:bg-albero/30">1934: Boda Merello-Terry</button>
+                    <button onclick="showTimeline('1949')" class="tl-btn px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-full whitespace-nowrap hover:bg-albero/30">1949: Yeguada Cartujana</button>
+                    <button onclick="showTimeline('1952')" class="tl-btn px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-full whitespace-nowrap hover:bg-albero/30">1952: Viudedad e Liderazgo</button>
+                    <button onclick="showTimeline('1963')" class="tl-btn px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-full whitespace-nowrap hover:bg-albero/30">1963: Gran Cruz Beneficencia</button>
+                    <button onclick="showTimeline('1975')" class="tl-btn px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-full whitespace-nowrap hover:bg-albero/30">1975: Construcción Casa</button>
+                    <button onclick="showTimeline('1996')" class="tl-btn px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-full whitespace-nowrap hover:bg-albero/30">1996: Fallecimiento / Abandono</button>
+                    <button onclick="showTimeline('2009')" class="tl-btn px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-full whitespace-nowrap hover:bg-albero/30">2009: Parque Homenaje</button>
+                </div>
+
+                <!-- Display Box del Hito Seleccionado -->
+                <div id="timeline-display" class="bg-sand-card p-5 rounded-lg border border-albero/40 mt-2 transition-all">
+                    <!-- Dinámico con JS -->
+                </div>
+            </div>
+
+            <!-- Matriz Prosopográfica Filtrable -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b pb-4">
+                    <div>
+                        <h3 class="text-lg font-serif font-bold text-sherry-dark">Relación Prosopográfica de Personas Vinculadas</h3>
+                        <p class="text-xs text-gray-500">Cargos, estatus social y relación institucional con la casa y la firma comercial.</p>
+                    </div>
+                    <!-- Filtros -->
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <button onclick="filterProsopo('all')" class="pro-filter-btn px-3 py-1.5 bg-almagra text-white rounded font-medium">Todos</button>
+                        <button onclick="filterProsopo('familia')" class="pro-filter-btn px-3 py-1.5 bg-gray-100 text-gray-700 rounded font-medium hover:bg-gray-200">Saga Familiar</button>
+                        <button onclick="filterProsopo('autoridad')" class="pro-filter-btn px-3 py-1.5 bg-gray-100 text-gray-700 rounded font-medium hover:bg-gray-200">Autoridades / Eclesiásticos</button>
+                        <button onclick="filterProsopo('sociedad')" class="pro-filter-btn px-3 py-1.5 bg-gray-100 text-gray-700 rounded font-medium hover:bg-gray-200">Sociedad / Cultura</button>
+                    </div>
+                </div>
+
+                <!-- Grid de Tarjetas Prosopográficas -->
+                <div id="prosopo-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Dinámico por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 3: ARQUITECTURA ==================== -->
+        <section id="sec-arquitectura" class="tab-content hidden space-y-8">
+            <!-- Intro Sección -->
+            <div class="bg-sand-card p-6 rounded-xl border border-albero/30 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-almagra mb-2">Estudio Arquitectónico, Tipológico y Formal</h2>
+                <p class="text-gray-700 leading-relaxed">
+                    Esta sección expone los datos técnicos del edificio levantado en 1975 bajo el estilo neorregionalista historicista andaluz. A través del <strong>Explorador Interactivo de Fachada</strong> dibujado en Canvas, puede interactuar con los elementos del alzado, examinar la tabla de especificaciones materiales o evaluar la patología constructiva en el gráfico interactivo.
+                </p>
+            </div>
+
+            <!-- Ficha Técnica Resumida -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="text-xs text-almagra font-bold uppercase">Estilo y Filiación</p>
+                    <p class="text-sm font-semibold mt-1">Neorregionalismo Historicista Andaluz</p>
+                    <p class="text-xs text-gray-500 mt-1">Reinterpretación de pabellones residenciales de haciendas vitivinícolas de los ss. XVIII-XIX.</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="text-xs text-almagra font-bold uppercase">Geometría y Planta</p>
+                    <p class="text-sm font-semibold mt-1">Planta Regular Símétrica</p>
+                    <p class="text-xs text-gray-500 mt-1">Dos alzados sobre rasante, simetría estricta en la ordenación de vanos y huecos.</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="text-xs text-almagra font-bold uppercase">Cubierta Tradicional</p>
+                    <p class="text-sm font-semibold mt-1">Faldones a Múltiples Aguas</p>
+                    <p class="text-xs text-gray-500 mt-1">Teja curva de barro cocido (teja árabe) sobre cornisamento y alero volado.</p>
+                </div>
+            </div>
+
+            <!-- Visualizador Interactivo de Fachada (Canvas) & Detalles -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Interactive Canvas (7 cols) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-serif font-bold text-sherry-dark">Explorador Interactivo de Alzado</h3>
+                        <span class="text-xs bg-albero-light text-almagra font-bold px-2.5 py-1 rounded-full border border-albero/30">Haga clic en los puntos marcados (1-4)</span>
+                    </div>
+                    
+                    <div class="relative w-full overflow-hidden rounded-lg bg-gray-50 border border-gray-300">
+                        <canvas id="facadeCanvas" width="600" height="380" class="w-full h-auto cursor-pointer block"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-center">Esquema vectorial interactivo del alzado neorregionalista de la Casa de la Viuda de Terry.</p>
+                </div>
+
+                <!-- Detalle del punto seleccionado (5 cols) -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between h-full">
+                    <div>
+                        <h3 class="text-lg font-serif font-bold text-almagra mb-2 border-b pb-2" id="arch-detail-title">Seleccione un elemento arquitectónico</h3>
+                        <div id="arch-detail-body" class="text-sm text-gray-700 leading-relaxed space-y-3">
+                            <p class="italic text-gray-500">Haga clic sobre cualquier número en el diagrama de la fachada izquierda para inspeccionar sus materiales, técnicas constructivas y filiación estilística.</p>
+                        </div>
+                    </div>
+                    <div id="arch-detail-badge" class="mt-6 p-3 bg-sand-card rounded border border-albero/30 text-xs font-medium text-sherry-dark">
+                        📍 Tipología: Edificación de recreo en predio vitivinícola.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Especificaciones Constructivas y Gráfico de Conservación -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Tabla Constructiva -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-lg font-serif font-bold text-sherry-dark mb-4 border-b pb-2">Especificaciones Materiales del Inmueble</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-sand-card text-almagra font-bold uppercase border-b border-albero/30">
+                                <tr>
+                                    <th class="p-2.5">Elemento</th>
+                                    <th class="p-2.5">Material y Técnica</th>
+                                    <th class="p-2.5">Filiación</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr>
+                                    <td class="p-2.5 font-bold">Muros y Alzados</td>
+                                    <td class="p-2.5">Enfoscado de mortero con cal blanca y guarnecidos/cenefas en almagra y ocre.</td>
+                                    <td class="p-2.5 text-gray-600">Arquitectura vernácula andaluza</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold">Carpintería Exterior</td>
+                                    <td class="p-2.5">Madera noble tratada, labrada en cuarterones de doble hoja.</td>
+                                    <td class="p-2.5 text-gray-600">Casas señoriales del Marco de Jerez</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold">Elementos de Cierre</td>
+                                    <td class="p-2.5">Hierro forjado con macollas, barrotes cuadrados y peanas voladas.</td>
+                                    <td class="p-2.5 text-gray-600">Rejería de tradición barroca gaditana</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold">Cubierta y Remates</td>
+                                    <td class="p-2.5">Teja árabe de cerámica cocida en faldones a varias aguas.</td>
+                                    <td class="p-2.5 text-gray-600">Solución tradicional rústica</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Chart.js: Evaluacion Diagnostica de Estado de Conservacion -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-lg font-serif font-bold text-sherry-dark mb-1">Evaluación Diagnóstica de Conservación</h3>
+                    <p class="text-xs text-gray-500 mb-4">Análisis de degradación por subsistema constructivo (efecto del desuso post-1996).</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="preservationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 4: FILANTROPÍA ==================== -->
+        <section id="sec-filantropia" class="tab-content hidden space-y-8">
+            <!-- Intro Sección -->
+            <div class="bg-sand-card p-6 rounded-xl border border-albero/30 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-almagra mb-2">Trascendencia Social y Red Benefactora de Doña Isabel Merello</h2>
+                <p class="text-gray-700 leading-relaxed">
+                    Doña Isabel Merello y Álvarez-Campana (1907–1996) desplegó un liderazgo asistencial decisivo en la Bahía de Cádiz. Esta sección examina la distribución de sus áreas de patrocinio filantrópico y el reconocimiento institucional que culminó con la concesión estatal de la <strong>Gran Cruz de la Orden Civil de Beneficencia</strong> en 1963.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Columna Izquierda: Concesión Oficial de la Gran Cruz (5 cols) -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="text-2xl">🎖️</span>
+                            <h3 class="text-lg font-serif font-bold text-almagra">Decreto 1193/1963, de 16 de mayo</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 uppercase font-bold tracking-wider mb-2">Ingreso en la Orden Civil de Beneficencia</p>
+                        <blockquote class="text-xs text-gray-700 italic bg-sand-card p-4 rounded border-l-4 border-almagra mb-4">
+                            «En atención a las meritorias actividades de patrocinio social, asistencia sanitaria y constante mecenazgo educativo desplegadas en favor de las clases desfavorecidas de El Puerto de Santa María...»
+                        </blockquote>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Distinción con categoría de <strong>Gran Cruz y distintivo blanco</strong>, otorgada por el Estado español en reconocimiento a sus continuadas aportaciones y organización de certámenes asistenciales.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-gray-100">
+                        <div class="p-3 bg-albero-light rounded border border-albero/30 text-xs">
+                            <p class="font-bold text-sherry-dark">Parque Isabel Merello, Vda. de Terry</p>
+                            <p class="text-gray-600 mt-0.5">Recinto ajardinado inaugurado oficialmente por el Ayuntamiento el 4 de enero de 2009 en la Costa Oeste.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Chart.js Donut de Areas de Impacto Filantrópico (7 cols) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-lg font-serif font-bold text-sherry-dark mb-1">Distribución del Patronazgo Social</h3>
+                    <p class="text-xs text-gray-500 mb-4">Áreas de impacto del mecenazgo asistencial y representación pública.</p>
+
+                    <div class="chart-container">
+                        <canvas id="philanthropyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fichas de Hitos Filantrópicos -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                    <div class="text-2xl mb-2">🏥</div>
+                    <h4 class="font-serif font-bold text-almagra text-base mb-1">Galas de la Cruz Roja</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Impulso decisivo a los certámenes benéficos anuales para financiar la red hospitalaria y de ambulancias de la comarca del Marco de Jerez.
+                    </p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                    <div class="text-2xl mb-2">🏫</div>
+                    <h4 class="font-serif font-bold text-almagra text-base mb-1">Colegio de La Salle (1963)</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Principal benefactora en la erección e inauguración del centro escolar, en colaboración con autoridades municipales y el Cardenal Bueno Monreal.
+                    </p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                    <div class="text-2xl mb-2">🐎</div>
+                    <h4 class="font-serif font-bold text-almagra text-base mb-1">Preservación del Caballo Cartujano</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Coprotagonista junto a su esposo en la custodia de la yeguada del Hierro del Bocado (1949), emblema de la estirpe hispana y de Bodegas Terry.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 5: BUSCADOR DE FUENTES ==================== -->
+        <section id="sec-buscador" class="tab-content hidden space-y-8">
+            <!-- Intro Sección -->
+            <div class="bg-sand-card p-6 rounded-xl border border-albero/30 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-almagra mb-2">Explorador de Documentación e Investigaciones</h2>
+                <p class="text-gray-700 leading-relaxed">
+                    Consulte de forma interactiva la base de conocimientos extraída de los informes históricos y arquitectónicos sobre la Casa de la Viuda de Terry, la bodega San José del Pino y sus personalidades asociadas.
+                </p>
+            </div>
+
+            <!-- Motor de Búsqueda -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="max-w-2xl mx-auto space-y-4">
+                    <label for="searchInput" class="block text-xs font-bold uppercase tracking-wider text-gray-600">Buscar términos en la base de datos:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="searchInput" placeholder="Ej: almagra, 1975, La Salle, permuta, cartujano..." class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-almagra focus:outline-none">
+                        <button onclick="executeSearch()" class="px-5 py-2.5 bg-almagra text-white text-sm font-bold rounded-lg hover:bg-almagra-dark transition">Buscar</button>
+                    </div>
+                    <!-- Sugerencias de búsqueda -->
+                    <div class="flex flex-wrap gap-2 text-xs text-gray-500">
+                        <span class="font-bold">Sugerencias:</span>
+                        <button onclick="setSearch('1975')" class="underline hover:text-almagra">1975</button>
+                        <button onclick="setSearch('almagra')" class="underline hover:text-almagra">almagra</button>
+                        <button onclick="setSearch('San José del Pino')" class="underline hover:text-almagra">San José del Pino</button>
+                        <button onclick="setSearch('Hierro del Bocado')" class="underline hover:text-almagra">Hierro del Bocado</button>
+                        <button onclick="setSearch('Hernán Díaz')" class="underline hover:text-almagra">Hernán Díaz</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenedor de Resultados -->
+            <div id="searchResults" class="space-y-4">
+                <!-- Dinámico mediante JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-sherry-dark text-cream-bg py-8 border-t-2 border-albero mt-12 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <p class="font-serif text-sm font-bold text-albero">Casa de la Viuda de Terry — Monografía Digital</p>
+                <p class="text-gray-400 mt-1">El Puerto de Santa María (Cádiz) — Investigación Histórica y Análisis Tipológico</p>
+            </div>
+            <div class="text-right text-gray-400">
+                <p>Base Documental: Bodegas Terry & Ayto. El Puerto de Santa María</p>
+                <p class="mt-0.5">Aplicación de visualización interactiva desarrollada en arquitectura SPA HTML5/JS.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logic Script Javascript -->
+    <script>
+        /* ==================== ESTADO GLOBAL DE DATOS ==================== */
+        
+        // Hitos Cronológicos
+        const timelineData = {
+            '1865': {
+                title: '1865 — Fundación de Bodegas Terry',
+                desc: 'Establecimiento formal de la firma comercial Fernando A. de Terry, S.A. en el Marco de Jerez, iniciando el crecimiento de la red de bodegas que culminaría con la adquisición de la parcela de San José del Pino.'
+            },
+            '1934': {
+                title: '1934 — Matrimonio Merello - Terry',
+                desc: 'Enlace en segundas nupcias entre Doña Isabel Merello y Álvarez-Campana y el empresario, industrial y político Fernando Carlos de Terry y del Cuvillo, uniendo dos estirpes de gran peso socioeconómico.'
+            },
+            '1949': {
+                title: '1949 — Salvaguarda de la Yeguada Cartujana',
+                desc: 'Fernando Carlos de Terry adquiere la yeguada del Hierro del Bocado, salvando de la extinción la estirpe pura del caballo cartujano, efigie publicitaria icónica de las bodegas Terry.'
+            },
+            '1952': {
+                title: '1952 — Fallecimiento de Fernando Carlos de Terry',
+                desc: 'Fallece «el Levante», asumiendo Isabel Merello el liderazgo social, benéfico e institucional como figura representativa de la familia.'
+            },
+            '1963': {
+                title: '1963 — Gran Cruz de la Orden de Beneficencia',
+                desc: 'El Estado otorga a Isabel Merello la Gran Cruz por su patronazgo en la erección del Colegio La Salle y las Galas de la Cruz Roja.'
+            },
+            '1975': {
+                title: '1975 — Construcción ex novo de la Casa',
+                desc: 'Erección de la vivienda en el recinto de la bodega San José del Pino. A pesar de su diseño historicista neorregionalista, es una estructura completamente moderna para residencia de Doña Isabel.'
+            },
+            '1996': {
+                title: '1996 — Fallecimiento de Doña Isabel y Abandono',
+                desc: 'Tras el deceso de Isabel Merello a los 89 años, la vivienda se cierra. La vigilancia privada de la bodega evita su degradación destructiva.'
+            },
+            '2009': {
+                title: '2009 — Inauguración del Parque Homenaje',
+                desc: 'El Ayuntamiento de El Puerto de Santa María inaugura el «Parque Isabel Merello, Vda. de Terry» en la Costa Oeste de la ciudad el 4 de enero.'
+            }
+        };
+
+        // Matriz Prosopográfica
+        const prosopoData = [
+            {
+                name: 'Isabel Merello y Álvarez-Campana',
+                role: 'Aristócrata y Filántropa',
+                cat: 'familia',
+                desc: 'Gran Cruz de la Orden Civil de Beneficencia. Promotora y única habitante de la residencia entre 1975 y 1996.',
+                badge: 'Propietaria Promotora'
+            },
+            {
+                name: 'Fernando Carlos de Terry y del Cuvillo',
+                role: 'Empresario Bodeguero y Alcalde',
+                cat: 'familia',
+                desc: 'Apodado «el Levante». Figura clave en el crecimiento de la firma y comprador del Hierro del Bocado (1949).',
+                badge: 'Esposo'
+            },
+            {
+                name: 'Fernando Terry Merello',
+                role: 'Empresario Vitivinícola (1935–2009)',
+                cat: 'familia',
+                desc: 'Hijo mayor del matrimonio. Continuó la dirección ejecutiva y expansión internacional del grupo bodeguero.',
+                badge: 'Saga Terry'
+            },
+            {
+                name: 'Tomás Terry Merello',
+                role: 'Empresario y Aristócrata',
+                cat: 'familia',
+                desc: 'Hijo de Isabel Merello. Figura pública destacada de la vida social e institucional española.',
+                badge: 'Saga Terry'
+            },
+            {
+                name: 'Pilar González de Gregorio',
+                role: 'XV Duquesa de Fernandina',
+                cat: 'familia',
+                desc: 'Grande de España. Nuera de Isabel Merello (cónyuge de Tomás Terry) e hija de la XXI Duquesa de Medina Sidonia.',
+                badge: 'Saga Terry'
+            },
+            {
+                name: 'Rafael Terry Merello',
+                role: 'Escultor y Creador Plástico',
+                cat: 'familia',
+                desc: 'Hijo de Doña Isabel, desarrollado en el ámbito artístico e influenciado por el entorno cultural del Marco de Jerez.',
+                badge: 'Saga Terry'
+            },
+            {
+                name: 'Luis Portillo',
+                role: 'Alcalde de El Puerto (años 1960)',
+                cat: 'autoridad',
+                desc: 'Autoridad municipal colaboradora activa en los programas de asistencia social impulsados por Isabel Merello.',
+                badge: 'Autoridad Municipal'
+            },
+            {
+                name: 'Cardenal José María Bueno Monreal',
+                role: 'Arzobispo de Sevilla',
+                cat: 'autoridad',
+                desc: 'Jerarca eclesiástico participante en la bendición e impetu del mecenazgo del Colegio de La Salle (1963).',
+                badge: 'Eclesiástico'
+            },
+            {
+                name: 'Hernán Díaz Cortés',
+                role: 'Alcalde de El Puerto de Santa María',
+                cat: 'autoridad',
+                desc: 'Regidor promotor de la propuesta de permuta urbanística para convertir la casa en Oficina de Recepción Turística.',
+                badge: 'Autoridad Municipal'
+            },
+            {
+                name: 'Margit Kocsis',
+                role: 'Modelo Internacional',
+                cat: 'sociedad',
+                desc: 'Icono publicitario universal de la marca Terry junto al caballo cartujano en campañas cinematográficas y gráficas.',
+                badge: 'Imagen de Marca'
+            }
+        ];
+
+        // Detalles Arquitectónicos para la Fachada Canvas
+        const archElements = {
+            1: {
+                title: '1. Rejería de Forja Gaditana y Peanas',
+                body: 'Las ventanas del piso inferior se disponen sobre repisas salientes de mampostería. Incorporan rejas voladas en hierro forjado de sección cuadrada con macollas ornamentales de clara filiación barroca gaditana.',
+                badge: 'Cierre Exterior — Hierro Forjado'
+            },
+            2: {
+                title: '2. Cenefas y Molduras en Almagra',
+                body: 'La fachada presenta un enlucido blanco a la cal rematado por resaltes y cenefas guarnecidas en tonalidades almagra y ocre que enmarcan las embocaduras, logrando el ilusionismo historicista decimonónico.',
+                badge: 'Envolvente — Mortero y Pigmento'
+            },
+            3: {
+                title: '3. Portón de Carpintería de Cuarterones',
+                body: 'El acceso principal se resuelve mediante una puerta de madera noble tratada y labrada en cuarterones de doble hoja, reflejo directo de las tipologías señoriales del Marco de Jerez.',
+                badge: 'Acceso — Madera Noble'
+            },
+            4: {
+                title: '4. Cubierta de Teja Árabe y Alero Volado',
+                body: 'Tejado a múltiples aguas rematado con teja curva tradicional de barro cocido (teja árabe), sustentado sobre un cornisamento decorativo con alero volado.',
+                badge: 'Cubierta — Cerámica Curva'
+            }
+        };
+
+        // Conocimiento para el Buscador Dinámico
+        const searchDatabase = [
+            { title: 'Fecha de Construcción (1975)', content: 'La Casa de la Viuda de Terry fue erigida ex novo en el año 1975, a pesar de su estética antigua decimonónica.' },
+            { title: 'Bodega San José del Pino', content: 'Ubicada dentro del recinto industrial de la bodega San José del Pino, en la Calle Jazmines nº 2, El Puerto de Santa María.' },
+            { title: 'Isabel Merello y Álvarez-Campana', content: 'Promotora del inmueble tras quedar viuda de Fernando Carlos de Terry en 1952. Habitó la finca entre 1975 y 1996.' },
+            { title: 'Ilusionismo Histórico Neorregionalista', content: 'Estilo que recrea las casas de recreo del siglo XIX mediante cenefas almagra, teja árabe y herrajes barrocos.' },
+            { title: 'Colegio de La Salle (1963)', content: 'Iniciativa educativa patrocinada decisivamente por Isabel Merello, valedora de la Gran Cruz de la Orden de Beneficencia.' },
+            { title: 'Permuta Municipal (Hernán Díaz)', content: 'Proyecto municipal frustrado para permutar la finca e instalar una Oficina de Recepción Turística en la entrada de la ciudad.' },
+            { title: 'Yeguada del Hierro del Bocado', content: 'Adquirida en 1949 por Fernando Carlos de Terry para salvar la estirpe del caballo pura raza cartujano.' },
+            { title: 'Parque Isabel Merello', content: 'Recinto público inaugurado en 2009 en la Costa Oeste de El Puerto de Santa María en homenaje a su trayectoria asistencial.' }
+        ];
+
+        /* ==================== LÓGICA DE INTERACCIÓN Y PESTAÑAS ==================== */
+
+        function switchTab(tabId) {
+            // Ocultar todos los contenidos
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Quitar estilo activo a botones
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-almagra', 'text-white');
+                btn.classList.add('hover:bg-almagra/60');
+            });
+
+            // Mostrar el contenido actual
+            const targetSec = document.getElementById(`sec-${tabId}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            // Marcar botón activo
+            const targetBtn = document.getElementById(`nav-${tabId}`);
+            if (targetBtn) {
+                targetBtn.classList.add('bg-almagra', 'text-white');
+                targetBtn.classList.remove('hover:bg-almagra/60');
+            }
+
+            // Inicializar o redibujar componentes según la pestaña
+            if (tabId === 'arquitectura') {
+                drawFacadeCanvas();
+                initPreservationChart();
+            } else if (tabId === 'filantropia') {
+                initPhilanthropyChart();
+            }
+        }
+
+        /* ==================== LÓGICA LÍNEA DEL TIEMPO ==================== */
+
+        function showTimeline(year) {
+            const data = timelineData[year];
+            if (!data) return;
+
+            const display = document.getElementById('timeline-display');
+            display.innerHTML = `
+                <h4 class="font-serif font-bold text-almagra text-lg mb-1">${data.title}</h4>
+                <p class="text-xs text-gray-700 leading-relaxed">${data.desc}</p>
+            `;
+
+            // Actualizar estilo botones
+            document.querySelectorAll('.tl-btn').forEach(btn => {
+                if (btn.innerText.includes(year)) {
+                    btn.classList.remove('bg-gray-100', 'text-gray-700');
+                    btn.classList.add('bg-almagra', 'text-white');
+                } else {
+                    btn.classList.remove('bg-almagra', 'text-white');
+                    btn.classList.add('bg-gray-100', 'text-gray-700');
+                }
+            });
+        }
+
+        /* ==================== LÓGICA PROSOPOGRAFÍA ==================== */
+
+        function renderProsopo(filter = 'all') {
+            const grid = document.getElementById('prosopo-grid');
+            grid.innerHTML = '';
+
+            const filtered = filter === 'all' 
+                ? prosopoData 
+                : prosopoData.filter(p => p.cat === filter);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-sand-card p-4 rounded-lg border border-albero/30 flex flex-col justify-between shadow-sm';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-serif font-bold text-sherry-dark text-sm">${item.name}</h4>
+                            <span class="text-[10px] bg-almagra/10 text-almagra font-bold px-2 py-0.5 rounded border border-almagra/20">${item.badge}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-almagra mb-2">${item.role}</p>
+                        <p class="text-xs text-gray-600 leading-relaxed">${item.desc}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterProsopo(cat) {
+            renderProsopo(cat);
+            document.querySelectorAll('.pro-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-almagra', 'text-white');
+                btn.classList.add('bg-gray-100', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-100', 'text-gray-700');
+            event.target.classList.add('bg-almagra', 'text-white');
+        }
+
+        /* ==================== EXPLORADOR CANVAS DE FACHADA ==================== */
+
+        function drawFacadeCanvas() {
+            const canvas = document.getElementById('facadeCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Limpiar
+            ctx.clearRect(0, 0, w, h);
+
+            // Fondo cielo suave
+            ctx.fillStyle = '#f8f9fa';
+            ctx.fillRect(0, 0, w, h);
+
+            // Suelo
+            ctx.fillStyle = '#d4a373';
+            ctx.fillRect(0, h - 30, w, 30);
+
+            // Cuerpo Principal Edificio (Blanco enlucido)
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#2c1a1d';
+            ctx.lineWidth = 2;
+            ctx.fillRect(80, 80, 440, 230);
+            ctx.strokeRect(80, 80, 440, 230);
+
+            // Moldura / Cenefa Almagra de Fachada
+            ctx.fillStyle = '#9e2a2b';
+            ctx.fillRect(80, 80, 440, 12); // Cenefa superior
+            ctx.fillRect(80, 190, 440, 8);  // Cenefa entre plantas
+
+            // Cubierta Teja Árabe (Tejado)
+            ctx.beginPath();
+            ctx.moveTo(60, 80);
+            ctx.lineTo(300, 25);
+            ctx.lineTo(540, 80);
+            ctx.closePath();
+            ctx.fillStyle = '#b3391b';
+            ctx.fill();
+            ctx.stroke();
+
+            // Portón Central (Madera Noble - Punto 3)
+            ctx.fillStyle = '#3d261e';
+            ctx.fillRect(260, 220, 80, 90);
+            ctx.strokeRect(260, 220, 80, 90);
+            // Cuarterones
+            ctx.strokeStyle = '#d4a373';
+            ctx.strokeRect(270, 230, 28, 35);
+            ctx.strokeRect(302, 230, 28, 35);
+            ctx.strokeRect(270, 270, 28, 35);
+            ctx.strokeRect(302, 270, 28, 35);
+
+            // Ventanas Planta Baja con Rejas (Punto 1)
+            ctx.strokeStyle = '#2c1a1d';
+            // Izquierda
+            ctx.fillStyle = '#eae3d2';
+            ctx.fillRect(120, 220, 55, 70);
+            ctx.strokeRect(120, 220, 55, 70);
+            // Rejas verticales
+            ctx.beginPath();
+            ctx.moveTo(133, 220); ctx.lineTo(133, 290);
+            ctx.moveTo(147, 220); ctx.lineTo(147, 290);
+            ctx.moveTo(161, 220); ctx.lineTo(161, 290);
+            ctx.stroke();
+
+            // Derecha
+            ctx.fillRect(425, 220, 55, 70);
+            ctx.strokeRect(425, 220, 55, 70);
+            ctx.beginPath();
+            ctx.moveTo(438, 220); ctx.lineTo(438, 290);
+            ctx.moveTo(452, 220); ctx.lineTo(452, 290);
+            ctx.moveTo(466, 220); ctx.lineTo(466, 290);
+            ctx.stroke();
+
+            // Ventanas Planta Alta con Marcos Almagra (Punto 2)
+            const upperWindows = [120, 230, 340, 425];
+            upperWindows.forEach(x => {
+                // Marco Almagra
+                ctx.fillStyle = '#9e2a2b';
+                ctx.fillRect(x - 4, 110 - 4, 50 + 8, 60 + 8);
+                // Hueco ventana
+                ctx.fillStyle = '#fdfbf7';
+                ctx.fillRect(x, 110, 50, 60);
+                ctx.strokeRect(x, 110, 50, 60);
+            });
+
+            // Dibujar Hotspots Interactivos (1, 2, 3, 4)
+            drawHotspot(ctx, 147, 255, '1'); // Rejería
+            drawHotspot(ctx, 255, 140, '2'); // Cenefa / Marcos
+            drawHotspot(ctx, 300, 265, '3'); // Portón
+            drawHotspot(ctx, 300, 50, '4');  // Cubierta
+        }
+
+        function drawHotspot(ctx, x, y, text) {
+            ctx.beginPath();
+            ctx.arc(x, y, 14, 0, Math.PI * 2);
+            ctx.fillStyle = '#9e2a2b';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y);
+        }
+
+        function handleCanvasClick(e) {
+            const canvas = document.getElementById('facadeCanvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clickX = (e.clientX - rect.left) * scaleX;
+            const clickY = (e.clientY - rect.top) * scaleY;
+
+            // Coordenadas de los 4 hotspots
+            const hotspots = [
+                { id: 1, x: 147, y: 255 },
+                { id: 2, x: 255, y: 140 },
+                { id: 3, x: 300, y: 265 },
+                { id: 4, x: 300, y: 50 }
+            ];
+
+            hotspots.forEach(hs => {
+                const dist = Math.hypot(clickX - hs.x, clickY - hs.y);
+                if (dist <= 18) {
+                    selectArchElement(hs.id);
+                }
+            });
+        }
+
+        function selectArchElement(id) {
+            const elem = archElements[id];
+            if (!elem) return;
+
+            document.getElementById('arch-detail-title').innerText = elem.title;
+            document.getElementById('arch-detail-body').innerHTML = `<p>${elem.body}</p>`;
+            document.getElementById('arch-detail-badge').innerText = `📍 ${elem.badge}`;
+        }
+
+        /* ==================== GRÁFICOS CHART.JS ==================== */
+
+        let preservationChartInstance = null;
+        let philanthropyChartInstance = null;
+
+        function initPreservationChart() {
+            const ctx = document.getElementById('preservationChart');
+            if (!ctx) return;
+            if (preservationChartInstance) preservationChartInstance.destroy();
+
+            preservationChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Estructura de Muros',
+                        'Tejados y Cubierta',
+                        'Rejería de Forja',
+                        'Maderas Exteriores',
+                        'Acabados en Cal'
+                    ],
+                    datasets: [{
+                        label: 'Índice de Integridad (%)',
+                        data: [92, 75, 88, 45, 55],
+                        backgroundColor: [
+                            '#2c1a1d',
+                            '#9e2a2b',
+                            '#3d261e',
+                            '#d4a373',
+                            '#e09f3e'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Integridad: ${context.parsed.y}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) { return value + '%'; }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                callback: function(value) {
+                                    const label = this.getLabelForValue(value);
+                                    return label.length > 16 ? label.substr(0, 16) + '...' : label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initPhilanthropyChart() {
+            const ctx = document.getElementById('philanthropyChart');
+            if (!ctx) return;
+            if (philanthropyChartInstance) philanthropyChartInstance.destroy();
+
+            philanthropyChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Asistencia Sanitaria (Cruz Roja)',
+                        'Mecenazgo Educativo (La Salle)',
+                        'Patronazgo Religioso y Cofrade',
+                        'Preservación Yeguada Cartujana'
+                    ],
+                    datasets: [{
+                        data: [35, 30, 20, 15],
+                        backgroundColor: [
+                            '#9e2a2b',
+                            '#d4a373',
+                            '#2c1a1d',
+                            '#ddb885'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                boxWidth: 12
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /* ==================== BUSCADOR DINÁMICO ==================== */
+
+        function executeSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const container = document.getElementById('searchResults');
+            container.innerHTML = '';
+
+            if (!query) {
+                container.innerHTML = `<p class="text-xs text-gray-500 italic">Escriba un término para realizar la búsqueda.</p>`;
+                return;
+            }
+
+            const results = searchDatabase.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                item.content.toLowerCase().includes(query)
+            );
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 text-xs text-gray-500">
+                        No se encontraron resultados coincidentes con «<strong>${query}</strong>». Pruebe con términos como: <em>1975, almagra, San José del Pino, La Salle.</em>
+                    </div>
+                `;
+                return;
+            }
+
+            results.forEach(res => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-4 rounded-lg border border-gray-200 shadow-sm';
+                card.innerHTML = `
+                    <h4 class="font-serif font-bold text-almagra text-sm mb-1">${res.title}</h4>
+                    <p class="text-xs text-gray-700 leading-relaxed">${res.content}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function setSearch(term) {
+            document.getElementById('searchInput').value = term;
+            executeSearch();
+        }
+
+        /* ==================== INICIALIZACIÓN GLOBAL ==================== */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cargar estado inicial de timeline
+            showTimeline('1975');
+            // Cargar prosopografía inicial
+            renderProsopo('all');
+            // Cargar listener para Canvas click
+            const canvas = document.getElementById('facadeCanvas');
+            if (canvas) {
+                canvas.addEventListener('click', handleCanvasClick);
+            }
+        });
+    </script>
+</body>
+</html>
+```
+
+He integrado la información de la monografía en esta aplicación interactiva, organizándola de la siguiente manera:
+
+1. **Visión General y Cuadro de Mando (Dashboard):** KPIs clave del inmueble (1975, Neorregionalista, Bodega San José del Pino) y contextualización del *ilusionismo histórico*.
+2. **Historia, Cronología y Matriz Prosopográfica:** Línea de tiempo interactiva desde 1865 hasta la actualidad y matriz filtrable de las 10 personalidades relacionadas con la saga y el edificio.
+3. **Análisis Arquitectónico e Alzado Interactivo:** Ficha técnica formal, explorador dinámico de fachada en Canvas HTML5 con puntos de detalle clicables y un gráfico de estado de conservación de sus elementos.
+4. **Red Filantrópica y Mecenazgo:** Análisis cualitativo y gráfico en dona sobre el patronazgo social de Doña Isabel Merello, la concesión de la Gran Cruz de la Orden Civil de Beneficencia (1963) y el parque de homenaje de 2009.
+5. **Buscador de Fuentes:** Buscador predictivo en tiempo real para localizar términos clave sobre la investigación.

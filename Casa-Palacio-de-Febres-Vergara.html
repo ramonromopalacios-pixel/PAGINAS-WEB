@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casa Palacio de Febres Vergara | Archivo Interactivo - El Puerto de Santa María</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF8F5;
+      color: #1E293B;
+    }
+    h1, h2, h3, .font-serif-title {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 290px;
+      max-height: 360px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 330px;
+      }
+    }
+    .floor-card-active {
+      border-left-width: 6px;
+      border-left-color: #8C4A27;
+      background-color: #FFFFFF;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-800 selection:text-white overflow-x-hidden">
+<!-- Chosen Palette: Piedra de San Cristóbal y Albero Portuense (Warm Alabaster #FAF8F5 background, Soft Limestone #F3EFEA cards, Terracotta/Albero #8C4A27 primary accent, Atlantic Navy #1E3A5F secondary accent, Deep Slate #1E293B text) -->
+<!-- Application Structure Plan: Thematic 4-module interactive dashboard SPA designed for historical synthesis and critical verification: (1) Verificación Toponímica y Rigor Documental (resolving the Santo Domingo 25 vs. San Bartolomé 25 confusion and oral legends), (2) Cronología Evolutiva de Usos (interactive timeline + duration chart from 19th-century mansion to 2003 apartments), (3) Red de Protagonistas y Linajes (filterable/searchable directory + social profile chart covering the Febres-Vergara-Osborne dynasty and 20th-century figures), and (4) Anatomía Arquitectónica y Catalogación (interactive vertical elevation cross-section built with pure HTML/CSS grid to explore floors, patio, and montera without SVG). Chosen to prioritize clarity, cross-referencing between legends and archival facts, and intuitive spatial/temporal navigation over linear reading. -->
+<!-- Visualization & Content Choices: 
+1. Toponymic & Legend Fact-Checker -> Goal: Inform & Clarify -> Interactive Tab/Card Comparator -> Users toggle between 4 historical controversies to contrast oral tradition vs. archival proof -> Vanilla JS + Tailwind.
+2. Historical Usage Timeline & Chart -> Goal: Change & Compare -> Interactive Era Selector + Horizontal Bar Chart -> Users filter historical milestones (1872-2003) and visualize approximate lifespan of building functions -> Chart.js (Canvas) with 16-char label wrapping and custom tooltips.
+3. Protagonists & Genealogy Explorer -> Goal: Organize & Relate -> Searchable/Filterable Grid + Doughnut Chart -> Users filter 14 historical actors by era/social status and view demographic distribution -> Chart.js (Canvas) + Vanilla JS.
+4. Architectural Cross-Section & PEPRICHYE Sheet -> Goal: Organize & Inform -> Interactive CSS Architectural Elevation Diagram -> Users click building levels (Montera, Ático, Planta Noble, Entresuelo, Planta Baja/Patio) to inspect 19th-c. vs. 20th-c. vs. 2003 uses -> Pure HTML/CSS/Tailwind (NO SVG, NO Mermaid). -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="sticky top-0 z-50 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-2">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#8C4A27] text-white font-serif-title text-xl font-bold shadow-sm">FV</span>
+          <div>
+            <p class="text-xs uppercase tracking-widest text-[#8C4A27] font-semibold">El Puerto de Santa María · Patrimonio Civil</p>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Casa Palacio de Febres Vergara</h1>
+          </div>
+        </div>
+        <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+          <a href="#verificacion" class="px-3 py-1.5 rounded-full bg-stone-200/70 hover:bg-[#8C4A27] hover:text-white transition-colors text-slate-800">1. Rigor y Emplazamiento</a>
+          <a href="#cronologia" class="px-3 py-1.5 rounded-full bg-stone-200/70 hover:bg-[#8C4A27] hover:text-white transition-colors text-slate-800">2. Historia y Usos</a>
+          <a href="#protagonistas" class="px-3 py-1.5 rounded-full bg-stone-200/70 hover:bg-[#8C4A27] hover:text-white transition-colors text-slate-800">3. Protagonistas</a>
+          <a href="#arquitectura" class="px-3 py-1.5 rounded-full bg-stone-200/70 hover:bg-[#8C4A27] hover:text-white transition-colors text-slate-800">4. Arquitectura</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+    <section class="bg-[#F3EFEA] rounded-2xl p-6 sm:p-10 border border-stone-200/80 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-900/10 text-[#8C4A27] text-xs font-semibold tracking-wide uppercase">
+            <span>&#9875;</span> Investigación Histórica y Arquitectónica Contrastada
+          </div>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight">
+            La residencia señorial de <span class="text-[#8C4A27] underline decoration-amber-800/30 underline-offset-4">San Bartolomé, 25</span>
+          </h2>
+          <p class="text-slate-700 text-base sm:text-lg leading-relaxed">
+            Erigida en el siglo XIX en el casco histórico portuense, esta casa-palacio fue el hogar de tres generaciones de la familia bodeguera <strong>Febres</strong> y su entronque con los <strong>Vergara</strong> y los <strong>Osborne</strong>. Tras convertirse en el célebre <em>Hostal San Nicolás</em> y la <em>Discoteca Galaxia</em> en el siglo XX, fue rehabilitada en 2003 en doce apartamentos preservando su patio de cargadores a Indias y su singular montera.
+          </p>
+        </div>
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Ubicación Real</p>
+            <p class="text-lg font-bold text-[#8C4A27] mt-1">C/ San Bartolomé, 25</p>
+            <p class="text-xs text-slate-600 mt-1">No Santo Domingo, 25</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Datación Oficial</p>
+            <p class="text-lg font-bold text-slate-900 mt-1">Siglo XIX</p>
+            <p class="text-xs text-slate-600 mt-1">Anterior a 1903 (Exp. 33)</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Superficie Parcela</p>
+            <p class="text-lg font-bold text-slate-900 mt-1">817 m²</p>
+            <p class="text-xs text-slate-600 mt-1">12 viviendas (2003)</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Catalogación</p>
+            <p class="text-lg font-bold text-[#1E3A5F] mt-1">Nivel 3</p>
+            <p class="text-xs text-slate-600 mt-1">Ficha 147 CASA · PEPRICHYE</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="verificacion" class="space-y-6 scroll-mt-24">
+      <div class="max-w-3xl space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#8C4A27]">Sección 01 · Crítica de Fuentes y Toponimia</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Aclaración de Emplazamiento y Contraste Documental</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Esta sección permite contrastar los relatos de la tradición oral y los errores toponímicos habituales frente a la evidencia verificada en el Archivo Histórico Municipal, el BOJA, el Parlamento de Andalucía y las investigaciones de la asociación Betilo. Seleccione cada controversia para analizar su grado de certeza histórica.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 flex flex-col gap-2.5" id="fact-buttons">
+          <button type="button" data-fact="0" class="fact-btn text-left p-4 rounded-xl border border-stone-300 bg-white shadow-xs transition-all hover:border-[#8C4A27] ring-2 ring-[#8C4A27]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-[#8C4A27]">Error Toponímico</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Corregido</span>
+            </div>
+            <p class="font-bold text-slate-900 mt-1">¿Calle Santo Domingo, 25 o San Bartolomé, 25?</p>
+          </button>
+
+          <button type="button" data-fact="1" class="fact-btn text-left p-4 rounded-xl border border-stone-200 bg-[#F3EFEA] transition-all hover:border-[#8C4A27]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-600">Cronología y Autoría</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Acotado (1903)</span>
+            </div>
+            <p class="font-bold text-slate-900 mt-1">Fecha exacta de construcción, arquitecto y fachada gemela</p>
+          </button>
+
+          <button type="button" data-fact="2" class="fact-btn text-left p-4 rounded-xl border border-stone-200 bg-[#F3EFEA] transition-all hover:border-[#8C4A27]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-600">Tradición Oral</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">No verificada</span>
+            </div>
+            <p class="font-bold text-slate-900 mt-1">La leyenda del cierre por muertes de tuberculosis</p>
+          </button>
+
+          <button type="button" data-fact="3" class="fact-btn text-left p-4 rounded-xl border border-stone-200 bg-[#F3EFEA] transition-all hover:border-[#8C4A27]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-600">Siglo XX</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Confirmado</span>
+            </div>
+            <p class="font-bold text-slate-900 mt-1">Emilia Manzanero, Hostal San Nicolás y Discoteca Galaxia</p>
+          </button>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5" id="fact-detail-panel">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
+            <h3 id="fact-title" class="text-xl sm:text-2xl font-bold text-slate-900">Desmentido toponímico: San Bartolomé, 25 vs. Santo Domingo, 25</h3>
+            <span id="fact-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">Evidencia Documental Unánime</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200/70 space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-wider text-rose-800">&#10007; Versión Errónea o Hipótesis</p>
+              <p id="fact-myth" class="text-sm text-slate-700 leading-relaxed">
+                La consulta inicial situaba la Casa Palacio de Febres Vergara en la calle Santo Domingo, 25. Sin embargo, dicha finca está catalogada como casa residencial común (341 CASA) y es la sede actual del museo de la Fundación Rafael Alberti, sin vínculo con los Febres.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/70 space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">&#10003; Dato Contrastado en Archivo</p>
+              <p id="fact-truth" class="text-sm text-slate-700 leading-relaxed">
+                El Ayuntamiento de El Puerto y Betilo ubican unánimemente la casa de los Febres y el posterior Hostal San Nicolás en <strong>calle San Bartolomé, 25</strong>. La confusión nace de la proximidad paralela de ambas vías (la capilla del convento de Santo Domingo, 29 abre hacia San Bartolomé).
+              </p>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-[#F3EFEA] text-xs sm:text-sm text-slate-700 flex items-start gap-3">
+            <span class="text-base">&#128218;</span>
+            <p id="fact-source"><strong>Fuentes de contraste:</strong> Catálogo PEPRICHYE (Fichas 147 CASA y 341 CASA), Asociación Betilo y guía municipal de la Fiesta de los Patios.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cronologia" class="space-y-6 scroll-mt-24">
+      <div class="max-w-3xl space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#8C4A27]">Sección 02 · Evolución Histórica (1872 – 2003)</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Trayectoria Histórica y Transformación de Usos</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Explore la evolución funcional del edificio a lo largo de más de un siglo: desde residencia de la aristocracia bodeguera vinculada al Marco de Jerez hasta su transformación en establecimiento hostelero, sala de ocio nocturno y conjunto residencial contemporáneo. Filtre por etapa histórica para inspeccionar los hitos documentados.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap gap-2" id="era-filters">
+            <button type="button" data-era="all" class="era-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#8C4A27] text-white shadow-xs">Todas las etapas</button>
+            <button type="button" data-era="febres" class="era-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-slate-700 hover:border-[#8C4A27]">1. Linaje Febres-Osborne</button>
+            <button type="button" data-era="hostal" class="era-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-slate-700 hover:border-[#8C4A27]">2. Hostal San Nicolás</button>
+            <button type="button" data-era="moderno" class="era-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-slate-700 hover:border-[#8C4A27]">3. Galaxia y Rehabilitación</button>
+          </div>
+
+          <div class="space-y-3" id="timeline-container"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Duración Estimada por Uso del Inmueble</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Comparativa cronológica aproximada (en años) de las cuatro etapas funcionales documentadas en San Bartolomé, 25.</p>
+          </div>
+          <div class="chart-container">
+            <canvas id="usageDurationChart"></canvas>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#F3EFEA] text-xs text-slate-700 leading-relaxed">
+            <strong>Nota metodológica:</strong> El alta catastral de <strong>1947</strong> corresponde a una inscripción administrativa o reforma parcial de mediados del siglo XX que precede a la etapa del Hostal San Nicolás en los años cincuenta.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="protagonistas" class="space-y-6 scroll-mt-24">
+      <div class="max-w-3xl space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#8C4A27]">Sección 03 · Prosopografía y Genealogía</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Protagonistas Vinculados a la Casa Palacio</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Relación exhaustiva de los miembros de las familias Febres, Ibáñez, Vergara y Osborne, así como de los propietarios posteriores, arrendatarios, empleados y promotores documentados. Utilice los filtros de perfil social o el buscador por nombre para consultar su estatus y respaldo archivístico.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-4 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Perfil Social de los Protagonistas</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Distribución de los 14 actores documentados según su vinculación socioeconómica con el inmueble.</p>
+          </div>
+          <div class="chart-container">
+            <canvas id="peopleProfileChart"></canvas>
+          </div>
+          <div class="border-t border-stone-100 pt-3 space-y-2">
+            <p class="text-xs font-bold text-slate-800 uppercase">Alianza Clave: La Fachada de 1903</p>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              En 1903, <strong>Fernando Osborne Guezala</strong> reformó su palacio de calle Larga, 126 copiando la fachada de San Bartolomé, 25, hogar de sus suegros. Tras enviudar de <strong>María Teresa Febres Vergara</strong> (†1916), casó en 1917 con su prima <strong>Rufina Vergara</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white p-4 rounded-xl border border-stone-200 flex flex-col sm:flex-row gap-3 justify-between">
+            <div class="flex flex-wrap gap-1.5" id="role-filters">
+              <button type="button" data-role="all" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1E3A5F] text-white">Todos (14)</button>
+              <button type="button" data-role="bodeguera" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Burguesía Bodeguera</button>
+              <button type="button" data-role="hosteleria" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Hostal y Ocio s. XX</button>
+              <button type="button" data-role="propiedad" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Propiedad y Promoción</button>
+            </div>
+            <input type="text" id="people-search" placeholder="Buscar apellido o cargo..." class="px-3 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:border-[#8C4A27] w-full sm:w-56">
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="people-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura" class="space-y-6 scroll-mt-24">
+      <div class="max-w-3xl space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#8C4A27]">Sección 04 · Arquitectura, Tipología y Conservación</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Análisis Arquitectónico y Estructura Espacial</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Adscrita a la <strong>arquitectura civil señorial portuense</strong> del siglo XIX de raíz italianizante y rasgos clasicistas, la finca conserva el esquema de patio de cargadores a Indias coronado por una montera. Haga clic sobre cada nivel del alzado esquemático para explorar su organización espacial y su adaptación en 2003.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Sección Vertical Interactiva del Inmueble</h3>
+            <span class="text-xs text-slate-500">Seleccione un nivel</span>
+          </div>
+
+          <div class="bg-[#F3EFEA] p-4 sm:p-5 rounded-2xl border border-stone-300 space-y-2.5">
+            <button type="button" data-floor="0" class="floor-btn floor-card-active w-full text-left p-3.5 rounded-xl border border-stone-200 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#8C4A27]">Coronación · Elemento Singular</span>
+                <span class="text-xs font-semibold text-slate-500">Conservado en 2003</span>
+              </div>
+              <p class="font-bold text-slate-900 text-base mt-0.5">&#9728; La Montera del Patio Central</p>
+            </button>
+
+            <button type="button" data-floor="1" class="floor-btn w-full text-left p-3.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nivel Superior</span>
+                <span class="text-xs font-semibold text-slate-500">Uso Doméstico Auxiliar</span>
+              </div>
+              <p class="font-bold text-slate-900 text-base mt-0.5">&#9638; Ático y Dependencias de Servicio</p>
+            </button>
+
+            <button type="button" data-floor="2" class="floor-btn w-full text-left p-3.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">Planta Principal</span>
+                <span class="text-xs font-semibold text-slate-500">Fachada Copiada en 1903</span>
+              </div>
+              <p class="font-bold text-slate-900 text-base mt-0.5">&#9813; Planta Noble (Salones y Dormitorios)</p>
+            </button>
+
+            <button type="button" data-floor="3" class="floor-btn w-full text-left p-3.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nivel Intermedio</span>
+                <span class="text-xs font-semibold text-slate-500">Administración Mercantil</span>
+              </div>
+              <p class="font-bold text-slate-900 text-base mt-0.5">&#9998; Entresuelo (Oficinas y Despachos)</p>
+            </button>
+
+            <button type="button" data-floor="4" class="floor-btn w-full text-left p-3.5 rounded-xl border border-stone-200 bg-white/80 hover:bg-white transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Acceso y Núcleo</span>
+                <span class="text-xs font-semibold text-slate-500">Fiesta de los Patios</span>
+              </div>
+              <p class="font-bold text-slate-900 text-base mt-0.5">&#9962; Planta Baja, Zaguán y Patio Central</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-white rounded-2xl p-6 sm:p-7 border border-stone-200 shadow-sm space-y-4" id="floor-detail-card">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+              <div>
+                <span id="floor-tag" class="text-xs font-bold uppercase tracking-wider text-[#8C4A27]">Elemento Constructivo Destacado</span>
+                <h3 id="floor-title" class="text-2xl font-bold text-slate-900 mt-0.5">La Montera del Patio Central</h3>
+              </div>
+              <span id="floor-icon" class="text-3xl text-[#8C4A27]">&#9728;</span>
+            </div>
+            <p id="floor-desc" class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              Constituye el elemento arquitectónico más singular documentado en el inmueble. Esta cubierta acristalada o translúcida protege el patio central de las inclemencias meteorológicas, permitiendo una iluminación cenital homogénea y cualificando térmicamente el corazón distribuidor de la vivienda.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div class="p-3.5 rounded-xl bg-[#F3EFEA]">
+                <p class="text-xs font-bold text-slate-800 uppercase">Función Histórica (s. XIX-XX)</p>
+                <p id="floor-hist" class="text-xs text-slate-600 mt-1 leading-relaxed">Protección climática del patio de cargadores a Indias y regulación de ventilación en estancias perimetrales.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/60">
+                <p class="text-xs font-bold text-[#8C4A27] uppercase">Estado tras Rehabilitación (2003)</p>
+                <p id="floor-mod" class="text-xs text-slate-700 mt-1 leading-relaxed">Preservada íntegramente en la intervención de Casas Palaciegas de Andalucía, S.L., elogiada por Betilo.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#1E3A5F] text-white rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold">Ficha Técnica y Protección Urbanística</h3>
+              <span class="px-2.5 py-1 rounded bg-white/15 text-xs font-semibold">PEPRICHYE · Nivel 3</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-white/10">
+                <p class="text-blue-200 uppercase font-semibold">Estilo Arquitectónico</p>
+                <p class="font-medium mt-1">Arquitectura civil señorial portuense (raíz italianizante y clasicista)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/10">
+                <p class="text-blue-200 uppercase font-semibold">Arquitecto / Maestro</p>
+                <p class="font-medium mt-1">No documentado (sin expediente de obra fundacional conservado)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/10">
+                <p class="text-blue-200 uppercase font-semibold">Materiales Tradicionales</p>
+                <p class="font-medium mt-1">Piedra arenisca de San Cristóbal, ladrillo, cal, mármol, forja y madera noble</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/10">
+                <p class="text-blue-200 uppercase font-semibold">Rehabilitación Actual</p>
+                <p class="font-medium mt-1">Junio 2003 · 12 viviendas plurifamiliares sobre parcela de 817 m²</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-stone-900 text-stone-300 mt-16 py-10 border-t border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between gap-6 text-xs leading-relaxed">
+      <div class="max-w-2xl space-y-2">
+        <p class="text-white font-bold text-sm">Síntesis Documental · Casa Palacio de la Familia Febres Vergara (C/ San Bartolomé, 25)</p>
+        <p>
+          Elaborado a partir del contraste entre fuentes municipales (Catálogo PEPRICHYE, Archivo Histórico Municipal Exp. 33/1903, Guía de la Fiesta de los Patios), Boletín Oficial del Parlamento de Andalucía (2003), BOJA (2006, 2017), Asociación de Defensa del Patrimonio Histórico Betilo y hemeroteca local (<em>Gente del Puerto</em> y <em>La Voz del Sur</em>).
+        </p>
+      </div>
+      <div class="md:text-right space-y-1 text-stone-400">
+        <p>El Puerto de Santa María (Cádiz)</p>
+        <p>Protección Urbanística: Ficha 147 CASA · Nivel 3</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const factData = [
+      {
+        title: "Desmentido toponímico: San Bartolomé, 25 vs. Santo Domingo, 25",
+        badge: "Evidencia Documental Unánime",
+        badgeClass: "bg-emerald-100 text-emerald-900",
+        myth: "La consulta inicial situaba la Casa Palacio de Febres Vergara en la calle Santo Domingo, 25. Sin embargo, dicha finca está catalogada como casa residencial común (341 CASA) y es la sede actual del museo de la Fundación Rafael Alberti, sin vínculo con los Febres.",
+        truth: "El Ayuntamiento de El Puerto y Betilo ubican unánimemente la casa de los Febres y el posterior Hostal San Nicolás en calle San Bartolomé, 25. La confusión nace de la proximidad paralela de ambas vías (la capilla del convento de Santo Domingo, 29 abre hacia San Bartolomé).",
+        source: "Catálogo PEPRICHYE (Fichas 147 CASA y 341 CASA), Asociación Betilo y guía municipal de la Fiesta de los Patios."
+      },
+      {
+        title: "Datación en el siglo XIX, autoría desconocida y fachada gemela de 1903",
+        badge: "Hito Documental en 1903",
+        badgeClass: "bg-blue-100 text-blue-900",
+        myth: "No es posible atribuir un año exacto de construcción ni un arquitecto concreto; cualquier adscripción estilística rígida (barroca o isabelina) o autoría carece de licencia de obra original.",
+        truth: "El Ayuntamiento data la construcción en el siglo XIX. Existe una mención de compra de casas en el nº 25 a Luis Pérez Sánchez en 1880, y en 1903 (Archivo Municipal, Exp. 33) Fernando Osborne copió exactamente su fachada para su casa de calle Larga, 126.",
+        source: "Archivo Histórico Municipal (Sección Policía Urbana, Año 1903, Exp. 33), Ayuntamiento de El Puerto y Betilo."
+      },
+      {
+        title: "La leyenda del cierre prolongado por muertes de tuberculosis",
+        badge: "Tradición Oral No Verificada",
+        badgeClass: "bg-amber-100 text-amber-900",
+        myth: "La tradición oral local sostiene que la casa permaneció clausurada durante mucho tiempo debido al fallecimiento sucesivo de varios de sus moradores a causa de la tuberculosis.",
+        truth: "No se han localizado actas parroquiales, certificados de defunción ni expedientes sanitarios que prueben ese cierre. No obstante, resulta verosímil en el contexto epidemiológico de la época y coincide con la frágil salud documentada de María Teresa Febres Vergara (†1916).",
+        source: "Memoria oral local contrastada con reseñas biográficas de María Teresa Febres Vergara y Rufina Vergara."
+      },
+      {
+        title: "Propietarios del siglo XX, Hostal San Nicolás y Discoteca Galaxia",
+        badge: "Confirmado en Prensa y Boletines",
+        badgeClass: "bg-emerald-100 text-emerald-900",
+        myth: "En el informe preliminar, la compra por Emilia Manzanero Buada y Dante Balestri y la apertura de un hostal por Julio de Torres Aizcorbe e Irene Gimeno figuraban sin respaldo documental.",
+        truth: "Testimonios locales y prensa confirman que Emilia Manzanero y Dante Balestri adquirieron la finca, y que Irene Gimeno (esposa del capitán Julio de Torres Aizcorbe) regentó el Hostal San Nicolás desde los años 50. En los 80 albergó NTV y la Discoteca Galaxia.",
+        source: "Gente del Puerto (Camilo F. González Selma), La Voz del Sur, BOJA (2006 y 2017) y Ayuntamiento de El Puerto."
+      }
+    ];
+
+    const timelineEvents = [
+      {
+        year: "1872",
+        era: "febres",
+        title: "Consolidación bodeguera de los Febres",
+        desc: "Joaquín Febres Artigas, casado con María Teresa Ibáñez Ruiz-Tagle, adquiere a Manuel Domecq Víctor la bodega de calle San Francisco (solar El Picadero), abastecida por la viña Ochavico en el pago de Los Tercios.",
+        tag: "Burguesía Bodeguera"
+      },
+      {
+        year: "1880",
+        era: "febres",
+        title: "Compraventa documentada en San Bartolomé, 25",
+        desc: "La hemeroteca local registra la compra de casas en la calle San Bartolomé, 25 a Luis Pérez Sánchez. El Ayuntamiento sitúa la edificación del palacio dentro del siglo XIX.",
+        tag: "Hemeroteca Local"
+      },
+      {
+        year: "1903",
+        era: "febres",
+        title: "Réplica de la fachada en calle Larga, 126",
+        desc: "Fernando Osborne Guezala, esposo de María Teresa Febres Vergara, tramita el Expediente 33 de Policía Urbana para reformar la fachada de su residencia copiando fielmente la de sus suegros en San Bartolomé, 25.",
+        tag: "Archivo Municipal"
+      },
+      {
+        year: "1916–1917",
+        era: "febres",
+        title: "Fallecimiento de María Teresa Febres Vergara",
+        desc: "Tras trasladarse a Jerez por su delicada salud, María Teresa muere joven y sin descendencia en 1916. Un año después, Fernando Osborne contrae segundas nupcias con Rufina Vergara Guezala.",
+        tag: "Genealogía"
+      },
+      {
+        year: "1947–1950s",
+        era: "hostal",
+        title: "Nueva propiedad y apertura del Hostal San Nicolás",
+        desc: "Tras el alta catastral de 1947, el matrimonio formado por Emilia Manzanero Buada y Dante Balestri figura como propietario. La catalana Irene Gimeno, casada con el capitán Julio de Torres Aizcorbe, regenta el Hostal San Nicolás.",
+        tag: "Hostelería s. XX"
+      },
+      {
+        year: "1965–1967",
+        era: "hostal",
+        title: "Vida nocturna, base de Rota y reuniones clandestinas",
+        desc: "Frecuentado por marines estadounidenses de Rota y recordado como sala de fiestas, su cafetería acoge reuniones de oposición antifranquista vigiladas por el comisario Vidal. En una accesoria operaba la carbonería de Melchor.",
+        tag: "Memoria Social"
+      },
+      {
+        year: "Años 1980",
+        era: "moderno",
+        title: "Publicidad NTV y Discoteca Galaxia",
+        desc: "Clausurado el hostal, el inmueble aloja la empresa publicitaria Nueva Televisión Española (NTV) y posteriormente la Discoteca Galaxia, célebre por los relatos paranormales de su portero Antonio López 'El Gorri'.",
+        tag: "Ocio Nocturno"
+      },
+      {
+        year: "2003",
+        era: "moderno",
+        title: "Rehabilitación en 12 apartamentos",
+        desc: "El 20 de junio de 2003, Casas Palaciegas de Andalucía, S.L. (representada por Manuel Fernández van Kretschmar) tramita la rehabilitación respetuosa del edificio para 12 viviendas plurifamiliares, conservando patio y montera.",
+        tag: "Parlamento de Andalucía"
+      }
+    ];
+
+    const peopleData = [
+      { name: "Joaquín Febres Artigas", role: "bodeguera", status: "Comerciante y propietario bodeguero", detail: "Patriarca residente en San Bartolomé, 25; adquirió bodega en calle San Francisco en 1872.", proof: "Betilo" },
+      { name: "María Teresa Ibáñez Ruiz-Tagle", role: "bodeguera", status: "Élite mercantil montañesa", detail: "Esposa de Joaquín Febres Artigas; descendiente de Diego Ibáñez Pacheco y Antonio Ruiz Tagle.", proof: "Betilo" },
+      { name: "Joaquín Febres Ibáñez", role: "bodeguera", status: "Empresario vinatero", detail: "Hijo de los anteriores; heredó la bodega familiar y gestionó la viña Ochavico.", proof: "Betilo" },
+      { name: "Magdalena Vergara Guezala", role: "bodeguera", status: "Dinastía bodeguera Vergara", detail: "Madre de María Teresa Febres Vergara; enlazó el linaje Vergara (Palomino & Vergara) con los Febres.", proof: "Genealogía local" },
+      { name: "María Teresa Febres Vergara", role: "bodeguera", status: "Aristocracia bodeguera (†1916)", detail: "Residente de la casa; primera esposa de Fernando Osborne Guezala. Falleció en Jerez sin hijos.", proof: "Betilo / Genealogía" },
+      { name: "Joaquín y Bartolomé Febrés Vergara", role: "bodeguera", status: "Bodeguero / Propietario (†1906)", detail: "Miembros documentados de la rama Febrés Vergara vinculados a marcas de vino de Jerez (1905–1913).", proof: "Registros / Genealogía" },
+      { name: "Fernando Osborne Guezala", role: "bodeguera", status: "Industrial bodeguero (†1923)", detail: "Hermano del II conde de Osborne; en 1903 copió la fachada de San Bartolomé, 25 en su casa de calle Larga.", proof: "Archivo Municipal" },
+      { name: "Rufina Vergara Guezala", role: "bodeguera", status: "Hija Predilecta y Gran Cruz Beneficencia", detail: "Prima y segunda esposa de Fernando Osborne (1917); presidenta local de la Cruz Roja.", proof: "Biografía local" },
+      { name: "Luis Pérez Sánchez", role: "propiedad", status: "Propietario inmueble (1880)", detail: "Vendedor de casas en la calle San Bartolomé, 25 según nota hemerográfica de 1880.", proof: "Hemeroteca local" },
+      { name: "Emilia Manzanero Buada y Dante Balestri", role: "propiedad", status: "Propietarios posteriores (s. XX)", detail: "Matrimonio dueño de la finca tras la etapa Febres; vínculo administrativo acreditado en Rota y El Puerto.", proof: "Testimonio / BOJA" },
+      { name: "Irene Gimeno (González)", role: "hosteleria", status: "Empresaria hostelera (†c. 2000)", detail: "Catalana, dueña y regente del Hostal San Nicolás desde los años 50; retratada por Juan Lara.", proof: "Prensa / Crónica local" },
+      { name: "Julio de Torres Aizcorbe", role: "hosteleria", status: "Capitán del Ejército", detail: "Cordobés de familia joyera, esposo de Irene Gimeno; destinado en Marruecos y Córdoba.", proof: "Prensa / Crónica local" },
+      { name: "Melchor y Antonio López 'El Gorri'", role: "hosteleria", status: "Carbonero / Portero de discoteca", detail: "Melchor regentó la carbonería en una accesoria; Antonio López fue portero de Discoteca Galaxia.", proof: "Prensa local" },
+      { name: "Manuel Fernández van Kretschmar", role: "propiedad", status: "Promotor inmobiliario (2003)", detail: "Representante de Casas Palaciegas de Andalucía, S.L., impulsora de la rehabilitación en 12 pisos.", proof: "Parlamento Andalucía" }
+    ];
+
+    const floorData = [
+      {
+        tag: "Elemento Constructivo Destacado",
+        title: "La Montera del Patio Central",
+        icon: "&#9728;",
+        desc: "Constituye el elemento arquitectónico más singular documentado en el inmueble. Esta cubierta protege el patio central de las inclemencias meteorológicas, permitiendo una iluminación cenital homogénea y cualificando espacialmente el núcleo distribuidor de la vivienda.",
+        hist: "Protección climática del patio de cargadores a Indias y regulación térmica de las galerías perimetrales.",
+        mod: "Preservada íntegramente en la intervención de Casas Palaciegas de Andalucía, S.L., elogiada por Betilo."
+      },
+      {
+        tag: "Nivel Superior",
+        title: "Ático y Dependencias de Servicio",
+        icon: "&#9638;",
+        desc: "En la organización jerárquica de la casa-palacio portuense del siglo XIX, el último nivel bajo cubierta se reservaba para los cuartos del personal doméstico, lavaderos, tendales y zonas auxiliares alejadas de la vida social de la planta noble.",
+        hist: "Alojamiento de servidumbre y labores domésticas vinculadas al mantenimiento de tres generaciones familiares.",
+        mod: "Integrado y redistribuido dentro del programa residencial de 12 viviendas plurifamiliares ejecutado en 2003."
+      },
+      {
+        tag: "Planta Principal",
+        title: "Planta Noble (Salones y Dormitorios)",
+        icon: "&#9813;",
+        desc: "Corazón representativo de la residencia señorial, articulado mediante grandes vanos al exterior y galerías hacia el patio central. Su composición de fachada poseía tal empaque clasicista que fue replicada en 1903 en calle Virgen de los Milagros, 126.",
+        hist: "Salones de recepción, comedores y alcobas principales de la familia Febres Vergara; habitaciones en etapa de hostal.",
+        mod: "Adaptada a apartamentos contemporáneos manteniendo los huecos arquitectónicos y la envolvente protegida."
+      },
+      {
+        tag: "Nivel Intermedio",
+        title: "Entresuelo (Oficinas y Despachos)",
+        icon: "&#9998;",
+        desc: "Nivel característico de las casas de la burguesía mercantil y bodeguera de la bahía de Cádiz, concebido como espacio de transición entre el trasiego comercial de la planta baja y la privacidad doméstica de la planta noble.",
+        hist: "Despachos administrativos, archivo contable y gestión de negocios vitivinícolas (bodega de San Francisco y viña Ochavico).",
+        mod: "Reconfigurado interiormente para usos residenciales tras la promoción inmobiliaria de 2003."
+      },
+      {
+        tag: "Acceso y Núcleo Articulador",
+        title: "Planta Baja, Zaguán y Patio Central",
+        icon: "&#9962;",
+        desc: "El zaguán conecta la calle San Bartolomé con el patio central, de tipología heredada de las casas de cargadores a Indias sobre una parcela de 817 m². El patio actúa como eje de ventilación, luz y sociabilidad.",
+        hist: "Almacenes y cocheras en el s. XIX; cafetería del Hostal San Nicolás, carbonería de Melchor y Discoteca Galaxia en el s. XX.",
+        mod: "El patio conserva su fisonomía histórica y participa periódicamente en la Fiesta de los Patios portuense."
+      }
+    ];
+
+    function wrapLabel(label, maxLen = 16) {
+      if (label.length <= maxLen) return label;
+      const words = label.split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(word => {
+        if ((current + ' ' + word).trim().length <= maxLen) {
+          current = (current + ' ' + word).trim();
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function initCharts() {
+      const ctxDuration = document.getElementById('usageDurationChart').getContext('2d');
+      new Chart(ctxDuration, {
+        type: 'bar',
+        data: {
+          labels: [
+            wrapLabel('Residencia Señorial Febres (s. XIX - c. 1945)'),
+            wrapLabel('Hostal San Nicolás (c. 1950 - c. 1980)'),
+            wrapLabel('NTV y Discoteca Galaxia (1980 - 2002)'),
+            wrapLabel('Residencial 12 Apartamentos (2003 - Actualidad)')
+          ],
+          datasets: [{
+            label: 'Duración aproximada (años)',
+            data: [65, 30, 22, 23],
+            backgroundColor: ['#8C4A27', '#1E3A5F', '#B45309', '#475569'],
+            borderRadius: 6,
+            barThickness: 26
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => Array.isArray(items[0].label) ? items[0].label.join(' ') : items[0].label,
+                label: (ctx) => ` Periodo estimado: ~${ctx.raw} años`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#E7E5E4' },
+              ticks: { color: '#475569', font: { size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: '#1E293B', font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+
+      const ctxPeople = document.getElementById('peopleProfileChart').getContext('2d');
+      new Chart(ctxPeople, {
+        type: 'doughnut',
+        data: {
+          labels: [
+            wrapLabel('Burguesía Bodeguera y Nobleza (8)'),
+            wrapLabel('Hostelería y Ocio s. XX (3)'),
+            wrapLabel('Propiedad y Promoción (3)')
+          ],
+          datasets: [{
+            data: [8, 3, 3],
+            backgroundColor: ['#8C4A27', '#1E3A5F', '#D97706'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#334155', font: { size: 11 }, padding: 12, boxWidth: 12 }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const lbl = Array.isArray(ctx.label) ? ctx.label.join(' ') : ctx.label;
+                  return ` ${lbl}: ${ctx.raw} personas`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderFact(index) {
+      const item = factData[index];
+      document.getElementById('fact-title').textContent = item.title;
+      const badge = document.getElementById('fact-badge');
+      badge.textContent = item.badge;
+      badge.className = `px-3 py-1 rounded-full text-xs font-bold ${item.badgeClass}`;
+      document.getElementById('fact-myth').textContent = item.myth;
+      document.getElementById('fact-truth').textContent = item.truth;
+      document.getElementById('fact-source').innerHTML = `<strong>Fuentes de contraste:</strong> ${item.source}`;
+
+      document.querySelectorAll('.fact-btn').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('bg-white', 'ring-2', 'ring-[#8C4A27]', 'border-stone-300');
+          btn.classList.remove('bg-[#F3EFEA]', 'border-stone-200');
+        } else {
+          btn.classList.remove('bg-white', 'ring-2', 'ring-[#8C4A27]', 'border-stone-300');
+          btn.classList.add('bg-[#F3EFEA]', 'border-stone-200');
+        }
+      });
+    }
+
+    function renderTimeline(eraFilter = 'all') {
+      const container = document.getElementById('timeline-container');
+      const filtered = eraFilter === 'all' ? timelineEvents : timelineEvents.filter(e => e.era === eraFilter);
+      container.innerHTML = filtered.map(ev => `
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-stone-200 shadow-xs flex flex-col sm:flex-row gap-3 sm:items-start hover:border-[#8C4A27]/50 transition-colors">
+          <div class="shrink-0">
+            <span class="inline-block px-3 py-1 rounded-lg bg-[#F3EFEA] text-[#8C4A27] font-bold text-xs tracking-wide border border-stone-200">${ev.year}</span>
+          </div>
+          <div class="space-y-1 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900 text-base">${ev.title}</h4>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-stone-100 text-slate-600">${ev.tag}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${ev.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPeople(roleFilter = 'all', query = '') {
+      const grid = document.getElementById('people-grid');
+      const q = query.trim().toLowerCase();
+      const filtered = peopleData.filter(p => {
+        const matchRole = roleFilter === 'all' || p.role === roleFilter;
+        const matchQuery = !q || p.name.toLowerCase().includes(q) || p.status.toLowerCase().includes(q) || p.detail.toLowerCase().includes(q);
+        return matchRole && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-6 text-center bg-white rounded-xl border border-stone-200 text-sm text-slate-500">No se encontraron protagonistas con ese criterio de búsqueda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs flex flex-col justify-between space-y-2.5 hover:border-[#1E3A5F]/50 transition-colors">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${p.name}</h4>
+              <span class="shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#F3EFEA] text-[#8C4A27] border border-stone-200">${p.proof}</span>
+            </div>
+            <p class="text-xs font-semibold text-[#1E3A5F] mt-0.5">${p.status}</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${p.detail}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFloor(index) {
+      const f = floorData[index];
+      document.getElementById('floor-tag').textContent = f.tag;
+      document.getElementById('floor-title').textContent = f.title;
+      document.getElementById('floor-icon').innerHTML = f.icon;
+      document.getElementById('floor-desc').textContent = f.desc;
+      document.getElementById('floor-hist').textContent = f.hist;
+      document.getElementById('floor-mod').textContent = f.mod;
+
+      document.querySelectorAll('.floor-btn').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('floor-card-active');
+          btn.classList.remove('bg-white/80');
+        } else {
+          btn.classList.remove('floor-card-active');
+          btn.classList.add('bg-white/80');
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      renderTimeline('all');
+      renderPeople('all', '');
+
+      document.querySelectorAll('.fact-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderFact(Number(btn.dataset.fact)));
+      });
+
+      document.querySelectorAll('.era-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.era-btn').forEach(b => {
+            b.classList.remove('bg-[#8C4A27]', 'text-white');
+            b.classList.add('bg-white', 'border', 'border-stone-300', 'text-slate-700');
+          });
+          btn.classList.add('bg-[#8C4A27]', 'text-white');
+          btn.classList.remove('bg-white', 'border', 'border-stone-300', 'text-slate-700');
+          renderTimeline(btn.dataset.era);
+        });
+      });
+
+      let currentRole = 'all';
+      const searchInput = document.getElementById('people-search');
+
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentRole = btn.dataset.role;
+          document.querySelectorAll('.role-btn').forEach(b => {
+            b.classList.remove('bg-[#1E3A5F]', 'text-white');
+            b.classList.add('bg-stone-100', 'text-slate-700');
+          });
+          btn.classList.add('bg-[#1E3A5F]', 'text-white');
+          btn.classList.remove('bg-stone-100', 'text-slate-700');
+          renderPeople(currentRole, searchInput.value);
+        });
+      });
+
+      searchInput.addEventListener('input', () => {
+        renderPeople(currentRole, searchInput.value);
+      });
+
+      document.querySelectorAll('.floor-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderFloor(Number(btn.dataset.floor)));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cervezas TOSAR | Historia y Análisis Arquitectónico</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        amberBg: '#FAF8F5',
+                        brandCopper: '#9A5323',
+                        brandSlate: '#2B3A42',
+                        brandGold: '#C69214',
+                        brandDark: '#1C2226',
+                        brandCard: '#FFFFFF',
+                        brandMuted: '#6E7A82'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Embedded minimal CSS for chart container sizing & responsive handling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .tab-active {
+            border-bottom: 3px solid #9A5323;
+            color: #9A5323;
+            font-weight: 700;
+        }
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1ECE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C69214;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-amberBg text-brandDark font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Cerveza & Malta Industrial -->
+    <!-- Application Structure Plan: Interactive SPA designed around three primary user exploration pillars: 1) Chronological History & Socioeconomic Context, 2) Dynamic Human Network & Key Figures, and 3) Interactive Architectural & Spatial Rationale Diagram. The structure transforms the flat report into an intuitive narrative dashboard with an era-filtered timeline, search/role-filtered actor directory, spatial zone breakdown with technical parameters, and interactive financial/production Chart.js visualizations. -->
+    <!-- Visualization & Content Choices: 
+    - Interactive Timeline -> Chronological Flow -> Dynamic HTML cards + JS Era Selector -> Allows user to filter milestones by era (Antecedentes, Esplendor, Transición, Destino Urbano) -> Replaces linear text with engaging modular cards.
+    - Human Network -> Actor Dynamics -> Searchable & Filterable Grid Cards -> Filters by role (Fundadores, Técnicos, Inversores, Constructores) -> Highlights the cross-functional nature of the industrial enterprise.
+    - Architectural Layout -> Spatial Hierarchy -> Interactive HTML Zone Schema + Dynamic Info Panel -> Clicking on facades or internal zones (Brewhouse, Underground Cellars, Bottling) reveals functional & thermodynamic technical details -> Translates structural description into an interactive blueprint experience.
+    - Financial & Production Metrics -> Quantitative Insights -> Chart.js Bar & Donut charts -> Visualizes capital expansion (50k to 1M ptas) and production allocation (7k L/day beer + ice + sodas).
+    Confirming NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Navigation -->
+    <header class="bg-brandSlate text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-black tracking-wider text-brandGold">TOSAR</span>
+                <span class="text-xs uppercase tracking-widest text-gray-300 border-l border-gray-600 pl-3 hidden sm:inline-block">Fábr. de Cervezas (1901–1913)<br>El Puerto de Santa María</span>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#historia" class="hover:text-brandGold transition-colors">Historia & Timeline</a>
+                <a href="#red-humana" class="hover:text-brandGold transition-colors">Red Humana</a>
+                <a href="#arquitectura" class="hover:text-brandGold transition-colors">Análisis Arquitectónico</a>
+                <a href="#metricas" class="hover:text-brandGold transition-colors">Métricas & Producción</a>
+            </nav>
+            <div class="md:hidden flex items-center">
+                <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none text-2xl">
+                    ☰
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brandDark px-4 pt-2 pb-4 space-y-2 border-t border-gray-700">
+            <a href="#historia" class="block text-gray-200 hover:text-brandGold py-1">Historia & Timeline</a>
+            <a href="#red-humana" class="block text-gray-200 hover:text-brandGold py-1">Red Humana</a>
+            <a href="#arquitectura" class="block text-gray-200 hover:text-brandGold py-1">Análisis Arquitectónico</a>
+            <a href="#metricas" class="block text-gray-200 hover:text-brandGold py-1">Métricas & Producción</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-brandDark via-brandSlate to-brandCopper text-white py-12 md:py-16 px-4">
+        <div class="max-w-7xl mx-auto text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="max-w-2xl space-y-4">
+                <div class="inline-block bg-brandGold text-brandDark font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-widest">
+                    Patrimonio Industrial Gaditano
+                </div>
+                <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">
+                    Historia y Análisis Arquitectónico de Cervezas TOSAR
+                </h1>
+                <p class="text-base md:text-lg text-gray-200 leading-relaxed">
+                    Explora el surgimiento, la época de esplendor, la red social de emprendedores y la vanguardista arquitectura agroindustrial de la fábrica *F. Tosar y Cía.* en la Calle Larga de El Puerto de Santa María.
+                </p>
+                <div class="pt-2 flex flex-wrap gap-4 justify-center md:justify-start">
+                    <a href="#arquitectura" class="bg-brandGold hover:bg-yellow-500 text-brandDark font-bold px-5 py-2.5 rounded-lg transition-all shadow-md">
+                        Explorar Planta Arquitectónica
+                    </a>
+                    <a href="#historia" class="bg-transparent border border-white hover:bg-white hover:text-brandDark font-semibold px-5 py-2.5 rounded-lg transition-all">
+                        Ver Cronología Histórica
+                    </a>
+                </div>
+            </div>
+
+            <!-- Key Metric Quick Cards -->
+            <div class="grid grid-cols-2 gap-4 w-full md:w-auto">
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center">
+                    <span class="block text-3xl font-black text-brandGold">7.000 L</span>
+                    <span class="text-xs uppercase tracking-wider text-gray-200">Capacidad Diaria</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center">
+                    <span class="block text-3xl font-black text-brandGold">1.000.000 ₧</span>
+                    <span class="text-xs uppercase tracking-wider text-gray-200">Capital Social (1904)</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center">
+                    <span class="block text-3xl font-black text-brandGold">15 Ago 1901</span>
+                    <span class="text-xs uppercase tracking-wider text-gray-200">Inauguración Fabril</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center">
+                    <span class="block text-3xl font-black text-brandGold">3 Fachadas</span>
+                    <span class="text-xs uppercase tracking-wider text-gray-200">Logística Tripartita</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow space-y-16">
+
+        <!-- SECTION 1: HISTORIA Y LÍNEA DE TIEMPO -->
+        <section id="historia" class="space-y-6">
+            <div class="border-b border-gray-300 pb-4">
+                <span class="text-brandCopper font-bold uppercase text-xs tracking-widest">Parte 1 • Contexto Socioeconómico y Evolución</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-brandDark mt-1">Historia y Cronología Empresarial de Cervezas TOSAR</h2>
+                <p class="text-brandMuted mt-2 max-w-4xl">
+                    Esta sección examina las causas socioeconómicas que impulsaron a la burguesía de El Puerto de Santa María a diversificar sus inversiones hacia la industria cervecera tras el colapso vitivinícola por la filoxera en 1894, detallando la fundación, época de esplendor y posterior cierre de la planta.
+                </p>
+            </div>
+
+            <!-- Timeline Filter Controls -->
+            <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                <button onclick="filterTimeline('all')" class="timeline-btn active bg-brandCopper text-white px-4 py-1.5 rounded-full text-sm font-semibold transition-all shadow-sm">
+                    Todas las Etapas
+                </button>
+                <button onclick="filterTimeline('antecedentes')" class="timeline-btn bg-white text-brandDark border border-gray-300 hover:bg-gray-100 px-4 py-1.5 rounded-full text-sm font-semibold transition-all">
+                    1894–1900: Antecedentes & Crisis
+                </button>
+                <button onclick="filterTimeline('esplendor')" class="timeline-btn bg-white text-brandDark border border-gray-300 hover:bg-gray-100 px-4 py-1.5 rounded-full text-sm font-semibold transition-all">
+                    1901–1909: Esplendor & "La Portuense"
+                </button>
+                <button onclick="filterTimeline('transicion')" class="timeline-btn bg-white text-brandDark border border-gray-300 hover:bg-gray-100 px-4 py-1.5 rounded-full text-sm font-semibold transition-all">
+                    1910–1953: Venta, Traslado & Ruina
+                </button>
+                <button onclick="filterTimeline('destino')" class="timeline-btn bg-white text-brandDark border border-gray-300 hover:bg-gray-100 px-4 py-1.5 rounded-full text-sm font-semibold transition-all">
+                    1954: Reurbanización Terry
+                </button>
+            </div>
+
+            <!-- Timeline Dynamic Container -->
+            <div id="timeline-container" class="relative border-l-4 border-brandCopper/30 ml-4 md:ml-8 pl-6 md:pl-8 space-y-8 py-2">
+                <!-- Timeline Items will be rendered via JavaScript -->
+            </div>
+        </section>
+
+        <!-- SECTION 2: RED HUMANA DE PERSONAJES -->
+        <section id="red-humana" class="space-y-6">
+            <div class="border-b border-gray-300 pb-4">
+                <span class="text-brandCopper font-bold uppercase text-xs tracking-widest">Parte 1 • Actores Ecosistémicos</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-brandDark mt-1">Red Humana e Implicados en el Desarrollo Fabril</h2>
+                <p class="text-brandMuted mt-2 max-w-4xl">
+                    Conoce el mapa de personalidades, empresarios, técnicos internacionales, contratistas y propietarios que hicieron posible la construcción, operación y posterior transformación del solar de la fábrica de cervezas TOSAR.
+                </p>
+            </div>
+
+            <!-- Search and Category Filters for People -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                <div class="w-full sm:w-1/3">
+                    <input type="text" id="person-search" oninput="filterPeople()" placeholder="🔍 Buscar por nombre o profesión..." 
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brandCopper text-sm">
+                </div>
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <button onclick="filterPeopleRole('all')" class="role-btn font-semibold text-xs px-3 py-1.5 rounded-lg bg-brandSlate text-white">Todos</button>
+                    <button onclick="filterPeopleRole('Fundadores')" class="role-btn font-semibold text-xs px-3 py-1.5 rounded-lg bg-gray-100 text-brandDark hover:bg-gray-200">Fundadores / Oligarquía</button>
+                    <button onclick="filterPeopleRole('Técnicos')" class="role-btn font-semibold text-xs px-3 py-1.5 rounded-lg bg-gray-100 text-brandDark hover:bg-gray-200">Técnicos / Maestros</button>
+                    <button onclick="filterPeopleRole('Constructores')" class="role-btn font-semibold text-xs px-3 py-1.5 rounded-lg bg-gray-100 text-brandDark hover:bg-gray-200">Constructores / Metal</button>
+                    <button onclick="filterPeopleRole('Inversores')" class="role-btn font-semibold text-xs px-3 py-1.5 rounded-lg bg-gray-100 text-brandDark hover:bg-gray-200">Adquirentes / Sucesores</button>
+                </div>
+            </div>
+
+            <!-- People Grid -->
+            <div id="people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Person cards rendered via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: ANÁLISIS ARQUITECTÓNICO Y ESPACIAL -->
+        <section id="arquitectura" class="space-y-6">
+            <div class="border-b border-gray-300 pb-4">
+                <span class="text-brandCopper font-bold uppercase text-xs tracking-widest">Parte 2 • Estudio Técnico y Espacial</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-brandDark mt-1">Análisis Arquitectónico y Tipología Industrial</h2>
+                <p class="text-brandMuted mt-2 max-w-4xl">
+                    El diseño de la fábrica no respondió a un patrón académico decorativo, sino a la lógica termodinámica, higiénica y logística concebida por el maestro cervecero francés Víctor Esteban Roissand Bellín. Haz clic en las zonas del diagrama para explorar la distribución funcional.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Interactive Architectural Diagram (HTML Structured Grid) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+                    <div class="flex justify-between items-center border-b pb-3">
+                        <h3 class="font-bold text-brandDark text-lg">Esquema Operativo y Triple Fachada (Calle Larga Nº 10)</h3>
+                        <span class="text-xs bg-brandCopper/10 text-brandCopper font-extrabold px-2.5 py-1 rounded">Haga clic en una sección</span>
+                    </div>
+
+                    <!-- Simulated Plant Map / Spatial Diagram using CSS/HTML Grid -->
+                    <div class="space-y-3 font-mono text-xs">
+                        
+                        <!-- Northern / Front Access: Calle Larga -->
+                        <div onclick="selectZone('despacho')" id="zone-despacho" class="arch-zone bg-amber-50 hover:bg-amber-100 border-2 border-brandCopper p-4 rounded-xl cursor-pointer transition-all shadow-sm">
+                            <div class="flex justify-between items-center font-bold text-brandCopper text-sm">
+                                <span>🏛️ FACHADA PRINCIPAL: CALLE LARGA Nº 10</span>
+                                <span class="text-xs bg-brandCopper text-white px-2 py-0.5 rounded">Representación & Comercio</span>
+                            </div>
+                            <p class="font-sans text-xs text-brandDark mt-1">Despacho Comercial, Sala de Exposición de Productos e Inspección Institucional.</p>
+                        </div>
+
+                        <!-- Central Operational Core: Brewhouse -->
+                        <div onclick="selectZone('coccion')" id="zone-coccion" class="arch-zone bg-orange-50 hover:bg-orange-100 border-2 border-orange-400 p-5 rounded-xl cursor-pointer transition-all shadow-sm">
+                            <div class="flex justify-between items-center font-bold text-orange-800 text-sm">
+                                <span>🔥 NAVE CENTRAL DE COCCIÓN ("BREWHOUSE")</span>
+                                <span class="text-xs bg-orange-600 text-white px-2 py-0.5 rounded">Gran Altura Termodinámica</span>
+                            </div>
+                            <p class="font-sans text-xs text-brandDark mt-1">Calderas de vapor de cobre (Sr. Anglada & maquinaria británica). Disipación de calor por tiro vertical.</p>
+                        </div>
+
+                        <!-- Subterranean Base: Fermentation Cellars -->
+                        <div onclick="selectZone('bodegas')" id="zone-bodegas" class="arch-zone bg-slate-100 hover:bg-slate-200 border-2 border-brandSlate p-4 rounded-xl cursor-pointer transition-all shadow-sm">
+                            <div class="flex justify-between items-center font-bold text-brandSlate text-sm">
+                                <span>❄️ BODEGAS SUBTERRÁNEAS Y REPOSO</span>
+                                <span class="text-xs bg-brandSlate text-white px-2 py-0.5 rounded">Baja Temperatura Constante</span>
+                            </div>
+                            <p class="font-sans text-xs text-brandDark mt-1">Galerías subterráneas excavadas para maduración en toneles de madera (Cerveza Lager / baja fermentación).</p>
+                        </div>
+
+                        <!-- Side Accesses & Auxiliary Production -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div onclick="selectZone('hielo')" id="zone-hielo" class="arch-zone bg-blue-50 hover:bg-blue-100 border-2 border-blue-400 p-3.5 rounded-xl cursor-pointer transition-all shadow-sm">
+                                <div class="font-bold text-blue-900 text-xs flex justify-between">
+                                    <span>🧊 NAVE DE HIELO Y GASEOSAS</span>
+                                </div>
+                                <p class="font-sans text-xs text-brandDark mt-1">Línea de envasado carbonatado y barras de hielo industrial.</p>
+                            </div>
+
+                            <div onclick="selectZone('logistica')" id="zone-logistica" class="arch-zone bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-500 p-3.5 rounded-xl cursor-pointer transition-all shadow-sm">
+                                <div class="font-bold text-emerald-900 text-xs flex justify-between">
+                                    <span>🚛 SALIDAS: CIELO Y ESPÍRITU SANTO</span>
+                                </div>
+                                <p class="font-sans text-xs text-brandDark mt-1">Entrada materias primas (carbón, cebada) y expedición de barriles.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="text-xs text-brandMuted italic text-center pt-2">
+                        💡 Haga clic en cualquiera de las zonas del mapa para visualizar los parámetros técnicos y constructivos detallados.
+                    </div>
+                </div>
+
+                <!-- Architectural Detail Dynamic Display Panel -->
+                <div class="lg:col-span-5 bg-brandSlate text-white p-6 rounded-2xl shadow-lg space-y-4 sticky top-20">
+                    <div class="border-b border-gray-600 pb-3 flex justify-between items-center">
+                        <span class="text-xs uppercase tracking-widest text-brandGold font-bold">Ficha Técnica de Detalle</span>
+                        <span id="zone-badge" class="text-xs bg-brandCopper text-white px-2 py-0.5 rounded-full">General</span>
+                    </div>
+
+                    <h3 id="zone-title" class="text-2xl font-bold text-brandGold">
+                        Eclecticismo e Ingenieril Industrial Utilitario
+                    </h3>
+
+                    <div id="zone-description" class="text-sm text-gray-200 leading-relaxed space-y-3">
+                        <p>
+                            El complejo fabril de Cervezas TOSAR (1900–1901) representó un modelo singular en la Bahía de Cádiz al anteponer los condicionantes higiénicos, termodinámicos y logísticos a los cánones estéticos académicos tradicionales.
+                        </p>
+                        <p>
+                            Diseñada por el maestro francés <strong>Víctor Esteban Roissand Bellín</strong> y ejecutada por la firma <strong>Romero y Ubiña</strong>, la planta aprovechaba una parcela urbana irregular mediante una configuración de triple fachada para garantizar una óptima ventilación cruzada.
+                        </p>
+                    </div>
+
+                    <!-- Technical Specs Table in Card -->
+                    <div class="pt-4 border-t border-gray-700">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-brandGold mb-2">Parámetros Fundamentales</h4>
+                        <dl class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-brandDark/50 p-2 rounded">
+                                <dt class="text-gray-400">Construcción:</dt>
+                                <dd id="spec-fecha" class="font-bold text-white">Ago 1900 – Ago 1901</dd>
+                            </div>
+                            <div class="bg-brandDark/50 p-2 rounded">
+                                <dt class="text-gray-400">Estilo:</dt>
+                                <dd id="spec-estilo" class="font-bold text-white">Ingenieril Utilitario</dd>
+                            </div>
+                            <div class="bg-brandDark/50 p-2 rounded">
+                                <dt class="text-gray-400">Capacidad:</dt>
+                                <dd id="spec-capacidad" class="font-bold text-white">7.000 L/día</dd>
+                            </div>
+                            <div class="bg-brandDark/50 p-2 rounded">
+                                <dt class="text-gray-400">Destino Actual (1954):</dt>
+                                <dd id="spec-destino" class="font-bold text-white">Barriada Terry</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: MÉTRICAS FABRILES Y GRÁFICOS -->
+        <section id="metricas" class="space-y-6">
+            <div class="border-b border-gray-300 pb-4">
+                <span class="text-brandCopper font-bold uppercase text-xs tracking-widest">Parte 1 & 2 • Indicadores Cuantitativos</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-brandDark mt-1">Evolución Financiera y Capacidad Operativa</h2>
+                <p class="text-brandMuted mt-2 max-w-4xl">
+                    Visualiza la expansión financiera del capital social de la compañía al transformarse de *F. Tosar y Cía.* a *La Portuense*, así como la distribución estimada de su volumen de producción diario entre cerveza, fabricación de hielo y bebidas gaseosas.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Chart 1: Financial Expansion -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-brandDark text-lg mb-1">Crecimiento del Capital Social (Pesetas)</h3>
+                        <p class="text-xs text-brandMuted mb-4">Comparativa entre la constitución inicial de 1902 y la reorganización en *La Portuense* (1904).</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="capitalChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 bg-amberBg rounded-lg text-xs text-brandDark border border-amber-200">
+                        <strong>Insight Financiero:</strong> En solo dos años, la inyección de capital por parte de la élite mercantil e industrial elevó el capital por un factor de <strong>20x</strong>, pasando de 50.000 a 1.000.000 de pesetas.
+                    </div>
+                </div>
+
+                <!-- Chart 2: Production Profile -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-brandDark text-lg mb-1">Capacidad y Perfil Diversificado de Planta</h3>
+                        <p class="text-xs text-brandMuted mb-4">Capacidad nominal diaria de elaboración cervecera y productos complementarios.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="productionChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 bg-amberBg rounded-lg text-xs text-brandDark border border-amber-200">
+                        <strong>Diversificación Industrial:</strong> Además de los 7.000 L/día de cerveza, la planta generaba barras de hielo comercial para conservación regional y una concurrente línea de gaseosas.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: SÍNTESIS CRONOLÓGICO-ARQUITECTÓNICA COMPLETA -->
+        <section class="bg-brandSlate text-white p-8 rounded-3xl shadow-xl space-y-6">
+            <div class="max-w-3xl">
+                <span class="text-brandGold font-bold uppercase text-xs tracking-widest">Resumen Ejecutivo Completo</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Síntesis del Ciclo de Vida de Cervezas TOSAR</h2>
+                <p class="text-gray-300 text-sm mt-2">
+                    De la crisis filoxérica de 1894 a la demolición de 1954 para la edificación de las viviendas de Bodegas Terry.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-gray-200">
+                <div class="bg-brandDark/60 p-4 rounded-xl border border-gray-700 space-y-2">
+                    <span class="text-brandGold font-bold text-sm block">1. Génesis y Tecnología (1894–1901)</span>
+                    <p>
+                        Impulsada por Francisco Javier y Manuel Tosar Zurutuza tras la plaga de la filoxera. Proyecto redactado en Londres por Víctor E. Roissand Bellín con calderas del Sr. Anglada y contrata de Romero y Ubiña. Inaugurada el 15 de agosto de 1901.
+                    </p>
+                </div>
+                <div class="bg-brandDark/60 p-4 rounded-xl border border-gray-700 space-y-2">
+                    <span class="text-brandGold font-bold text-sm block">2. Reconocimiento y Cierre (1902–1913)</span>
+                    <p>
+                        Registro de la marca <em>El León</em> (1903) y Medalla de Oro en la Exposición de Córdoba (1904). Reorganizada como <em>La Portuense</em>. Tras el fallecimiento de Tosar en 1910, Emilio Freire compra la planta y traslada la maquinaria a Cádiz en 1913.
+                    </p>
+                </div>
+                <div class="bg-brandDark/60 p-4 rounded-xl border border-gray-700 space-y-2">
+                    <span class="text-brandGold font-bold text-sm block">3. Abandono y Memoria (1914–1954)</span>
+                    <p>
+                        Cuatro décadas de abandono transformaron la nave en un asentamiento de infraviviendas. En 1954, Bodegas Fernando A. de Terry adquiere el solar, demuele los vestigios y levanta una barriada residencial para sus trabajadores.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brandDark text-gray-400 py-8 border-t border-gray-800 text-xs">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-medium text-gray-300">
+                Fábr. de Cervezas y Gaseosas F. Tosar y Cía. • El Puerto de Santa María (Cádiz)
+            </p>
+            <p>
+                Aplicación web interactiva desarrollada para la exploración analítica e histórica de la Fábrica de Cervezas TOSAR.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // DATA SETS FROM SOURCE REPORT
+        
+        const timelineData = [
+            {
+                year: "1894–1899",
+                era: "antecedentes",
+                title: "Crisis Filoxérica y Diversificación Industrial",
+                desc: "La irrupción de la filoxera devasta los viñedos del Marco de Jerez. Ante el desplome de precios de exportación del vino, la burguesía comerciante de El Puerto busca diversificar hacia la cerveza industrial.",
+                tag: "Contexto Socioeconómico"
+            },
+            {
+                year: "1899",
+                era: "antecedentes",
+                title: "Viaje a Londres y Alianza con Roissand Bellín",
+                desc: "Los hermanos Francisco Javier y Manuel Tosar Zurutuza viajan a Londres y contratan al maestro cervecero francés Víctor Esteban Roissand Bellín como proyectista y socio industrial.",
+                tag: "Gestión Internacional"
+            },
+            {
+                year: "Agosto 1900",
+                era: "antecedentes",
+                title: "Inicio de Obras y Entrada de Juan Osborne",
+                desc: "Arrancan la cimentación y edificación dirigidas por los contratistas Romero y Ubiña. Juan Osborne Guezala se incorpora como destacado accionista.",
+                tag: "Construcción & Finanzas"
+            },
+            {
+                year: "15 Agosto 1901",
+                era: "esplendor",
+                title: "Inauguración Oficial de F. Tosar y Cía.",
+                desc: "Se inaugura la fábrica en la Calle Larga Nº 10 con la presencia de autoridades locales. Se consolida como una de las plantas industriales más avanzadas de la provincia.",
+                tag: "Hito Fabril"
+            },
+            {
+                year: "Verano 1902",
+                era: "esplendor",
+                title: "Constitución de la Sociedad Regular Colectiva",
+                desc: "Formalización jurídica con un capital inicial de 50.000 pesetas. La firma adquiere la propiedad del solar a María Manuela Zurutuza Fesser.",
+                tag: "Mercantil"
+            },
+            {
+                year: "1903",
+                era: "esplendor",
+                title: "Inscripción de la Marca Comercial 'El León'",
+                desc: "Se concede oficialmente el registro nº 404 para la marca 'El León', conservando siempre en el etiquetado la cotizada denominación 'Tosar'.",
+                tag: "Propiedad Industrial"
+            },
+            {
+                year: "14 Junio 1904",
+                era: "esplendor",
+                title: "Medalla de Oro y Fundación de 'La Portuense'",
+                desc: "Tras ganar la Medalla de Oro en la Exposición Regional de Córdoba, se disuelve la sociedad inicial para refundarse como 'La Portuense' con un capital de 1.000.000 de pesetas.",
+                tag: "Expansión Récord"
+            },
+            {
+                year: "1906–1908",
+                era: "esplendor",
+                title: "Tensiones Operativas y Hugo Rochi",
+                desc: "Tras un breve paro operativo en 1906 por competencia andaluza, la fábrica reanuda faenas. En 1908 el maestro cervecero Hugo Rochi asume la dirección técnica.",
+                tag: "Reestructuración Técnica"
+            },
+            {
+                year: "Enero 1910",
+                era: "transicion",
+                title: "Fallecimiento de Tosar y Venta a Emilio Freire",
+                desc: "Fallece de forma prematura Francisco Javier Tosar Zurutuza. La familia vende el negocio e inmueble al financiero gaditano Emilio Freire.",
+                tag: "Transición Corporativa"
+            },
+            {
+                year: "1913",
+                era: "transicion",
+                title: "Desmantelamiento y Traslado de Maquinaria a Cádiz",
+                desc: "Emilio Freire cesa la producción en El Puerto de Santa María y desmantela la maquinaria de vapor para trasladar la embotelladora a Cádiz.",
+                tag: "Cierre Fabril"
+            },
+            {
+                year: "1914–1953",
+                era: "transicion",
+                title: "Cuatro Décadas de Abandono y Degradación",
+                desc: "El recinto industrial queda desocupado y en ruinas, convirtiéndose progresivamente en un asentamiento de infraviviendas precarias.",
+                tag: "Deterioro Urbano"
+            },
+            {
+                year: "1954",
+                era: "destino",
+                title: "Adquisición por Bodegas Terry y Construcción de Barriada",
+                desc: "Fernando A. de Terry compra la parcela, demuele completamente las ruinas fabriles y edifica viviendas de protección oficial para los trabajadores de sus bodegas.",
+                tag: "Reurbanización"
+            }
+        ];
+
+        const peopleData = [
+            {
+                name: "Francisco Javier Tosar Zurutuza",
+                prof: "Empresario vitivinícola e industrial",
+                role: "Fundadores",
+                cargo: "Cofundador, gestor principal y copropietario de F. Tosar y Cía.",
+                status: "Alta burguesía comercial portuense; dinamizador principal de la diversificación agroindustrial."
+            },
+            {
+                name: "Manuel Tosar Zurutuza",
+                prof: "Empresario bodeguero e industrial",
+                role: "Fundadores",
+                cargo: "Cofundador y copropietario de la sociedad fabril.",
+                status: "Oligarquía mercantil e industrial portuense."
+            },
+            {
+                name: "Víctor Esteban Roissand Bellín",
+                prof: "Maestro cervecero y proyectista francés",
+                role: "Técnicos",
+                cargo: "Diseñador de planos, director técnico y socio industrial.",
+                status: "Técnico especialista contratado en Londres con experiencia fabril en Francia e Inglaterra."
+            },
+            {
+                name: "Juan Osborne Guezala",
+                prof: "Empresario bodeguero",
+                role: "Fundadores",
+                cargo: "Accionista principal destacado de F. Tosar y Cía. (1900).",
+                status: "Patriciado industrial; cuñado de los fundadores y miembro de la saga Osborne."
+            },
+            {
+                name: "María Manuela Zurutuza Fesser",
+                prof: "Propietaria patrimonial",
+                role: "Fundadores",
+                cargo: "Propietaria original de la parcela de la Calle Larga.",
+                status: "Matrona de la alta sociedad portuense; madre de los hermanos Tosar."
+            },
+            {
+                name: "Romero y Ubiña",
+                prof: "Contratistas y maestros de obra",
+                role: "Constructores",
+                cargo: "Directores de la ejecución material del edificio (1900–1901).",
+                status: "Técnicos de la construcción y gestores de obras provinciales."
+            },
+            {
+                name: "Sr. Anglada",
+                prof: "Industrial metalúrgico",
+                role: "Constructores",
+                cargo: "Constructor de la maquinaria fabril local y calderas de cocción.",
+                status: "Industrial metalúrgico afincado en El Puerto de Santa María."
+            },
+            {
+                name: "Hugo Rochi",
+                prof: "Maestro cervecero",
+                role: "Técnicos",
+                cargo: "Director técnico de fabricación (c. 1908).",
+                status: "Especialista técnico de la industria cervecera europea."
+            },
+            {
+                name: "Emilio Freire",
+                prof: "Comerciante y financiero gaditano",
+                role: "Inversores",
+                cargo: "Comprador del negocio en 1910 y trasladador a Cádiz en 1913.",
+                status: "Magnate comercial de Cádiz y poseedor del depósito exclusivo."
+            },
+            {
+                name: "Fernando A. de Terry",
+                prof: "Propietario bodeguero",
+                role: "Inversores",
+                cargo: "Promotor de viviendas de protección social sobre el solar (1954).",
+                status: "Cúspide de la oligarquía vitivinícola portuense."
+            },
+            {
+                name: "Benigno González Quevedo",
+                prof: "Industrial y político",
+                role: "Fundadores",
+                cargo: "Precursor fabril en la calle Ganado (Siglo XIX).",
+                status: "Alcalde de El Puerto de Santa María e impulsor cervecero temprano."
+            }
+        ];
+
+        const zoneDetails = {
+            despacho: {
+                title: "Fachada Principal y Despacho Comercial (Calle Larga Nº 10)",
+                badge: "Representación Institutional",
+                desc: "Ubicada en la arteria principal de la ciudad, esta sección albergaba las oficinas administrativas, el despacho comercial de ventas y la sala de exhibición del producto terminado. Concebida con sobriedad ecléctica, proyectaba ante distribuidores y autoridades la solvencia de la compañía.",
+                fecha: "Inaugurado Ago 1901",
+                estilo: "Eclecticismo Urbano",
+                capacidad: "Atención Mercantil",
+                destino: "Demolido en 1954"
+            },
+            coccion: {
+                title: "Nave Central de Cocción ('Brewhouse')",
+                badge: "Núcleo Termodinámico",
+                desc: "Espacio articulado con notable altura libre de techo para facilitar el tiro térmico y la evacuación del vapor de las calderas de cocer el mosto. Contaba con una dotación mixta de maquinaria importada británica y tinas/componentes de cobre manufacturados localmente por el industrial Sr. Anglada.",
+                fecha: "Construida 1900–1901",
+                estilo: "Ingenieril Utilitario",
+                capacidad: "7.000 Litros/día",
+                destino: "Desmantelado en 1913"
+            },
+            bodegas: {
+                title: "Bodegas Subterráneas de Fermentación y Reposo",
+                badge: "Galerías Subterráneas",
+                desc: "Aprovechando el subsuelo del solar, se excavaron cavas protegidas de la oscilación térmica exterior. Aquí reposaban los toneles de madera durante la fermentación lenta (tipo Lager / baja fermentación), garantizando la estabilidad organoléptica requerida por Roissand Bellín.",
+                fecha: "Excavadas en 1900",
+                estilo: "Arquitectura Subterránea",
+                capacidad: "Depósito de Maduración",
+                destino: "Rellenado en 1954"
+            },
+            hielo: {
+                title: "Nave Anexa de Refrigeración, Hielo y Gaseosas",
+                badge: "Línea Diversificada",
+                desc: "Alojar las potentes máquinas de vapor refrigerantes no solo permitía mantener bajas temperaturas en bodega, sino fabricar bloques de hielo industrial para comercialización en la Bahía de Cádiz y alimentar la línea de embotellado de gaseosas carbonatadas.",
+                fecha: "Instalado 1901",
+                estilo: "Fabril Funcional",
+                capacidad: "Barras Hielo + Gaseosas",
+                destino: "Maquinaria a Cádiz (1913)"
+            },
+            logistica: {
+                title: "Triple Acceso Logístico (Calles Cielo y Espíritu Santo)",
+                badge: "Logística Tripartita",
+                desc: "Una de las mayores innovaciones del plan de Roissand fue segregar los flujos. Mientras Calle Larga servía de fachada representativa, las salidas secundarias a Cielo y Espíritu Santo permitían la descarga pesada de carbón, cebada y lúpulo, así como la expedición fluida de carros cargados.",
+                fecha: "Operativo 1901–1913",
+                estilo: "Trazado Logístico",
+                capacidad: "Flujo Independiente",
+                destino: "Trama urbana Terry"
+            }
+        };
+
+        // RENDER TIMELINE
+        function renderTimeline(filterEra = 'all') {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+
+            const filtered = filterEra === 'all' 
+                ? timelineData 
+                : timelineData.filter(item => item.era === filterEra);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "relative group pl-2";
+                card.innerHTML = `
+                    <div class="absolute -left-[31px] md:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-brandCopper border-4 border-amberBg group-hover:scale-125 transition-transform"></div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow space-y-2">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <span class="text-sm font-black text-brandCopper bg-amber-50 px-3 py-0.5 rounded-full border border-amber-200">${item.year}</span>
+                            <span class="text-xs uppercase tracking-wider font-semibold text-brandMuted bg-gray-100 px-2.5 py-0.5 rounded">${item.tag}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-brandDark">${item.title}</h3>
+                        <p class="text-sm text-brandMuted leading-relaxed">${item.desc}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterTimeline(era) {
+            document.querySelectorAll('.timeline-btn').forEach(btn => {
+                btn.classList.remove('bg-brandCopper', 'text-white');
+                btn.classList.add('bg-white', 'text-brandDark');
+            });
+            event.target.classList.remove('bg-white', 'text-brandDark');
+            event.target.classList.add('bg-brandCopper', 'text-white');
+            renderTimeline(era);
+        }
+
+        // RENDER PEOPLE GRID
+        let currentRoleFilter = 'all';
+
+        function renderPeople() {
+            const grid = document.getElementById('people-grid');
+            const searchVal = document.getElementById('person-search').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = peopleData.filter(p => {
+                const matchesRole = currentRoleFilter === 'all' || p.role === currentRoleFilter;
+                const matchesSearch = p.name.toLowerCase().includes(searchVal) || 
+                                      p.prof.toLowerCase().includes(searchVal) ||
+                                      p.cargo.toLowerCase().includes(searchVal);
+                return matchesRole && matchesSearch;
+            });
+
+            if(filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-brandMuted">No se encontraron personajes con los criterios seleccionados.</div>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:border-brandCopper transition-all flex flex-col justify-between space-y-3";
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-start gap-2">
+                            <h3 class="font-bold text-brandDark text-base leading-snug">${p.name}</h3>
+                            <span class="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded bg-amber-100 text-brandCopper whitespace-nowrap">${p.role}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-brandCopper">${p.prof}</p>
+                        <p class="text-xs text-brandDark bg-gray-50 p-2 rounded border border-gray-100"><strong>Función:</strong> ${p.cargo}</p>
+                    </div>
+                    <p class="text-xs text-brandMuted italic border-t pt-2">${p.status}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterPeopleRole(role) {
+            currentRoleFilter = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('bg-brandSlate', 'text-white');
+                btn.classList.add('bg-gray-100', 'text-brandDark');
+            });
+            event.target.classList.remove('bg-gray-100', 'text-brandDark');
+            event.target.classList.add('bg-brandSlate', 'text-white');
+            renderPeople();
+        }
+
+        function filterPeople() {
+            renderPeople();
+        }
+
+        // ARCHITECTURAL INTERACTIVE SELECTION
+        function selectZone(zoneKey) {
+            const data = zoneDetails[zoneKey];
+            if (!data) return;
+
+            // Update specs display
+            document.getElementById('zone-title').innerText = data.title;
+            document.getElementById('zone-badge').innerText = data.badge;
+            document.getElementById('zone-description').innerHTML = `<p>${data.desc}</p>`;
+            document.getElementById('spec-fecha').innerText = data.fecha;
+            document.getElementById('spec-estilo').innerText = data.estilo;
+            document.getElementById('spec-capacidad').innerText = data.capacidad;
+            document.getElementById('spec-destino').innerText = data.destino;
+
+            // Highlight zone visually
+            document.querySelectorAll('.arch-zone').forEach(el => {
+                el.classList.remove('ring-4', 'ring-brandCopper');
+            });
+            const selectedEl = document.getElementById(`zone-${zoneKey}`);
+            if (selectedEl) {
+                selectedEl.classList.add('ring-4', 'ring-brandCopper');
+            }
+        }
+
+        // CHARTS SETUP (CHART.JS)
+        function initCharts() {
+            // Capital Social Chart
+            const ctxCapital = document.getElementById('capitalChart').getContext('2d');
+            new Chart(ctxCapital, {
+                type: 'bar',
+                data: {
+                    labels: ['1902: F. Tosar y Cía.', '1904: La Portuense'],
+                    datasets: [{
+                        label: 'Capital Social (Pesetas)',
+                        data: [50000, 1000000],
+                        backgroundColor: ['#9A5323', '#C69214'],
+                        borderRadius: 8,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' Capital: ' + context.raw.toLocaleString('es-ES') + ' Pesetas';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return (value / 1000) + 'k ₧';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Production Profile Chart
+            const ctxProd = document.getElementById('productionChart').getContext('2d');
+            new Chart(ctxProd, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cerveza El León (L/día)', 'Gaseosas y Carbonatadas', 'Hielo Industrial (Barras)'],
+                    datasets: [{
+                        data: [7000, 3000, 2000],
+                        backgroundColor: ['#9A5323', '#2B3A42', '#C69214'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ~' + context.raw.toLocaleString('es-ES') + ' un/L equivalentes';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // MOBILE MENU TOGGLE
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // INITIALIZE ON LOAD
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTimeline();
+            renderPeople();
+            initCharts();
+        });
+    </script>
+</body>
+</html>

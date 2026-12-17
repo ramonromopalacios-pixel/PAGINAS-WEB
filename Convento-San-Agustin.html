@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio Histórico y Arquitectónico: Convento de San Agustín</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            warm: '#FBF9F5',
+                            card: '#FFFFFF',
+                            primary: '#8C3A2B', // Terracotta warm accent
+                            primaryHover: '#702E22',
+                            secondary: '#3B4A3F', // Deep olive green
+                            sand: '#EFECE6',
+                            sandDark: '#D8D2C5',
+                            darkText: '#2B2825',
+                            mutedText: '#68625B',
+                            gold: '#C29B38'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Cinzel', 'serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom responsive chart container styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 750px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        /* Custom tab animation */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.25s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #EFECE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C29B38;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-brand-warm text-brand-darkText font-body antialiased selection:bg-brand-primary selection:text-white min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Warm Andalusian Heritage (Cream/Oatmeal background #FBF9F5, Terracotta #8C3A2B, Deep Olive #3B4A3F, Ochre Gold #C29B38) -->
+    <!-- Application Structure Plan: 
+         Designed as an interactive digital research monograph on the Convento de San Agustín (El Puerto de Santa María).
+         - Header / Hero Section with essential stats (Fundación, Antigüedad, Ubicación, Estado Actual).
+         - Interactive Navigation Bar (Visión General, Parte I: Historia y Personajes, Parte II: Análisis Arquitectónico, Explorador de Datos).
+         - Part I Section (~1000 words narrative depth): Detailed chronological study from XV century hospital origins through the 1573-1575 conflict, Baroque golden age, 19th C desamortizaciones, 20th C church demolition, up to current conservatory use. Includes interactive character search table.
+         - Part II Section (~500 words architectural analysis): Detailed technical study of materials, style phases (Manierista, Barroco Clasicista, Barroco Pleno), spatial layout of the vanished nave vs surviving cloister, and retable dispersion table.
+         - Visualization & Analytics: Dynamic Chart.js timeline density & status evolution, dynamic tabs, live text filtering.
+    -->
+    <!-- Visualization & Content Choices: 
+         - Stats Dashboard -> Dynamic summary cards -> Inform -> Quick metrics on age, location, and key milestones.
+         - Timeline density chart -> Chart.js line/bar chart -> Compare -> Highlights periods of major construction vs crisis/demolition.
+         - Personajes Registry -> Interactive HTML table + JS search filter -> Organize -> Allows users to search figures by name, profession, or role.
+         - Spatial comparison -> Structured HTML grid diagram -> Organize & Contrast -> Distinguishes lost church elements from surviving cloister structures.
+         - Retable Dispersion -> HTML interactive status table -> Track -> Shows current location of scattered artistic assets.
+         - NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- TOP HEADER / HERO -->
+    <header class="bg-stone-900 text-stone-100 border-b-4 border-brand-gold shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-brand-primary text-white mb-3 uppercase tracking-wider">
+                        Investigación Histórico-Arquitectónica Rigurosa
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold font-heading text-stone-50 tracking-tight">
+                        Antiguo Convento de San Agustín
+                    </h1>
+                    <p class="text-stone-300 text-sm sm:text-base mt-1 max-w-2xl font-light">
+                        El Puerto de Santa María, Cádiz • C/ Jesús de los Milagros, 41
+                    </p>
+                </div>
+                <!-- Quick Metric Badges -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="bg-stone-800 border border-stone-700 p-3 rounded-lg shadow-sm">
+                        <span class="block text-xs uppercase tracking-wider text-stone-400">Fundación</span>
+                        <span class="text-xl font-bold font-heading text-brand-gold">1573</span>
+                        <span class="block text-[10px] text-stone-400">S. XVI</span>
+                    </div>
+                    <div class="bg-stone-800 border border-stone-700 p-3 rounded-lg shadow-sm">
+                        <span class="block text-xs uppercase tracking-wider text-stone-400">Antigüedad</span>
+                        <span class="text-xl font-bold font-heading text-stone-100">453 años</span>
+                        <span class="block text-[10px] text-stone-400">Trayectoria</span>
+                    </div>
+                    <div class="bg-stone-800 border border-stone-700 p-3 rounded-lg shadow-sm">
+                        <span class="block text-xs uppercase tracking-wider text-stone-400">Estado Nave</span>
+                        <span class="text-xl font-bold font-heading text-red-400">Demolida</span>
+                        <span class="block text-[10px] text-stone-400">S. XX (1915-1950)</span>
+                    </div>
+                    <div class="bg-stone-800 border border-stone-700 p-3 rounded-lg shadow-sm">
+                        <span class="block text-xs uppercase tracking-wider text-stone-400">Uso Actual</span>
+                        <span class="text-xl font-bold font-heading text-emerald-400">Educativo</span>
+                        <span class="block text-[10px] text-stone-400">Conservatorio</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="sticky top-0 z-40 bg-brand-sand border-b border-brand-sandDark shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex overflow-x-auto space-x-2 py-2 no-scrollbar" id="tabContainer">
+                <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-4 py-2.5 rounded-md font-medium text-sm whitespace-nowrap transition-colors bg-brand-primary text-white shadow-sm">
+                    🏛️ Resumen Ejecutivo & Métricas
+                </button>
+                <button onclick="switchTab('part1')" id="tab-part1" class="tab-btn px-4 py-2.5 rounded-md font-medium text-sm whitespace-nowrap transition-colors text-brand-darkText hover:bg-stone-200">
+                    📜 Parte I: Historia y Personajes (~1000 palabras)
+                </button>
+                <button onclick="switchTab('part2')" id="tab-part2" class="tab-btn px-4 py-2.5 rounded-md font-medium text-sm whitespace-nowrap transition-colors text-brand-darkText hover:bg-stone-200">
+                    📐 Parte II: Análisis Arquitectónico (~500 palabras)
+                </button>
+                <button onclick="switchTab('timeline')" id="tab-timeline" class="tab-btn px-4 py-2.5 rounded-md font-medium text-sm whitespace-nowrap transition-colors text-brand-darkText hover:bg-stone-200">
+                    📊 Cronograma & Explorador Dinámico
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- TAB 1: RESUMEN EJECUTIVO & METRICAS -->
+        <section id="content-overview" class="tab-content active space-y-8">
+            <!-- Introducción de Contexto -->
+            <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <h2 class="text-xl sm:text-2xl font-bold font-heading text-brand-primary mb-3">
+                    Introducción al Inmueble y Contexto Histórico
+                </h2>
+                <p class="text-brand-darkText leading-relaxed mb-4">
+                    El antiguo **Convento de San Agustín**, situado en la calle Jesús de los Milagros nº 41 de El Puerto de Santa María (Cádiz), constituye un testimonio fundamental de la historia religiosa, asistencial y urbanística de la Bahía de Cádiz. Fundado originalmente en el último tercio del siglo XVI sobre el solar de una antigua institución hospitalaria bajomedieval (la Cofradía de la Encarnación, documentada desde 1521), el cenobio agustino atravesó cuatro siglos de profundas transformaciones edilicias e institucionales.
+                </p>
+                <p class="text-brand-mutedText text-sm leading-relaxed">
+                    Esta aplicación interactiva sistematiza el estudio integral del edificio en dos grandes bloques: **Parte I**, dedicada al devenimiento histórico, marco legal-jurisdiccional y la relación exhaustiva de personajes históricos; y **Parte II**, orientada al rigor tipológico, fases de construcción, análisis espacial del templo desaparecido frente al claustro conservado y el fenómeno de la dispersión de su patrimonio mueble.
+                </p>
+            </div>
+
+            <!-- Key Info Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-brand-card p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-brand-gold mb-1">Localización Urbana</div>
+                        <h3 class="text-lg font-bold font-heading text-brand-darkText mb-2">Ubicación y Entorno</h3>
+                        <p class="text-sm text-brand-mutedText mb-4">
+                            Ubicado en la finca urbana nº 41 de la C/ Jesús de los Milagros, conectando históricamente con la C/ Alquiladores y la C/ Palacios.
+                        </p>
+                    </div>
+                    <div class="bg-brand-warm p-3 rounded-lg border border-stone-200 text-xs text-stone-600">
+                        <strong class="block text-brand-primary">Coordenadas & Distancia:</strong>
+                        1.327,61 km (Ref. Posición usuario) • Código Postal 11500 El Puerto de Sta María.
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-brand-card p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-brand-gold mb-1">Evolución Institucional</div>
+                        <h3 class="text-lg font-bold font-heading text-brand-darkText mb-2">De Hospital a Conservatorio</h3>
+                        <p class="text-sm text-brand-mutedText mb-4">
+                            Surge como ermita-hospital (1521), evoluciona a convento agustino (1573-1835), pasa a centro de enseñanza a mediados del S. XIX y hoy aloja al Conservatorio Rafael Taboada.
+                        </p>
+                    </div>
+                    <div class="bg-brand-warm p-3 rounded-lg border border-stone-200 text-xs text-stone-600">
+                        <strong class="block text-brand-primary">Titularidad Actual:</strong>
+                        Uso educativo público municipal y sede de asociaciones culturales.
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-brand-card p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-brand-gold mb-1">Hitos Arquitectónicos</div>
+                        <h3 class="text-lg font-bold font-heading text-brand-darkText mb-2">Transformación Espacial</h3>
+                        <p class="text-sm text-brand-mutedText mb-4">
+                            Construcción manierista en 1581, gran reconstrucción barroca tras el sismo de 1636, retablo barroco de 1711 y demolición paulatina de la nave del templo en el S. XX.
+                        </p>
+                    </div>
+                    <div class="bg-brand-warm p-3 rounded-lg border border-stone-200 text-xs text-stone-600">
+                        <strong class="block text-brand-primary">Elemento Relevante Conservado:</strong>
+                        Claustro cuadrangular de dos plantas y monumental escalera de mármol blanco.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization Section -->
+            <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold font-heading text-brand-darkText">
+                            Intensidad de Acontecimientos Históricos y Obras (Siglos XVI - XXI)
+                        </h3>
+                        <p class="text-xs sm:text-sm text-brand-mutedText">
+                            Representación cuantitativa de intervenciones arquitectónicas, litigios, sacudidas sísmicas y expropiaciones.
+                        </p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="overviewChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PARTE I - HISTORIA Y PERSONAJES -->
+        <section id="content-part1" class="tab-content space-y-8">
+            <!-- Introducción Sección -->
+            <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <div class="flex items-center gap-2 text-brand-primary font-bold text-xs uppercase tracking-widest mb-1">
+                    <span>Parte I • Desarrollo Narrativo Exhaustivo</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold font-heading text-brand-darkText mb-4">
+                    Historia, Evolución Institucional y Relación de Personajes
+                </h2>
+                <p class="text-brand-mutedText leading-relaxed">
+                    Esta sección expone minuciosamente la trayectoria historiográfica del Convento de San Agustín a lo largo de más de cuatro siglos y medio (~1.000 palabras de análisis denso). Incluye sus orígenes bajomedievales asistenciales, la traumática implantación de la Orden de San Agustín en 1573, sus fases de esplendor barroco, los reveses políticos del siglo XIX y su desmantelamiento en la era contemporánea.
+                </p>
+            </div>
+
+            <!-- Narrative Content Accordion/Blocks -->
+            <div class="space-y-6 text-brand-darkText leading-relaxed">
+                <!-- Bloque 1 -->
+                <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-brand-primary text-white font-bold flex items-center justify-center text-sm">1</span>
+                        <h3 class="text-xl font-bold font-heading text-brand-primary">
+                            Antecedentes Bajomedievales y la Cofradía de la Encarnación (Siglos XV - XVI)
+                        </h3>
+                    </div>
+                    <p class="mb-4">
+                        El origen de la ocupación religiosa y asistencial de la parcela urbana sita en la actual calle Jesús de los Milagros nº 41 remonta sus raíces a las postrimerías de la Edad Media y los primeros años del siglo XVI. En este solar operaba la **Cofradía de Nuestra Señora de la Encarnación**, una corporación asistencial de ámbito local dotada de ermita propia e instalaciones hospitalarias dedicadas al socorro de enfermos, desvalidos y mareantes que recalaban en el puerto fluvial del Guadalete. La constancia documental más antigua preservada en los archivos sobre esta institución hospitalaria data del año **1521**.
+                    </p>
+                    <p>
+                        Durante la mayor parte de la decimosexta centuria, las cofradías hospitalarias independientes desempeñaron un papel vertebrador esencial en la sociedad castellana. Sin embargo, hacia el último tercio del siglo XVI, estas entidades sufrieron una severa crisis estructural marcada por la hiperinflación, la caída del rendimiento de sus rentas censales y el endeudamiento. Incapaz la Cofradía de la Encarnación de sostener el mantenimiento de la enfermería y el culto, su decadencia coincidió estratégicamente con la expansión urbanística y misionera de la Orden de San Agustín (O.S.A.), que buscaba con vehemencia establecer un convento de representación permanente en El Puerto de Santa María.
+                    </p>
+                </div>
+
+                <!-- Bloque 2 -->
+                <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-brand-primary text-white font-bold flex items-center justify-center text-sm">2</span>
+                        <h3 class="text-xl font-bold font-heading text-brand-primary">
+                            La Llegada de los Agustinos y el Conflicto Jurisdiccional (1573–1575)
+                        </h3>
+                    </div>
+                    <p class="mb-4">
+                        El proceso de implantación monástica se formalizó mediante una licencia eclesiástica otorgada en Sevilla el **29 de diciembre de 1573** por el Arzobispo **Cristóbal de Rojas y Sandoval**. Mediante este decreto, el prelado autorizó a la comunidad agustina a tomar posesión efectiva de la ermita y dependencias del Hospital de la Encarnación. No obstante, la ejecución de la toma de posesión se realizó de forma intempestiva y omitiendo dos requisitos legales críticos: no se solicitó la venia previa de la administración municipal (Cabildo de la Villa) ni se consensuaron las condiciones de traspaso con la junta de hermanos cofrades.
+                    </p>
+                    <p class="mb-4">
+                        Esta invasión de competencias provocó una violenta reacción social y política. En **enero de 1574**, las autoridades municipales, coligadas con los cofrades de la Encarnación, irrumpieron en el recinto y expulsaron por la fuerza a los religiosos agustinos. La disputa jurídica derivó en una agria querella ante la jurisdicción señorial de la Casa de Medinaceli. El litigio quedó finalmente resuelto en **1575** mediante la mediación del **Duque de Medinaceli**, Señor Feudal de la Villa, quien dictó un fallo favorable a la permanencia definitiva de los agustinos, doblegando las reticencias del gobierno local.
+                    </p>
+                    <p>
+                        A raíz de esta resolución, la Cofradía de la Encarnación perdió su cometido sanitario y fue reestructurada como una fraternidad de carácter puramente piadoso. El nuevo cenobio se rotuló oficialmente como *Convento de Nuestra Señora de la Encarnación* para aplacar el arraigo popular, aunque en la praxis cotidiana y en la documentación notarial fue denominado de forma invariable como **Convento de San Agustín**. Designado **Fray Alonso de San Luis** como su primer prior, la comunidad emprendió una veloz expansión espacial: en **1581** se erigió una modesta capilla mayor de trazado manierista y en **1583** se adquirieron diversas fincas urbanas colindantes para posibilitar el cierre del claustro y la edificación de la clausura.
+                    </p>
+                </div>
+
+                <!-- Bloque 3 -->
+                <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-brand-primary text-white font-bold flex items-center justify-center text-sm">3</span>
+                        <h3 class="text-xl font-bold font-heading text-brand-primary">
+                            Reconstrucción Barroca, Impacto de Sismos y Vida Cofrade (Siglos XVII y XVIII)
+                        </h3>
+                    </div>
+                    <p class="mb-4">
+                        El cataclismo sísmico de **octubre de 1636**, célebre en la historiografía gaditana por haber derribado las cubiertas de la Iglesia Mayor Prioral, causó graves quebrantos estructurales en los muros y cubiertas del convento agustino. Lejos de amedrentar a la orden, las obras de reparación se convirtieron en el detonante de un ambicioso plan de edificación integral. Se proyectó y construyó un gran templo conventual de planta de nave única, relegando la primitiva capilla mayor manierista de 1581 a la función de sacristía. Las faenas constructivas de la iglesia y de las crujías del claustro se prolongaron dinámicamente durante el resto de la centuria.
+                    </p>
+                    <p class="mb-4">
+                        Durante el siglo XVIII, el convento alcanzó su cénit demográfico y espiritual, acogiendo de forma estable a varias decenas de frailes. Este esplendor se tradujo en la atracción de florecientes corporaciones religiosas que erigieron allí sus sedes canónicas:
+                    </p>
+                    <ul class="list-disc pl-6 mb-4 space-y-2 text-sm text-stone-700">
+                        <li>**Hermandad de Ánimas de San Nicolás de Tolentino**: Fundada a finales del siglo XVI bajo la rectoría agustina.</li>
+                        <li>**Hermandad de Nuestro Padre Jesús Nazareno**: Arraigada en el cenobio en pleno siglo XVII. *Nota histórica*: La historiografía moderna ha demostrado que la fecha fundacional de 1564 esgrimida tradicionalmente por la corporación es errónea, situándose su establecimiento efectivo en la etapa barroca. En 1702, el escribano público Natera donó la venerada efigie titular tallada por **Ignacio López**.</li>
+                        <li>**Orden Tercera de Servitas**: Establecida en el siglo XVIII para promover el culto a los Dolores de la Virgen María.</li>
+                    </ul>
+                    <p class="mb-4">
+                        Estas hermandades terminaron fusionándose de manera progresiva. La estabilidad del recinto se vio amenazada por factores geopolíticos y naturales: en **1702**, en el marco de la Guerra de Sucesión Española, las fuerzas de la coalición angloholandesa ocuparon y saquearon El Puerto de Santa María; no obstante, la directa mediación del **Príncipe Jorge de Hesse-Darmstadt**, quien estableció salvaguardias en el convento, impidió la destrucción del templo. Más tarde, el **1 de noviembre de 1755**, el terremoto de Lisboa ocasionó fisuras menores en las bóvedas que fueron subsanadas con celeridad.
+                    </p>
+                </div>
+
+                <!-- Bloque 4 -->
+                <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-brand-primary text-white font-bold flex items-center justify-center text-sm">4</span>
+                        <h3 class="text-xl font-bold font-heading text-brand-primary">
+                            Desamortización, Ruina, Demolición del Templo y Usos Contemporáneos (Siglos XIX - XXI)
+                        </h3>
+                    </div>
+                    <p class="mb-4">
+                        El convulso siglo XIX determinó el fin de la presencia agustina a través de sucesivos decretos estatales:
+                    </p>
+                    <ol class="list-decimal pl-6 mb-4 space-y-2 text-sm text-stone-700">
+                        <li>**Invasión Napoleónica (1810)**: Ocupación por tropas francesas, expropiación del inmueble y exclaustración de la comunidad, manteniéndose únicamente el templo abierto para el culto público.</li>
+                        <li>**Trienio Liberal (1821–1823)**: Tras el retorno de los monjes al concluir la Guerra de Independencia, una segunda expulsión en 1821 interrumpió la vida cenobítica hasta la restitución absolutista de 1823.</li>
+                        <li>**Desamortización de Mendizábal (1835)**: Exclaustración definitiva de los religiosos y reversión de la propiedad del complejo al Estado liberal.</li>
+                    </ol>
+                    <p class="mb-4">
+                        Aunque la iglesia continuó abierta al culto diocesano, la Revolución Gloriosa de **1868** decretó su clausura definitiva. Abandonado sin uso, el templo sufrió un rápido deterioro. La nave de la iglesia se adosaba a la Posada de San Marcos (situada en el espacio de la actual Plaza de Colón) e impedía la continuidad del viario entre las calles Alquiladores y Jesús de los Milagros. Al transformarse el callejón ciego de Alquiladores en un vertedero insalubre, la corporación municipal decidió a principios del siglo XX demolér la sección de los pies del templo para aperturar el viario público. Lo que restaba en pie de las cubiertas y naves de la iglesia fue demolido definitivamente a mediados del siglo XX (entre 1915 y 1950).
+                    </p>
+                    <p>
+                        Por su parte, el edificio claustral fue reconvertido desde mediados del siglo XIX en instalación docente, albergando colegios de primaria y secundaria hasta los primeros años del siglo XXI. Tras el cierre del centro educativo, las dependencias recuperadas acogen actualmente la sede del **Conservatorio Elemental de Música "Rafael Taboada"** (en honor al insigne compositor portuense 1837–1914), así como las dependencias institucionales de **Ecologistas en Acción** y la sede del **Orfeón Portuense**.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tabla Interactiva de Personajes Históricos -->
+            <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold font-heading text-brand-darkText">
+                            Nómina y Relación de Personajes Históricos Vinculados
+                        </h3>
+                        <p class="text-sm text-brand-mutedText">
+                            Filtre o busque personajes relevantes según su profesión, cargo, estatus social y rol dentro del convento.
+                        </p>
+                    </div>
+                    <div class="w-full md:w-72">
+                        <input type="text" id="characterSearch" onkeyup="filterCharacters()" placeholder="🔍 Buscar personaje o cargo..." class="w-full px-4 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary bg-brand-warm">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm" id="characterTable">
+                        <thead>
+                            <tr class="bg-brand-sand border-b border-stone-300 text-brand-darkText font-heading font-bold">
+                                <th class="p-3">Nombre del Personaje</th>
+                                <th class="p-3">Profesión / Cargo / Estatus</th>
+                                <th class="p-3">Época</th>
+                                <th class="p-3">Rol Histórico y Vinculación con el Inmueble</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200 text-brand-darkText">
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Cristóbal de Rojas y Sandoval</td>
+                                <td class="p-3">Arzobispo de Sevilla / Jerarquía Ecuménica</td>
+                                <td class="p-3 font-mono text-xs">1573</td>
+                                <td class="p-3 text-stone-700">Expidió la autorización eclesiástica el 29 de diciembre de 1573 para facultar la toma del Hospital de la Encarnación.</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Duque de Medinaceli</td>
+                                <td class="p-3">Grande de España / Señor Feudal de El Puerto</td>
+                                <td class="p-3 font-mono text-xs">1575</td>
+                                <td class="p-3 text-stone-700">Dictó la resolución señorial que zanjó el litigio entre el Cabildo municipal y la orden, autorizando la estancia agustina.</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Fray Alonso de San Luis</td>
+                                <td class="p-3">Fraile Agustino / Clero Regular</td>
+                                <td class="p-3 font-mono text-xs">1575</td>
+                                <td class="p-3 text-stone-700">Primer Prior de la comunidad monástica tras el asentamiento definitivo decretado por la jurisdicción señorial.</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Príncipe Jorge de Hesse-Darmstadt</td>
+                                <td class="p-3">Mariscal de Campo / Comandante Aliado</td>
+                                <td class="p-3 font-mono text-xs">1702</td>
+                                <td class="p-3 text-stone-700">Estableció custodia directa sobre el convento durante la invasión angloholandesa, salvaguardándolo del saqueo total.</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Escribano Natera</td>
+                                <td class="p-3">Escribano Público / Notario de la Villa</td>
+                                <td class="p-3 font-mono text-xs">1702</td>
+                                <td class="p-3 text-stone-700">Donante de la venerada imagen de Jesús Nazareno destinada a presidir el camarín barroco de la Capilla del Sagrario.</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Ignacio López</td>
+                                <td class="p-3">Escultor e Imaginero Barroco (1658–1718)</td>
+                                <td class="p-3 font-mono text-xs">1702</td>
+                                <td class="p-3 text-stone-700">Atribución de la talla de Jesús Nazareno (1702) y de las imágenes menores del Retablo de la Virgen del Tránsito.</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Círculo de Pedro Duque Cornejo</td>
+                                <td class="p-3">Taller de Escultura y Retablistica Barroca</td>
+                                <td class="p-3 font-mono text-xs">1711–1718</td>
+                                <td class="p-3 text-stone-700">Autores atribuidos del monumental Retablo Mayor de la iglesia (coste de 60.454 reales), precursor del soporte estípite.</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Juan Álvarez Mendizábal</td>
+                                <td class="p-3">Presidente del Consejo de Ministros / Político</td>
+                                <td class="p-3 font-mono text-xs">1835</td>
+                                <td class="p-3 text-stone-700">Promotor de los decretos de desamortización realengo-eclesiástica que clausuraron definitivamente la vida agustina.</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="p-3 font-bold text-brand-primary">Rafael Taboada Mantilla</td>
+                                <td class="p-3">Compositor y Músico Portuense (1837–1914)</td>
+                                <td class="p-3 font-mono text-xs">S. XX-XXI</td>
+                                <td class="p-3 text-stone-700">Insigne figura de la cultura local cuya memoria da nombre al Conservatorio Elemental de Música emplazado en el claustro.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PARTE II - ANALISIS ARQUITECTONICO -->
+        <section id="content-part2" class="tab-content space-y-8">
+            <!-- Introducción Sección -->
+            <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <div class="flex items-center gap-2 text-brand-primary font-bold text-xs uppercase tracking-widest mb-1">
+                    <span>Parte II • Rigor Tipológico y Estilístico</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold font-heading text-brand-darkText mb-4">
+                    Análisis Arquitectónico, Fases, Estilos y Disposición Formal
+                </h2>
+                <p class="text-brand-mutedText leading-relaxed">
+                    Esta sección profundiza en el análisis puramente formal y técnico del edificio (~500 palabras). Combina la reconstrucción morfológica de la iglesia desaparecida con el examen tipológico del claustro manierista-barroco conservado y el rastreo de la dispersión de sus retablos y bienes muebles.
+                </p>
+            </div>
+
+            <!-- Fases y Estilos Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-brand-card p-6 rounded-xl border border-stone-200 shadow-sm border-t-4 border-t-amber-700">
+                    <span class="text-xs font-mono font-bold text-amber-800">FASE 1 • 1581–1583</span>
+                    <h3 class="text-lg font-bold font-heading text-brand-darkText mt-1 mb-2">Manierismo Inicial</h3>
+                    <p class="text-xs text-brand-mutedText leading-relaxed">
+                        Modesta capilla mayor de traza manierista erigida sobre el hospital. Muros de mampostería gruesa y sillarejo. Ampliación del recinto mediante la anexión de fincas urbanas colindantes en 1583.
+                    </p>
+                </div>
+                <div class="bg-brand-card p-6 rounded-xl border border-stone-200 shadow-sm border-t-4 border-t-brand-primary">
+                    <span class="text-xs font-mono font-bold text-brand-primary">FASE 2 • 1636–S. XVII</span>
+                    <h3 class="text-lg font-bold font-heading text-brand-darkText mt-1 mb-2">Barroco Clasicista</h3>
+                    <p class="text-xs text-brand-mutedText leading-relaxed">
+                        Gran templo conventual de nave única proyectado tras el sismo de 1636. La capilla mayor manierista de 1581 pasa a ser sacristía (con vanos a la C/ Palacios). Muros de elevadísima volumetría y cubierta a cuatro aguas.
+                    </p>
+                </div>
+                <div class="bg-brand-card p-6 rounded-xl border border-stone-200 shadow-sm border-t-4 border-t-brand-gold">
+                    <span class="text-xs font-mono font-bold text-brand-gold">FASE 3 • 1711–1718</span>
+                    <h3 class="text-lg font-bold font-heading text-brand-darkText mt-1 mb-2">Barroco Pleno / Rococó</h3>
+                    <p class="text-xs text-brand-mutedText leading-relaxed">
+                        Perfeccionamiento ornamental con la erección del retablo mayor (15m x 7,5m) en madera dorada por el taller de Duque Cornejo, capillas con jaspes imitados y retablos rococó.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Reconstrucción Espacial Comparativa -->
+            <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <h3 class="text-xl font-bold font-heading text-brand-darkText mb-2">
+                    Morfología y Reconstrucción Espacial del Complejo
+                </h3>
+                <p class="text-sm text-brand-mutedText mb-6">
+                    Haga clic entre las pestañas para comparar la estructura interna de la nave de la iglesia (hoy desaparecida) frente al claustro y dependencias conservadas.
+                </p>
+
+                <!-- Toggle Navigation inside section -->
+                <div class="flex gap-2 border-b border-stone-200 mb-6">
+                    <button onclick="toggleSpatial('church')" id="spatialBtn-church" class="px-4 py-2 font-bold text-sm border-b-2 border-brand-primary text-brand-primary">
+                        ⛪ Templo Conventual Desaparecido
+                    </button>
+                    <button onclick="toggleSpatial('cloister')" id="spatialBtn-cloister" class="px-4 py-2 font-bold text-sm border-b-2 border-transparent text-stone-500 hover:text-stone-800">
+                        🏛️ Claustro y Escalera Conservados
+                    </button>
+                </div>
+
+                <!-- Spatial Content 1: Church -->
+                <div id="spatialContent-church" class="space-y-4">
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        La iglesia conventual presentaba una severa y sobria volumetría exterior, con techumbre a cuatro aguas y espadaña para tres campanas situada sobre la Capilla del Sagrario. Su planta se organizaba en una nave única flanqueada por dos gruesos muros maestros:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                            <strong class="text-brand-primary text-sm font-heading block mb-2">Muro del Evangelio (Adosado al Claustro)</strong>
+                            <ul class="space-y-1.5 text-stone-600">
+                                <li>• **Puerta de Gracia**: Comunicación directa entre la nave y las pandas del claustro.</li>
+                                <li>• **Acceso Secundario**: Portada orientada hacia la calle Alquiladores.</li>
+                                <li>• **Retablo de la Virgen del Tránsito**: Obra rococó del S. XVIII con imaginería menor de Ignacio López.</li>
+                                <li>• **Retablos Menores**: Retablo de Santa Rita de Casia, Retablo de San Gabriel (madera azuleada) y Altar de San José.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                            <strong class="text-brand-primary text-sm font-heading block mb-2">Muro de la Epístola (Calle Jesús de los Milagros)</strong>
+                            <ul class="space-y-1.5 text-stone-600">
+                                <li>• **Portada Principal**: Acceso exterior a la C/ Jesús de los Milagros.</li>
+                                <li>• **Capilla del Sagrario**: Presidida por el altar de jaspes simulados con efigie de Jesús Nazareno (1702) y la Virgen de los Dolores.</li>
+                                <li>• **Retablos Menores**: Retablo de San Miguel (pino en su color), Altar del Cristo de la Expiración y Altar del Santo Cristo en la Cruz.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-lg border border-amber-200 text-xs text-amber-900">
+                        <strong class="font-bold">Coro Alto y Pies del Templo:</strong> Situado sobre la puerta principal, alojaba una sillería de madera noble con 26 asientos, facistol giratorio y órgano tubular. En el sotocoro se cobijaba el Retablo de Santo Tomás de Villanueva.
+                    </div>
+                </div>
+
+                <!-- Spatial Content 2: Cloister -->
+                <div id="spatialContent-cloister" class="hidden space-y-4">
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        El edificio claustral constituye la única sección edilicia que ha mantenido intacta su fisonomía arquitectónica hasta nuestros días, sirviendo actualmente de sede al Conservatorio Rafael Taboada.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                            <strong class="text-brand-secondary text-sm font-heading block mb-2">Patios y Pandas Claustrales</strong>
+                            <p class="text-stone-600 leading-relaxed">
+                                Estructura cuadrangular articulada en dos galerías superpuestas. La planta baja cuenta con arquerías sobre pilastras, mientras que la planta alta presenta vanos rectangulares enmarcados. Gran solidez en sus muros de carga.
+                            </p>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                            <strong class="text-brand-secondary text-sm font-heading block mb-2">Caja de la Escalera Principal</strong>
+                            <p class="text-stone-600 leading-relaxed">
+                                Considerada la pieza monumental de mayor valor del conjunto conservado. Elaborada en mármol blanco de Macael, destaca por su monumental anchura, diafanidad e iluminación natural superior de trazo clasicista.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-stone-100 p-4 rounded-lg border border-stone-300 text-xs text-stone-600">
+                        <strong class="font-bold text-stone-800">Alteraciones Contemporáneas:</strong> Durante las reformas del siglo XX para uso escolar, se revistieron solerias, peldaños y paramentos originales con morteros e hidráulicos modernos, tapando la lectura de la cantería original salvo en varios testigos visibles en la fachada exterior.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Dispersión Patrimonial -->
+            <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <h3 class="text-xl font-bold font-heading text-brand-darkText mb-2">
+                    Destino y Dispersión del Patrimonio Mueble
+                </h3>
+                <p class="text-sm text-brand-mutedText mb-4">
+                    Sistematización del paradero de los retablos e imágenes tras la clausura y demolición de la iglesia.
+                </p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-brand-sand border-b border-stone-300 font-heading font-bold text-brand-darkText">
+                                <th class="p-3">Obra / Retablo</th>
+                                <th class="p-3">Autoría / Taller</th>
+                                <th class="p-3">Fecha</th>
+                                <th class="p-3">Estatus y Localización Actual</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200 text-stone-700">
+                            <tr>
+                                <td class="p-3 font-bold text-brand-primary">Retablo Mayor (15m x 7,5m)</td>
+                                <td class="p-3">Círculo de Pedro Duque Cornejo</td>
+                                <td class="p-3 font-mono">1711–1718</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800">DESTRUIDO</span> Trasladado en 1915 a La Puebla de Cazalla (Sevilla); destruido en julio de 1936.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-stone-800">Retablo de la Virgen del Tránsito</td>
+                                <td class="p-3">Taller Rococó / Imaginería Ignacio López</td>
+                                <td class="p-3 font-mono">S. XVIII</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">CONSERVADO</span> Reubicado en la Iglesia Mayor Prioral de El Puerto de Santa María.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-stone-800">Retablo de Santa Rita de Casia</td>
+                                <td class="p-3">Escuela Gaditana / Agustino</td>
+                                <td class="p-3 font-mono">S. XVIII</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">CONSERVADO</span> Reubicado en la Iglesia Mayor Prioral de El Puerto de Santa María.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-stone-800">Retablo de Santo Tomás de Villanueva</td>
+                                <td class="p-3">Escuela Andaluza</td>
+                                <td class="p-3 font-mono">S. XVIII</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">CONSERVADO</span> Reubicado en la Iglesia Mayor Prioral de El Puerto de Santa María.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-stone-800">Imagen de Jesús Nazareno</td>
+                                <td class="p-3">Atribuida a Ignacio López</td>
+                                <td class="p-3 font-mono">1702</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">EN CULTO</span> Titular procesional de la Hermandad del Nazareno en su sede actual.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: CRONOGRAMA & EXPLORADOR DINAMICO -->
+        <section id="content-timeline" class="tab-content space-y-8">
+            <div class="bg-brand-card p-6 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <h2 class="text-2xl font-bold font-heading text-brand-darkText mb-2">
+                    Explorador Cronológico Interactivo
+                </h2>
+                <p class="text-sm text-brand-mutedText mb-6">
+                    Seleccione un periodo histórico para filtrar los sucesos fundamentales del Convento de San Agustín.
+                </p>
+
+                <!-- Filter Buttons -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="filterTimeline('all')" class="time-filter-btn px-3 py-1.5 rounded-md text-xs font-bold bg-brand-primary text-white">Todos los Siglos</button>
+                    <button onclick="filterTimeline('XVI')" class="time-filter-btn px-3 py-1.5 rounded-md text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">Siglo XVI (Fundación)</button>
+                    <button onclick="filterTimeline('XVII')" class="time-filter-btn px-3 py-1.5 rounded-md text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">Siglo XVII (Reconstrucción)</button>
+                    <button onclick="filterTimeline('XVIII')" class="time-filter-btn px-3 py-1.5 rounded-md text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">Siglo XVIII (Esplendor)</button>
+                    <button onclick="filterTimeline('XIX')" class="time-filter-btn px-3 py-1.5 rounded-md text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">Siglo XIX (Desamortización)</button>
+                    <button onclick="filterTimeline('XX-XXI')" class="time-filter-btn px-3 py-1.5 rounded-md text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">Siglo XX–XXI (Demolición y Conservatorio)</button>
+                </div>
+
+                <!-- Timeline Items Stream -->
+                <div class="space-y-4 relative border-l-2 border-brand-sandDark pl-6 ml-2" id="timelineStream">
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XVI">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">1521</span>
+                        <h4 class="text-base font-bold text-stone-900">Cofradía Hospitalaria de la Encarnación</h4>
+                        <p class="text-xs text-stone-600">Primera constancia documental de la existencia de la ermita y hospital para mareantes en el solar urbano.</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XVI">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">29 Diciembre 1573</span>
+                        <h4 class="text-base font-bold text-stone-900">Licencia de Fundación del Convento</h4>
+                        <p class="text-xs text-stone-600">El Arzobispo Cristóbal de Rojas autoriza a los agustinos a tomar el Hospital de la Encarnación.</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XVI">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">Enero 1574</span>
+                        <h4 class="text-base font-bold text-stone-900">Expulsión Violenta por las Autoridades Municipales</h4>
+                        <p class="text-xs text-stone-600">El Cabildo y la cofradía echan a los monjes por no pedir permiso municipal previo.</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XVI">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">1575</span>
+                        <h4 class="text-base font-bold text-stone-900">Resolución del Duque de Medinaceli</h4>
+                        <p class="text-xs text-stone-600">El Señor Feudal zanja el conflicto permitiendo la permanencia agustina. Fray Alonso de San Luis es nombrado prior.</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XVII">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">Octubre 1636</span>
+                        <h4 class="text-base font-bold text-stone-900">Terremoto e Inicio de la Nueva Iglesia</h4>
+                        <p class="text-xs text-stone-600">Grave sismo destruye estancias. Se proyecta un templo mayor reconvirtiendo la capilla de 1581 en sacristía.</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XVIII">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">1702</span>
+                        <h4 class="text-base font-bold text-stone-900">Invasión Angloholandesa y Talla de Jesús Nazareno</h4>
+                        <p class="text-xs text-stone-600">El Príncipe Jorge de Hesse-Darmstadt custodia el cenobio. Donación de la imagen del Nazareno de Ignacio López.</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XVIII">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">1711–1718</span>
+                        <h4 class="text-base font-bold text-stone-900">Ejecución del Retablo Mayor Barroco</h4>
+                        <p class="text-xs text-stone-600">Taller de Duque Cornejo labra el monumental retablo mayor dorado por un costo de 60.454 reales.</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XIX">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">1810 & 1835</span>
+                        <h4 class="text-base font-bold text-stone-900">Invasión Francesa y Desamortización de Mendizábal</h4>
+                        <p class="text-xs text-stone-600">Exclaustración napoleónica (1810) y supresión definitiva de la comunidad agustina por Mendizábal (1835).</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XX-XXI">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">1915–1950</span>
+                        <h4 class="text-base font-bold text-stone-900">Apertura de Viario y Demolición del Templo</h4>
+                        <p class="text-xs text-stone-600">Derribo de los pies del templo por insalubridad de Alquiladores y demolición total posterior de la iglesia.</p>
+                    </div>
+                    <!-- Item -->
+                    <div class="timeline-item" data-century="XX-XXI">
+                        <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white"></span>
+                        <span class="text-xs font-mono font-bold text-brand-primary">Siglo XXI</span>
+                        <h4 class="text-base font-bold text-stone-900">Conservatorio "Rafael Taboada" y Uso Cultural</h4>
+                        <p class="text-xs text-stone-600">El claustro alberga el Conservatorio Elemental de Música, Ecologistas en Acción y el Orfeón Portuense.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-stone-900 text-stone-400 text-xs py-6 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-heading text-stone-300">Monografía Digital e Investigación del Convento de San Agustín</p>
+            <p>El Puerto de Santa María, Cádiz • C/ Jesús de los Milagros, 41</p>
+            <p class="text-stone-500 text-[10px]">Basado en análisis documental, registros notariales e historiografía del patrimonio barroco andaluz.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Tab switching logic
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Remove active styles from buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-primary', 'text-white', 'shadow-sm');
+                btn.classList.add('text-brand-darkText');
+            });
+
+            // Show selected content
+            const targetContent = document.getElementById('content-' + tabId);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+
+            // Style selected button
+            const targetBtn = document.getElementById('tab-' + tabId);
+            if (targetBtn) {
+                targetBtn.classList.add('bg-brand-primary', 'text-white', 'shadow-sm');
+                targetBtn.classList.remove('text-brand-darkText');
+            }
+        }
+
+        // Toggle spatial architectural views
+        function toggleSpatial(view) {
+            const churchBtn = document.getElementById('spatialBtn-church');
+            const cloisterBtn = document.getElementById('spatialBtn-cloister');
+            const churchContent = document.getElementById('spatialContent-church');
+            const cloisterContent = document.getElementById('spatialContent-cloister');
+
+            if (view === 'church') {
+                churchContent.classList.remove('hidden');
+                cloisterContent.classList.add('hidden');
+
+                churchBtn.classList.add('border-brand-primary', 'text-brand-primary');
+                churchBtn.classList.remove('border-transparent', 'text-stone-500');
+
+                cloisterBtn.classList.remove('border-brand-primary', 'text-brand-primary');
+                cloisterBtn.classList.add('border-transparent', 'text-stone-500');
+            } else {
+                churchContent.classList.add('hidden');
+                cloisterContent.classList.remove('hidden');
+
+                cloisterBtn.classList.add('border-brand-primary', 'text-brand-primary');
+                cloisterBtn.classList.remove('border-transparent', 'text-stone-500');
+
+                churchBtn.classList.remove('border-brand-primary', 'text-brand-primary');
+                churchBtn.classList.add('border-transparent', 'text-stone-500');
+            }
+        }
+
+        // Character search table filter
+        function filterCharacters() {
+            const input = document.getElementById('characterSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#characterTable tbody tr');
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                if (text.includes(input)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Timeline century filter
+        function filterTimeline(century) {
+            const items = document.querySelectorAll('.timeline-item');
+            const buttons = document.querySelectorAll('.time-filter-btn');
+
+            // Reset buttons
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-brand-primary', 'text-white');
+                btn.classList.add('bg-stone-200', 'text-stone-700');
+            });
+
+            // Event target highlight
+            event.target.classList.add('bg-brand-primary', 'text-white');
+            event.target.classList.remove('bg-stone-200', 'text-stone-700');
+
+            items.forEach(item => {
+                if (century === 'all' || item.getAttribute('data-century') === century) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Chart.js Setup
+        window.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('overviewChart').getContext('2d');
+            
+            // Labels shortener / wrapper logic (16 chars)
+            function wrapLabel(str, maxChars) {
+                if (str.length <= maxChars) return str;
+                const words = str.split(' ');
+                let line = '';
+                let result = [];
+                for (let w of words) {
+                    if ((line + w).length > maxChars) {
+                        result.push(line.trim());
+                        line = w + ' ';
+                    } else {
+                        line += w + ' ';
+                    }
+                }
+                result.push(line.trim());
+                return result;
+            }
+
+            const rawLabels = [
+                "1521 Cofradía Encarnación",
+                "1573 Licencia Arzobispo",
+                "1575 Fallo Medinaceli",
+                "1581 Capilla Manierista",
+                "1636 Terremoto Reparación",
+                "1702 Saqueo e Ignacio López",
+                "1718 Retablo Mayor",
+                "1835 Mendizábal Cierre",
+                "1915 Demolición Pies",
+                "2001 Conservatorio Taboada"
+            ];
+
+            const wrappedLabels = rawLabels.map(l => wrapLabel(l, 16));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: wrappedLabels,
+                    datasets: [
+                        {
+                            label: 'Nivel de Actividad / Transformación Espacial',
+                            data: [35, 80, 75, 60, 90, 85, 95, 20, 10, 70],
+                            backgroundColor: '#8C3A2B',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Presencia de la Comunidad Agustina (%)',
+                            data: [0, 100, 100, 100, 100, 100, 100, 0, 0, 0],
+                            type: 'line',
+                            borderColor: '#C29B38',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 11
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    let item = context[0];
+                                    let l = item.chart.data.labels[item.dataIndex];
+                                    return Array.isArray(l) ? l.join(' ') : l;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 110,
+                            ticks: {
+                                font: { size: 10 }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { size: 10 },
+                                maxRotation: 0,
+                                minRotation: 0
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

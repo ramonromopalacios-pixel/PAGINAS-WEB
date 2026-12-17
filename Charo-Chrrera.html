@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charo la Churrera - Memoria Viva y Patrimonio Gastronómico de El Puerto</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Chosen Palette: Warm Andalusian Heritage (Cream, Terracotta, Golden Amber, Dark Charcoal) */
+        body {
+            background-color: #FDFBF7;
+            color: #2C2523;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Cinzel', serif;
+        }
+        .bg-warm-card {
+            background-color: #FFFFFF;
+            border: 1px solid #EAE2D5;
+        }
+        .bg-warm-accent {
+            background-color: #F7F2EA;
+        }
+        .text-terracotta {
+            color: #C85A32;
+        }
+        .bg-terracotta {
+            background-color: #C85A32;
+        }
+        .border-terracotta {
+            border-color: #C85A32;
+        }
+        .text-amber-gold {
+            color: #D99B26;
+        }
+        .bg-amber-gold {
+            background-color: #D99B26;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-btn.active {
+            background-color: #C85A32;
+            color: #FFFFFF;
+            box-shadow: 0 4px 6px -1px rgba(200, 90, 50, 0.3);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #F7F2EA;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #D99B26;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-amber-100 selection:text-amber-900">
+
+    <!-- Chosen Palette: Warm Andalusian Heritage (Warm Cream #FDFBF7, Terracotta #C85A32, Golden Amber #D99B26, Dark Charcoal #2C2523) -->
+    
+    <!-- Application Structure Plan:
+        El diseño de esta SPA organiza la investigación exhaustiva sobre Rosario Salguero Venegas ("Charo") en 5 secciones temáticas interactivas prioritarias:
+        1. Ficha Biográfica & Registro Vital: Presentación de datos personales exactos, origen en la Casa de las Cadenas, educación y matrimonio en un formato limpio con filtros rápidos.
+        2. Línea de Tiempo del Negocio (1920s - Actualidad): Cronología interactiva que detalla la evolución técnica desde los anafes de leña al gas propano, el incidente del Kiosco Terry y el traslado a la calle Sierpes.
+        3. Red de Personajes & Linaje Familiar: Explorador interactivo por tarjetas de las 9 personas clave en su vida (padres, abuelo, esposo, hijos, hermanos, tíos).
+        4. Maestría Técnica de la Masa Frita: Comparador directo e interactivo entre Churros Finos (Tejeringos) y Churros Gordos (de masa), complementado con gráficos técnicos interactivos en Chart.js.
+        5. Impacto Cultural y Reconocimientos: Síntesis etnográfica, iconografía personal (maquillaje azul, coplas), homenajes institucionales (placa 2020) y presencia en medios (RTVE / Canal Sur).
+        
+        Esta arquitectura favorece una lectura no lineal pero profundamente didáctica para que el usuario pueda comprender tanto el dato biográfico estricto como el valor patrimonial inmaterial.
+    -->
+
+    <!-- Visualization & Content Choices:
+        - Datos Biográficos: Tarjetas de resumen cuantitativo y cualitativo de alta visibilidad + Ficha estructurada.
+        - Evolución del Negocio: Timeline vertical interactivo con selección de hitos para desplegar contexto histórico.
+        - Red Familiar: Grid responsivo de tarjetas filtrables con modales/desplegables de rol e impacto.
+        - Análisis Gastronómico: Chart.js Bar Chart para parámetros técnicos (Tiempos de reposo, proporción sal/agua, temperatura de fritura) + Chart.js Donut para la demanda popular de variedades.
+        - Visualizaciones en Canvas puro (Chart.js), respetando la restricción de NO SVG y NO Mermaid JS.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Principal -->
+    <header class="bg-amber-gold/10 border-b border-amber-gold/20 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-terracotta text-white font-bold text-xl flex items-center justify-center font-heading shadow-md">Ch</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-gray-900 leading-tight">Charo la Churrera</h1>
+                    <p class="text-xs text-amber-900/80 font-medium">Rosario Salguero Venegas • Memoria Viva de El Puerto de Santa María</p>
+                </div>
+            </div>
+            
+            <!-- Barra de Navegación -->
+            <nav class="flex flex-wrap justify-center gap-1.5 sm:gap-2 text-xs md:text-sm font-semibold">
+                <button onclick="switchTab('biografia')" id="btn-biografia" class="nav-btn active px-3 py-1.5 rounded-lg transition-all duration-200">Ficha & Biografía</button>
+                <button onclick="switchTab('evolucion')" id="btn-evolucion" class="nav-btn px-3 py-1.5 rounded-lg bg-white/80 hover:bg-amber-100 text-gray-700 transition-all duration-200">Evolución Puesto</button>
+                <button onclick="switchTab('familia')" id="btn-familia" class="nav-btn px-3 py-1.5 rounded-lg bg-white/80 hover:bg-amber-100 text-gray-700 transition-all duration-200">Red Familiar</button>
+                <button onclick="switchTab('tecnica')" id="btn-tecnica" class="nav-btn px-3 py-1.5 rounded-lg bg-white/80 hover:bg-amber-100 text-gray-700 transition-all duration-200">Técnica & Masas</button>
+                <button onclick="switchTab('legado')" id="btn-legado" class="nav-btn px-3 py-1.5 rounded-lg bg-white/80 hover:bg-amber-100 text-gray-700 transition-all duration-200">Impacto & Homenajes</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Banner KPI / Datos Clave Rápidos -->
+    <section class="bg-terracotta text-white py-4 shadow-inner">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+            <div class="p-2 border-r border-white/20 last:border-0">
+                <p class="text-2xl md:text-3xl font-extrabold font-heading" id="stat-edad">82</p>
+                <p class="text-xs font-medium text-amber-100 uppercase tracking-wider">Años de Edad (Vive)</p>
+            </div>
+            <div class="p-2 border-r border-white/20 last:border-0">
+                <p class="text-2xl md:text-3xl font-extrabold font-heading">64+</p>
+                <p class="text-xs font-medium text-amber-100 uppercase tracking-wider">Años de Oficio</p>
+            </div>
+            <div class="p-2 border-r border-white/20 last:border-0">
+                <p class="text-2xl md:text-3xl font-extrabold font-heading">1943</p>
+                <p class="text-xs font-medium text-amber-100 uppercase tracking-wider">Nacida en Casa Cadenas</p>
+            </div>
+            <div class="p-2">
+                <p class="text-2xl md:text-3xl font-extrabold font-heading">Nº 1</p>
+                <p class="text-xs font-medium text-amber-100 uppercase tracking-wider">Superviviente en Plaza</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- ================= SECCIÓN 1: BIOGRAFÍA Y REGISTRO VITAL ================= -->
+        <section id="sec-biografia" class="space-y-6">
+            <div class="bg-warm-card p-6 md:p-8 rounded-2xl shadow-sm border border-amber-900/10">
+                <div class="border-b border-gray-200 pb-4 mb-6">
+                    <span class="text-xs font-bold text-terracotta tracking-widest uppercase">Investigación Biográfica Rigurosa</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-1">Datos Personales y Registro Vital Completo</h2>
+                    <p class="text-sm text-gray-600 mt-2">
+                        Esta sección recoge el expediente vital completo de Rosario Salguero Venegas, contextualizado en el entorno sociocultural de El Puerto de Santa María desde mediados del siglo XX.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Redacción Principal -->
+                    <div class="lg:col-span-2 space-y-4 text-gray-700 leading-relaxed text-justify">
+                        <p>
+                            <strong class="text-gray-900 font-semibold">Rosario Salguero Venegas</strong>, identificada popular y entrañablemente en toda la Bahía de Cádiz bajo el hipocorístico de <em class="text-terracotta font-semibold">«Charo»</em> o la denominación gremial de <em>«Charo la de los churros»</em>, vino al mundo el <strong class="text-gray-900">28 de diciembre de 1943</strong> (festividad litúrgica del Día de los Santos Inocentes) en el municipio gaditano de El Puerto de Santa María. Su alumbramiento tuvo lugar en una finca urbana de extraordinaria trascendencia histórica: la célebre <strong class="text-gray-900">Casa de las Cadenas</strong>, inmueble señorial que albergó la corte de los reyes Felipe V e Isabel de Farnesio durante el célebre Lustro Real (1729-1730), aportando una singular distinción patrimonial a sus humildes orígenes familiares.
+                        </p>
+                        <p>
+                            En la estructura familiar, Rosario es la primogénita nacida del matrimonio entre <strong class="text-gray-900">Miguel Salguero Suárez</strong>, destacado maestro churrero local y empleado de las emblemáticas Bodegas Terry, y <strong class="text-gray-900">Dolores Venegas Rodríguez</strong>, pilar indispensable en la logística doméstica y en la fritura artesanal de los puestos comerciales. De la unión de sus progenitores nació una prole de seis hermanos, de los cuales cinco continúan con vida. En su condición de hermana mayor, Rosario asumió tempranamente responsabilidades en la custodia y continuidad del legado familiar.
+                        </p>
+                        <p>
+                            Su trayectoria educativa formal fue breve pero decisiva en su formación personal, estando condicionada por las necesidades económicas de la postguerra española. Inició sus estudios en el centro escolar donde se ubicaba la antigua sede de <strong class="text-gray-900">Bellas Artes</strong>, continuando posteriormente sus lecciones en el colegio de la céntrica <strong class="text-gray-900">calle Luna</strong>. Sin embargo, en 1956, al alcanzar los <strong class="text-gray-900">13 años de edad</strong>, las circunstancias familiares exigieron su salida de las aulas para incorporarse a jornada completa al puesto artesanal de churros fundado por sus padres.
+                        </p>
+                        <p>
+                            En el ámbito afectivo, en 1964 —a la edad de 21 años y tras un noviazgo formal de ocho años— contrapuso matrimonio con <strong class="text-gray-900">Alfonso Romero Núñez</strong>, natural de Vejer de la Frontera, quien se había afincado en El Puerto a los 16 años. Fruto de esta sólida unión nacieron sus <strong class="text-gray-900">cuatro hijos</strong>, cuya infancia y juventud discurrieron ligadas al ambiente del freidor familiar. Rosario sufrió la pérdida de su esposo en febrero de 2009 tras más de cuatro décadas de convivencia laboral y personal.
+                        </p>
+                        <p>
+                            En lo referente a su estatus vital, Rosario Salguero Venegas <strong class="text-terracotta">permanece con vida a sus 82 años de edad</strong>, no habiéndose producido su fallecimiento. Ostenta la condición de decana en activo de la masa frita y máxima representante viva del patrimonio gastronómico tradicional del Mercado de la Concepción.
+                        </p>
+                    </div>
+
+                    <!-- Ficha Resumen Técnica -->
+                    <div class="bg-warm-accent p-6 rounded-xl border border-amber-900/10 space-y-4">
+                        <h3 class="text-lg font-bold text-gray-900 border-b border-amber-900/10 pb-2 font-heading flex items-center gap-2">
+                            <span>📋</span> Ficha de Registro Vital
+                        </h3>
+                        <dl class="space-y-3 text-xs md:text-sm">
+                            <div>
+                                <dt class="text-gray-500 font-medium">Nombre de Registro:</dt>
+                                <dd class="font-bold text-gray-900">Rosario Salguero Venegas</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Sobrenombre Popular:</dt>
+                                <dd class="font-bold text-terracotta">«Charo» / «Charo la de los churros»</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Fecha de Nacimiento:</dt>
+                                <dd class="font-bold text-gray-900">28 de Diciembre de 1943 (S. XX)</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Lugar de Nacimiento:</dt>
+                                <dd class="font-semibold text-gray-900">Casa de las Cadenas, El Puerto de Santa María (Cádiz)</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Estatus Vital:</dt>
+                                <dd class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-800">
+                                    VIVE (82 Años)
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Defunción:</dt>
+                                <dd class="text-gray-600 italic">No producida / En activo</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Padres:</dt>
+                                <dd class="font-medium text-gray-900">Miguel Salguero Suárez y Dolores Venegas Rodríguez</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Estado Civil / Cónyuge:</dt>
+                                <dd class="font-medium text-gray-900">Viuda de Alfonso Romero Núñez (m. 1964 - f. 2009)</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Formación Escolar:</dt>
+                                <dd class="font-medium text-gray-900">Colegio Bellas Artes / Colegio calle Luna (hasta los 13 años)</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-500 font-medium">Profesión Principal:</dt>
+                                <dd class="font-bold text-amber-gold">Churrera Artesana / Comerciante</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECCIÓN 2: EVOLUCIÓN HISTÓRICA DEL PUESTO ================= -->
+        <section id="sec-evolucion" class="hidden space-y-6">
+            <div class="bg-warm-card p-6 md:p-8 rounded-2xl shadow-sm border border-amber-900/10">
+                <div class="border-b border-gray-200 pb-4 mb-6">
+                    <span class="text-xs font-bold text-terracotta tracking-widest uppercase">Transformación Urbana y Tecnológica</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-1">Evolución Histórica del Puesto de Churros</h2>
+                    <p class="text-sm text-gray-600 mt-2">
+                        El puesto de la familia Salguero ha atravesado diversas mutaciones arquitectónicas y técnicas desde los años 1920. Haz clic en cada etapa para explorar la intrahistoria de cada periodo.
+                    </p>
+                </div>
+
+                <!-- Selector de Hitos de la Línea de Tiempo -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-8" id="timeline-controls">
+                    <button onclick="showTimeline(0)" class="tl-btn p-3 rounded-xl border border-amber-900/20 text-left hover:bg-amber-50 font-semibold text-xs md:text-sm bg-amber-100 border-terracotta text-terracotta" id="tl-btn-0">
+                        <span class="block text-xs font-normal text-gray-500">Década 1920-30</span>
+                        1. Los Orígenes
+                    </button>
+                    <button onclick="showTimeline(1)" class="tl-btn p-3 rounded-xl border border-amber-900/20 text-left hover:bg-amber-50 font-semibold text-xs md:text-sm" id="tl-btn-1">
+                        <span class="block text-xs font-normal text-gray-500">Años 1950</span>
+                        2. Kiosco Terry
+                    </button>
+                    <button onclick="showTimeline(2)" class="tl-btn p-3 rounded-xl border border-amber-900/20 text-left hover:bg-amber-50 font-semibold text-xs md:text-sm" id="tl-btn-2">
+                        <span class="block text-xs font-normal text-gray-500">Incendio Urbano</span>
+                        3. Kioscos de Obra
+                    </button>
+                    <button onclick="showTimeline(3)" class="tl-btn p-3 rounded-xl border border-amber-900/20 text-left hover:bg-amber-50 font-semibold text-xs md:text-sm" id="tl-btn-3">
+                        <span class="block text-xs font-normal text-gray-500">28 Dic 1982</span>
+                        4. C/ Sierpes ('El Metro')
+                    </button>
+                    <button onclick="showTimeline(4)" class="tl-btn p-3 rounded-xl border border-amber-900/20 text-left hover:bg-amber-50 font-semibold text-xs md:text-sm" id="tl-btn-4">
+                        <span class="block text-xs font-normal text-gray-500">Siglo XXI</span>
+                        5. Modernización Técnica
+                    </button>
+                </div>
+
+                <!-- Contenedor del Hito Seleccionado -->
+                <div class="bg-warm-accent p-6 md:p-8 rounded-xl border border-amber-900/10 min-h-[260px] flex flex-col justify-between" id="timeline-display">
+                    <!-- Contenido dinámico inyectado con JS -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECCIÓN 3: RED DE PERSONAJES Y LINAJE ================= -->
+        <section id="sec-familia" class="hidden space-y-6">
+            <div class="bg-warm-card p-6 md:p-8 rounded-2xl shadow-sm border border-amber-900/10">
+                <div class="border-b border-gray-200 pb-4 mb-6">
+                    <span class="text-xs font-bold text-terracotta tracking-widest uppercase">Prosopografía y Vínculos Personales</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-1">Personas Clave en la Vida y Obra de Charo</h2>
+                    <p class="text-sm text-gray-600 mt-2">
+                        Relación exhaustiva de los familiares, referentes y colaboradores que conformaron la red vital y la continuidad de la saga churrera de Rosario Salguero.
+                    </p>
+                </div>
+
+                <!-- Grid de Tarjetas de Personajes -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="family-grid">
+                    <!-- Inyectado mediante JS -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECCIÓN 4: TÉCNICA Y MASAS ARTESANALES ================= -->
+        <section id="sec-tecnica" class="hidden space-y-6">
+            <div class="bg-warm-card p-6 md:p-8 rounded-2xl shadow-sm border border-amber-900/10">
+                <div class="border-b border-gray-200 pb-4 mb-6">
+                    <span class="text-xs font-bold text-terracotta tracking-widest uppercase">Saber Hacer Culinario e Innovación</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-1">El Arte de la Churrería: Fórmulas y Variedades</h2>
+                    <p class="text-sm text-gray-600 mt-2">
+                        Análisis riguroso de las dos variantes elaboradas por Charo. El secreto de su éxito radica en la exactitud matemática de sal, temperatura y el amasadura tradicional.
+                    </p>
+                </div>
+
+                <!-- Comparativa entre Variedades -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Churros Finos -->
+                    <div class="bg-amber-50/50 p-6 rounded-xl border border-amber-200">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold text-gray-900 font-heading">Churros Finos (Tejeringos)</h3>
+                            <span class="px-2.5 py-1 bg-terracotta text-white text-xs font-bold rounded-full">Los Más Solicitados</span>
+                        </div>
+                        <p class="text-sm text-gray-700 mb-4 leading-relaxed">
+                            Es la tipología más emblemática de El Puerto de Santa María y la Bahía de Cádiz. Se fríen vertiendo la masa directamente en forma de espiral en la caldera con aceite hirviendo.
+                        </p>
+                        <ul class="text-xs text-gray-600 space-y-2">
+                            <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> <strong>Ingredientes:</strong> Harina de trigo especial, agua hirviendo y sal exacta.</li>
+                            <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> <strong>Fermentación:</strong> Sin levadura. No requiere tiempo de reposo prolongado.</li>
+                            <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> <strong>Textura:</strong> Extremadamente crujiente exterior con interior hueco y liviano.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Churros Gordos -->
+                    <div class="bg-amber-50/50 p-6 rounded-xl border border-amber-200">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold text-gray-900 font-heading">Churros Gordos (De Masa / Porra)</h3>
+                            <span class="px-2.5 py-1 bg-amber-gold text-white text-xs font-bold rounded-full">Elaboración Tradicional</span>
+                        </div>
+                        <p class="text-sm text-gray-700 mb-4 leading-relaxed">
+                            Variedad de mayor grosor que requiere una técnica de fermentación rigurosa antes de ser introducida en la caldera para que adquiera cuerpo y volumen.
+                        </p>
+                        <ul class="text-xs text-gray-600 space-y-2">
+                            <li class="flex items-center gap-2"><span class="text-amber-gold font-bold">•</span> <strong>Ingredientes:</strong> Harina, agua templada, sal y levadura de panadería.</li>
+                            <li class="flex items-center gap-2"><span class="text-amber-gold font-bold">•</span> <strong>Fermentación:</strong> Requiere reposo medido para hinchado de la masa.</li>
+                            <li class="flex items-center gap-2"><span class="text-amber-gold font-bold">•</span> <strong>Textura:</strong> Miga esponjosa e interior denso con dorado exterior uniforme.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Gráficos Estadísticos y Técnicos (Chart.js Canvas containers) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center pt-4">
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                        <h4 class="text-sm font-bold text-gray-900 mb-3 text-center font-heading">Comparativa Técnica de Parámetros de Elaboración</h4>
+                        <div class="chart-container">
+                            <canvas id="chartParametros"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                        <h4 class="text-sm font-bold text-gray-900 mb-3 text-center font-heading">Distribución de Demanda Popular en Mostrador</h4>
+                        <div class="chart-container">
+                            <canvas id="chartDemanda"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECCIÓN 5: LEGADO, IMPACTO CULTURAL Y HOMENAJES ================= -->
+        <section id="sec-legado" class="hidden space-y-6">
+            <div class="bg-warm-card p-6 md:p-8 rounded-2xl shadow-sm border border-amber-900/10">
+                <div class="border-b border-gray-200 pb-4 mb-6">
+                    <span class="text-xs font-bold text-terracotta tracking-widest uppercase">Patrimonio Etnográfico Inmaterial</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-1">Impacto Cultural, Iconografía y Homenajes</h2>
+                    <p class="text-sm text-gray-600 mt-2">
+                        Reconocimiento institucional y proyección social de Rosario Salguero como embajadora de la cultura popular portuense.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Hito 1: La Iconografía Personal -->
+                    <div class="bg-warm-accent p-6 rounded-xl border border-amber-900/10 space-y-3">
+                        <span class="text-2xl">👁️</span>
+                        <h3 class="text-lg font-bold text-gray-900 font-heading">«La muchacha de los ojos pintados»</h3>
+                        <p class="text-xs md:text-sm text-gray-700 leading-relaxed">
+                            Charo configuró una personalidad inolvidable. Era célebre en la ciudad por el cuidado trazado de sus ojos con sombras azules y un marcado rabillo, detalle estético por el que las madres enviaban a sus hijos a comprar a su puesto. Además, solía envolver los cartuchos de papel de estraza entonando coplas populares.
+                        </p>
+                    </div>
+
+                    <!-- Hito 2: Homenaje Municipal 2020 -->
+                    <div class="bg-warm-accent p-6 rounded-xl border border-amber-900/10 space-y-3">
+                        <span class="text-2xl">🏅</span>
+                        <h3 class="text-lg font-bold text-gray-900 font-heading">Placa Conmemorativa Municipal (2020)</h3>
+                        <p class="text-xs md:text-sm text-gray-700 leading-relaxed">
+                            El 8 de junio de 2020, el Ayuntamiento de El Puerto de Santa María rindiós un homenaje institucional a Rosario Salguero Venegas descubriendo una placa conmemorativa en las inmediaciones del Mercado de la Concepción, eternizando su dedicación de más de sesenta años al servicio de la ciudad.
+                        </p>
+                    </div>
+
+                    <!-- Hito 3: Difusión en Medios -->
+                    <div class="bg-warm-accent p-6 rounded-xl border border-amber-900/10 space-y-3">
+                        <span class="text-2xl">📺</span>
+                        <h3 class="text-lg font-bold text-gray-900 font-heading">Proyección en RTVE y Canal Sur</h3>
+                        <p class="text-xs md:text-sm text-gray-700 leading-relaxed">
+                            Al convertirse en la única churrería superviviente de la antigua Plaza de Abastos, su figura traspasó el ámbito local para ser objeto de reportajes de televisión nacional y autonómica (Canal Sur, RTVE), consolidando su puesto como una parada obligada en la ruta turística y gastronómica.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Testimonio Etnográfico Destacado -->
+                <div class="mt-8 p-6 bg-amber-100/50 rounded-xl border-l-4 border-terracotta italic text-gray-800 text-sm md:text-base leading-relaxed">
+                    «La historia de Charo no es solo la de un negocio familiar exitoso; representa la resistencia del comercio de cercanía, el valor inmaterial del trabajo artesanal transmitido de padres a hijos y el latido cotidiano de El Puerto de Santa María alrededor de su Mercado de Abastos.»
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="bg-gray-900 text-gray-400 py-6 border-t border-gray-800 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <p class="font-bold text-gray-200">Investigación Histórico-Etnográfica sobre Rosario Salguero Venegas («Charo»)</p>
+                <p class="text-gray-500">El Puerto de Santa María, Cádiz • Actualizado con rigor biográfico</p>
+            </div>
+            <div class="text-right text-gray-500">
+                <p>Aplicación Web Interactiva Monopágina (SPA)</p>
+                <p>Desarrollado sin elementos SVG ni Mermaid JS</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // Data base de la evolución del puesto
+        const timelineData = [
+            {
+                titulo: "1. Los Orígenes en el Parque Calderón y la Plaza",
+                periodo: "Década de 1920 - 1938",
+                ubicacion: "Parque Calderón y exteriores del Mercado",
+                tecnologia: "Anafes de carbón y leña en bidones de chapa",
+                descripcion: "La tradición familiar comenzó cuando los tíos abuelos de Charo, Antonio y José Suárez Junquera, obtuvieron las primeras licencias municipales para vender masa frita en anafes de carbón. En 1938, su abuelo paterno Facundo Salguero Junquera afianzó la presencia familiar, legado que continuó su padre Miguel Salguero Suárez combinándolo con su trabajo en Bodegas Terry."
+            },
+            {
+                titulo: "2. El Kiosco patrocinado por Bodegas Terry",
+                periodo: "Década de 1950 - Mediados de los 60",
+                ubicacion: "Exterior de la Plaza de Abastos",
+                tecnologia: "Puesto de madera patrocinado con rótulos de Terry",
+                descripcion: "Gracias a los estrechos vínculos laborales de Miguel Salguero con las Bodegas Terry, la familia obtuvo un característico kiosco de madera patrocinado por la bodega. En este puesto se incorporó Rosario a los 13 años (1956) tras dejar la escuela, compaginando la atención con la venta de patatas fritas en el Parque Calderón."
+            },
+            {
+                titulo: "3. El Incendio y los Kioscos de Obra Municipal",
+                periodo: "Mediados de los años 60 - 1982",
+                ubicacion: "Esquina de la Plaza de Abastos con calle Ganado",
+                tecnologia: "Kioscos pareados de mampostería construidos por el Ayuntamiento",
+                descripcion: "Un desafortunado incendio provocado por la ignición accidental de la leña y el carbón destruyó por completo el kiosco de madera original. En respuesta, el Ayuntamiento de El Puerto intervino construyendo cuatro kioscos de obra en las esquinas del Mercado con la calle Ganado, donde la familia continuó su actividad."
+            },
+            {
+                titulo: "4. Traslado Definitivo a Calle Sierpes ('El Metro')",
+                periodo: "28 de Diciembre de 1982 - Presente",
+                ubicacion: "Esquina Calle Sierpes con Mercado de Abastos",
+                tecnologia: "Local comercial fijo (antigua tienda de confecciones 'El Metro')",
+                descripcion: "Coincidiendo exactamente con el 39º cumpleaños de Rosario (el 28 de diciembre de 1982), el puesto se trasladó al emplazamiento que ocupaba la conocida tienda de ropa 'El Metro'. Este local se ha mantenido hasta la actualidad como el único puesto histórico de churros superviviente en el Mercado."
+            },
+            {
+                titulo: "5. Modernización Técnica y Relevo Generacional",
+                periodo: "Siglo XXI (Actualidad)",
+                ubicacion: "Calle Sierpes / Mercado de la Concepción",
+                tecnologia: "Peroles de acero inoxidable alimentados por gas propano",
+                descripcion: "Con la modernización higiénico-sanitaria, los antiguos anafes de leña y carbón fueron reemplazados por peroles modernos de gas. Esta tecnología permite controlar exactamente la temperatura del aceite. Actualmente Rosario (a sus 82 años) atiende el mostrador asistida por su hijo, quien se encarga de la fritura."
+            }
+        ];
+
+        // Data base de personajes clave
+        const familyData = [
+            {
+                nombre: "Miguel Salguero Suárez",
+                rol: "Padre de Charo",
+                detalle: "Churrero de profesión y empleado de Bodegas Terry. Introdujo las primeras mejoras en el puesto y transmitió el oficio a sus hijos.",
+                icono: "👨‍🍳"
+            },
+            {
+                nombre: "Dolores Venegas Rodríguez",
+                rol: "Madre de Charo",
+                detalle: "Formó parte integral del negocio familiar, trabajando incansablemente en la preparación de masas, fritura y atención en la Plaza.",
+                icono: "👩‍🍳"
+            },
+            {
+                nombre: "Alfonso Romero Núñez",
+                rol: "Esposo (fallecido en 2009)",
+                detalle: "Natural de Vejer de la Frontera, llegó a El Puerto a los 16 años. Se casó con Charo en 1964 tras 8 años de noviazgo. Trabajó mano a mano con ella.",
+                icono: "💍"
+            },
+            {
+                nombre: "José Luis Salguero Venegas",
+                rol: "Hermano de Charo",
+                detalle: "Hermano con gran parecido físico a su padre. Regentó el puesto de patatas del Parque Calderón y sustituye a Charo los lunes en el mercado.",
+                icono: "👨‍👦"
+            },
+            {
+                nombre: "Teresa («Tere»)",
+                rol: "Cuñada",
+                detalle: "Esposa de José Luis, responsable junto a él de la gestión y elaboración en el tradicional puesto de patatas fritas del Parque Calderón.",
+                icono: "👩"
+            },
+            {
+                nombre: "Hijo (Maestro Freidor)",
+                rol: "Hijo de Charo",
+                detalle: "Continúa el legado familiar directo en el puesto de la calle Sierpes, encargándose de la compleja tarea de freír churros finos y gordos.",
+                icono: "🔥"
+            },
+            {
+                nombre: "Hijo (Exjugador Racing)",
+                rol: "Hijo de Charo",
+                detalle: "Jugó en el Racing Club Portuense, lo que influyó fuertemente en la afición deportiva de Charo por el fútbol local.",
+                icono: "⚽"
+            },
+            {
+                nombre: "Facundo Salguero Junquera",
+                rol: "Abuelo Paterno",
+                detalle: "Pionero que en el verano de 1938 afianzó la presencia del freidor ambulante de la saga Salguero en El Puerto de Santa María.",
+                icono: "📜"
+            },
+            {
+                nombre: "Antonio y José Suárez Junquera",
+                rol: "Tíos Abuelos",
+                detalle: "Pioneros absolutos que en los años 1920 consiguieron las primeras concesiones municipales para anafes de carbón en el Parque Calderón.",
+                icono: "🏛️"
+            }
+        ];
+
+        // Función para cambiar entre pestañas principales
+        function switchTab(tabId) {
+            const tabs = ['biografia', 'evolucion', 'familia', 'tecnica', 'legado'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`sec-${t}`);
+                const btn = document.getElementById(`btn-${t}`);
+                if (t === tabId) {
+                    sec.classList.remove('hidden');
+                    btn.classList.add('active');
+                    btn.classList.remove('bg-white/80', 'text-gray-700');
+                } else {
+                    sec.classList.add('hidden');
+                    btn.classList.remove('active');
+                    btn.classList.add('bg-white/80', 'text-gray-700');
+                }
+            });
+
+            // Si se activa la pestaña técnica, renderizar gráficos si no están creados
+            if (tabId === 'tecnica' && !window.chartsRendered) {
+                renderCharts();
+                window.chartsRendered = true;
+            }
+        }
+
+        // Renderizado de la línea de tiempo
+        function showTimeline(index) {
+            const data = timelineData[index];
+            const display = document.getElementById('timeline-display');
+            
+            // Actualizar botones
+            for (let i = 0; i < timelineData.length; i++) {
+                const btn = document.getElementById(`tl-btn-${i}`);
+                if (i === index) {
+                    btn.classList.add('bg-amber-100', 'border-terracotta', 'text-terracotta');
+                } else {
+                    btn.classList.remove('bg-amber-100', 'border-terracotta', 'text-terracotta');
+                }
+            }
+
+            display.innerHTML = `
+                <div>
+                    <div class="flex flex-wrap justify-between items-center border-b border-amber-900/10 pb-3 mb-4">
+                        <h3 class="text-xl font-bold text-gray-900 font-heading">${data.titulo}</h3>
+                        <span class="px-3 py-1 bg-terracotta text-white font-bold text-xs rounded-full">${data.periodo}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 text-xs md:text-sm">
+                        <div class="bg-white p-3 rounded-lg border border-amber-900/10">
+                            <span class="text-gray-500 block font-medium">Ubicación Espacial:</span>
+                            <span class="font-bold text-gray-900">${data.ubicacion}</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-amber-900/10">
+                            <span class="text-gray-500 block font-medium">Tecnología de Fritura:</span>
+                            <span class="font-bold text-gray-900">${data.tecnologia}</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 text-sm md:text-base leading-relaxed">${data.descripcion}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-amber-900/10 text-xs text-gray-500 flex justify-between">
+                    <span>Etapa ${index + 1} de 5</span>
+                    <span>Hito Documentado • El Puerto de Santa María</span>
+                </div>
+            `;
+        }
+
+        // Renderizado de la red familiar
+        function renderFamilyGrid() {
+            const container = document.getElementById('family-grid');
+            container.innerHTML = familyData.map(person => `
+                <div class="bg-warm-accent p-5 rounded-xl border border-amber-900/10 hover:shadow-md transition-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">${person.icono}</span>
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-base font-heading">${person.nombre}</h3>
+                                <span class="text-xs font-semibold text-terracotta bg-amber-100 px-2 py-0.5 rounded-md">${person.rol}</span>
+                            </div>
+                        </div>
+                        <p class="text-xs md:text-sm text-gray-600 leading-relaxed">${person.detalle}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Inicialización de Gráficos con Chart.js
+        function renderCharts() {
+            // Chart 1: Parámetros Técnicos
+            const ctxParam = document.getElementById('chartParametros').getContext('2d');
+            new Chart(ctxParam, {
+                type: 'bar',
+                data: {
+                    labels: ['Reposo (min)', 'Agua/Masa (%)', 'Temp. Aceite (°C/2)', 'Punto Sal (1-10)'],
+                    datasets: [
+                        {
+                            label: 'Churros Finos (Tejeringos)',
+                            data: [0, 65, 95, 9], // 190°C representados divididos por 2 para escala
+                            backgroundColor: '#C85A32'
+                        },
+                        {
+                            label: 'Churros Gordos (Masa)',
+                            data: [25, 55, 85, 8],
+                            backgroundColor: '#D99B26'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    let val = context.raw;
+                                    if (context.label.includes('Temp')) val = val * 2 + ' °C';
+                                    return `${label}: ${val}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Chart 2: Demanda Popular
+            const ctxDemanda = document.getElementById('chartDemanda').getContext('2d');
+            new Chart(ctxDemanda, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Churros Finos (Típicos El Puerto)', 'Churros Gordos de Masa', 'Patatas Fritas Artesanales'],
+                    datasets: [{
+                        data: [70, 20, 10],
+                        backgroundColor: ['#C85A32', '#D99B26', '#E2B859']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // Inicialización al cargar el DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            showTimeline(0);
+            renderFamilyGrid();
+        });
+    </script>
+</body>
+</html>

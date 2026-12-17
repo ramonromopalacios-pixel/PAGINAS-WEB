@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Café León de Oro | Historia y Metamorfosis en El Puerto de Santa María</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1C1917;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .era-btn-active {
+      background-color: #B45309;
+      color: #FFFFFF;
+      border-color: #B45309;
+    }
+    .filter-btn-active {
+      background-color: #292524;
+      color: #FAF7F2;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900">
+
+<!-- Chosen Palette: Albero y Cal (Warm Sand #FAF7F2 background, Crisp White #FFFFFF cards, Deep Stone #1C1917 typography, Terracotta Amber #B45309 primary accent, Warm Bronze #78350F secondary accent) -->
+
+<!-- Application Structure Plan: The SPA is organized into five thematic, user-driven sections rather than a linear essay: (1) Contexto Histórico y Rigor Patrimonial (immediate KPI overview, interactive disambiguation tool separating Café León de Oro from Casa Palacio de los Leones, and the 19th-century flamenco circuit map); (2) Cronología y Metamorfosis Funcional (an interactive 4-stage timeline synchronized with dynamic architectural dossiers and two comparative Chart.js visualizations); (3) Anatomía Espacial (an interactive CSS-based architectural schematic showing how Calle Luna 16 physically transformed from a tablao to an open-air cinema, enclosed theater, and modern live-music venue); (4) Red de Protagonistas y Arquitectos (a filterable, searchable prosopographical directory of the 9 historical figures); and (5) Síntesis Sociológica. This structure prioritizes active comparison, spatial visualization, and rapid filtering of historical actors. -->
+
+<!-- Visualization & Content Choices: 
+1. Patrimonial Disambiguation Toggle -> Goal: Clarify historiographical confusion -> Method: Interactive side-by-side HTML comparison cards -> Justification: Prevents the common error of conflating the 19th-century flamenco café on Calle Luna with the 18th-century Baroque palace on Calle La Placilla.
+2. Longevity by Stage (Horizontal Bar Chart) -> Goal: Compare duration of each historical phase at Calle Luna 16 -> Method: Chart.js Canvas -> Interaction: Dynamic tooltips and click-to-select era -> Justification: Visually anchors the ~140-year timeline (1884-present) across its four incarnations.
+3. Functional DNA Radar Chart -> Goal: Illustrate the sociological cycle ("retorno a su vocación originaria") -> Method: Chart.js Radar Canvas comparing Live Music, Audiovisual Projection, Enclosure/Climate Control, and Hospitality across eras -> Interaction: Hover comparisons -> Justification: Proves visually how the 21st-century "Mucho Teatro" mirrors the 19th-century Café León de Oro's live-entertainment core.
+4. Spatial Cross-Section Schematic -> Goal: Visualize building style evolution -> Method: Pure HTML/CSS Tailwind grid blueprints (NO SVG) -> Interaction: Era switcher buttons dynamically reconfigure the architectural layout -> Justification: Translates textual descriptions of "tablao", "cine de verano", and "sala climatizada" into intuitive visual diagrams.
+5. Prosopographical Directory -> Goal: Organize historical figures by profession/status -> Method: Filterable & searchable HTML card grid -> Interaction: Category buttons and text search -> Justification: Allows users to isolate architects, flamenco singers, local managers, or historians effortlessly. -->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="sticky top-0 z-50 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl" aria-hidden="true">🏛️</span>
+          <div>
+            <span class="font-bold text-stone-900 tracking-tight text-lg block leading-none">Café León de Oro</span>
+            <span class="text-xs text-amber-800 font-medium">Calle Luna, 16 · El Puerto de Santa María</span>
+          </div>
+        </div>
+        <nav class="flex flex-wrap gap-1 sm:gap-2 text-xs sm:text-sm font-medium">
+          <a href="#contexto" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-amber-100 hover:text-amber-900 transition">Contexto y Rigor</a>
+          <a href="#cronologia" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-amber-100 hover:text-amber-900 transition">Metamorfosis</a>
+          <a href="#arquitectura" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-amber-100 hover:text-amber-900 transition">Arquitectura</a>
+          <a href="#protagonistas" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-amber-100 hover:text-amber-900 transition">Protagonistas</a>
+          <a href="#sintesis" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-amber-100 hover:text-amber-900 transition">Conclusiones</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+    <section class="bg-white rounded-2xl p-6 sm:p-10 border border-stone-200 shadow-sm">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold uppercase tracking-wider mb-4">
+          <span>📜</span> Investigación Histórica y Arquitectónica
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight mb-4">
+          El Café León de Oro y la evolución del ocio en El Puerto de Santa María
+        </h1>
+        <p class="text-base sm:text-lg text-stone-600 leading-relaxed mb-6">
+          Más que un simple despacho de bebidas, el emblemático establecimiento del número 16 de la calle Luna funcionó como un sismógrafo sociológico de la Bahía de Cádiz. Desde la profesionalización del arte jondo en el siglo XIX hasta su metamorfosis en cinematógrafo y sala contemporánea, este informe interactivo explora su arquitectura, cronología y protagonistas.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-stone-100">
+        <div class="bg-[#FAF7F2] p-4 rounded-xl border border-stone-200/80">
+          <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Emplazamiento</div>
+          <div class="text-lg sm:text-xl font-bold text-stone-900 mt-1">Calle Luna, 16</div>
+          <div class="text-xs text-stone-600 mt-1">Eje neurálgico de la bohemia portuense</div>
+        </div>
+        <div class="bg-[#FAF7F2] p-4 rounded-xl border border-stone-200/80">
+          <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Apogeo Cafés-Cantantes</div>
+          <div class="text-lg sm:text-xl font-bold text-amber-800 mt-1">1850 – 1960</div>
+          <div class="text-xs text-stone-600 mt-1">Génesis en el último tercio del s. XIX</div>
+        </div>
+        <div class="bg-[#FAF7F2] p-4 rounded-xl border border-stone-200/80">
+          <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Especialidad Originaria</div>
+          <div class="text-lg sm:text-xl font-bold text-stone-900 mt-1">Café-Cantante</div>
+          <div class="text-xs text-stone-600 mt-1">Hostelería tradicional + tablao flamenco</div>
+        </div>
+        <div class="bg-[#FAF7F2] p-4 rounded-xl border border-stone-200/80">
+          <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Ciclo Histórico</div>
+          <div class="text-lg sm:text-xl font-bold text-stone-900 mt-1">4 Metamorfosis</div>
+          <div class="text-xs text-stone-600 mt-1">Café → Cine Verano → Cine Cerrado → Sala</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contexto" class="space-y-6 scroll-mt-20">
+      <div class="max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">1. Contexto Sociocultural y Rigor Patrimonial</h2>
+        <p class="text-stone-600 mt-2 leading-relaxed">
+          En esta sección se analiza la especialidad comercial que revolucionó el ocio decimonónico en El Puerto de Santa María, permitiendo que el flamenco pasara de las reuniones privadas al escenario profesional. Asimismo, se incluye una herramienta de contraste historiográfico indispensable para evitar confundir este edificio con otro inmueble homónimo de la ciudad, junto con el mapa conceptual del circuito de cafés-cantantes locales.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
+                Disociación Patrimonial Obligatoria
+              </span>
+              <span class="text-xs text-stone-500">Pulsa para contrastar edificios</span>
+            </div>
+            <h3 class="text-xl font-bold text-stone-900 mb-2">No confundir con la Casa Palacio de los Leones</h3>
+            <p class="text-sm text-stone-600 mb-5">
+              El rigor histórico exige diferenciar el desaparecido establecimiento de ocio popular de la calle Luna frente a la célebre residencia nobiliaria de la calle La Placilla. Selecciona cada ficha para verificar sus diferencias estructurales y sociales:
+            </p>
+            <div class="flex gap-2 mb-4">
+              <button id="btn-disoc-cafe" class="flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold border transition era-btn-active" onclick="selectBuilding('cafe')">
+                ☕ Café León de Oro (Calle Luna)
+              </button>
+              <button id="btn-disoc-palacio" class="flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold border border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100 transition" onclick="selectBuilding('palacio')">
+                🦁 Casa Palacio de los Leones
+              </button>
+            </div>
+          </div>
+
+          <div id="building-detail-box" class="bg-[#FAF7F2] rounded-xl p-5 border border-stone-200 space-y-3">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+              <span id="bld-title" class="font-bold text-lg text-stone-900">Café León de Oro</span>
+              <span id="bld-era" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Último tercio s. XIX</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <span class="text-xs font-semibold text-stone-500 uppercase block">Ubicación Exacta</span>
+                <span id="bld-loc" class="font-medium text-stone-800">Calle Luna, número 16</span>
+              </div>
+              <div>
+                <span class="text-xs font-semibold text-stone-500 uppercase block">Tipología y Estilo</span>
+                <span id="bld-style" class="font-medium text-stone-800">Arquitectura comercial andaluza decimonónica</span>
+              </div>
+              <div class="sm:col-span-2">
+                <span class="text-xs font-semibold text-stone-500 uppercase block">Función y Estatus Social</span>
+                <span id="bld-func" class="text-stone-700">Establecimiento de ocio popular y bohemia. Hibridación entre despacho de café, vinos de la tierra y tablao para espectáculos flamencos profesionalizados.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-600 bg-stone-100 px-2.5 py-1 rounded">
+              Ecosistema Local (s. XIX - XX)
+            </span>
+            <h3 class="text-xl font-bold text-stone-900 mt-3 mb-2">Los 4 Grandes Cafés-Cantantes Portuenses</h3>
+            <p class="text-sm text-stone-600 mb-4">
+              Documentados por el erudito <strong>Julián Pemartín</strong>, estos cuatro recintos conformaron el epicentro musical de El Puerto. Haz clic en cada local para conocer su enclave:
+            </p>
+            <div class="space-y-2.5" id="circuit-list">
+              <button onclick="selectCircuit(0)" class="circuit-item w-full text-left p-3 rounded-xl border border-amber-500 bg-amber-50/70 transition flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-stone-900 text-sm">1. Café León de Oro</div>
+                  <div class="text-xs text-stone-600">Calle Luna, 16 · Eje comercial central</div>
+                </div>
+                <span class="text-amber-700 font-bold text-xs">Activo</span>
+              </button>
+              <button onclick="selectCircuit(1)" class="circuit-item w-full text-left p-3 rounded-xl border border-stone-200 hover:bg-stone-50 transition flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-stone-900 text-sm">2. Café Navío</div>
+                  <div class="text-xs text-stone-600">Calle Luna · Competencia directa en la misma vía</div>
+                </div>
+                <span class="text-stone-400 text-xs">Ver</span>
+              </button>
+              <button onclick="selectCircuit(2)" class="circuit-item w-full text-left p-3 rounded-xl border border-stone-200 hover:bg-stone-50 transition flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-stone-900 text-sm">3. Café El Refugio</div>
+                  <div class="text-xs text-stone-600">Barrio de Guía · El más antiguo (activo en 1884)</div>
+                </div>
+                <span class="text-stone-400 text-xs">Ver</span>
+              </button>
+              <button onclick="selectCircuit(3)" class="circuit-item w-full text-left p-3 rounded-xl border border-stone-200 hover:bg-stone-50 transition flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-stone-900 text-sm">4. Café del Carbón</div>
+                  <div class="text-xs text-stone-600">Casco histórico · Bastión de la bohemia local</div>
+                </div>
+                <span class="text-stone-400 text-xs">Ver</span>
+              </button>
+            </div>
+          </div>
+          <div id="circuit-note" class="mt-4 p-3 bg-stone-900 text-stone-100 rounded-xl text-xs leading-relaxed">
+            <strong>Café León de Oro:</strong> Su ubicación estratégica en la céntrica calle Luna facilitó la afluencia de público heterogéneo, consolidando un modelo de negocio donde el consumo de vinos y licores financiaba la retribución regular de cantaores y bailaores.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cronologia" class="space-y-6 scroll-mt-20">
+      <div class="max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">2. Cronología y Metamorfosis Funcional (1884 – Actualidad)</h2>
+        <p class="text-stone-600 mt-2 leading-relaxed">
+          La parcela de calle Luna 16 ha experimentado cuatro grandes encarnaciones que reflejan la evolución tecnológica y cultural de España. Utiliza los botones de etapa para explorar cada fase histórica y observa en los gráficos inferiores tanto la duración de cada periodo como el cambio en su perfil funcional, que culmina con un retorno a la música en vivo.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mb-6">
+          <button onclick="selectEra(0)" id="era-tab-0" class="era-tab p-3 sm:p-4 rounded-xl border text-left transition era-btn-active">
+            <div class="text-xs opacity-85 font-semibold">Etapa I · c. 1884 – 1942</div>
+            <div class="font-bold text-sm sm:text-base mt-0.5">☕ Café León de Oro</div>
+          </button>
+          <button onclick="selectEra(1)" id="era-tab-1" class="era-tab p-3 sm:p-4 rounded-xl border border-stone-200 bg-stone-50 text-stone-800 hover:bg-stone-100 text-left transition">
+            <div class="text-xs text-stone-500 font-semibold">Etapa II · 1942 – 1978</div>
+            <div class="font-bold text-sm sm:text-base mt-0.5">🌌 Cine Macario (Verano)</div>
+          </button>
+          <button onclick="selectEra(2)" id="era-tab-2" class="era-tab p-3 sm:p-4 rounded-xl border border-stone-200 bg-stone-50 text-stone-800 hover:bg-stone-100 text-left transition">
+            <div class="text-xs text-stone-500 font-semibold">Etapa III · 1978 – 2002</div>
+            <div class="font-bold text-sm sm:text-base mt-0.5">🎬 Cine Macario (Cerrado)</div>
+          </button>
+          <button onclick="selectEra(3)" id="era-tab-3" class="era-tab p-3 sm:p-4 rounded-xl border border-stone-200 bg-stone-50 text-stone-800 hover:bg-stone-100 text-left transition">
+            <div class="text-xs text-stone-500 font-semibold">Etapa IV · Siglo XXI</div>
+            <div class="font-bold text-sm sm:text-base mt-0.5">🎭 Sala Mucho Teatro</div>
+          </button>
+        </div>
+
+        <div id="era-dossier" class="bg-[#FAF7F2] rounded-xl p-6 border border-stone-200 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <div class="lg:col-span-2 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="era-badge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Edad de Oro del Flamenco</span>
+              <span id="era-years" class="text-xs font-semibold text-stone-500">Aprox. 58 años de trayectoria</span>
+            </div>
+            <h3 id="era-title" class="text-2xl font-bold text-stone-900">Café León de Oro: La profesionalización del arte jondo</h3>
+            <p id="era-desc" class="text-stone-700 text-sm sm:text-base leading-relaxed">
+              Inaugurado en el último tercio del siglo XIX —coetáneo al documentado Café El Refugio (1884)—, el Café León de Oro sustituyó el hermetismo de las reuniones familiares y tabernas portuarias por un escenario elevado ("tablao"). Su éxito se basó en combinar el despacho de café, vinos de la tierra y licores con actuaciones regulares de cante y baile, declinando únicamente ante el auge de los entretenimientos tecnológicos del siglo XX.
+            </p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-2.5 text-sm">
+            <div class="font-bold text-stone-900 border-b border-stone-100 pb-1.5">Ficha Técnica de la Etapa</div>
+            <div>
+              <span class="text-xs text-stone-500 block">Tipología Constructiva</span>
+              <span id="era-arch" class="font-medium text-stone-800">Planta diáfana comercial andaluza s. XIX</span>
+            </div>
+            <div>
+              <span class="text-xs text-stone-500 block">Elemento Central</span>
+              <span id="era-core" class="font-medium text-stone-800">Tablao elevado + mesas de consumo próximo</span>
+            </div>
+            <div>
+              <span class="text-xs text-stone-500 block">Motor Sociológico</span>
+              <span id="era-socio" class="font-medium text-stone-800">Democratización y retribución del flamenco</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between">
+          <div class="mb-4">
+            <h3 class="text-lg font-bold text-stone-900">Longevidad Estimada por Etapa (Años)</h3>
+            <p class="text-xs text-stone-600 mt-1">
+              Comparativa temporal de las cuatro fases del inmueble en calle Luna 16 (tomando 1884 como referencia documental de época para el café-cantante y 1942, 1978 y 2002 como hitos documentados).
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="longevityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between">
+          <div class="mb-4">
+            <h3 class="text-lg font-bold text-stone-900">ADN Funcional: El Retorno a la Esencia</h3>
+            <p class="text-xs text-stone-600 mt-1">
+              Evaluación cualitativa de cuatro dimensiones operativas. Obsérvese cómo la sala actual <em>Mucho Teatro</em> recupera el enfoque de espectáculo en vivo y hostelería del siglo XIX tras seis décadas de cine.
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="dnaRadarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura" class="space-y-6 scroll-mt-20">
+      <div class="max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">3. Estilo de Construcción y Anatomía Espacial</h2>
+        <p class="text-stone-600 mt-2 leading-relaxed">
+          La morfología física de calle Luna 16 ha mutado radicalmente para adaptarse a las exigencias técnicas de cada época: desde la acústica empírica sin micrófonos del siglo XIX hasta la climatización integral de 1978 y el diseño vanguardista contemporáneo. Interactúa con el plano esquemático inferior para visualizar cómo se redistribuyó el espacio interior.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-stone-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Simulador Morfológico</span>
+            <h3 class="text-xl font-bold text-stone-900">Transformación Espacial de Calle Luna, 16</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setBlueprint(0)" id="bp-btn-0" class="bp-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition era-btn-active">1. Café-Cantante (s. XIX)</button>
+            <button onclick="setBlueprint(1)" id="bp-btn-1" class="bp-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-50 transition">2. Cine Verano (1942)</button>
+            <button onclick="setBlueprint(2)" id="bp-btn-2" class="bp-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-50 transition">3. Sala Cerrada (1978)</button>
+            <button onclick="setBlueprint(3)" id="bp-btn-3" class="bp-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-50 transition">4. Mucho Teatro (s. XXI)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-center">
+          <div class="lg:col-span-7">
+            <div id="blueprint-canvas" class="rounded-xl border-2 border-stone-800 bg-[#FAF7F2] p-4 sm:p-6 transition-all duration-300">
+              <div class="flex justify-between items-center text-xs font-mono text-stone-500 mb-3 border-b border-dashed border-stone-300 pb-2">
+                <span id="bp-header-left">PLANTA DIÁFANA · CUBIERTA TRADICIONAL</span>
+                <span id="bp-header-right">ACÚSTICA NATURAL</span>
+              </div>
+              <div id="bp-visual-grid" class="grid grid-cols-1 gap-3 min-h-[220px]">
+              </div>
+              <div class="mt-3 pt-2 border-t border-dashed border-stone-300 text-center text-xs font-mono text-stone-600">
+                ▲ ACCESO PRINCIPAL · CALLE LUNA, 16 ▲
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+              <h4 id="bp-detail-title" class="font-bold text-stone-900 text-base mb-1">Arquitectura Comercial Andaluza (s. XIX)</h4>
+              <p id="bp-detail-text" class="text-sm text-stone-600 leading-relaxed">
+                Planta diáfana concebida para la propagación empírica de la voz de los cantaores y el toque de guitarra sin amplificación eléctrica. El escenario elevado ("tablao") presidía el salón, flanqueado por mesas que fomentaban una atmósfera de intimidad y consumo continuo.
+              </p>
+            </div>
+            <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200/80">
+              <h4 class="font-bold text-amber-950 text-xs uppercase tracking-wider mb-1">Supervisión y Normativa Arquitectónica</h4>
+              <p class="text-xs text-stone-700 leading-relaxed">
+                Las sucesivas reformas del eje de la calle Luna contaron con el marco técnico de arquitectos provinciales como <strong>Pedro de Medina y Galindo</strong> (directrices estéticas del casco histórico), <strong>Barquín Barón</strong> (normativa de seguridad en cines de mediados del s. XX) y los dictámenes contemporáneos de <strong>Ramón Pico Valimaña</strong> (Decano del Colegio de Arquitectos de Cádiz).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="protagonistas" class="space-y-6 scroll-mt-20">
+      <div class="max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">4. Relación de Personajes Históricos y Sociales</h2>
+        <p class="text-stone-600 mt-2 leading-relaxed">
+          La historia del Café León de Oro y sus sucesores se construye mediante la confluencia de cantaores de extracción popular, gestores empresariales de posguerra, vecinos de la calle Luna, investigadores y arquitectos. Filtra por ámbito profesional o busca por nombre para explorar su vínculo exacto con el edificio.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-stone-100">
+          <div class="flex flex-wrap gap-1.5" id="role-filters">
+            <button onclick="filterPeople('all')" class="role-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition filter-btn-active" data-role="all">Todos (9)</button>
+            <button onclick="filterPeople('arquitectura')" class="role-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-role="arquitectura">Arquitectos (3)</button>
+            <button onclick="filterPeople('flamenco')" class="role-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-role="flamenco">Artistas Flamencos (3)</button>
+            <button onclick="filterPeople('gestion')" class="role-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-role="gestion">Gestión y Vecindario (2)</button>
+            <button onclick="filterPeople('investigacion')" class="role-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-role="investigacion">Historiografía (1)</button>
+          </div>
+          <div class="w-full md:w-64">
+            <input type="text" id="people-search" oninput="renderPeople()" placeholder="Buscar nombre, apodo o cargo..." class="w-full px-3.5 py-2 text-sm rounded-lg border border-stone-300 bg-[#FAF7F2] focus:outline-none focus:border-amber-700">
+          </div>
+        </div>
+
+        <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        </div>
+      </div>
+    </section>
+
+    <section id="sintesis" class="bg-stone-900 text-stone-100 rounded-2xl p-6 sm:p-10 shadow-md">
+      <div class="max-w-4xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-900/60 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+          <span>⚖️</span> Exégesis y Conclusiones Históricas
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          Un ciclo completo: del cante jondo al ocio contemporáneo
+        </h2>
+        <p class="text-stone-300 text-sm sm:text-base leading-relaxed">
+          El análisis documental demuestra que la trascendencia del Café León de Oro supera su dimensión comercial: el número 16 de la calle Luna actúa como un espejo fiel de las transformaciones sociológicas de El Puerto de Santa María. Cada mutación arquitectónica respondió a una necesidad histórica concreta:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+          <div class="bg-stone-800/80 p-4 rounded-xl border border-stone-700">
+            <div class="text-amber-400 font-bold text-sm mb-1">1. Democratización (s. XIX)</div>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              El café-cantante dotó al flamenco de infraestructura escénica y profesionalización, sacándolo de espacios herméticos hacia el público general.
+            </p>
+          </div>
+          <div class="bg-stone-800/80 p-4 rounded-xl border border-stone-700">
+            <div class="text-amber-400 font-bold text-sm mb-1">2. Evasión y Confort (1942–2002)</div>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              El Cine Macario aprovechó primero el clima benigno como cine de verano de posguerra (1942) y se climatizó en 1978 para responder a la demanda de confort de la Transición.
+            </p>
+          </div>
+          <div class="bg-stone-800/80 p-4 rounded-xl border border-stone-700">
+            <div class="text-amber-400 font-bold text-sm mb-1">3. Retorno a la Esencia (s. XXI)</div>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              Con la sala <em>Mucho Teatro</em>, el solar recupera su vocación originaria de epicentro de la música en vivo y el encuentro nocturno portuense.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-stone-200 bg-white mt-12 py-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+      <div>Síntesis interactiva basada en el informe histórico sobre el <strong>Café León de Oro</strong> (El Puerto de Santa María).</div>
+      <div>Calle Luna, 16 · Patrimonio Cultural y Arquitectónico</div>
+    </div>
+  </footer>
+
+  <script>
+    const buildingComparison = {
+      cafe: {
+        title: "Café León de Oro",
+        era: "Último tercio s. XIX",
+        loc: "Calle Luna, número 16",
+        style: "Arquitectura comercial andaluza decimonónica",
+        func: "Establecimiento de ocio popular y bohemia. Hibridación entre despacho de café, vinos de la tierra y tablao para espectáculos flamencos profesionalizados."
+      },
+      palacio: {
+        title: "Casa Palacio de los Leones (Casa de la Placilla)",
+        era: "Siglo XVIII (Barroco)",
+        loc: "Calle La Placilla, número 2",
+        style: "Arquitectura civil del barroco gaditano",
+        func: "Residencia nobiliaria y mercantil erigida por la oligarquía de los Cargadores a Indias. Sin relación comercial ni funcional con el café-cantante de la calle Luna."
+      }
+    };
+
+    function selectBuilding(type) {
+      const data = buildingComparison[type];
+      document.getElementById('bld-title').textContent = data.title;
+      document.getElementById('bld-era').textContent = data.era;
+      document.getElementById('bld-loc').textContent = data.loc;
+      document.getElementById('bld-style').textContent = data.style;
+      document.getElementById('bld-func').textContent = data.func;
+
+      const btnCafe = document.getElementById('btn-disoc-cafe');
+      const btnPalacio = document.getElementById('btn-disoc-palacio');
+
+      if (type === 'cafe') {
+        btnCafe.className = "flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold border transition era-btn-active";
+        btnPalacio.className = "flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold border border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100 transition";
+      } else {
+        btnPalacio.className = "flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold border transition era-btn-active";
+        btnCafe.className = "flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold border border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100 transition";
+      }
+    }
+
+    const circuitNotes = [
+      "<strong>Café León de Oro:</strong> Su ubicación estratégica en la céntrica calle Luna facilitó la afluencia de público heterogéneo, consolidando un modelo de negocio donde el consumo de vinos y licores financiaba la retribución regular de cantaores y bailaores.",
+      "<strong>Café Navío:</strong> Situado también en la calle Luna, formó junto al León de Oro un polo de atracción nocturna que convirtió esta vía en el corazón del espectáculo flamenco portuense.",
+      "<strong>Café El Refugio:</strong> Ubicado en el barrio de Guía y considerado el más antiguo de la ciudad, su actividad documentada en 1884 sirve de referencia cronológica para situar la génesis del León de Oro.",
+      "<strong>Café del Carbón:</strong> Completaba el cuarteto de grandes cafés-cantantes reseñados por Julián Pemartín, consolidando una red estable de trabajo artístico para los intérpretes de la bahía."
+    ];
+
+    function selectCircuit(idx) {
+      const items = document.querySelectorAll('.circuit-item');
+      items.forEach((item, i) => {
+        const badge = item.querySelector('span');
+        if (i === idx) {
+          item.className = "circuit-item w-full text-left p-3 rounded-xl border border-amber-500 bg-amber-50/70 transition flex items-center justify-between";
+          badge.textContent = "Activo";
+          badge.className = "text-amber-700 font-bold text-xs";
+        } else {
+          item.className = "circuit-item w-full text-left p-3 rounded-xl border border-stone-200 hover:bg-stone-50 transition flex items-center justify-between";
+          badge.textContent = "Ver";
+          badge.className = "text-stone-400 text-xs";
+        }
+      });
+      document.getElementById('circuit-note').innerHTML = circuitNotes[idx];
+    }
+
+    const erasData = [
+      {
+        badge: "Edad de Oro del Flamenco",
+        years: "c. 1884 – 1942 (Aprox. 58 años)",
+        title: "Café León de Oro: La profesionalización del arte jondo",
+        desc: "Inaugurado en el último tercio del siglo XIX —en sintonía con el Café El Refugio (1884)—, sustituyó el hermetismo de las reuniones privadas por un escenario elevado. Combinó el despacho de café, vinos de la tierra y licores con cante y baile en directo, declinando únicamente ante los nuevos entretenimientos tecnológicos del siglo XX.",
+        arch: "Planta diáfana comercial andaluza s. XIX",
+        core: "Tablao elevado + mesas de consumo próximo",
+        socio: "Democratización y retribución regular del flamenco"
+      },
+      {
+        badge: "Posguerra y Ocio Estival",
+        years: "1942 – 1978 (36 años)",
+        title: "Cine Macario: La magia del cine de verano al aire libre",
+        desc: "Inaugurado en 1942 tras la obsolescencia del café-cantante, el inmueble adoptó la tipología meridional de cine de verano. Prescindió de cubiertas pesadas para aprovechar el clima benigno de la Bahía de Cádiz, sustituyendo el tablao flamenco por una pantalla monumental y las mesas por hileras de butacas plegables.",
+        arch: "Recinto abierto sin cubierta pesada",
+        core: "Pantalla monumental al aire libre y butacas plegables",
+        socio: "Evasión audiovisual económica en la posguerra"
+      },
+      {
+        badge: "Transición y Confort",
+        years: "1978 – 2002 (24 años)",
+        title: "Cine Macario: Remodelación integral y sala climatizada",
+        desc: "Impulsado por el progreso económico y la demanda de confort de la Transición española, en 1978 el recinto abandonó su naturaleza estival para convertirse en una sala cerrada, techada y climatizada. Este diseño funcionalista permitió la proyección cinematográfica durante los doce meses del año hasta su cierre definitivo en 2002.",
+        arch: "Sala funcionalista cerrada, aislada y climatizada",
+        core: "Proyección continua anual con aislamiento acústico",
+        socio: "Modernización del consumo cultural urbano"
+      },
+      {
+        badge: "Contemporaneidad (Siglo XXI)",
+        years: "Post-2002 – Actualidad (24 años)",
+        title: "Sala Mucho Teatro: Retorno a la música en vivo",
+        desc: "Tras seis décadas de proyecciones cinematográficas, las instalaciones fueron sometidas a una ambiciosa reconversión vanguardista para albergar la sala 'Mucho Teatro'. Este complejo de ocio nocturno y música en vivo cierra el círculo histórico al devolver al número 16 de la calle Luna su vocación originaria de recinto musical.",
+        arch: "Reconversión vanguardista de ocio nocturno",
+        core: "Escenario contemporáneo, iluminación y sonido avanzado",
+        socio: "Recuperación de la música en directo en el centro histórico"
+      }
+    ];
+
+    function selectEra(idx) {
+      const era = erasData[idx];
+      document.getElementById('era-badge').textContent = era.badge;
+      document.getElementById('era-years').textContent = era.years;
+      document.getElementById('era-title').textContent = era.title;
+      document.getElementById('era-desc').textContent = era.desc;
+      document.getElementById('era-arch').textContent = era.arch;
+      document.getElementById('era-core').textContent = era.core;
+      document.getElementById('era-socio').textContent = era.socio;
+
+      document.querySelectorAll('.era-tab').forEach((tab, i) => {
+        const sub = tab.querySelector('div:first-child');
+        if (i === idx) {
+          tab.className = "era-tab p-3 sm:p-4 rounded-xl border text-left transition era-btn-active";
+          sub.className = "text-xs opacity-85 font-semibold";
+        } else {
+          tab.className = "era-tab p-3 sm:p-4 rounded-xl border border-stone-200 bg-stone-50 text-stone-800 hover:bg-stone-100 text-left transition";
+          sub.className = "text-xs text-stone-500 font-semibold";
+        }
+      });
+    }
+
+    const blueprints = [
+      {
+        left: "PLANTA DIÁFANA · CUBIERTA TRADICIONAL",
+        right: "ACÚSTICA NATURAL SIN AMPLIFICACIÓN",
+        title: "Arquitectura Comercial Andaluza (s. XIX)",
+        text: "Planta diáfana concebida para la propagación empírica de la voz de los cantaores y el toque de guitarra sin amplificación eléctrica. El escenario elevado ('tablao') presidía el salón, flanqueado por mesas que fomentaban una atmósfera de intimidad y consumo continuo.",
+        blocks: [
+          { label: "🎸 TABLAO FLAMENCO ELEVADO (Foco acústico sin micrófonos)", style: "bg-amber-800 text-white font-bold py-4 px-4 rounded-lg text-center text-sm shadow-sm" },
+          { label: "☕ SALÓN DIÁFANO DE MESAS Y VELADORES (Despacho de café, vinos de la tierra y licores · Proximidad artista-público)", style: "bg-amber-100 border border-amber-300 text-amber-950 font-medium py-8 px-4 rounded-lg text-center text-xs sm:text-sm" },
+          { label: "🍷 BARRA DE HOSTELERÍA Y MOSTRADOR TRADICIONAL", style: "bg-stone-200 text-stone-800 font-semibold py-2.5 px-4 rounded-lg text-center text-xs" }
+        ]
+      },
+      {
+        left: "RECINTO AL AIRE LIBRE · SIN CUBIERTA PESADA",
+        right: "APROVECHAMIENTO CLIMÁTICO BAHÍA DE CÁDIZ",
+        title: "Cine de Verano 'Macario' (1942 – 1978)",
+        text: "Adaptación meridional de posguerra: se elimina la cubierta pesada para abrir el espacio al cielo nocturno portuense. El antiguo tablao es reemplazado por una gran pantalla de proyección y las mesas de café dan paso a hileras ordenadas de butacas plegables.",
+        blocks: [
+          { label: "📽️ PANTALLA MONUMENTAL AL AIRE LIBRE", style: "bg-stone-900 text-white font-bold py-4 px-4 rounded-lg text-center text-sm tracking-wide" },
+          { label: "🌌 PATIO DESCUBIERTO DE BUTACAS PLEGABLES (Explotación estival bajo el clima de la Bahía)", style: "bg-sky-50 border-2 border-dashed border-sky-300 text-sky-950 font-medium py-8 px-4 rounded-lg text-center text-xs sm:text-sm" },
+          { label: "🎞️ CABINA DE PROYECCIÓN Y AMBIGÚ DE VERANO", style: "bg-stone-200 text-stone-800 font-semibold py-2.5 px-4 rounded-lg text-center text-xs" }
+        ]
+      },
+      {
+        left: "EDIFICIO TECHADO · AISLAMIENTO ACÚSTICO",
+        right: "CLIMATIZACIÓN INTEGRAL TODO EL AÑO",
+        title: "Sala Cinematográfica Cerrada (1978 – 2002)",
+        text: "Remodelación integral de 1978 con criterio funcionalista. Se construye un cerramiento completo y climatizado que aísla acústicamente el recinto del exterior, permitiendo la exhibición cinematográfica durante los doce meses del año con mayor confort.",
+        blocks: [
+          { label: "🎬 PANTALLA PANORÁMICA EN SALA CERRADA", style: "bg-stone-800 text-amber-300 font-bold py-4 px-4 rounded-lg text-center text-sm" },
+          { label: "❄️ PATIO DE BUTACAS FIJAS CLIMATIZADO Y INSONORIZADO (Explotación anual 1978–2002)", style: "bg-stone-100 border-2 border-stone-400 text-stone-900 font-medium py-8 px-4 rounded-lg text-center text-xs sm:text-sm" },
+          { label: "🎟️ VESTÍBULO CERRADO, TAQUILLA Y CABINA", style: "bg-stone-300 text-stone-900 font-semibold py-2.5 px-4 rounded-lg text-center text-xs" }
+        ]
+      },
+      {
+        left: "RECONVERSIÓN VANGUARDISTA · MULTIESPACIO",
+        right: "RETORNO A LA MÚSICA EN VIVO",
+        title: "Sala 'Mucho Teatro' (Siglo XXI)",
+        text: "Tras el cierre del cine en 2002, el interior se transforma en un complejo vanguardista de ocio nocturno y espectáculos en directo, recuperando la esencia escénica y musical que dio origen al Café León de Oro más de un siglo antes.",
+        blocks: [
+          { label: "🎤 ESCENARIO CONTEMPORÁNEO DE MÚSICA EN VIVO", style: "bg-amber-700 text-white font-bold py-4 px-4 rounded-lg text-center text-sm shadow" },
+          { label: "💃 PISTA CENTRAL, PALCOS Y ZONAS DE OCIO NOCTURNO (Sonido e iluminación vanguardista)", style: "bg-amber-50 border border-amber-400 text-stone-900 font-medium py-8 px-4 rounded-lg text-center text-xs sm:text-sm" },
+          { label: "🍸 BARRAS DE HOSTELERÍA Y ACCESO CALLE LUNA", style: "bg-stone-800 text-stone-100 font-semibold py-2.5 px-4 rounded-lg text-center text-xs" }
+        ]
+      }
+    ];
+
+    function setBlueprint(idx) {
+      const bp = blueprints[idx];
+      document.getElementById('bp-header-left').textContent = bp.left;
+      document.getElementById('bp-header-right').textContent = bp.right;
+      document.getElementById('bp-detail-title').textContent = bp.title;
+      document.getElementById('bp-detail-text').textContent = bp.text;
+
+      const grid = document.getElementById('bp-visual-grid');
+      grid.innerHTML = bp.blocks.map(b => `<div class="${b.style}">${b.label}</div>`).join('');
+
+      document.querySelectorAll('.bp-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = "bp-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition era-btn-active";
+        } else {
+          btn.className = "bp-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-50 transition";
+        }
+      });
+    }
+
+    const peopleData = [
+      {
+        name: "Julián Pemartín",
+        role: "Escritor e Investigador Histórico",
+        category: "investigacion",
+        badge: "Historiografía",
+        status: "Intelectualidad andaluza",
+        desc: "Erudito que documentó meticulosamente la existencia del Café León de Oro, catalogándolo como uno de los cuatro grandes cafés-cantantes de El Puerto de Santa María."
+      },
+      {
+        name: "Manuel Valimaña Lechuga",
+        role: "Gestor Empresarial y Operador ('Manolo el del Macario')",
+        category: "gestion",
+        badge: "Gestión y Vecindario",
+        status: "Clase media empresarial de posguerra",
+        desc: "Nacido en 1950 en la misma calle Luna (nº 15), comenzó a trabajar en el recinto a los 13 años y fue el último gestor del Cine Macario hasta su cierre en 2002."
+      },
+      {
+        name: "Ramón Pico Valimaña",
+        role: "Arquitecto y Decano Provincial (COACádiz)",
+        category: "arquitectura",
+        badge: "Arquitectura",
+        status: "Máxima autoridad colegial de Cádiz (n. 1966)",
+        desc: "Arquitecto portuense vinculado a los dictámenes técnicos y valoraciones urbanísticas contemporáneas que afectaron al emplazamiento de la sala Mucho Teatro."
+      },
+      {
+        name: "Barquín Barón",
+        role: "Arquitecto Provincial",
+        category: "arquitectura",
+        badge: "Arquitectura",
+        status: "Funcionario técnico de alto rango",
+        desc: "Sus supervisiones marcaron los estándares de construcción, normativa y seguridad de los cines y recintos de pública concurrencia de mediados del siglo XX en El Puerto."
+      },
+      {
+        name: "Pedro de Medina y Galindo",
+        role: "Arquitecto Provincial",
+        category: "arquitectura",
+        badge: "Arquitectura",
+        status: "Figura histórica de la arquitectura gaditana",
+        desc: "Su impronta profesional moldeó las directrices estéticas y urbanísticas de los edificios comerciales y fachadas en el área de influencia de la calle Luna."
+      },
+      {
+        name: "Francisco Pellicer ('El Niño de la Victoria')",
+        role: "Cantaor Flamenco",
+        category: "flamenco",
+        badge: "Arte Flamenco",
+        status: "Intérprete profesional de extracción popular",
+        desc: "Especializado en los cantes de levante, ejemplifica a los artistas que encontraron en los cafés-cantantes portuenses un medio de vida digno y profesional."
+      },
+      {
+        name: "José Ortiz ('Campero')",
+        role: "Cantaor Flamenco",
+        category: "flamenco",
+        badge: "Arte Flamenco",
+        status: "Nómina artística decimonónica",
+        desc: "Formó parte de los intérpretes que nutrieron la escena musical de los cafés-cantantes de El Puerto entre finales del siglo XIX y principios del XX."
+      },
+      {
+        name: "Juan Sánchez ('El Pinalero')",
+        role: "Cantaor Flamenco",
+        category: "flamenco",
+        badge: "Arte Flamenco",
+        status: "Nómina artística decimonónica",
+        desc: "Cantaor activo en el circuito de cafés portuenses durante la edad de oro del género, consolidando el repertorio jondo en escenarios públicos."
+      },
+      {
+        name: "Antonio Valimaña y Mercedes Lechuga",
+        role: "Residentes Históricos de Calle Luna",
+        category: "gestion",
+        badge: "Gestión y Vecindario",
+        status: "Tejido vecinal tradicional",
+        desc: "Padres del gestor Manuel Valimaña; testigos directos de la vida cotidiana de la calle Luna y de la transición del espacio hacia la exhibición cinematográfica."
+      }
+    ];
+
+    let currentRoleFilter = 'all';
+
+    function filterPeople(role) {
+      currentRoleFilter = role;
+      document.querySelectorAll('.role-filter-btn').forEach(btn => {
+        if (btn.dataset.role === role) {
+          btn.className = "role-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition filter-btn-active";
+        } else {
+          btn.className = "role-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition";
+        }
+      });
+      renderPeople();
+    }
+
+    function renderPeople() {
+      const query = document.getElementById('people-search').value.toLowerCase().trim();
+      const grid = document.getElementById('people-grid');
+
+      const filtered = peopleData.filter(p => {
+        const matchesRole = currentRoleFilter === 'all' || p.category === currentRoleFilter;
+        const matchesText = !query ||
+          p.name.toLowerCase().includes(query) ||
+          p.role.toLowerCase().includes(query) ||
+          p.desc.toLowerCase().includes(query) ||
+          p.status.toLowerCase().includes(query);
+        return matchesRole && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-stone-500 text-sm">No se encontraron protagonistas con ese criterio de búsqueda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-[#FAF7F2] rounded-xl p-5 border border-stone-200/90 flex flex-col justify-between hover:border-amber-400 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-900">${p.badge}</span>
+              <span class="text-[11px] text-stone-500 font-medium">${p.status}</span>
+            </div>
+            <h4 class="font-bold text-stone-900 text-base">${p.name}</h4>
+            <div class="text-xs font-semibold text-amber-800 mb-2.5">${p.role}</div>
+            <p class="text-xs text-stone-600 leading-relaxed">${p.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function wrapLabel(str) {
+      if (str.length <= 16) return str;
+      const words = str.split(' ');
+      const lines = [];
+      let currentLine = '';
+      words.forEach(word => {
+        if ((currentLine + ' ' + word).trim().length <= 16) {
+          currentLine = (currentLine + ' ' + word).trim();
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = word;
+        }
+      });
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    function initCharts() {
+      const ctxBar = document.getElementById('longevityChart').getContext('2d');
+      const rawLabels = [
+        'Café León de Oro (c.1884-1942)',
+        'Cine Macario Verano (1942-1978)',
+        'Cine Macario Cerrado (1978-2002)',
+        'Sala Mucho Teatro (2002-Actualidad)'
+      ];
+
+      new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: rawLabels.map(wrapLabel),
+          datasets: [{
+            label: 'Años de actividad estimados',
+            data: [58, 36, 24, 24],
+            backgroundColor: ['#B45309', '#57534E', '#292524', '#D97706'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (e, elements) => {
+            if (elements.length > 0) {
+              selectEra(elements[0].index);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => rawLabels[items[0].dataIndex],
+                label: (ctx) => ` Duración: ~${ctx.raw} años`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#E7E5E4' },
+              ticks: { color: '#44403C', font: { size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: '#1C1917', font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+
+      const ctxRadar = document.getElementById('dnaRadarChart').getContext('2d');
+      const radarLabels = [
+        'Música y Escena en Vivo',
+        'Proyección Audiovisual',
+        'Cerramiento y Climatización',
+        'Hostelería y Consumo Social'
+      ];
+
+      new Chart(ctxRadar, {
+        type: 'radar',
+        data: {
+          labels: radarLabels.map(wrapLabel),
+          datasets: [
+            {
+              label: 'Café León de Oro (s. XIX)',
+              data: [10, 0, 4, 10],
+              borderColor: '#B45309',
+              backgroundColor: 'rgba(180, 83, 9, 0.18)',
+              pointBackgroundColor: '#B45309'
+            },
+            {
+              label: 'Cine Macario Cerrado (1978)',
+              data: [1, 10, 10, 3],
+              borderColor: '#292524',
+              backgroundColor: 'rgba(41, 37, 36, 0.12)',
+              pointBackgroundColor: '#292524'
+            },
+            {
+              label: 'Sala Mucho Teatro (s. XXI)',
+              data: [10, 2, 10, 9],
+              borderColor: '#D97706',
+              backgroundColor: 'rgba(217, 119, 6, 0.15)',
+              borderDash: [4, 4],
+              pointBackgroundColor: '#D97706'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 12, font: { size: 11 }, color: '#1C1917' }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => radarLabels[items[0].dataIndex]
+              }
+            }
+          },
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              ticks: { display: false },
+              grid: { color: '#E7E5E4' },
+              pointLabels: { color: '#1C1917', font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setBlueprint(0);
+      renderPeople();
+      initCharts();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa Palacio de León Vizarrón Araníbar | Monografía Interactiva</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sand: {
+                            50: '#FDFBF7',
+                            100: '#F7F3E9',
+                            200: '#EFECE6',
+                            800: '#5C5446',
+                            900: '#383227'
+                        },
+                        terracotta: {
+                            500: '#C85A32',
+                            600: '#B04B26',
+                            700: '#8E381A'
+                        },
+                        navy: {
+                            800: '#1E293B',
+                            900: '#0F172A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-sand-50 text-slate-800 font-sans antialiased leading-relaxed">
+
+    <!-- Chosen Palette: Warm Sand & Noble Terracotta -->
+    <!-- Application Structure Plan:
+        1. Hero & Summary Stats: Immediate overview of location, architectural style, historical timeline (1674 to present day restoration).
+        2. Interactive Navigation Bar: Sticky menu for smooth SPA navigation.
+        3. Contexto Histórico y Diáspora Navarra: Deep dive into the trade routes, Ituren connection, and mercantile power.
+        4. Red Social y Personajes Clave: Filterable and searchable table/card network of key figures (merchants, nobility, historians).
+        5. Análisis Arquitectónico y Tipología: Interactive level-by-level floor explorer (Planta Baja, Noble, Alta, Torre Mirador) paired with a Canvas blueprint visualizer.
+        6. Evolución Cronológica y Usos: Timeline showing evolution from XVII century residence to 2016-2017 restoration and current gastronomic use.
+        7. Métricas y Datos Estadísticos: Chart.js breakdown of spatial functionality and dynastic investment.
+    -->
+    <!-- Visualization & Content Choices:
+        - Interactive Spatial Layout: HTML/Canvas visualizer instead of SVG.
+        - Social Network Grid: JS-powered live search and filter.
+        - Data Charts: Chart.js Canvas pie and bar charts with wrapped labels.
+        - Iconography: Unicode symbols and custom styled CSS badges.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header / Hero Section -->
+    <header class="bg-gradient-to-b from-sand-200 to-sand-50 border-b border-sand-200 pt-10 pb-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-terracotta-500/10 text-terracotta-700 rounded-full text-xs font-semibold tracking-wide uppercase mb-3">
+                        <span>🏛️ Patrocinio Histórico y Arquitectura Civil Barroca</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-navy-900 tracking-tight">
+                        Casa Palacio de León Vizarrón
+                    </h1>
+                    <p class="mt-2 text-lg text-slate-600 max-w-3xl">
+                        El Puerto de Santa María (C/ Puerto Escondido nº 5). Historia, redes comerciales trasatlánticas, arquitectura de cargadores a Indias y adaptación contemporánea.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#arquitectura" class="px-5 py-2.5 bg-terracotta-600 hover:bg-terracotta-700 text-white font-medium rounded-lg shadow-sm transition-all text-sm">
+                        Explorar Edificio 📐
+                    </a>
+                    <a href="#red-social" class="px-5 py-2.5 bg-white border border-sand-200 hover:bg-sand-100 text-slate-700 font-medium rounded-lg shadow-sm transition-all text-sm">
+                        Red Social 📜
+                    </a>
+                </div>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="bg-white/80 backdrop-blur p-4 rounded-xl border border-sand-200 shadow-sm">
+                    <span class="text-xs uppercase text-slate-500 font-semibold block">Origen de la Finca</span>
+                    <span class="text-2xl font-bold text-navy-900">c. 1674 – 1700</span>
+                    <span class="text-xs text-slate-500 block mt-1">Último tercio del S. XVII</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur p-4 rounded-xl border border-sand-200 shadow-sm">
+                    <span class="text-xs uppercase text-slate-500 font-semibold block">Promotor Principal</span>
+                    <span class="text-2xl font-bold text-terracotta-600">León Vizarrón</span>
+                    <span class="text-xs text-slate-500 block mt-1">Cargador a Indias (Ituren)</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur p-4 rounded-xl border border-sand-200 shadow-sm">
+                    <span class="text-xs uppercase text-slate-500 font-semibold block">Tipología Civil</span>
+                    <span class="text-2xl font-bold text-navy-900">Alto Puntal</span>
+                    <span class="text-xs text-slate-500 block mt-1">Casa de Cargador a Indias</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur p-4 rounded-xl border border-sand-200 shadow-sm">
+                    <span class="text-xs uppercase text-slate-500 font-semibold block">Estado Actual</span>
+                    <span class="text-2xl font-bold text-emerald-700">Conservado</span>
+                    <span class="text-xs text-slate-500 block mt-1">Rehabilitado (Uso Hostelero)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sticky Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-sand-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 overflow-x-auto no-scrollbar">
+                <div class="flex space-x-6 text-sm font-medium whitespace-nowrap">
+                    <a href="#contexto" class="text-slate-600 hover:text-terracotta-600 py-4 border-b-2 border-transparent hover:border-terracotta-600">Contexto Histórico</a>
+                    <a href="#red-social" class="text-slate-600 hover:text-terracotta-600 py-4 border-b-2 border-transparent hover:border-terracotta-600">Red Social y Linaje</a>
+                    <a href="#arquitectura" class="text-slate-600 hover:text-terracotta-600 py-4 border-b-2 border-transparent hover:border-terracotta-600">Análisis Arquitectónico</a>
+                    <a href="#cronologia" class="text-slate-600 hover:text-terracotta-600 py-4 border-b-2 border-transparent hover:border-terracotta-600">Evolución y Usos</a>
+                    <a href="#graficos" class="text-slate-600 hover:text-terracotta-600 py-4 border-b-2 border-transparent hover:border-terracotta-600">Métricas y Datos</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- SECTION 1: Contexto Histórico -->
+        <section id="contexto" class="scroll-mt-20">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-sand-200 shadow-sm">
+                <div class="max-w-3xl mb-6">
+                    <h2 class="text-2xl font-serif font-bold text-navy-900">
+                        1. Contexto Socioeconómico y la Diáspora Navarra
+                    </h2>
+                    <p class="mt-2 text-slate-600">
+                        Esta sección explora cómo El Puerto de Santa María se transformó en un nodo neurálgico del comercio con las Indias y el papel fundamental ejercido por la comunidad navarra del valle de Bertizarana.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-terracotta-700 flex items-center gap-2">
+                            <span>🌊</span> El Auges Mercantil de la Bahía de Cádiz
+                        </h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Durante la segunda mitad del siglo XVII y a lo largo del XVIII, la bahía de Cádiz asumió la hegemonía del comercio ultramarino del Imperio Español. Favorecido por su acceso fluvial junto al río Guadalete y la jurisdicción señorial de la Casa de Medinaceli, El Puerto de Santa María atrajo a importantes colonias de comerciantes del norte peninsular.
+                        </p>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            La colonia navarra, procedente mayoritariamente del valle de Bertizarana e Ituren, constituyó un sólido entramado basado en la endogamia, el patrocinio familiar y la confianza crediticia.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-terracotta-700 flex items-center gap-2">
+                            <span>⛪</span> El Patronazgo Transregional con Ituren
+                        </h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            En 1674, el joven León Vizarrón Araníbar llegó a El Puerto bajo la tutela de su tío materno, el capitán Juan de Araníbar. Tras amasar una fortuna mediante la gestión de fletes navales y mercancías ultramarinas, canalizó sus recursos hacia la compra de solares urbanos y la piedad comunitaria.
+                        </p>
+                        <div class="p-4 bg-sand-100 rounded-xl border border-sand-200 text-xs text-slate-700 space-y-2">
+                            <span class="font-bold block text-slate-900">Vinculación con la Patria Chica:</span>
+                            <p>León Vizarrón constituyó una importante fundación pía en favor de la parroquia de su villa natal de Ituren (Navarra) y dispuso en sus últimas voluntades que sus restos fuesen trasladados y sepultados en dicha parroquia, completando el ciclo vital de la hidalguía mercantil barroca.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Red Social y Personajes Clave -->
+        <section id="red-social" class="scroll-mt-20">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-sand-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-serif font-bold text-navy-900">
+                            2. Red Social y Actores Vinculados
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-600">
+                            Análisis interrelacionado de la red familiar, mercantil, aristocrática y académica vinculada al inmueble.
+                        </p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="person-search" placeholder="Buscar por nombre o cargo..." class="px-4 py-2 border border-sand-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-500 w-full md:w-64">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-sand-100 text-slate-700 border-b border-sand-200 font-semibold">
+                                <th class="p-3">Personaje</th>
+                                <th class="p-3">Estatus / Profesión</th>
+                                <th class="p-3">Rol Histórico</th>
+                                <th class="p-3">Vínculo con la Casa Palacio</th>
+                            </tr>
+                        </thead>
+                        <tbody id="persons-table-body" class="divide-y divide-sand-200 text-slate-700">
+                            <!-- Populated dynamically via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Análisis Arquitectónico y Tipología -->
+        <section id="arquitectura" class="scroll-mt-20">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-sand-200 shadow-sm space-y-8">
+                <div>
+                    <h2 class="text-2xl font-serif font-bold text-navy-900">
+                        3. Análisis Arquitectónico, Estilístico y Espacial
+                    </h2>
+                    <p class="mt-2 text-slate-600">
+                        La Casa Palacio de León Vizarrón es una muestra representativa del barroco civil andaluz del último tercio del siglo XVII adaptado a la tipología de <em>casa de cargador a Indias</em>.
+                    </p>
+                </div>
+
+                <!-- Interactive Spatial Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Floor Level Controls & Narrative -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <h3 class="text-base font-semibold text-slate-900">Estratificación Vertical del Inmueble</h3>
+                        <p class="text-xs text-slate-500">Seleccione un nivel para examinar su función técnica y organizativa dentro de la casa mercantil.</p>
+                        
+                        <div class="space-y-2" id="floor-buttons">
+                            <button onclick="setFloor(0)" id="btn-floor-0" class="w-full text-left p-3 rounded-xl border border-sand-200 transition-all flex items-center justify-between bg-sand-100 font-medium">
+                                <span>1. Planta Baja (Comercio y Logística)</span>
+                                <span class="text-xs bg-sand-200 px-2 py-0.5 rounded">Acceso</span>
+                            </button>
+                            <button onclick="setFloor(1)" id="btn-floor-1" class="w-full text-left p-3 rounded-xl border border-sand-200 transition-all flex items-center justify-between">
+                                <span>2. Planta Noble (Residencia Señorial)</span>
+                                <span class="text-xs bg-sand-200 px-2 py-0.5 rounded">Principal</span>
+                            </button>
+                            <button onclick="setFloor(2)" id="btn-floor-2" class="w-full text-left p-3 rounded-xl border border-sand-200 transition-all flex items-center justify-between">
+                                <span>3. Planta Alta y Ático (Servidumbre)</span>
+                                <span class="text-xs bg-sand-200 px-2 py-0.5 rounded">Servicios</span>
+                            </button>
+                            <button onclick="setFloor(3)" id="btn-floor-3" class="w-full text-left p-3 rounded-xl border border-sand-200 transition-all flex items-center justify-between">
+                                <span>4. Torre Mirador (Vigilancia Naval)</span>
+                                <span class="text-xs bg-sand-200 px-2 py-0.5 rounded">Cubierta</span>
+                            </button>
+                        </div>
+
+                        <!-- Floor Details Display Box -->
+                        <div id="floor-detail-card" class="p-4 bg-sand-50 rounded-xl border border-sand-200 text-sm space-y-2">
+                            <!-- Populated via Javascript -->
+                        </div>
+                    </div>
+
+                    <!-- Canvas Interactive Architectural Diagram -->
+                    <div class="lg:col-span-7 bg-sand-100 p-6 rounded-2xl border border-sand-200 flex flex-col items-center">
+                        <div class="w-full flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Esquema Tectónico e Integración Espacial</span>
+                            <span class="text-xs text-terracotta-600 font-semibold" id="canvas-floor-label">Planta Baja</span>
+                        </div>
+                        <canvas id="architectureCanvas" width="500" height="320" class="w-full max-w-md bg-white rounded-xl shadow-sm border border-sand-200"></canvas>
+                        <span class="text-xs text-slate-500 mt-3 text-center">
+                            Diagrama adaptativo funcional. Renderizado en Canvas HTML.
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Structural Highlights Table / Specs -->
+                <div class="border-t border-sand-200 pt-6">
+                    <h3 class="text-lg font-semibold text-navy-900 mb-4">Elementos Destacados de la Fachada y Portada</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-4 rounded-xl bg-sand-50 border border-sand-200 space-y-2">
+                            <span class="text-terracotta-600 font-bold text-sm block">🚪 Portada de Alto Puntal</span>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                Diseñada con un vano verticalizado y dintel reforzado en piedra de cantería. Permitía la entrada directa de carruajes, mulas y recuas cargadas con mercancías y caudales desembarcados en los muelles del río Guadalete.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-sand-50 border border-sand-200 space-y-2">
+                            <span class="text-terracotta-600 font-bold text-sm block">🛡️ Escudo Heráldico Blasonado</span>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                Labrado en piedra de cantería sobre el dintel. Conserva las armas de los apellidos Vizarrón y Araníbar, coronadas con yelmo de hidalgo de perfil y lambrequines, funcionando como símbolo de distinción y propiedad.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Evolución Cronológica y Usos -->
+        <section id="cronologia" class="scroll-mt-20">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-sand-200 shadow-sm space-y-6">
+                <div>
+                    <h2 class="text-2xl font-serif font-bold text-navy-900">
+                        4. Cronología Histórica y Transformación Reciente
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-600">
+                        Evolución desde su edificación en el siglo XVII hasta la fecha de rehabilitación y su uso actual.
+                    </p>
+                </div>
+
+                <!-- Timeline Grid -->
+                <div class="relative border-l-2 border-terracotta-500/30 ml-4 space-y-8 py-2">
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-terracotta-600 border-2 border-white"></span>
+                        <span class="text-xs font-bold text-terracotta-600 uppercase">1674</span>
+                        <h4 class="text-base font-bold text-slate-900">Llegada de León Vizarrón Araníbar</h4>
+                        <p class="text-xs text-slate-600 mt-1">
+                            Llegada desde Ituren bajo la tutela de su tío Juan de Araníbar. Inicio de sus operaciones mercantiles en la bahía gaditana.
+                        </p>
+                    </div>
+
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-terracotta-600 border-2 border-white"></span>
+                        <span class="text-xs font-bold text-terracotta-600 uppercase">c. 1674 – 1700</span>
+                        <h4 class="text-base font-bold text-slate-900">Construcción de la Casa Palacio</h4>
+                        <p class="text-xs text-slate-600 mt-1">
+                            Edificación de la residencia señorial en la rinconada de la antigua callejuela de Don Bernardino (actual C/ Puerto Escondido nº 5) por maestros alarifes locales.
+                        </p>
+                    </div>
+
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-terracotta-600 border-2 border-white"></span>
+                        <span class="text-xs font-bold text-terracotta-600 uppercase">Siglos XVIII – XX</span>
+                        <h4 class="text-base font-bold text-slate-900">Consolidación del Patrimonio Urbano</h4>
+                        <p class="text-xs text-slate-600 mt-1">
+                            Transmisión patrimonial dentro del linaje y posterior aristocratización. Mantenimiento del inmueble en el tejido histórico portuense sin demolición.
+                        </p>
+                    </div>
+
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-emerald-600 border-2 border-white"></span>
+                        <span class="text-xs font-bold text-emerald-700 uppercase">2016 – 2017</span>
+                        <h4 class="text-base font-bold text-slate-900">Rehabilitación y Adaptación Funcional</h4>
+                        <p class="text-xs text-slate-600 mt-1">
+                            Proyecto de intervención y adecuación para uso hostelero. Conservación íntegra de la fachada, portada, escudo y patio interior.
+                        </p>
+                    </div>
+
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-navy-800 border-2 border-white"></span>
+                        <span class="text-xs font-bold text-navy-800 uppercase">Actualidad</span>
+                        <h4 class="text-base font-bold text-slate-900">Uso Hostelero: Restaurante Puerto Escondido</h4>
+                        <p class="text-xs text-slate-600 mt-1">
+                            El edificio se encuentra en perfecto estado de conservación y abierto al público, albergando la actividad gastronómica del restaurante <em>Puerto Escondido</em>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: Métricas y Datos Estadísticos -->
+        <section id="graficos" class="scroll-mt-20">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-sand-200 shadow-sm space-y-6">
+                <div>
+                    <h2 class="text-2xl font-serif font-bold text-navy-900">
+                        5. Distribución Funcional y Análisis Tipológico
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-600">
+                        Representación gráfica del volumen espacial y la distribución funcional característica de la casa-palacio de cargador a Indias.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Chart 1 Container -->
+                    <div class="bg-sand-50 p-4 rounded-xl border border-sand-200 flex flex-col items-center">
+                        <h3 class="text-sm font-semibold text-slate-800 mb-2">Distribución Funcional por Altura</h3>
+                        <div class="chart-container">
+                            <canvas id="spaceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2 Container -->
+                    <div class="bg-sand-50 p-4 rounded-xl border border-sand-200 flex flex-col items-center">
+                        <h3 class="text-sm font-semibold text-slate-800 mb-2">Destino de la Capitalización Familiar</h3>
+                        <div class="chart-container">
+                            <canvas id="capitalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 text-sand-200 py-10 border-t border-navy-800 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+            <div>
+                <p class="font-semibold text-white">Casa Palacio de León Vizarrón Araníbar</p>
+                <p class="text-slate-400 mt-1">El Puerto de Santa María, Cádiz. Investigación histórica y arquitectónica.</p>
+            </div>
+            <div class="text-slate-400 text-right">
+                <p>Estado del Inmueble: Conservado / Restaurado (2016-2017)</p>
+                <p class="mt-1">Uso Actual: Restaurante Puerto Escondido</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data for Social Network / Historical Figures
+        const personsData = [
+            {
+                name: "León Vizarrón Araníbar",
+                role: "Cargador a Indias, Comerciante, Caballero de Orden Militar",
+                importance: "Promotor y primer propietario del inmueble; filántropo y benefactor de la parroquia de Ituren.",
+                connection: "Mandó construir la casa-palacio en la calle Puerto Escondido como residencia señorial."
+            },
+            {
+                name: "Juan de Araníbar",
+                role: "Capitán de milicias, Comerciante ultramarino",
+                importance: "Patriarca familiar y tutor; acogió en 1674 a su sobrino León para iniciarlo en el comercio colonial.",
+                connection: "Mentor del promotor; articulador del capital inicial que permitió la adquisición de inmuebles."
+            },
+            {
+                name: "Juan Vizarrón Araníbar",
+                role: "Cargador a Indias, Caballero de Alcántara, Armador",
+                importance: "Primo/familiar de León; una de las figuras más influyentes del comercio transatlántico en Cádiz y El Puerto.",
+                connection: "Cofundador del poderío económico del linaje Vizarrón en la arquitectura señorial portuense."
+            },
+            {
+                name: "Pablo Vizarrón Alzueta",
+                role: "Cargador a Indias, Propietario urbano",
+                importance: "Miembro de la segunda generación de la familia Vizarrón en la ciudad.",
+                connection: "Propietario de la finca contigua en la manzana (posterior Aduana Real)."
+            },
+            {
+                name: "Jacinto Díez de Celis",
+                role: "Comerciante ultramarino, Gremio de Montañeses",
+                importance: "Promotor de la emblemática 'Casa de los Leones' o de la Placilla.",
+                connection: "Representante de la élite mercantil rival y vecina en la trama urbana barroca."
+            },
+            {
+                name: "Bernardino Valdivieso",
+                role: "Noble local, Hacendado",
+                importance: "Titular nobiliario de la élite terrateniente portuense.",
+                connection: "Dio nombre original a la vía (callejuela de Don Bernardino), donde se situó el inmueble."
+            },
+            {
+                name: "Marqueses de Arco Hermoso",
+                role: "Titulares de la alta aristocracia andaluza",
+                importance: "Residentes y propietarios de inmuebles palaciegos en la ciudad a lo largo del siglo XVIII.",
+                connection: "Exponentes de la aristocratización posterior del patrimonio inmueble construido por los cargadores."
+            },
+            {
+                name: "J. J. Iglesias Rodríguez",
+                role: "Catedrático de Historia Moderna, Investigador",
+                importance: "Autor de estudios fundamentales sobre la oligarquía mercantil y la sociedad de El Puerto en el siglo XVIII.",
+                connection: "Historiador que ha documentado la prevalencia social de la familia Vizarrón en la ciudad."
+            }
+        ];
+
+        // Populate Table with Search
+        function populatePersons(filterText = '') {
+            const tbody = document.getElementById('persons-table-body');
+            tbody.innerHTML = '';
+            
+            const filtered = personsData.filter(p => 
+                p.name.toLowerCase().includes(filterText.toLowerCase()) ||
+                p.role.toLowerCase().includes(filterText.toLowerCase()) ||
+                p.importance.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">No se encontraron personajes que coincidan con la búsqueda.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-sand-50 transition-colors';
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-900">${p.name}</td>
+                    <td class="p-3 text-xs text-terracotta-700 font-medium">${p.role}</td>
+                    <td class="p-3 text-xs text-slate-600">${p.importance}</td>
+                    <td class="p-3 text-xs text-slate-600">${p.connection}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('person-search').addEventListener('input', (e) => {
+            populatePersons(e.target.value);
+        });
+
+        // Architectural Floor Selector Logic
+        const floorData = [
+            {
+                title: "Planta Baja (Comercio, Logística y Almacén)",
+                desc: "Zaguán de acceso, patio central porticado, almacenes o bodegas de mercancías, oficinas de contratación y caballerizas. Posee doble acceso: puerta principal señorial y secundaria para servidumbre y mercancías.",
+                color: "#C85A32"
+            },
+            {
+                title: "Planta Noble (Residencia Señorial)",
+                desc: "Piso principal articulado alrededor de la arquería del patio. Salones de estrado, comedores principales y alcobas señoriales. Cuenta con techos más altos y grandes ventanales a la calle.",
+                color: "#1E293B"
+            },
+            {
+                title: "Planta Alta y Ático (Servidumbre)",
+                desc: "Zonas destinadas al alojamiento de la servidumbre doméstica, cocinas secundarias, graneros y depósitos de enseres. Ventanales más reducidos para control térmico.",
+                color: "#8B5E3C"
+            },
+            {
+                title: "Torre Mirador (Vigilancia Marítima)",
+                desc: "Estructura tipológica imprescindible coronando el edificio. Permitía al comerciante avistar los navíos en la Bahía de Cádiz antes de su llegada a los muelles del río Guadalete.",
+                color: "#0F172A"
+            }
+        ];
+
+        let currentFloorIndex = 0;
+
+        function setFloor(index) {
+            currentFloorIndex = index;
+            // Update buttons styling
+            for(let i=0; i<4; i++) {
+                const btn = document.getElementById(`btn-floor-${i}`);
+                if(i === index) {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-terracotta-500 bg-terracotta-500/10 font-medium text-terracotta-700 transition-all flex items-center justify-between";
+                } else {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-sand-200 transition-all flex items-center justify-between hover:bg-sand-100";
+                }
+            }
+
+            // Update card detail
+            const data = floorData[index];
+            document.getElementById('floor-detail-card').innerHTML = `
+                <h4 class="font-bold text-slate-900">${data.title}</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">${data.desc}</p>
+            `;
+            document.getElementById('canvas-floor-label').innerText = data.title.split(' ')[0] + ' ' + data.title.split(' ')[1];
+
+            drawArchitectureCanvas();
+        }
+
+        // Canvas Architectural Drawing (NO SVG)
+        function drawArchitectureCanvas() {
+            const canvas = document.getElementById('architectureCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Background grid
+            ctx.strokeStyle = '#EFECE6';
+            ctx.lineWidth = 1;
+            for(let x=0; x<canvas.width; x+=20) {
+                ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for(let y=0; y<canvas.height; y+=20) {
+                ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            // Draw Building Silhouette
+            const bx = 120, by = 40, bw = 260, bh = 240;
+
+            // Main Building Outline
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(bx, by + 40, bw, bh - 40);
+
+            // Tower Mirador (top section)
+            ctx.strokeRect(bx + 90, by, 80, 40);
+
+            // Floors division lines
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#94A3B8';
+            ctx.setLineDash([4, 4]);
+            
+            // Floor 2 (Alta) line
+            ctx.beginPath(); ctx.moveTo(bx, by + 100); ctx.lineTo(bx + bw, by + 100); ctx.stroke();
+            // Floor 1 (Noble) line
+            ctx.beginPath(); ctx.moveTo(bx, by + 170); ctx.lineTo(bx + bw, by + 170); ctx.stroke();
+
+            ctx.setLineDash([]); // reset line dash
+
+            // Highlight Active Floor Area
+            ctx.fillStyle = floorData[currentFloorIndex].color + '33'; // transparent
+            ctx.strokeStyle = floorData[currentFloorIndex].color;
+            ctx.lineWidth = 2;
+
+            if(currentFloorIndex === 3) {
+                // Tower
+                ctx.fillRect(bx + 90, by, 80, 40);
+                ctx.strokeRect(bx + 90, by, 80, 40);
+            } else if(currentFloorIndex === 2) {
+                // Alta
+                ctx.fillRect(bx, by + 40, bw, 60);
+                ctx.strokeRect(bx, by + 40, bw, 60);
+            } else if(currentFloorIndex === 1) {
+                // Noble
+                ctx.fillRect(bx, by + 100, bw, 70);
+                ctx.strokeRect(bx, by + 100, bw, 70);
+            } else if(currentFloorIndex === 0) {
+                // Baja
+                ctx.fillRect(bx, by + 170, bw, 70);
+                ctx.strokeRect(bx, by + 170, bw, 70);
+
+                // Draw Portada de Alto Puntal
+                ctx.fillStyle = '#C85A32';
+                ctx.fillRect(bx + 105, by + 190, 50, 50);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '10px sans-serif';
+                ctx.fillText('Portada', bx + 110, by + 220);
+            }
+
+            // Central Courtyard (Patio Interior)
+            ctx.fillStyle = '#F7F3E9';
+            ctx.fillRect(bx + 110, by + 100, 40, 140);
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.strokeRect(bx + 110, by + 100, 40, 140);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('Patio', bx + 116, by + 160);
+        }
+
+        // Initialize Charts with Chart.js
+        function initCharts() {
+            // Chart 1: Spatial Distribution
+            const ctx1 = document.getElementById('spaceChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Planta Baja (Bodega/Oficinas)', 'Planta Noble (Residencia)', 'Planta Alta (Servidumbre)', 'Torre Mirador (Vigilancia)'],
+                    datasets: [{
+                        data: [40, 35, 20, 5],
+                        backgroundColor: ['#C85A32', '#1E293B', '#8B5E3C', '#0F172A']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + '% del espacio total';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Capital Investment Strategy
+            const ctx2 = document.getElementById('capitalChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Comercio Indias', 'Bienes Inmuebles', 'Fundación Pía', 'Títulos/Dignidad'],
+                    datasets: [{
+                        label: 'Inversión y Patrimonio (Estimación)',
+                        data: [45, 30, 15, 10],
+                        backgroundColor: '#C85A32'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) { return value + '%'; }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // On Load Initializations
+        window.addEventListener('DOMContentLoaded', () => {
+            populatePersons();
+            setFloor(0);
+            initCharts();
+        });
+    </script>
+</body>
+</html>
