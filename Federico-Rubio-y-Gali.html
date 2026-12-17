@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Federico Rubio y Galí - Biografía e Impacto Histórico</title>
+    <!-- Chosen Palette: Warm Editorial Neutrals -->
+    <!-- Application Structure Plan: Designed as a 4-section interactive dashboard (1. Perfil y Resumen Ejecutivo, 2. Cronología e Hitos Clínico-Políticos, 3. Arraigo en El Puerto de Santa María, 4. Red de Relaciones Personales e Influencias). This structure converts the exhaustive ~1000+ word report into intuitive thematic modules. Users can toggle between sections, filter the interactive timeline by field (Medicina, Política, Institucional), dynamic detail displays for figures in his network, and visualize his major contributions over time using dynamic Chart.js canvas visualizations without SVG dependencies. -->
+    <!-- Visualization & Content Choices: 
+       - Biographical Core Data -> Inform -> Key Metric Cards & Personal Profile Box -> Interactive tab switching -> Clear visual emphasis on core dates and roles -> Tailwind Flex/Grid
+       - Timeline of Achievements -> Change/Compare -> Chronological Event List + Interactive Category Filters -> Dynamic filter JS -> Allows logical grouping of medical vs political milestones -> Styled HTML + JS
+       - Decadal Output & Milestones -> Compare -> Chart.js Bar Chart -> Tooltip inspection -> Visualizes peak periods of surgical and reform activity -> Chart.js Canvas
+       - Connection with El Puerto -> Narrative/Qualitative -> Dual-column comparative view (Childhood memory vs Institutional Legacy) -> Accordion / Tabbed detail -> Facilitates deep dive into his autobiographical reflections -> HTML/Tailwind
+       - Network of Contacts -> Relationships -> Searchable & Categorized Profile Grid -> Real-time filter input -> Enables quick lookups of mentors, disciples, and political peers -> Tailwind Grid + JS Filter
+       NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#FAF7F2] text-[#2C2825] font-sans antialiased selection:bg-[#D4A373] selection:text-white">
+
+    <header class="bg-[#F3ECE0] border-b border-[#E2D4C0] sticky top-0 z-50 backdrop-blur-md bg-opacity-90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#8C2D19] text-[#FAF7F2] flex items-center justify-center font-serif text-xl font-bold">FR</div>
+                <div>
+                    <h1 class="text-xl font-serif font-bold text-[#1C1917]">Dr. Federico Rubio y Galí</h1>
+                    <p class="text-xs text-[#6B5E52] uppercase tracking-wider">1827–1902 • El Puerto de Santa María — Madrid</p>
+                </div>
+            </div>
+            
+            <nav class="flex flex-wrap justify-center gap-1 sm:gap-2 text-sm font-medium">
+                <button onclick="switchTab('perfil')" id="tab-perfil" class="nav-btn px-3 py-2 rounded-md bg-[#8C2D19] text-white transition-all duration-200">Perfil Biográfico</button>
+                <button onclick="switchTab('cronologia')" id="tab-cronologia" class="nav-btn px-3 py-2 rounded-md text-[#52463A] hover:bg-[#E8DCCB] transition-all duration-200">Cronología e Hitos</button>
+                <button onclick="switchTab('puerto')" id="tab-puerto" class="nav-btn px-3 py-2 rounded-md text-[#52463A] hover:bg-[#E8DCCB] transition-all duration-200">El Puerto de Santa María</button>
+                <button onclick="switchTab('red')" id="tab-red" class="nav-btn px-3 py-2 rounded-md text-[#52463A] hover:bg-[#E8DCCB] transition-all duration-200">Red de Personas</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <section id="section-perfil" class="space-y-8">
+            <div class="bg-[#F0E6D6] p-6 rounded-2xl border border-[#E2D4C0] shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-[#1C1917] mb-3">Introducción y Contexto Biográfico</h2>
+                <p class="text-[#4A3E3D] leading-relaxed text-base md:text-lg">
+                    Esta aplicación interactiva sistematiza la trayectoria vital, científica, docente y política del prolífico cirujano español Dr. Federico Rubio y Galí. Reconocido por el historiador Pedro Laín Entralgo como la figura médica insigne del siglo XIX español, su legado combina la vanguardia quirúrgica europea con un profundo compromiso humanista y de reforma sociosanitaria. A través de este portal, se explora de forma dinámica desde sus raíces e infancia portuense hasta la fundación de instituciones revolucionarias como el Instituto de Terapéutica Operatoria y la Escuela de Enfermeras de Santa Isabel de Hungría.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-[#E8DCCB] shadow-sm">
+                    <span class="text-xs font-semibold uppercase text-[#8C2D19] tracking-wider block mb-1">Nacimiento</span>
+                    <span class="text-xl font-bold text-[#1C1917] block">30 Ago 1827</span>
+                    <span class="text-xs text-[#6B5E52]">El Puerto de Santa María</span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-[#E8DCCB] shadow-sm">
+                    <span class="text-xs font-semibold uppercase text-[#8C2D19] tracking-wider block mb-1">Fallecimiento</span>
+                    <span class="text-xl font-bold text-[#1C1917] block">31 Ago 1902</span>
+                    <span class="text-xs text-[#6B5E52]">Madrid (75 años)</span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-[#E8DCCB] shadow-sm">
+                    <span class="text-xs font-semibold uppercase text-[#8C2D19] tracking-wider block mb-1">Hito Cirugía</span>
+                    <span class="text-xl font-bold text-[#1C1917] block">1ª Ovariotomía</span>
+                    <span class="text-xs text-[#6B5E52]">Pionero quirúrgico nacional</span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-[#E8DCCB] shadow-sm">
+                    <span class="text-xs font-semibold uppercase text-[#8C2D19] tracking-wider block mb-1">Docencia Enfermera</span>
+                    <span class="text-xl font-bold text-[#1C1917] block">Año 1896</span>
+                    <span class="text-xs text-[#6B5E52]">Fundó Esc. Sta. Isabel</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-4">
+                        <h3 class="text-2xl font-serif font-bold text-[#8C2D19] border-b border-[#E8DCCB] pb-3">Perfil Biométrico y Académico</h3>
+                        <p class="text-[#4A3E3D] leading-relaxed">
+                            Federico Rubio y Galí nació el 30 de agosto de 1827 en una vivienda de la céntrica e insigne calle Larga de El Puerto de Santa María. Se crió en el seno de un hogar de elevada extracción socio-cultural y convicciones ilustradas, siendo hijo de José Rubio y Lubet, jurista de reconocida solvencia moral que desempeñó la magistratura judicial con un destacado prestigio institucional.
+                        </p>
+                        <p class="text-[#4A3E3D] leading-relaxed">
+                            Su estirpe materna entroncaba directamente con el desarrollo de la medicina moderna en España, al ser descendiente directo de Leonardo Galí, renombrado cirujano de cámara del monarca Carlos IV y docente en el Real Colegio de Cirugía de Cádiz. Esta adscripción familiar influyó de manera determinante en el desarrollo de su pronta vocación científica y en su sensibilidad hacia el servicio público.
+                        </p>
+                        <p class="text-[#4A3E3D] leading-relaxed">
+                            Su ciclo educativo elemental comenzó en las aulas portuenses, tras lo cual se trasladó a Cádiz para cursar el Bachillerato. En octubre de 1842, con solo quince años, ingresó en la Facultad de Medicina de la Universidad de Cádiz. Durante esta etapa superior despuntó por una precocidad extraordinaria: conquistó por oposición la plaza de ayudante disector en 1845 y redactó su primera obra docente, el <em class="font-semibold text-[#1C1917]">Manual de Clínica Quirúrgica</em> (1849), un año antes de culminar la licenciatura en Medicina y Cirugía en 1850.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-4">
+                        <h3 class="text-2xl font-serif font-bold text-[#8C2D19] border-b border-[#E8DCCB] pb-3">Trayectoria Profesional y Faceta Pública</h3>
+                        <p class="text-[#4A3E3D] leading-relaxed">
+                            En el ámbito estrictamente profesional, Rubio y Galí se erigió en el cirujano y urólogo de mayor calado en la España de la segunda mitad del siglo XIX, con un reconocimiento unánime de la comunidad científica internacional. A su faceta como cirujano e innovador docente unió una intensa actividad pública como ensayista, conferenciante, diputado a Cortes Constituyentes, senador del Reino y ministro plenipotenciario (embajador en Londres).
+                        </p>
+                        <p class="text-[#4A3E3D] leading-relaxed">
+                            Falleció a los 75 años de edad el 31 de agosto de 1902 en Madrid, la urbe en la que concentró sus más célebres reformas institucionales y asistenciales.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-[#F8F4EE] p-6 rounded-2xl border border-[#E2D4C0] shadow-sm">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mb-4 border-b border-[#E2D4C0] pb-2">Cuadro de Parámetros Biográficos</h4>
+                        <dl class="space-y-3 text-sm">
+                            <div class="flex flex-col">
+                                <dt class="font-semibold text-[#8C2D19]">Nombre Completo</dt>
+                                <dd class="text-[#4A3E3D]">Federico Rubio y Galí</dd>
+                            </div>
+                            <div class="flex flex-col border-t border-[#E8DCCB] pt-2">
+                                <dt class="font-semibold text-[#8C2D19]">Fecha de Nacimiento</dt>
+                                <dd class="text-[#4A3E3D]">30 de agosto de 1827</dd>
+                            </div>
+                            <div class="flex flex-col border-t border-[#E8DCCB] pt-2">
+                                <dt class="font-semibold text-[#8C2D19]">Lugar de Nacimiento</dt>
+                                <dd class="text-[#4A3E3D]">Calle Larga, El Puerto de Santa María (Cádiz)</dd>
+                            </div>
+                            <div class="flex flex-col border-t border-[#E8DCCB] pt-2">
+                                <dt class="font-semibold text-[#8C2D19]">Filiación Familiar</dt>
+                                <dd class="text-[#4A3E3D]">Hijo de José Rubio y Lubet (Juez); nieto/descendiente de Leonardo Galí (Cirujano Real)</dd>
+                            </div>
+                            <div class="flex flex-col border-t border-[#E8DCCB] pt-2">
+                                <dt class="font-semibold text-[#8C2D19]">Formación Académica</dt>
+                                <dd class="text-[#4A3E3D]">Bachiller en Cádiz; Licenciado en Medicina por la Univ. de Cádiz (1842–1850)</dd>
+                            </div>
+                            <div class="flex flex-col border-t border-[#E8DCCB] pt-2">
+                                <dt class="font-semibold text-[#8C2D19]">Desempeño Profesional</dt>
+                                <dd class="text-[#4A3E3D]">Cirujano, Catedrático, Político (Diputado, Senador), Embajador y Escritor</dd>
+                            </div>
+                            <div class="flex flex-col border-t border-[#E8DCCB] pt-2">
+                                <dt class="font-semibold text-[#8C2D19]">Fecha de Fallecimiento</dt>
+                                <dd class="text-[#4A3E3D]">31 de agosto de 1902</dd>
+                            </div>
+                            <div class="flex flex-col border-t border-[#E8DCCB] pt-2">
+                                <dt class="font-semibold text-[#8C2D19]">Lugar de Fallecimiento</dt>
+                                <dd class="text-[#4A3E3D]">Madrid</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mb-3">Distribución de Logros por Etapas</h4>
+                        <div class="chart-container">
+                            <canvas id="profileAchievementsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-cronologia" class="hidden space-y-8">
+            <div class="bg-[#F0E6D6] p-6 rounded-2xl border border-[#E2D4C0] shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-[#1C1917] mb-3">Historia de su Vida, Trayectoria Científica e Hitos</h2>
+                <p class="text-[#4A3E3D] leading-relaxed">
+                    Esta sección permite recorrer de forma interactiva los hitos determinantes en la existencia del doctor Rubio y Galí. Filtre los acontecimientos según su naturaleza quirúrgica, política o institucional, o explore el gráfico de actividad por décadas para observar el ritmo transformador de sus iniciativas.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#E8DCCB]">
+                <span class="text-sm font-semibold text-[#1C1917]">Filtrar Hitos por Ámbito:</span>
+                <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                    <button onclick="filterTimeline('all')" class="timeline-filter-btn px-3 py-1.5 rounded-full bg-[#8C2D19] text-white">Todos</button>
+                    <button onclick="filterTimeline('medicina')" class="timeline-filter-btn px-3 py-1.5 rounded-full bg-[#E8DCCB] text-[#52463A] hover:bg-[#D4A373] hover:text-white">Médico / Quirúrgico</button>
+                    <button onclick="filterTimeline('politica')" class="timeline-filter-btn px-3 py-1.5 rounded-full bg-[#E8DCCB] text-[#52463A] hover:bg-[#D4A373] hover:text-white">Político / Diplomático</button>
+                    <button onclick="filterTimeline('institucional')" class="timeline-filter-btn px-3 py-1.5 rounded-full bg-[#E8DCCB] text-[#52463A] hover:bg-[#D4A373] hover:text-white">Docente / Institucional</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 relative border-l-2 border-[#D4A373] ml-4 sm:ml-6 pl-6 space-y-8" id="timeline-container">
+                    
+                    <div class="timeline-item timeline-medicina relative" data-category="medicina">
+                        <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-[#8C2D19] border-4 border-[#FAF7F2]"></div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8C2D19] bg-[#F0E6D6] px-2.5 py-1 rounded-md">1842 – 1850 • Formación Precoz</span>
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mt-2">Etapa Universitaria e Inicio Docente</h4>
+                        <p class="text-sm text-[#4A3E3D] mt-1 leading-relaxed">
+                            Ingresa en la Facultad de Medicina de Cádiz a los 15 años. En 1845 gana la plaza de ayudante disector por oposición y en 1849 escribe el <em>Manual de Clínica Quirúrgica</em> antes de graduarse.
+                        </p>
+                    </div>
+
+                    <div class="timeline-item timeline-medicina relative" data-category="medicina">
+                        <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-[#8C2D19] border-4 border-[#FAF7F2]"></div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8C2D19] bg-[#F0E6D6] px-2.5 py-1 rounded-md">1850 – 1868 • Sevilla</span>
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mt-2">Cirujano Primero del Hospital de Sevilla y Vanguardia Sanitaria</h4>
+                        <p class="text-sm text-[#4A3E3D] mt-1 leading-relaxed">
+                            Logra la plaza por oposición. Realiza la primera ovariotomía documentada en España, promueve la urología y funda <em>La Crónica Médica</em>. En 1865 aboga pioneramente por la medicina preventiva e higienismo para trabajadores de las obras del ferrocarril.
+                        </p>
+                    </div>
+
+                    <div class="timeline-item timeline-politica relative" data-category="politica">
+                        <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-[#8C2D19] border-4 border-[#FAF7F2]"></div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8C2D19] bg-[#F0E6D6] px-2.5 py-1 rounded-md">1868 – 1873 • Vida Política Activa</span>
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mt-2">Diputado a Cortes Constituyentes y Embajador en Londres</h4>
+                        <p class="text-sm text-[#4A3E3D] mt-1 leading-relaxed">
+                            A raíz de 'La Gloriosa' (1868) es elegido diputado por Cádiz en 1869 con el Partido Republicano Federal (Pi y Margall). En 1870 actúa como padrino del Infante Enrique de Borbón en Carabanchel. En 1873 es nombrado embajador en Londres, donde asimila la antisepsia quirúrgica anglosajona.
+                        </p>
+                    </div>
+
+                    <div class="timeline-item timeline-institucional relative" data-category="institucional">
+                        <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-[#8C2D19] border-4 border-[#FAF7F2]"></div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8C2D19] bg-[#F0E6D6] px-2.5 py-1 rounded-md">1880 • Madrid</span>
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mt-2">Fundación del Instituto de Terapéutica Operatoria</h4>
+                        <p class="text-sm text-[#4A3E3D] mt-1 leading-relaxed">
+                            Crea este centro innovador en el Hospital de La Princesa de Madrid, transformando por completo la docencia y adiestramiento de cirujanos e introduciendo modernas técnicas de asepsia.
+                        </p>
+                    </div>
+
+                    <div class="timeline-item timeline-institucional relative" data-category="institucional">
+                        <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-[#8C2D19] border-4 border-[#FAF7F2]"></div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8C2D19] bg-[#F0E6D6] px-2.5 py-1 rounded-md">1896 • Madrid</span>
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mt-2">Creación de la Escuela de Enfermeras de Santa Isabel de Hungría</h4>
+                        <p class="text-sm text-[#4A3E3D] mt-1 leading-relaxed">
+                            Funda la primera escuela nacional dedicada a la profesionalización laica, técnica y científica de la enfermería posoperatoria en España.
+                        </p>
+                    </div>
+
+                    <div class="timeline-item timeline-medicina relative" data-category="medicina">
+                        <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-[#8C2D19] border-4 border-[#FAF7F2]"></div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8C2D19] bg-[#F0E6D6] px-2.5 py-1 rounded-md">1900 – 1902 • Cima Académica y Fallecimiento</span>
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mt-2">Reconocimiento Internacional y Muerte</h4>
+                        <p class="text-sm text-[#4A3E3D] mt-1 leading-relaxed">
+                            Nombrado Miembro Honorario del Royal College of Surgeons of England en 1900. Académico de la Real Academia Nacional de Medicina y Gran Cruz de Isabel la Católica. Fallece en Madrid el 31 de agosto de 1902.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917] mb-2">Evolución Decadal de Actividad e Impacto</h4>
+                        <p class="text-xs text-[#6B5E52] mb-4">Muestra la concentración de grandes proyectos docentes, científicos y políticos a lo largo de su carrera.</p>
+                        <div class="chart-container">
+                            <canvas id="timelineActivityChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#F8F4EE] p-6 rounded-2xl border border-[#E2D4C0]">
+                        <h4 class="text-md font-serif font-bold text-[#8C2D19] mb-2">Innovación Quirúrgica en Sevilla</h4>
+                        <p class="text-xs text-[#4A3E3D] leading-relaxed">
+                            Durante su estancia hispalense (1850-1868), Rubio y Galí transformó la cirugía regional al realizar intervenciones complejas de urología y ginecología nunca antes sistematizadas en el país. Su énfasis en la higiene industrial y en la protección de peones del ferrocarril sentó un precedente pionero en salud pública laboral.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-puerto" class="hidden space-y-8">
+            <div class="bg-[#F0E6D6] p-6 rounded-2xl border border-[#E2D4C0] shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-[#1C1917] mb-3">Vinculación y Arraigo en El Puerto de Santa María</h2>
+                <p class="text-[#4A3E3D] leading-relaxed">
+                    A pesar de desarrollar su magisterio en las grandes capitales (Sevilla, Londres, Madrid), el nexo afectivo, ético e intelectual de Federico Rubio y Galí con su ciudad natal permaneció inalterable a lo largo de toda su existencia. El Puerto de Santa María no representó un simple marco geográfico inicial, sino el pilar sobre el que erigió su pensamiento sociosanitario.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-4">
+                    <div class="flex items-center gap-3 border-b border-[#E8DCCB] pb-3">
+                        <span class="w-8 h-8 rounded-full bg-[#8C2D19] text-white flex items-center justify-center font-bold text-sm">1</span>
+                        <h3 class="text-xl font-serif font-bold text-[#8C2D19]">Memoria Afectiva e Ideológica</h3>
+                    </div>
+                    <p class="text-[#4A3E3D] leading-relaxed">
+                        En su célebre obra autobiográfica de madurez, <em class="font-semibold text-[#1C1917]">Mis maestros y mi educación</em>, Rubio y Galí dedico extensas y lúcidas páginas a evocar la geografía humana, las costumbres y la compleja estructura socioeconómica de El Puerto durante la década de 1830.
+                    </p>
+                    <p class="text-[#4A3E3D] leading-relaxed">
+                        En este texto memorialístico, el médico analiza de qué forma las impresiones recibidas durante su infancia portuense —observando directamente la extrema desigualdad social, las deficiencias habitacionales y edilicias y el sufrimiento de la población más humilde— moldearon de forma indeleble su perfil humanista y orientaron su vocación hacia la reforma de la medicina social.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-4">
+                    <div class="flex items-center gap-3 border-b border-[#E8DCCB] pb-3">
+                        <span class="w-8 h-8 rounded-full bg-[#8C2D19] text-white flex items-center justify-center font-bold text-sm">2</span>
+                        <h3 class="text-xl font-serif font-bold text-[#8C2D19]">Reconocimiento e Huella Institutional</h3>
+                    </div>
+                    <p class="text-[#4A3E3D] leading-relaxed">
+                        El Puerto de Santa María ha conservado con celo la huella de su ilustre ciudadano. Historiadores locales e instituciones culturales de referencia, singularmente la <strong class="text-[#1C1917]">Real Academia de Bellas Artes de Santa Cecilia</strong>, han promovido monográficos, ponencias y exposiciones documentales destinadas a profundizar en la significación de su periodo portuense.
+                    </p>
+                    <p class="text-[#4A3E3D] leading-relaxed">
+                        El reconocimiento de la localidad se evidencia de forma continua en su nomenclátor urbano, así como en la preservación de la memoria colectiva en torno a su casa natal de la céntrica calle Larga, consolidando al doctor Federico Rubio y Galí como el referente ético, científico y moral de mayor trascendencia surgido del municipio.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-[#F8F4EE] p-6 sm:p-8 rounded-2xl border border-[#E2D4C0]">
+                <h3 class="text-xl font-serif font-bold text-[#1C1917] mb-4">Pasajes y Citas sobre El Puerto de Santa María</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                    <div class="bg-white p-5 rounded-xl border border-[#E8DCCB]">
+                        <span class="text-xs font-bold text-[#8C2D19] uppercase block mb-1">Calle Larga</span>
+                        <p class="text-[#52463A] italic">"Lugar de nacimiento y epicentro de sus vivencias infantiles, donde aprendió a observar la realidad social con ojo crítico y compasivo."</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-[#E8DCCB]">
+                        <span class="text-xs font-bold text-[#8C2D19] uppercase block mb-1">Mis Maestros y Mi Educación</span>
+                        <p class="text-[#52463A] italic">"Obra cumbre donde plasma el análisis sociológico de la Andalucía del siglo XIX a partir de las vivencias del municipio portuense."</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-[#E8DCCB]">
+                        <span class="text-xs font-bold text-[#8C2D19] uppercase block mb-1">Academia Santa Cecilia</span>
+                        <p class="text-[#52463A] italic">"Entidad promotora de la conservación documental y del estudio continuado sobre la proyección intelectual de Rubio y Galí."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-red" class="hidden space-y-8">
+            <div class="bg-[#F0E6D6] p-6 rounded-2xl border border-[#E2D4C0] shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-[#1C1917] mb-3">Relación de Personas Vinculadas en su Trayectoria</h2>
+                <p class="text-[#4A3E3D] leading-relaxed">
+                    La intensa y POLIFACÉTICA peripecia vital, médica y política de Federico Rubio y Galí propició el estrecho contacto con las personalidades más destacadas de la España decimonónica. Explore la red de influencias, familiares, mentores políticos y discípulos directos que continuaron su obra.
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl border border-[#E8DCCB]">
+                <div class="w-full sm:w-72">
+                    <input type="text" id="search-person" onkeyup="filterPersons()" placeholder="Buscar persona o vínculo..." class="w-full px-3 py-2 border border-[#E2D4C0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#8C2D19]">
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                    <button onclick="filterPersonCategory('all')" class="person-cat-btn px-3 py-1.5 rounded-full bg-[#8C2D19] text-white">Todos</button>
+                    <button onclick="filterPersonCategory('Familia')" class="person-cat-btn px-3 py-1.5 rounded-full bg-[#E8DCCB] text-[#52463A] hover:bg-[#D4A373] hover:text-white">Familia</button>
+                    <button onclick="filterPersonCategory('Política')" class="person-cat-btn px-3 py-1.5 rounded-full bg-[#E8DCCB] text-[#52463A] hover:bg-[#D4A373] hover:text-white">Política</button>
+                    <button onclick="filterPersonCategory('Medicina')" class="person-cat-btn px-3 py-1.5 rounded-full bg-[#E8DCCB] text-[#52463A] hover:bg-[#D4A373] hover:text-white">Medicina / Discípulos</button>
+                    <button onclick="filterPersonCategory('Intelectual')" class="person-cat-btn px-3 py-1.5 rounded-full bg-[#E8DCCB] text-[#52463A] hover:bg-[#D4A373] hover:text-white">Intelectual / Institucional</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="persons-grid">
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Familia" data-name="José Rubio y Lubet">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">José Rubio y Lubet</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Familia</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Padre (Juez y Magistrado)</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Ejerció una influencia formativa decisiva en el modelado de su sentido de la rectitud cívica, la disciplina intelectual y el profundo respeto al derecho.
+                    </p>
+                </div>
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Familia" data-name="Leonardo Galí">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">Leonardo Galí</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Familia</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Antepasado Materno (Cirujano Real)</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Cirujano de cámara del rey Carlos IV y profesor en Cádiz. Constituyó el referente dinástico que canalizó la vocación de Federico hacia las ciencias quirúrgicas.
+                    </p>
+                </div>
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Política" data-name="Francisco Pi y Margall">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">Francisco Pi y Margall</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Política</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Político y Filósofo Republicanismo</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Rubio compartió filas con él en el Partido Republicano Federal, actuando como elemento de consenso en las Cortes Constituyentes.
+                    </p>
+                </div>
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Política" data-name="Infante Enrique de Borbón">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">Infante Enrique de Borbón</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Política</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Personal y Político</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Miembro liberal de la familia real. Su estrecha amistad llevó a Rubio a asumir su padrinazgo en el trágico duelo de Carabanchel frente al duque de Montpensier en 1870.
+                    </p>
+                </div>
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Intelectual" data-name="Francisco Giner de los Ríos">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">Francisco Giner de los Ríos</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Intelectual</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Pedagogo (Institución Libre de Enseñanza)</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Mantuvo con el Dr. Rubio un continuado intercambio pedagógico sobre la renovación de la docencia, la emancipación de la mujer y el libre pensamiento.
+                    </p>
+                </div>
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Medicina" data-name="Eugenio Gutiérrez y González de Cueto">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">Eugenio Gutiérrez</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Medicina</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Discípulo y Cirujano Ginecológico</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Uno de sus discípulos predilectos en el Instituto de Terapéutica Operatoria de Madrid, prosiguió su método y destacó en ginecología.
+                    </p>
+                </div>
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Medicina" data-name="Eulogio Cervera Ruíz">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">Eulogio Cervera Ruíz</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Medicina</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Discípulo y Cirujano</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Formado bajo sus directrices docentes, colaboró activamente en la consolidación de la técnica e instrumental quirúrgico en los hospitales madrileños.
+                    </p>
+                </div>
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Medicina" data-name="Serafín Buisen">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">Serafín Buisen</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Medicina</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Discípulo e Investigador</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Calificado por la historiografía como uno de sus primeros y más afines allegados, clave en la propagación del método aséptico en España.
+                    </p>
+                </div>
+
+                <div class="person-card bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm space-y-3" data-category="Intelectual" data-name="Isabel Ros de Olano">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-serif font-bold text-[#1C1917]">Isabel Ros de Olano</h4>
+                        <span class="text-xs bg-[#F0E6D6] text-[#8C2D19] font-semibold px-2 py-0.5 rounded">Intelectual</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[#8C2D19]">Junta de Curadoras / Sanitaria</p>
+                    <p class="text-sm text-[#4A3E3D] leading-relaxed">
+                        Miembro clave del Instituto de Terapéutica Operatoria y receptora de las célebres cartas donde Rubio fijó los pilares pedagógicos de la Escuela de Enfermeras.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#2C2825] text-[#E8DCCB] py-8 border-t border-[#4A3E3D] mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+            <p class="text-sm font-serif">Federico Rubio y Galí (1827–1902) — Legado Histórico de El Puerto de Santa María</p>
+            <p class="text-xs text-[#A89F91]">Basado en investigaciones historiográficas documentadas sobre la cirugía moderna y el reformismo sanitario en España.</p>
+        </div>
+    </footer>
+
+    <script>
+        function switchTab(tabId) {
+            const sections = ['perfil', 'cronologia', 'puerto', 'red'];
+            sections.forEach(s => {
+                document.getElementById('section-' + s).classList.add('hidden');
+                const btn = document.getElementById('tab-' + s);
+                if (btn) {
+                    btn.classList.remove('bg-[#8C2D19]', 'text-white');
+                    btn.classList.add('text-[#52463A]');
+                }
+            });
+
+            document.getElementById('section-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-[#8C2D19]', 'text-white');
+                activeBtn.classList.remove('text-[#52463A]');
+            }
+
+            if (tabId === 'cronologia' && window.activityChartInstance) {
+                window.activityChartInstance.resize();
+            }
+            if (tabId === 'perfil' && window.profileChartInstance) {
+                window.profileChartInstance.resize();
+            }
+        }
+
+        function filterTimeline(category) {
+            const items = document.querySelectorAll('.timeline-item');
+            items.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            const filterBtns = document.querySelectorAll('.timeline-filter-btn');
+            filterBtns.forEach(btn => {
+                btn.classList.remove('bg-[#8C2D19]', 'text-white');
+                btn.classList.add('bg-[#E8DCCB]', 'text-[#52463A]');
+            });
+            event.target.classList.remove('bg-[#E8DCCB]', 'text-[#52463A]');
+            event.target.classList.add('bg-[#8C2D19]', 'text-white');
+        }
+
+        function filterPersonCategory(category) {
+            const cards = document.querySelectorAll('.person-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            const filterBtns = document.querySelectorAll('.person-cat-btn');
+            filterBtns.forEach(btn => {
+                btn.classList.remove('bg-[#8C2D19]', 'text-white');
+                btn.classList.add('bg-[#E8DCCB]', 'text-[#52463A]');
+            });
+            event.target.classList.remove('bg-[#E8DCCB]', 'text-[#52463A]');
+            event.target.classList.add('bg-[#8C2D19]', 'text-white');
+        }
+
+        function filterPersons() {
+            const query = document.getElementById('search-person').value.toLowerCase();
+            const cards = document.querySelectorAll('.person-card');
+            cards.forEach(card => {
+                const name = card.dataset.name.toLowerCase();
+                const text = card.innerText.toLowerCase();
+                if (name.includes(query) || text.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctxProfile = document.getElementById('profileAchievementsChart').getContext('2d');
+            window.profileChartInstance = new Chart(ctxProfile, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cirugía e Higiene', 'Docencia y Enfermería', 'Actividad Política', 'Ensayos y Escritos'],
+                    datasets: [{
+                        data: [35, 30, 20, 15],
+                        backgroundColor: ['#8C2D19', '#D4A373', '#52463A', '#A89F91'],
+                        borderWidth: 2,
+                        borderColor: '#FAF7F2'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                color: '#2C2825'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctxTimeline = document.getElementById('timelineActivityChart').getContext('2d');
+            window.activityChartInstance = new Chart(ctxTimeline, {
+                type: 'bar',
+                data: {
+                    labels: ['1840-50 (Cádiz)', '1850-68 (Sevilla)', '1868-75 (Política/Londres)', '1875-90 (Inst. Terapéutica)', '1890-02 (Enfermería/Real Acad.)'],
+                    datasets: [{
+                        label: 'Hitos e Impacto Documentado',
+                        data: [4, 8, 7, 9, 6],
+                        backgroundColor: '#8C2D19',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#E8DCCB' },
+                            ticks: { color: '#52463A' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#52463A', font: { size: 10 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

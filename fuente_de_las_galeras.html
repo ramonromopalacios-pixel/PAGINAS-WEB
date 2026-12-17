@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Fuente de las Galeras Reales | El Puerto de Santa María</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #292524;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .stone-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E7E0D5;
+      box-shadow: 0 4px 14px -2px rgba(41, 37, 36, 0.05);
+    }
+    .nav-pill.active {
+      background-color: #1E3A5F;
+      color: #FAF8F5;
+    }
+    .arch-hotspot {
+      transition: all 0.25s ease;
+    }
+    .arch-hotspot.active {
+      border-color: #B86B35;
+      background-color: #FDF6F0;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#1E3A5F] selection:text-white">
+  <!-- Chosen Palette: Piedra Ostionera y Azul Borbónico (Warm Limestone Neutrals #FAF8F5 & #F2ECE1, Bourbon Naval Blue #1E3A5F, Sandstone Ochre #B86B35) -->
+  <!-- Application Structure Plan: Thematic Interactive Dashboard organized into 4 core modules: (1) Contexto Hidráulico y Síntesis Ejecutiva (KPIs + problem-solution narrative of the La Piedad aqueduct), (2) Cronología Interactiva 1540-2020 (filterable by era with dynamic detail inspector and phase duration chart), (3) Anatomía Arquitectónica y Material (interactive CSS architectural blueprint allowing users to toggle between 1735 and 1842 configurations and inspect stone materials/heraldry without SVG), and (4) Prosopografía y Red de Actores (searchable/filterable directory of the 10 historical figures paired with a Chart.js estate distribution chart). This structure transforms a linear historical report into an exploratory spatial, temporal, and social analysis tool. -->
+  <!-- Visualization & Content Choices: 1. KPI Summary Cards -> Inform -> Styled HTML Grid -> Immediate synthesis of core dates and engineering facts. 2. Chronology Timeline & Phase Chart -> Change -> Interactive JS Filter + Chart.js Horizontal Bar Chart (Canvas) -> Shows span of hydraulic development from 1540 to 2020. 3. Architectural Blueprint Explorer -> Organize & Compare -> Pure HTML/CSS/Tailwind Interactive Diagram + State Toggle (1735 vs 1842) -> Allows inspection of stone types (ostionera, arenisca, Tarifa) and hydraulic mechanics without SVG. 4. Prosopography Matrix & Estate Chart -> Relationships & Compare -> Filterable Cards + Chart.js Doughnut Chart (Canvas) -> Visualizes collaboration across Crown, Military Engineers, Nobility, and Guilds. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="bg-[#1E3A5F] text-[#FAF8F5] border-b-4 border-[#B86B35]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2B4F7E] text-xs font-semibold tracking-wider uppercase text-[#F2ECE1] mb-4">
+            <span>⚓ Patrimonio Hidráulico y Civil</span>
+            <span>•</span>
+            <span>El Puerto de Santa María</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+            La Fuente de las Galeras Reales
+          </h1>
+          <p class="mt-3 text-base sm:text-lg text-[#DCE4EE] leading-relaxed">
+            Análisis histórico, ingenieril y prosopográfico de la gran terminal de aguada del siglo XVIII: desde el abastecimiento de la Armada Real hasta su consolidación patrimonial.
+          </p>
+        </div>
+        <div class="bg-[#162C49] border border-[#2F5585] rounded-xl p-5 shrink-0 max-w-xs">
+          <p class="text-xs uppercase tracking-wider text-[#A8BED8] font-semibold">Hito Inaugural</p>
+          <p class="text-3xl font-extrabold text-white mt-1">1735</p>
+          <p class="text-sm text-[#DCE4EE] mt-1">Visita real de Felipe V e Isabel de Farnesio. Obra de Bartolomé de Mendiola.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+        <div class="bg-[#162C49]/80 border border-[#2F5585] rounded-lg p-4">
+          <span class="text-xl" aria-hidden="true">🚢</span>
+          <p class="text-xs uppercase tracking-wider text-[#A8BED8] mt-2">Base Naval Fija</p>
+          <p class="text-xl font-bold text-white">1540</p>
+          <p class="text-xs text-[#DCE4EE] mt-1">Invernada de Galeras Reales</p>
+        </div>
+        <div class="bg-[#162C49]/80 border border-[#2F5585] rounded-lg p-4">
+          <span class="text-xl" aria-hidden="true">💧</span>
+          <p class="text-xs uppercase tracking-wider text-[#A8BED8] mt-2">Acueducto Origen</p>
+          <p class="text-xl font-bold text-white">La Piedad</p>
+          <p class="text-xs text-[#DCE4EE] mt-1">Manantiales de Sidueña</p>
+        </div>
+        <div class="bg-[#162C49]/80 border border-[#2F5585] rounded-lg p-4">
+          <span class="text-xl" aria-hidden="true">⚙️</span>
+          <p class="text-xs uppercase tracking-wider text-[#A8BED8] mt-2">Regulación Urbana</p>
+          <p class="text-xl font-bold text-white">1842 (6 Grifos)</p>
+          <p class="text-xs text-[#DCE4EE] mt-1">Reforma de Diego de Figueras</p>
+        </div>
+        <div class="bg-[#162C49]/80 border border-[#2F5585] rounded-lg p-4">
+          <span class="text-xl" aria-hidden="true">🏛️</span>
+          <p class="text-xs uppercase tracking-wider text-[#A8BED8] mt-2">Puesta en Valor</p>
+          <p class="text-xl font-bold text-white">2020</p>
+          <p class="text-xs text-[#DCE4EE] mt-1">Restauración APEMSA</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sticky top-0 z-30 bg-[#F2ECE1]/95 backdrop-blur border-b border-[#DFD5C5]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3 overflow-x-auto gap-2">
+        <div class="flex space-x-2">
+          <a href="#contexto" class="nav-pill px-4 py-2 rounded-lg text-sm font-medium text-[#292524] hover:bg-[#E5DCCB] transition whitespace-nowrap">1. Contexto e Infraestructura</a>
+          <a href="#cronologia" class="nav-pill px-4 py-2 rounded-lg text-sm font-medium text-[#292524] hover:bg-[#E5DCCB] transition whitespace-nowrap">2. Cronología (1540–2020)</a>
+          <a href="#arquitectura" class="nav-pill px-4 py-2 rounded-lg text-sm font-medium text-[#292524] hover:bg-[#E5DCCB] transition whitespace-nowrap">3. Arquitectura y Materiales</a>
+          <a href="#actores" class="nav-pill px-4 py-2 rounded-lg text-sm font-medium text-[#292524] hover:bg-[#E5DCCB] transition whitespace-nowrap">4. Red de Actores</a>
+        </div>
+        <span class="hidden md:inline-block text-xs font-medium text-[#78716C]">Explorador Histórico Interactivo</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+    <section id="contexto" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#B86B35]">Fundamento Estratégico</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mt-1">Contexto Histórico y la Macroinfraestructura Hidráulica</h2>
+        <p class="mt-3 text-[#44403C] leading-relaxed">
+          Esta sección contextualiza por qué la Fuente de las Galeras fue la mayor empresa de ingeniería civil de la Edad Moderna en El Puerto de Santa María. Explora cómo la designación como base de invernada naval generó una demanda hídrica crítica, la crisis tras la invasión de 1702 y la solución técnica que conectó los manantiales de la Sierra de San Cristóbal con el río Guadalete.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="stone-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-lg bg-[#F2ECE1] text-[#1E3A5F] flex items-center justify-center text-xl font-bold mb-4">1</div>
+            <h3 class="text-lg font-bold text-[#1E3A5F]">El Imperativo Naval (1540)</h3>
+            <p class="mt-2 text-sm text-[#57534E] leading-relaxed">
+              Al convertirse en base fija de invernada de la escuadra de Galeras Reales de España, la villa asumió un rol logístico vital. Las embarcaciones de la Armada y los navíos de la Carrera de Indias exigían grandes volúmenes de agua potable de alta calidad en la misma ribera del Guadalete.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#F2ECE1] text-xs font-semibold text-[#B86B35]">
+            Punto neurálgico de la Bahía de Cádiz
+          </div>
+        </div>
+
+        <div class="stone-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-lg bg-[#F2ECE1] text-[#1E3A5F] flex items-center justify-center text-xl font-bold mb-4">2</div>
+            <h3 class="text-lg font-bold text-[#1E3A5F]">Colapso y Crisis del Setecientos</h3>
+            <p class="mt-2 text-sm text-[#57534E] leading-relaxed">
+              La antigua mina de los manantiales de Sidueña y La Piedad sufrió décadas de abandono y los estragos de la Guerra de Sucesión Española (invasión anglo-holandesa de 1702). Las filtraciones provocaron el secado de pozos e impidieron que el caudal alcanzara el muelle.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#F2ECE1] text-xs font-semibold text-[#B86B35]">
+            Dictámenes críticos en 1719 y 1722
+          </div>
+        </div>
+
+        <div class="stone-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-lg bg-[#F2ECE1] text-[#1E3A5F] flex items-center justify-center text-xl font-bold mb-4">3</div>
+            <h3 class="text-lg font-bold text-[#1E3A5F]">La «Obra de la Fuente» (1725–1735)</h3>
+            <p class="mt-2 text-sm text-[#57534E] leading-relaxed">
+              Aprobada mediante Real Cédula financiada con arbitrios locales, reconstruyó integralmente el Acueducto de La Piedad. Culminó en 1735 con la fuente monumental, cumpliendo una doble función: aguada militar y monumento conmemorativo para recibir a Felipe V e Isabel de Farnesio.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#F2ECE1] text-xs font-semibold text-[#B86B35]">
+            Fusión de ingeniería sanitaria y propaganda real
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cronologia" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#B86B35]">Evolución Diacrónica</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mt-1">Cronología Histórica y Fases de Desarrollo</h2>
+        <p class="mt-3 text-[#44403C] leading-relaxed">
+          Abarcando casi cinco siglos, la historia del monumento transita desde las primeras obras subterráneas en la roca calcarenita hasta las restauraciones contemporáneas. Filtra los hitos por etapa histórica para inspeccionar los responsables técnicos y el impacto de cada intervención, acompañado de un gráfico comparativo de las grandes etapas del complejo hidráulico.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap gap-2 pb-2" id="timeline-filters">
+            <button data-era="all" class="era-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1E3A5F] text-white transition">Todos los Hitos (9)</button>
+            <button data-era="origen" class="era-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F2ECE1] text-[#292524] hover:bg-[#E5DCCB] transition">Siglos XVI–XVII (Orígenes)</button>
+            <button data-era="borbon" class="era-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F2ECE1] text-[#292524] hover:bg-[#E5DCCB] transition">Siglo XVIII (Obra Borbónica)</button>
+            <button data-era="moderno" class="era-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F2ECE1] text-[#292524] hover:bg-[#E5DCCB] transition">Siglos XIX–XXI (Reforma y Valor)</button>
+          </div>
+
+          <div id="timeline-list" class="space-y-3 max-h-[500px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="lg:col-span-5 stone-card rounded-xl p-6 flex flex-col">
+          <h3 class="text-base font-bold text-[#1E3A5F]">Duración e Intensidad de las Etapas Hidráulicas</h3>
+          <p class="text-xs text-[#78716C] mt-1 mb-4">
+            Distribución temporal (en años) de los ciclos operativos y constructivos del sistema La Piedad – Fuente de las Galeras.
+          </p>
+          <div class="chart-container">
+            <canvas id="timelineChart"></canvas>
+          </div>
+          <div class="mt-4 p-3.5 rounded-lg bg-[#FAF8F5] border border-[#E7E0D5] text-xs text-[#57534E] leading-relaxed">
+            <strong>Dato clave de ingeniería:</strong> Entre 1735 y 1842 (107 años), la fuente operó con flujo libre ininterrumpido, lo que anegaba los accesos al muelle y obligó a instalar los seis grifos de bronce en el siglo XIX.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#B86B35]">Análisis Formal y Material</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mt-1">Anatomía Arquitectónica, Estilo y Litología</h2>
+        <p class="mt-3 text-[#44403C] leading-relaxed">
+          Concebida bajo el clasicismo del siglo XVIII con acentos del barroco institucional borbónico, la estructura equilibra la función hidráulica con la representación monárquica. Interactúa con el esquema estructural inferior para examinar sus componentes y alterna entre el estado original de 1735 y la reforma higiénica de 1842.
+        </p>
+      </div>
+
+      <div class="stone-card rounded-xl p-6 lg:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E7E0D5]">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#78716C]">Configuración Histórica Activa</span>
+            <h3 id="arch-mode-title" class="text-xl font-bold text-[#1E3A5F]">Estado Original (1735) — Caños de Flujo Continuo</h3>
+          </div>
+          <div class="inline-flex rounded-lg bg-[#F2ECE1] p-1 self-start">
+            <button id="btn-mode-1735" class="px-4 py-2 rounded-md text-xs font-bold bg-[#1E3A5F] text-white transition">1735 (Original)</button>
+            <button id="btn-mode-1842" class="px-4 py-2 rounded-md text-xs font-bold text-[#292524] hover:text-[#1E3A5F] transition">1842 (Reforma Figueras)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6 items-center">
+          <div class="lg:col-span-7 bg-[#FAF8F5] border border-[#DFD5C5] rounded-xl p-5">
+            <p class="text-xs text-center font-semibold text-[#78716C] uppercase tracking-wider mb-4">Alzado Esquemático Interactivo (Selecciona un elemento)</p>
+            
+            <div class="max-w-md mx-auto space-y-2 select-none">
+              <button data-part="heraldica" class="arch-hotspot active w-full rounded-t-2xl border-2 border-[#D6CBB9] bg-[#F4EFE6] p-3 text-center cursor-pointer">
+                <div class="flex justify-between items-center text-xs text-[#78716C] px-2">
+                  <span>🏺 Jarrón</span>
+                  <span class="font-bold text-[#1E3A5F] uppercase tracking-wide">👑 Corona y Escudo de Felipe V</span>
+                  <span>🏺 Jarrón</span>
+                </div>
+                <p class="text-[11px] text-[#57534E] mt-1">Dosel pétreo, leones rampantes y roleos vegetales sobre el pretil</p>
+              </button>
+
+              <div class="grid grid-cols-12 gap-2">
+                <button data-part="cubierta" class="arch-hotspot col-span-4 border-2 border-[#D6CBB9] bg-[#EFE8DC] p-3 rounded-lg text-center cursor-pointer flex flex-col justify-center">
+                  <span class="text-xs font-bold text-[#1E3A5F]">Cámara Trasera</span>
+                  <span class="text-[11px] text-[#57534E] mt-1">Bóveda de cañón y cupulillas de registro</span>
+                </button>
+
+                <button data-part="paramento" class="arch-hotspot col-span-8 border-2 border-[#D6CBB9] bg-[#F7F3EB] p-4 rounded-lg text-center cursor-pointer">
+                  <span class="text-xs font-bold text-[#B86B35] uppercase">Paramento Principal (Arenisca)</span>
+                  <p class="text-[11px] text-[#57534E] mt-1">Sillería lisa orientada hacia la plaza pública</p>
+                  <div id="visual-spouts" class="mt-3 pt-2 border-t border-[#DFD5C5] flex justify-around items-center">
+                    <span class="px-2 py-0.5 rounded bg-[#1E3A5F] text-white text-[10px] font-bold">💧 Caño Libre</span>
+                    <span class="px-2 py-0.5 rounded bg-[#1E3A5F] text-white text-[10px] font-bold">💧 Caño Libre</span>
+                    <span class="px-2 py-0.5 rounded bg-[#1E3A5F] text-white text-[10px] font-bold">💧 Caño Libre</span>
+                  </div>
+                </button>
+              </div>
+
+              <button data-part="zocalo" class="arch-hotspot w-full border-2 border-[#D6CBB9] bg-[#E6DDD0] p-3 rounded-b-xl text-center cursor-pointer">
+                <span class="text-xs font-bold text-[#292524]">Zócalo de Piedra Ostionera &amp; Entorno Inferior</span>
+                <p id="visual-floor-label" class="text-[11px] text-[#57534E] mt-0.5">Calcarenita marina resistente a la salinidad • Derrame directo al terreno portuario</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div id="arch-detail-panel" class="p-5 rounded-xl bg-[#F2ECE1]/60 border border-[#DFD5C5]">
+              <span id="arch-part-tag" class="inline-block px-2.5 py-0.5 rounded text-xs font-bold bg-[#B86B35] text-white">Remate Heráldico</span>
+              <h4 id="arch-part-title" class="text-lg font-bold text-[#1E3A5F] mt-2">Escudo Real de Felipe V y Dosel Pétreo</h4>
+              <p id="arch-part-desc" class="text-sm text-[#44403C] mt-2 leading-relaxed">
+                Situado sobre el pretil que bordea la cubierta, una cornisa de piedra enmarca un dosel pétreo presidido por el Escudo Real de Felipe V. Aparece flanqueado por dos leones rampantes labrados en relieve, roleos vegetales, corona real esculpida y cuatro jarrones esquineros en los vértices.
+              </p>
+              <div class="mt-4 pt-3 border-t border-[#DFD5C5]">
+                <p class="text-xs font-semibold text-[#1E3A5F]">Materialidad y Conservación:</p>
+                <p id="arch-part-material" class="text-xs text-[#57534E] mt-1">
+                  Labra en piedra arenisca fina. Liberada de capas de pintura históricas durante la restauración integral de APEMSA en 2020.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-3 rounded-lg bg-[#FAF8F5] border border-[#E7E0D5]">
+                <p class="text-xs font-bold text-[#1E3A5F]">Arenisca</p>
+                <p class="text-[11px] text-[#78716C] mt-0.5">Paños lisos y fachada</p>
+              </div>
+              <div class="p-3 rounded-lg bg-[#FAF8F5] border border-[#E7E0D5]">
+                <p class="text-xs font-bold text-[#B86B35]">Ostionera</p>
+                <p class="text-[11px] text-[#78716C] mt-0.5">Zócalos antihumedad</p>
+              </div>
+              <div class="p-3 rounded-lg bg-[#FAF8F5] border border-[#E7E0D5]">
+                <p class="text-xs font-bold text-[#292524]">P. de Tarifa</p>
+                <p class="text-[11px] text-[#78716C] mt-0.5">Solado y peldaños (1842)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="actores" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#B86B35]">Prosopografía Histórica</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mt-1">Red de Actores Sociales, Políticos y Técnicos</h2>
+        <p class="mt-3 text-[#44403C] leading-relaxed">
+          La materialización de la Fuente de las Galeras exigió la convergencia entre el absolutismo borbónico, el poder señorial de los Medinaceli, el Real Cuerpo de Ingenieros y los maestros gremiales. Explora la distribución estamental en el gráfico y filtra la nómina prosopográfica para conocer el cargo y contribución exacta de cada personaje.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 stone-card rounded-xl p-6">
+          <h3 class="text-base font-bold text-[#1E3A5F]">Distribución Estamental de los Protagonistas</h3>
+          <p class="text-xs text-[#78716C] mt-1 mb-4">
+            Clasificación de los 10 actores clave según su esfera de poder o competencia profesional.
+          </p>
+          <div class="chart-container">
+            <canvas id="actorsChart"></canvas>
+          </div>
+          <p class="mt-4 text-xs text-[#57534E] leading-relaxed">
+            La alianza entre el mando militar (Tomás de Idiáquez) y el señorío jurisdiccional (Duque de Medinaceli) desbloqueó los arbitrios financieros necesarios para ejecutar la obra.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="stone-card rounded-xl p-4 flex flex-col sm:flex-row gap-3">
+            <input type="text" id="actor-search" placeholder="Buscar por nombre, cargo o función..." class="w-full sm:w-2/3 px-3.5 py-2 rounded-lg border border-[#D6CBB9] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#1E3A5F]">
+            <select id="actor-group-filter" class="w-full sm:w-1/3 px-3 py-2 rounded-lg border border-[#D6CBB9] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#1E3A5F]">
+              <option value="all">Todos los estamentos</option>
+              <option value="Realeza">Corona / Realeza</option>
+              <option value="Militar">Ejército e Ingeniería Real</option>
+              <option value="Nobleza">Alta Nobleza Señorial</option>
+              <option value="Gremio">Maestros Mayores (Gremios)</option>
+              <option value="Municipal">Cabildo y Clero</option>
+            </select>
+          </div>
+
+          <div id="actors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stone-card rounded-xl p-6 lg:p-8 bg-[#F2ECE1]/50 border-[#DFD5C5]">
+      <h2 class="text-xl font-bold text-[#1E3A5F]">Síntesis Patrimonial y Resiliencia Infraestructural</h2>
+      <p class="mt-2 text-sm text-[#44403C] leading-relaxed">
+        La Fuente de las Galeras Reales sintetiza la evolución urbana de El Puerto de Santa María: nació en 1735 como infraestructura estratégica de la Armada Real y símbolo del reformismo borbónico, demostró su capacidad de adaptación higiénica y urbana en 1842 al integrarse en la red regulada de fuentes municipales, y hoy constituye un documento pétreo de primer orden gracias a la recuperación de su piedra ostionera y arenisca original en 2020.
+      </p>
+    </section>
+
+  </main>
+
+  <footer class="bg-[#1E3A5F] text-[#DCE4EE] py-8 mt-12 border-t-4 border-[#B86B35]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+      <p>Investigación Histórica y Arquitectónica • La Fuente de las Galeras Reales (El Puerto de Santa María)</p>
+      <p class="text-[#A8BED8]">Aplicación Interactiva de Divulgación Patrimonial</p>
+    </div>
+  </footer>
+
+  <script>
+    const timelineData = [
+      {
+        year: "1540",
+        era: "origen",
+        title: "Base Fija de Galeras Reales",
+        desc: "Establecimiento permanente de la escuadra militar en la ribera del Guadalete, originando la necesidad estratégica de una gran terminal de aguada para la Armada y flotas de Indias.",
+        agents: "Corona Española y Mandos de la Armada"
+      },
+      {
+        year: "1633",
+        era: "origen",
+        title: "Primera Reforma de la Mina",
+        desc: "Trabajos de excavación y acondicionamiento en la galería subterránea de roca calcarenita de La Piedad ante el creciente consumo hídrico naval.",
+        agents: "Real Corona y Cabildo Municipal"
+      },
+      {
+        year: "1719",
+        era: "borbon",
+        title: "Evaluación Técnica de Daños",
+        desc: "Redacción del primer dictamen técnico sobre el estado ruinoso de la red de cañerías del siglo XVII tras décadas de abandono y los saqueos de 1702.",
+        agents: "Fray Pedro Buceta (Maestro albañil y de cañerías)"
+      },
+      {
+        year: "1722",
+        era: "borbon",
+        title: "Diagnóstico Institucional del Desabastecimiento",
+        desc: "Informe formal denunciando el secado de pozos y la pérdida total del caudal por filtraciones antes de alcanzar la ribera del río Guadalete.",
+        agents: "Domingo Abad Mercadillo (Síndico Procurador)"
+      },
+      {
+        year: "1725",
+        era: "borbon",
+        title: "Real Cédula y Financiación del Proyecto",
+        desc: "Aprobación oficial para financiar la «Obra de la Fuente» mediante la imposición de arbitrios locales y autorización de paso por tierras señoriales.",
+        agents: "D. Tomás de Idiáquez y Duque de Medinaceli"
+      },
+      {
+        year: "1731 – 1735",
+        era: "borbon",
+        title: "Ejecución del Acueducto de La Piedad",
+        desc: "Trazado e interconexión de las nuevas conducciones hidráulicas desde los manantiales de Sidueña y La Piedad hasta el frente fluvial.",
+        agents: "Diego Fabre y Miguel Benito de la Herrán (Ingenieros militares)"
+      },
+      {
+        year: "1735",
+        era: "borbon",
+        title: "Construcción de la Fuente Monumental",
+        desc: "Errección del monumento terminal y su fachada ceremonial con motivo de la visita oficial a la ciudad de los reyes Felipe V e Isabel de Farnesio.",
+        agents: "Bartolomé de Mendiola (Maestro Mayor de Obras)"
+      },
+      {
+        year: "1842",
+        era: "moderno",
+        title: "Reforma Funcional, Higiénica y Urbana",
+        desc: "Instalación de seis grifos de bronce para frenar el encharcamiento del muelle, solado con piedra de Tarifa e interconexión con las fuentes de la Cárcel, Santo Domingo y la Caridad.",
+        agents: "Diego de Figueras (Maestro Mayor Municipal)"
+      },
+      {
+        year: "2020",
+        era: "moderno",
+        title: "Restauración Patrimonial Integral",
+        desc: "Retirada de capas de pintura superpuestas, consolidación de sillares dañados y puesta en valor de la piedra ostionera y arenisca original.",
+        agents: "Empresa municipal APEMSA y Área de Patrimonio"
+      }
+    ];
+
+    const archParts = {
+      heraldica: {
+        tag: "Remate Heráldico y Simbólico",
+        title: "Escudo Real de Felipe V y Dosel Pétreo",
+        desc: "Situado sobre el pretil que bordea la cubierta, una cornisa de piedra enmarca un dosel pétreo presidido por el Escudo Real de Felipe V. Aparece flanqueado por dos leones rampantes labrados en relieve, roleos vegetales, corona real esculpida y cuatro jarrones esquineros en los vértices.",
+        material: "Labra en piedra arenisca fina. Liberada de capas de pintura históricas durante la restauración integral de APEMSA en 2020."
+      },
+      cubierta: {
+        tag: "Ingeniería Hidráulica Interior",
+        title: "Bóveda de Cañón y Cámara de Registro",
+        desc: "El cuerpo principal posee planta rectangular y baja elevación para no entorpecer las maniobras portuarias. Se cubre con bóveda de cañón rematada por dos cupulillas laterales. Tras el frontal se aloja una cámara con cúpula propia, accesible desde el lateral derecho (hacia el Guadalete), para regular la presión del acueducto.",
+        material: "Fábrica mixta de cantería tradicional diseñada como depósito regulador de presión."
+      },
+      paramento: {
+        tag: "Fachada Pública Ceremonial",
+        title: "Alzado Principal Orientado a la Plaza",
+        desc1735: "Orientado hacia la plaza para presidir el espacio urbano. En su configuración original de 1735, el agua brotaba ininterrumpidamente por los caños de flujo libre, garantizando aguada rápida a las galeras pero anegando el entorno peatonal.",
+        desc1842: "En 1842, Diego de Figueras transformó la dinámica hidráulica instalando seis grifos de bronce regulables e integrando la fuente en un circuito municipal junto a las fuentes de la Cárcel, Santo Domingo y la Caridad.",
+        material: "Sillería de piedra arenisca para los paños lisos de la fachada."
+      },
+      zocalo: {
+        tag: "Cimentación y Entorno Urbano",
+        title: "Zócalo de Piedra Ostionera y Solado",
+        desc1735: "El basamento inferior emplea piedra ostionera por su alta resistencia al ambiente marino. En 1735, el derrame continuo de agua sobre el terreno sin pavimentar generaba un fangal insalubre que dificultaba el tránsito de mercancías.",
+        desc1842: "Para erradicar el problema higiénico, la reforma de 1842 revistió el perímetro con losas y dos escalones corridos de piedra de Tarifa, además de alicatados de protección.",
+        material: "Piedra ostionera (calcarenita marina) en zócalos + Piedra de Tarifa en peldaños y solado (1842)."
+      }
+    };
+
+    const actorsData = [
+      { name: "Felipe V de España", group: "Realeza", role: "Monarca de España (Casa de Borbón)", impact: "Su visita oficial en 1735 motivó la aceleración y monumentalización de la fuente." },
+      { name: "Isabel de Farnesio", group: "Realeza", role: "Reina Consorte de España", impact: "Acompañó al monarca en la estancia real que propició el embellecimiento de la aguada." },
+      { name: "D. Tomás de Idiáquez", group: "Militar", role: "Capitán General del Mar Océano y Jefe Supremo de la Bética", impact: "Principal impulsor institucional; bajo su mandato militar se financió y mandó construir la fuente en 1735." },
+      { name: "Duque de Medinaceli", group: "Nobleza", role: "Señor Jurisdiccional de El Puerto de Santa María", impact: "Co-promotor de la infraestructura; autorizó los arbitrios locales y el paso por sus tierras." },
+      { name: "Bartolomé de Mendiola", group: "Gremio", role: "Maestro Mayor de Obras", impact: "Arquitecto ejecutor y diseñador de la estructura original de la fuente en los primeros meses de 1735." },
+      { name: "Diego Fabre", group: "Militar", role: "Ingeniero Militar (Real Cuerpo de Ingenieros)", impact: "Coautor del proyecto técnico de la nueva conducción del Acueducto de La Piedad (1731–1735)." },
+      { name: "Miguel Benito de la Herrán", group: "Militar", role: "Ingeniero Militar (Real Cuerpo de Ingenieros)", impact: "Coautor de los planos y director de las obras de trazado de las cañerías del acueducto." },
+      { name: "Fray Pedro Buceta", group: "Municipal", role: "Religioso Franciscano / Maestro Albañil y de Cañerías", impact: "Redactó en 1719 el informe fundacional propuesto al ayuntamiento para reparar la antigua cañería." },
+      { name: "Domingo Abad Mercadillo", group: "Municipal", role: "Síndico Procurador del Común y Diputado de Fuentes", impact: "Denunció en 1722 la pérdida del agua en el Guadalete e impulsó las obras públicas." },
+      { name: "Diego de Figueras", group: "Gremio", role: "Maestro Mayor de Obras Municipales", impact: "Dirigió la remodelación de 1842, instalando los seis grifos de bronce y el solado de piedra de Tarifa." }
+    ];
+
+    let currentArchMode = "1735";
+    let currentArchPart = "heraldica";
+
+    function renderTimeline(filterEra) {
+      const container = document.getElementById("timeline-list");
+      const filtered = filterEra === "all" ? timelineData : timelineData.filter(item => item.era === filterEra);
+      container.innerHTML = filtered.map(item => `
+        <div class="stone-card rounded-xl p-4 border-l-4 ${item.era === 'borbon' ? 'border-l-[#1E3A5F]' : item.era === 'origen' ? 'border-l-[#B86B35]' : 'border-l-[#57534E]'}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-[#F2ECE1] text-[#1E3A5F] font-bold text-xs">${item.year}</span>
+            <span class="text-xs font-medium text-[#78716C]">${item.agents}</span>
+          </div>
+          <h4 class="text-base font-bold text-[#292524] mt-2">${item.title}</h4>
+          <p class="text-xs sm:text-sm text-[#57534E] mt-1 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function updateArchInspector() {
+      const part = archParts[currentArchPart];
+      document.getElementById("arch-part-tag").textContent = part.tag;
+      document.getElementById("arch-part-title").textContent = part.title;
+      document.getElementById("arch-part-material").textContent = part.material;
+
+      if (part.desc) {
+        document.getElementById("arch-part-desc").textContent = part.desc;
+      } else {
+        document.getElementById("arch-part-desc").textContent = currentArchMode === "1735" ? part.desc1735 : part.desc1842;
+      }
+
+      const modeTitle = document.getElementById("arch-mode-title");
+      const spoutsEl = document.getElementById("visual-spouts");
+      const floorLabel = document.getElementById("visual-floor-label");
+
+      if (currentArchMode === "1735") {
+        modeTitle.textContent = "Estado Original (1735) — Caños de Flujo Continuo";
+        spoutsEl.innerHTML = `
+          <span class="px-2 py-0.5 rounded bg-[#1E3A5F] text-white text-[10px] font-bold">💧 Caño Libre</span>
+          <span class="px-2 py-0.5 rounded bg-[#1E3A5F] text-white text-[10px] font-bold">💧 Caño Libre</span>
+          <span class="px-2 py-0.5 rounded bg-[#1E3A5F] text-white text-[10px] font-bold">💧 Caño Libre</span>
+        `;
+        floorLabel.textContent = "Calcarenita marina resistente a la salinidad • Derrame directo al terreno portuario";
+      } else {
+        modeTitle.textContent = "Reforma Higiénica (1842) — Sistema Regulado de 6 Grifos";
+        spoutsEl.innerHTML = `
+          <span class="px-1.5 py-0.5 rounded bg-[#B86B35] text-white text-[10px] font-bold">🚰 Grifo 1-2</span>
+          <span class="px-1.5 py-0.5 rounded bg-[#B86B35] text-white text-[10px] font-bold">🚰 Grifo 3-4</span>
+          <span class="px-1.5 py-0.5 rounded bg-[#B86B35] text-white text-[10px] font-bold">🚰 Grifo 5-6</span>
+        `;
+        floorLabel.textContent = "Zócalo ostionero + Losas y 2 escalones corridos de Piedra de Tarifa";
+      }
+    }
+
+    function renderActors() {
+      const search = document.getElementById("actor-search").value.toLowerCase();
+      const group = document.getElementById("actor-group-filter").value;
+      const grid = document.getElementById("actors-grid");
+
+      const filtered = actorsData.filter(a => {
+        const matchesGroup = group === "all" || a.group === group;
+        const matchesText = a.name.toLowerCase().includes(search) || a.role.toLowerCase().includes(search) || a.impact.toLowerCase().includes(search);
+        return matchesGroup && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full stone-card rounded-xl p-6 text-center text-sm text-[#78716C]">No se encontraron actores que coincidan con el filtro seleccionado.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => `
+        <div class="stone-card rounded-xl p-4 flex flex-col justify-between hover:border-[#B86B35] transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#F2ECE1] text-[#1E3A5F]">${a.group}</span>
+            </div>
+            <h4 class="text-base font-bold text-[#292524]">${a.name}</h4>
+            <p class="text-xs font-semibold text-[#B86B35] mt-0.5">${a.role}</p>
+            <p class="text-xs text-[#57534E] mt-2 leading-relaxed">${a.impact}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function wrapLabel(str, maxLen = 16) {
+      if (str.length <= maxLen) return str;
+      const words = str.split(" ");
+      const lines = [];
+      let current = "";
+      words.forEach(word => {
+        if ((current + " " + word).trim().length <= maxLen) {
+          current = (current + " " + word).trim();
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function initCharts() {
+      const ctxTimeline = document.getElementById("timelineChart").getContext("2d");
+      new Chart(ctxTimeline, {
+        type: "bar",
+        data: {
+          labels: [
+            wrapLabel("Antigua Mina y Aguada (1540-1719)"),
+            wrapLabel("Crisis y Proyecto Borbónico (1719-1735)"),
+            wrapLabel("Operación Flujo Continuo (1735-1842)"),
+            wrapLabel("Red Regulada de 6 Grifos (1842-2020)")
+          ],
+          datasets: [{
+            label: "Duración de la etapa (años)",
+            data: [179, 16, 107, 178],
+            backgroundColor: ["#A8A29E", "#B86B35", "#1E3A5F", "#4A6FA5"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.parsed.x} años de duración`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: "#F2ECE1" },
+              ticks: { color: "#57534E", font: { size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: "#292524", font: { size: 11, weight: "600" } }
+            }
+          }
+        }
+      });
+
+      const ctxActors = document.getElementById("actorsChart").getContext("2d");
+      new Chart(ctxActors, {
+        type: "doughnut",
+        data: {
+          labels: [
+            wrapLabel("Ejército e Ingeniería Real"),
+            wrapLabel("Corona y Realeza Borbónica"),
+            wrapLabel("Maestros Mayores (Gremios)"),
+            wrapLabel("Cabildo Municipal y Clero"),
+            wrapLabel("Alta Nobleza Señorial")
+          ],
+          datasets: [{
+            data: [3, 2, 2, 2, 1],
+            backgroundColor: ["#1E3A5F", "#B86B35", "#57534E", "#8C7A6B", "#D6CBB9"],
+            borderWidth: 2,
+            borderColor: "#FFFFFF"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                boxWidth: 12,
+                padding: 12,
+                color: "#292524",
+                font: { size: 11 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${ctx.parsed} protagonista(s)`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderTimeline("all");
+      updateArchInspector();
+      renderActors();
+      initCharts();
+
+      document.querySelectorAll(".era-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".era-btn").forEach(b => {
+            b.classList.remove("bg-[#1E3A5F]", "text-white");
+            b.classList.add("bg-[#F2ECE1]", "text-[#292524]");
+          });
+          btn.classList.remove("bg-[#F2ECE1]", "text-[#292524]");
+          btn.classList.add("bg-[#1E3A5F]", "text-white");
+          renderTimeline(btn.dataset.era);
+        });
+      });
+
+      document.querySelectorAll(".arch-hotspot").forEach(spot => {
+        spot.addEventListener("click", () => {
+          document.querySelectorAll(".arch-hotspot").forEach(s => s.classList.remove("active"));
+          spot.classList.add("active");
+          currentArchPart = spot.dataset.part;
+          updateArchInspector();
+        });
+      });
+
+      const btn1735 = document.getElementById("btn-mode-1735");
+      const btn1842 = document.getElementById("btn-mode-1842");
+
+      btn1735.addEventListener("click", () => {
+        currentArchMode = "1735";
+        btn1735.classList.add("bg-[#1E3A5F]", "text-white");
+        btn1735.classList.remove("text-[#292524]");
+        btn1842.classList.remove("bg-[#1E3A5F]", "text-white");
+        btn1842.classList.add("text-[#292524]");
+        updateArchInspector();
+      });
+
+      btn1842.addEventListener("click", () => {
+        currentArchMode = "1842";
+        btn1842.classList.add("bg-[#1E3A5F]", "text-white");
+        btn1842.classList.remove("text-[#292524]");
+        btn1735.classList.remove("bg-[#1E3A5F]", "text-white");
+        btn1735.classList.add("text-[#292524]");
+        updateArchInspector();
+      });
+
+      document.getElementById("actor-search").addEventListener("input", renderActors);
+      document.getElementById("actor-group-filter").addEventListener("change", renderActors);
+    });
+  </script>
+</body>
+</html>

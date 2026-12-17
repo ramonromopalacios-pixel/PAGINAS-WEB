@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fernando Gago García - Biografía e Historia Interactiva</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom styling for chart containers and theme fine-tuning -->
+    <style>
+        /* Chosen Palette: Warm Sherry & Neutral Stone (Warm neutrals, deep wine, ochre accents) */
+        :root {
+            --bg-main: #fbf9f5;
+            --card-bg: #ffffff;
+            --brand-wine: #722f37;
+            --brand-wine-dark: #541f25;
+            --brand-gold: #c59b27;
+            --brand-stone: #4a4543;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: #2d2926;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        /* Chart container responsiveness and strict dimension control */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 280px;
+            max-height: 340px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 320px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1ebd9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c59b27;
+            border-radius: 4px;
+        }
+
+        .tab-btn.active {
+            border-bottom: 3px solid #722f37;
+            color: #722f37;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Mandatory Required Comment Placeholders -->
+    <!-- Chosen Palette: Warm Sherry & Neutral Stone (Background: #fbf9f5, Cards: White, Primary Accent: Wine #722f37, Secondary: Gold #c59b27, Text: Stone #2d2926) -->
+    <!-- Application Structure Plan: The SPA is organized into thematic sections accessible via a sticky navigation header: 1. Resumen & Ficha Personal (KPIs and structured facts), 2. Trayectoria Política & Gestión (interactive timeline, responsibilities chart, and key achievements), 3. Presidencia Taurina (bullring metrics, philosophy, and memorial legacy), 4. Faceta Social, Cultural y Bodeguera (Terry, theatre, radio, and charity), and 5. Red de Personas Clave (searchable & filterable directory of influential figures in his life). This structure separates complex multi-faceted history into intuitive thematic domains while keeping dynamic connections clear. -->
+    <!-- Visualization & Content Choices: 
+        - Political Roles & Chronology -> Horizontal Bar Chart (Chart.js canvas) -> Interactive stage selection & detail toggle -> Shows 20-year career distribution across parties and responsibilities.
+        - Bullring Presidency -> Donut Chart (Chart.js canvas) -> Hover breakdown -> Illustrates his double presidency (12+ years, >100 fights) as 'decano' of the Real Plaza de Toros.
+        - Relational Network Density -> Radar Chart (Chart.js canvas) -> Category filter buttons -> Maps his influence across Family, Culture, Bullfighting, and Politics.
+        - NO SVG graphics or Mermaid JS used; canvas and styled HTML/CSS elements used exclusively.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl" role="img" aria-label="Escudo de El Puerto">🏛️</span>
+                    <div>
+                        <h1 class="text-lg font-bold text-amber-950 leading-tight">Fernando Gago García</h1>
+                        <p class="text-xs text-amber-800">El Puerto de Santa María (1941 – 2012)</p>
+                    </div>
+                </div>
+                <!-- Navigation Tabs -->
+                <nav class="hidden md:flex space-x-6 text-sm font-medium text-stone-600">
+                    <button onclick="switchTab('resumen')" id="tab-resumen" class="tab-btn active py-5 transition-colors">Visión General</button>
+                    <button onclick="switchTab('politica')" id="tab-politica" class="tab-btn py-5 transition-colors">Carrera Política</button>
+                    <button onclick="switchTab('taurino')" id="tab-taurino" class="tab-btn py-5 transition-colors">Plaza de Toros</button>
+                    <button onclick="switchTab('cultura')" id="tab-cultura" class="tab-btn py-5 transition-colors">Cultura & Bodegas</button>
+                    <button onclick="switchTab('red')" id="tab-red" class="tab-btn py-5 transition-colors">Personas Clave</button>
+                </nav>
+            </div>
+        </div>
+        <!-- Mobile Navigation Bar -->
+        <div class="md:hidden flex overflow-x-auto border-t border-stone-100 bg-stone-50 px-2 py-2 space-x-2 text-xs font-semibold whitespace-nowrap">
+            <button onclick="switchTab('resumen')" class="px-3 py-1.5 rounded-full bg-white shadow-sm border text-amber-900">General</button>
+            <button onclick="switchTab('politica')" class="px-3 py-1.5 rounded-full bg-white shadow-sm border text-amber-900">Política</button>
+            <button onclick="switchTab('taurino')" class="px-3 py-1.5 rounded-full bg-white shadow-sm border text-amber-900">Toros</button>
+            <button onclick="switchTab('cultura')" class="px-3 py-1.5 rounded-full bg-white shadow-sm border text-amber-900">Cultura</button>
+            <button onclick="switchTab('red')" class="px-3 py-1.5 rounded-full bg-white shadow-sm border text-amber-900">Personas</button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- HERO KPI BANNER -->
+        <section class="bg-gradient-to-r from-amber-900 via-amber-800 to-amber-950 text-white rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+            <div class="relative z-10 grid grid-cols-1 md:grid-cols-4 gap-6 text-center md:text-left">
+                <div class="md:col-span-2 space-y-2">
+                    <span class="inline-block bg-amber-700/60 text-amber-200 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Perfil Biográfico Institucional</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Fernando Gago García</h2>
+                    <p class="text-amber-100 text-sm leading-relaxed">
+                        Ilustre ciudadano de El Puerto de Santa María. Director comercial en Bodegas Terry, Alcalde y Teniente de Alcalde, Presidente de la Real Plaza de Toros y promotor incansable del patrimonio e identidad portuense.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 md:col-span-2 border-t md:border-t-0 md:border-l border-amber-700/50 pt-4 md:pt-0 md:pl-6">
+                    <div class="bg-amber-950/40 p-3 rounded-xl border border-amber-700/30 text-center">
+                        <span class="block text-2xl font-black text-amber-300">71</span>
+                        <span class="text-xs text-amber-100 uppercase tracking-wide">Años de Vida</span>
+                    </div>
+                    <div class="bg-amber-950/40 p-3 rounded-xl border border-amber-700/30 text-center">
+                        <span class="block text-2xl font-black text-amber-300">37</span>
+                        <span class="text-xs text-amber-100 uppercase tracking-wide">Años en Terry</span>
+                    </div>
+                    <div class="bg-amber-950/40 p-3 rounded-xl border border-amber-700/30 text-center">
+                        <span class="block text-2xl font-black text-amber-300">+100</span>
+                        <span class="text-xs text-amber-100 uppercase tracking-wide">Festejos Taurinos</span>
+                    </div>
+                    <div class="bg-amber-950/40 p-3 rounded-xl border border-amber-700/30 text-center">
+                        <span class="block text-2xl font-black text-amber-300">20</span>
+                        <span class="text-xs text-amber-100 uppercase tracking-wide">Años en Política</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1: VISIÓN GENERAL & DATOS PERSONALES -->
+        <div id="sec-resumen" class="tab-content space-y-6">
+            <!-- Introductory Context Paragraph -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                <h3 class="text-xl font-bold text-amber-950 mb-2">Introducción y Datos Vitales</h3>
+                <p class="text-stone-700 leading-relaxed text-sm">
+                    Esta sección condensa los datos biográficos esenciales y el trasfondo familiar de Fernando Gago García. Nacido en el centro histórico de El Puerto de Santa María en plena posguerra, forjó su carácter en el seno de una familia trabajadora y una rigurosa formación académica y humanista. Aquí podrá consultar su ficha personal completa, su trayectoria académica y laboral, así como una visión sintetizada de los distintos ámbitos en los que dejó una huella imborrable.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Ficha Técnica Personal -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 space-y-4">
+                    <div class="border-b border-stone-200 pb-3 flex justify-between items-center">
+                        <h4 class="font-bold text-amber-900 text-base">Ficha Biográfica</h4>
+                        <span class="text-xl">📋</span>
+                    </div>
+                    <dl class="space-y-3 text-sm">
+                        <div>
+                            <dt class="text-xs text-stone-500 uppercase font-semibold">Nombre Completo</dt>
+                            <dd class="font-medium text-stone-800">Fernando Gago García</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-stone-500 uppercase font-semibold">Nacimiento</dt>
+                            <dd class="font-medium text-stone-800">18 de abril de 1941 (C/ Larga nº 3, El Puerto de Santa María)</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-stone-500 uppercase font-semibold">Fallecimiento</dt>
+                            <dd class="font-medium text-stone-800">28 de mayo de 2012 (71 años, El Puerto de Santa María)</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-stone-500 uppercase font-semibold">Padres y Hermanos</dt>
+                            <dd class="font-medium text-stone-800">Hijo de Manuel Gago Vélez y Milagros García Rodríguez. Hermano de Manuel, Benito e Ignacio.</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-stone-500 uppercase font-semibold">Familia Propia</dt>
+                            <dd class="font-medium text-stone-800">Esposo de María Isabel Peña. Padre de 4 hijos: Verónica, Irene, Fernando y Felisa Gago Leyras.</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-stone-500 uppercase font-semibold">Estudios</dt>
+                            <dd class="font-medium text-stone-800">Colegio Divina Pastora, Licenciatura en Magisterio (Universidad de Cádiz), Comercio Int'l y RRPP.</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-stone-500 uppercase font-semibold">Profesión Principal</dt>
+                            <dd class="font-medium text-stone-800">Director Comercial (EE.UU./Canadá), Apoderado y Dir. RRPP en Bodegas Terry (1962–1999).</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Resumen de Vida y Legado -->
+                <div class="md:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-stone-200 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <div class="border-b border-stone-200 pb-3 flex justify-between items-center mb-4">
+                            <h4 class="font-bold text-amber-900 text-base">Resumen de Su Impacto en El Puerto</h4>
+                            <span class="text-xl">🌟</span>
+                        </div>
+                        <div class="space-y-3 text-sm text-stone-700 leading-relaxed">
+                            <p>
+                                Fernando Gago encarnó la figura del servidor público de vocación pragmática e independiente. Nació el mismo año en que se iniciaban las exploraciones del yacimiento arqueológico de Doña Blanca y se crió en los jardines del Paseo de la Victoria. De sus primeros años de formación en la Juventud de Acción Católica guardó siempre un hondo sentido de solidaridad comunitaria.
+                            </p>
+                            <p>
+                                En el ámbito empresarial, durante casi cuatro décadas actuó como un embajador internacional inestimable para El Puerto de Santa María al frente de las ventas exteriores de Bodegas Terry, llevando la cultura de los vinos finos y brandis portuenses a mercados estratégicos como Estados Unidos y Canadá.
+                            </p>
+                            <p>
+                                En el terreno público y político, fue una figura indispensable en la gestión del turismo municipal durante dos décadas, alcanzando la alcaldía de la ciudad en 2006. En el ámbito taurino, su impecable labor al frente del palco de la Real Plaza de Toros le valió el reconocimiento de "decano" de los presidentes por su rigor y pureza reglamentaria.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-lg border border-amber-200/60 mt-4 text-xs text-amber-900">
+                        <strong>Luto Oficial:</strong> Tras su fallecimiento el 28 de mayo de 2012, el Ayuntamiento de El Puerto decretó un día de luto oficial. Posteriormente, su familia donó 13 obras de arte taurino que hoy presiden la Sala de la Presidencia del coso portuense.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: CARRERA POLÍTICA Y GESTIÓN -->
+        <div id="sec-politica" class="tab-content hidden space-y-6">
+            <!-- Section Intro -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                <h3 class="text-xl font-bold text-amber-950 mb-2">Trayectoria Política y Gestión Municipal (1991–2011)</h3>
+                <p class="text-stone-700 leading-relaxed text-sm">
+                    Durante exactamente 20 años, Fernando Gago influyó decisivamente en la política municipal de El Puerto de Santa María. Su trayectoria destaca por un pragmatismo enfocado en la promoción turística, la recuperación del patrimonio (como el Monasterio de la Victoria) y la profesionalización del municipio en ferias internacionales como FITUR. Explore la tabla interactiva de etapas y el desglose visual de sus responsabilidades.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Timeline & Stage Details -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-xl shadow-sm border border-stone-200 space-y-4">
+                    <h4 class="font-bold text-amber-900 border-b pb-2">Etapas Políticas y Cargos Asumidos</h4>
+                    
+                    <!-- Stage Buttons -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-semibold">
+                        <button onclick="showStage(1)" id="btn-stage-1" class="p-2 text-center rounded border bg-amber-900 text-white">1991-1995<br><span class="text-[10px] font-normal">PSOE (Indep.)</span></button>
+                        <button onclick="showStage(2)" id="btn-stage-2" class="p-2 text-center rounded border bg-stone-100 text-stone-700 hover:bg-stone-200">1995-2006<br><span class="text-[10px] font-normal">Ind. Portuenses</span></button>
+                        <button onclick="showStage(3)" id="btn-stage-3" class="p-2 text-center rounded border bg-stone-100 text-stone-700 hover:bg-stone-200">2006-2007<br><span class="text-[10px] font-normal">Alcalde</span></button>
+                        <button onclick="showStage(4)" id="btn-stage-4" class="p-2 text-center rounded border bg-stone-100 text-stone-700 hover:bg-stone-200">2007-2011<br><span class="text-[10px] font-normal">Pacto PP-PA</span></button>
+                    </div>
+
+                    <!-- Dynamic Stage Content Box -->
+                    <div id="stage-detail-box" class="bg-amber-50/50 p-4 rounded-lg border border-amber-200/80 text-sm space-y-2">
+                        <!-- Content populated via JS -->
+                    </div>
+
+                    <!-- Strategic Achievements Narrative -->
+                    <div class="pt-2 text-xs text-stone-600 space-y-2">
+                        <p><strong>Visión Turística y Monumental:</strong> Concibió la proyección exterior de la ciudad situándola en FITUR como referente de la Costa de la Luz. Transformó el histórico Monasterio de la Victoria en un recinto de congresos y actos solemnes.</p>
+                        <p><strong>Dimisión por Coherencia (2011):</strong> En marzo de 2011 renunció a sus cargos institucionales por discrepancias insalvables con el modelo turístico trazado en el Plan General de Ordenación Urbana (PGOU), poniendo fin a su etapa pública con absoluta integridad técnica.</p>
+                    </div>
+                </div>
+
+                <!-- Visualization Chart: Years in Responsibilities -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-xl shadow-sm border border-stone-200 flex flex-col justify-between">
+                    <h4 class="font-bold text-amber-900 text-sm mb-2 text-center">Distribución Temporal de Responsabilidades Políticas</h4>
+                    <div class="chart-container">
+                        <canvas id="chartPolitics"></canvas>
+                    </div>
+                    <p class="text-[11px] text-stone-500 text-center mt-2">Distribución acumulada de años al frente de distintas delegaciones municipales.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PLAZA DE TOROS -->
+        <div id="sec-taurino" class="tab-content hidden space-y-6">
+            <!-- Section Intro -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                <h3 class="text-xl font-bold text-amber-950 mb-2">La Real Plaza de Toros: Rigor, Purismo y Presidencia</h3>
+                <p class="text-stone-700 leading-relaxed text-sm">
+                    La tauromaquia fue una de las mayores pasiones de Fernando Gago. Como presidente del palco de la Real Plaza de Toros de El Puerto de Santa María en dos etapas trascendentales (1991–1998 y 2000–2005), se ganó el respeto unánime del mundo taurino por su seriedad, defensa del toro íntegro y máximo respeto por los aficionados.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Bullring Legacy Narrative -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 space-y-4">
+                    <h4 class="font-bold text-amber-900 border-b pb-2 flex items-center justify-between">
+                        <span>Filosofía Taurina y "Decanato"</span>
+                        <span class="text-lg">🐂</span>
+                    </h4>
+                    <ul class="space-y-3 text-sm text-stone-700">
+                        <li class="flex items-start space-x-2">
+                            <span class="text-amber-700 font-bold">•</span>
+                            <span><strong>Más de 100 festejos presididos:</strong> Su extensa labor en el palco lo consagró como el "decano" de los presidentes de la Plaza Real.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-amber-700 font-bold">•</span>
+                            <span><strong>Defensa del Purismo:</strong> Exigía el cumplimiento estricto del reglamento taurino, la lidiadora seriedad de los toros y condenaba cualquier manipulación o fraude.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-amber-700 font-bold">•</span>
+                            <span><strong>Tándem Indisoluble:</strong> Alternó la presidencia con Ignacio García de Quirós Pacheco, formando un dúo de indiscutible autoridad y prestigio.</span>
+                        </li>
+                    </ul>
+
+                    <div class="p-4 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-950 italic">
+                        "Los toros deben lidiarse con la máxima seriedad, exigiendo un comportamiento educado del público y premiando exclusivamente el arte auténtico y la verdadera afición."
+                    </div>
+                </div>
+
+                <!-- Donut Chart & Memorial Section -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-amber-900 text-sm mb-2 text-center">Períodos de Presidencia en la Plaza Real</h4>
+                        <div class="chart-container">
+                            <canvas id="chartTaurino"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-600">
+                        <strong class="text-amber-900">Legado Donado:</strong> Cumpliendo su deseo póstumo, su familia donó al Ayuntamiento 13 cuadros de temática taurina que hoy lucen en la Sala de Presidencia de la Plaza Real junto a un azulejo conmemorativo.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CULTURA, TEATRO Y BODEGAS TERRY -->
+        <div id="sec-cultura" class="tab-content hidden space-y-6">
+            <!-- Section Intro -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                <h3 class="text-xl font-bold text-amber-950 mb-2">Labor Social, Teatro y Carrera en Bodegas Terry</h3>
+                <p class="text-stone-700 leading-relaxed text-sm">
+                    Antes y durante su incursión política, Fernando Gago desplegó una desbordante actividad asociativa, cultural y profesional. Desde sus comienzos en Acción Católica organizando comedores sociales hasta su faceta de actor lírico y su liderazgo de 37 años en Bodegas Terry, su vida estuvo marcada por el compromiso social y la proyección de El Puerto.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Bodegas Terry Card -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 space-y-3">
+                    <div class="text-amber-800 font-bold border-b pb-2 flex justify-between items-center">
+                        <span>Bodegas Terry (1962-1999)</span>
+                        <span class="text-xl">🍷</span>
+                    </div>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Durante casi 40 años ejerció un rol estratégico en Bodegas Fernando A. de Terry, S.A.
+                    </p>
+                    <ul class="text-xs text-stone-700 space-y-2">
+                        <li>• <strong>Director de Ventas:</strong> Lideró la expansión comercial en EE.UU. y Canadá.</li>
+                        <li>• <strong>Apoderado y Director de RRPP:</strong> Ejerció de diplomático local, acogiendo a ilustres visitantes de la bodega.</li>
+                        <li>• <strong>Promotor del Brandy y El Vino:</strong> Consolidó la imagen de los caldos portuenses en América Norte.</li>
+                    </ul>
+                </div>
+
+                <!-- Teatro y Radio Card -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 space-y-3">
+                    <div class="text-amber-800 font-bold border-b pb-2 flex justify-between items-center">
+                        <span>Teatro & Declamación</span>
+                        <span class="text-xl">🎭</span>
+                    </div>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Formado en la Academia de Bellas Artes de Santa Cecilia con el poeta José Luis Tejada.
+                    </p>
+                    <ul class="text-xs text-stone-700 space-y-2">
+                        <li>• <strong>Teatro Principal:</strong> Protagonizó representaciones benéficas como <em>El Rey Negro</em>, <em>El Divino Impaciente</em> y <em>La del manojo de rosas</em>.</li>
+                        <li>• <strong>Radio Puerto:</strong> Fue el primer locutor oficial de la emisora en el Instituto Laboral.</li>
+                    </ul>
+                </div>
+
+                <!-- Acción Social Card -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 space-y-3">
+                    <div class="text-amber-800 font-bold border-b pb-2 flex justify-between items-center">
+                        <span>Acción Social e Inicios</span>
+                        <span class="text-xl">🤝</span>
+                    </div>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Fuerte impronta humanista surgida en su juventud de Acción Católica.
+                    </p>
+                    <ul class="text-xs text-stone-700 space-y-2">
+                        <li>• <strong>Comedores Sociales:</strong> Organizó obras de caridad comunitarias junto a Luis Fernández Sanz-Blanco.</li>
+                        <li>• <strong>Etapa de Seminarista:</strong> Breve período formativo religioso que cimentó sus convicciones éticas.</li>
+                        <li>• <strong>Compromiso Cívico:</strong> Siempre vinculado al tejido asociativo y benéfico local.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: RED DE PERSONAS CLAVE -->
+        <div id="sec-red" class="tab-content hidden space-y-6">
+            <!-- Section Intro -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                <h3 class="text-xl font-bold text-amber-950 mb-2">Red de Relaciones y Personas Clave</h3>
+                <p class="text-stone-700 leading-relaxed text-sm">
+                    La vida de Fernando Gago se entrelazó con destacadas figuras del ámbito familiar, la cultura, la tauromaquia y la política. Utilice los filtros por ámbito o el buscador dinámico para explorar a los hombres y mujeres que compartieron proyectos, escenarios, palcos taurinos y responsabilidades institucionales con él.
+                </p>
+            </div>
+
+            <!-- Controls: Search & Category Filter Buttons -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 flex flex-col md:flex-row gap-4 items-center justify-between">
+                <!-- Search Bar -->
+                <div class="w-full md:w-72 relative">
+                    <input type="text" id="personSearch" oninput="filterPeople()" placeholder="Buscar persona..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-700">
+                    <span class="absolute left-2.5 top-2 text-xs text-stone-400">🔍</span>
+                </div>
+
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap gap-2 text-xs font-medium">
+                    <button onclick="setPersonFilter('all')" id="flt-all" class="px-3 py-1 rounded-full bg-amber-900 text-white">Todos</button>
+                    <button onclick="setPersonFilter('Familia')" id="flt-Familia" class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Familia</button>
+                    <button onclick="setPersonFilter('Cultura/Teatro')" id="flt-Cultura/Teatro" class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Cultura & Teatro</button>
+                    <button onclick="setPersonFilter('Tauromaquia')" id="flt-Tauromaquia" class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Tauromaquia</button>
+                    <button onclick="setPersonFilter('Política')" id="flt-Política" class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Política</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Dynamic Person Cards Grid -->
+                <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4" id="peopleGrid">
+                    <!-- Javascript will render cards here -->
+                </div>
+
+                <!-- Radar Chart Visualizing Relational Distribution -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-xl shadow-sm border border-stone-200 flex flex-col justify-between">
+                    <h4 class="font-bold text-amber-900 text-sm mb-2 text-center">Densidad de Vínculos por Ámbito</h4>
+                    <div class="chart-container">
+                        <canvas id="chartRadar"></canvas>
+                    </div>
+                    <p class="text-[11px] text-stone-500 text-center mt-2">Distribución proporcional de las figuras clave identificadas en su biografía.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 text-xs py-6 border-t border-stone-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <p class="font-semibold text-stone-200">Fernando Gago García (1941 - 2012)</p>
+                <p>Aplicación de Exploración Biográfica Histórica • El Puerto de Santa María</p>
+            </div>
+            <div class="text-right text-stone-500 text-[11px]">
+                Basado en datos biográficos oficiales e históricos locales.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data and Application Logic -->
+    <script>
+        // Data Store: Key People
+        const peopleData = [
+            {
+                name: "Manuel Gago Vélez y Milagros García Rodríguez",
+                category: "Familia",
+                role: "Padres de Fernando Gago",
+                desc: "Matrimonio de clase media trabajadora de la posguerra portuense que fundamentó su educación cívica y fe cristiana."
+            },
+            {
+                name: "María Isabel Peña",
+                category: "Familia",
+                role: "Esposa",
+                desc: "Compañera de vida de Fernando Gago y madre de sus cuatro hijos. Custodia de su legado y responsable de la donación pictórica."
+            },
+            {
+                name: "Verónica, Irene, Fernando y Felisa Gago Leyras",
+                category: "Familia",
+                role: "Hijos",
+                desc: "Sus cuatro hijos, integrados plenamente en la vida social de El Puerto y preservadores de la memoria de su padre."
+            },
+            {
+                name: "José Luis Tejada Peluffo",
+                category: "Cultura/Teatro",
+                role: "Poeta y Profesor de Arte Dramático",
+                desc: "Mentor en la Academia de Bellas Artes de Santa Cecilia que perfeccionó las dotes de declamación y oratoria de Gago."
+            },
+            {
+                name: "Lola Alba, Merche Valimaña, Rafael Felices y Angelines Ayuso",
+                category: "Cultura/Teatro",
+                role: "Compañeros de Escenario",
+                desc: "Actores y recitadores locales con quienes protagonizó célebres obras benéficas en el Teatro Principal."
+            },
+            {
+                name: "Luis Fernández Sanz-Blanco",
+                category: "Cultura/Teatro",
+                role: "Líder Social de Acción Católica",
+                desc: "Coorganizador con Gago de los comedores sociales benéficos en la juventud portuense."
+            },
+            {
+                name: "Ignacio García de Quirós Pacheco",
+                category: "Tauromaquia",
+                role: "Presidente Taurino",
+                desc: "Compartió alternativa y presidencia con Gago en el palco de la Plaza Real, conformando un dúo indisoluble de purismo taurino."
+            },
+            {
+                name: "Juan Gómez Fernández y Rafael Gómez Ojeda",
+                category: "Tauromaquia",
+                role: "Directivos Taurinos",
+                desc: "Copartícipes en la dirección de festejos taurinos y defensores de la seriedad institucional de la Plaza Real."
+            },
+            {
+                name: "Hernán Díaz Cortés",
+                category: "Política",
+                role: "Compañero de Colegio y Alcalde (IP)",
+                desc: "Compañero desde la infancia en el Colegio Divina Pastora y líder de Independientes Portuenses a quien Gago relevó en la alcaldía en 2006."
+            },
+            {
+                name: "Enrique Moresco",
+                category: "Política",
+                role: "Alcalde del Partido Popular",
+                desc: "Socio de pacto de gobierno en 2007 que confió a Gago la gestión de Turismo y promovió los homenajes póstumos en su memoria."
+            }
+        ];
+
+        // Stage details data for Political Career
+        const stageDetails = {
+            1: {
+                title: "1991 – 1995: Incursión Institucional (PSOE Independiente)",
+                body: "Inició su trayectoria política como candidato independiente en la lista del PSOE. Asumió las carteras de Presidencia y Turismo, iniciando la modernización promocional de El Puerto hasta su dimisión parcial en dicho mandato."
+            },
+            2: {
+                title: "1995 – 2006: Década de Consolidación con Independientes Portuenses (IP)",
+                body: "Como Teniente de Alcalde, acumuló responsabilidades clave: Turismo, Cultura, Educación, Fiestas, Policía Local, Relaciones Institucionales y Plaza de Toros. Convirtió a El Puerto en referente imprescindible en FITUR."
+            },
+            3: {
+                title: "2006 – 2007: Alcaldía de El Puerto de Santa María",
+                body: "Investido Alcalde el 2 de agosto de 2006 en un período de turbulencia municipal. Durante sus 10 meses como primer edil, priorizó la estabilidad institucional y la gestión rigurosa del consistorio."
+            },
+            4: {
+                title: "2007 – 2011: Segunda Tenencia de Alcaldía (Concejal No Adscrito / Pacto PP-PA)",
+                body: "Tras desavenencias con IP, gobernó como concejal no adscrito en pacto con PP y PA. Dirigió Turismo, Promoción, Plaza de Toros y la recuperación del Monasterio de la Victoria. Dimitió en marzo de 2011 por principios técnicos ante el modelo del PGOU."
+            }
+        };
+
+        let currentPersonFilter = 'all';
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById('sec-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        // Political Stage Switcher
+        function showStage(stageNum) {
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`btn-stage-${i}`);
+                if (i === stageNum) {
+                    btn.className = "p-2 text-center rounded border bg-amber-900 text-white font-semibold";
+                } else {
+                    btn.className = "p-2 text-center rounded border bg-stone-100 text-stone-700 hover:bg-stone-200 font-semibold";
+                }
+            }
+            const data = stageDetails[stageNum];
+            document.getElementById('stage-detail-box').innerHTML = `
+                <h5 class="font-bold text-amber-900">${data.title}</h5>
+                <p class="text-stone-700 text-xs leading-relaxed">${data.body}</p>
+            `;
+        }
+
+        // Render People Directory
+        function renderPeople() {
+            const container = document.getElementById('peopleGrid');
+            const searchVal = document.getElementById('personSearch').value.toLowerCase();
+
+            const filtered = peopleData.filter(p => {
+                const matchesCategory = (currentPersonFilter === 'all' || p.category === currentPersonFilter);
+                const matchesSearch = p.name.toLowerCase().includes(searchVal) || 
+                                      p.role.toLowerCase().includes(searchVal) || 
+                                      p.desc.toLowerCase().includes(searchVal);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-2 text-center py-8 text-stone-500 text-xs">No se encontraron personas con ese criterio.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(p => `
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2 hover:border-amber-400 transition-colors">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-semibold uppercase px-2 py-0.5 rounded ${getCategoryBadgeClass(p.category)}">${p.category}</span>
+                        <span class="text-xs text-stone-400">👤</span>
+                    </div>
+                    <h5 class="font-bold text-stone-800 text-sm leading-snug">${p.name}</h5>
+                    <p class="text-xs font-medium text-amber-900">${p.role}</p>
+                    <p class="text-xs text-stone-600 leading-relaxed">${p.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryBadgeClass(cat) {
+            switch(cat) {
+                case 'Familia': return 'bg-rose-100 text-rose-800';
+                case 'Cultura/Teatro': return 'bg-purple-100 text-purple-800';
+                case 'Tauromaquia': return 'bg-amber-100 text-amber-800';
+                case 'Política': return 'bg-blue-100 text-blue-800';
+                default: return 'bg-stone-100 text-stone-800';
+            }
+        }
+
+        function setPersonFilter(cat) {
+            currentPersonFilter = cat;
+            ['all', 'Familia', 'Cultura/Teatro', 'Tauromaquia', 'Política'].forEach(c => {
+                const btn = document.getElementById(`flt-${c}`);
+                if (btn) {
+                    if (c === cat) {
+                        btn.className = "px-3 py-1 rounded-full bg-amber-900 text-white";
+                    } else {
+                        btn.className = "px-3 py-1 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200";
+                    }
+                }
+            });
+            renderPeople();
+        }
+
+        function filterPeople() {
+            renderPeople();
+        }
+
+        // Initialize Chart.js Charts
+        function initCharts() {
+            // Chart 1: Politics Responsibilities (Horizontal Bar)
+            const ctxPolitics = document.getElementById('chartPolitics').getContext('2d');
+            new Chart(ctxPolitics, {
+                type: 'bar',
+                data: {
+                    labels: ['Turismo y Promoción', 'Plaza de Toros', 'Cultura y Fiestas', 'Alcaldía', 'Policía Local/Educación'],
+                    datasets: [{
+                        label: 'Años Asumidos (Aproximados)',
+                        data: [18, 15, 11, 1, 11],
+                        backgroundColor: '#722f37',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw + ' años ejerciendo esta responsabilidad';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, max: 20 }
+                    }
+                }
+            });
+
+            // Chart 2: Bullring Presidency (Doughnut)
+            const ctxTaurino = document.getElementById('chartTaurino').getContext('2d');
+            new Chart(ctxTaurino, {
+                type: 'doughnut',
+                data: {
+                    labels: ['1er Período (1991-1998)', '2º Período (2000-2005)', 'Años fuera del palco'],
+                    datasets: [{
+                        data: [7, 5, 2],
+                        backgroundColor: ['#722f37', '#c59b27', '#e5e0d8']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
+                    }
+                }
+            });
+
+            // Chart 3: Relational Radar Chart
+            const ctxRadar = document.getElementById('chartRadar').getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['Familia', 'Cultura/Teatro', 'Tauromaquia', 'Política'],
+                    datasets: [{
+                        label: 'Vínculos Clave',
+                        data: [3, 3, 2, 2],
+                        fill: true,
+                        backgroundColor: 'rgba(114, 47, 55, 0.2)',
+                        borderColor: '#722f37',
+                        pointBackgroundColor: '#c59b27'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { r: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+
+        // On DOM Load Init
+        window.addEventListener('DOMContentLoaded', () => {
+            showStage(1);
+            renderPeople();
+            initCharts();
+        });
+    </script>
+</body>
+</html>

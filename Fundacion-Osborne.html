@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundación Osborne y Escuela Gastro Osborne (EGO) - Informe Histórico e Institucional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN (Iconos web sin SVG) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bodega: {
+                            bg: '#FAF7F2',       /* Cálido Neutro / Alabastro */
+                            card: '#FFFFFF',     /* Blanco puro */
+                            wine: '#581825',     /* Vino Jerez / Caoba */
+                            wineHover: '#3D0F19',
+                            ochre: '#C88A35',    /* Oro viejo / Roble */
+                            ochreLight: '#F3E8D3',
+                            charcoal: '#2C2A29', /* Antracita texto */
+                            terracotta: '#A8583B',/* Cerámica / Teja */
+                            sand: '#EFE7DA'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Cambria', 'serif'],
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Contenedores estrictos para gráficos respondiendo a las normas de diseño */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        
+        /* Personalización de scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C88A35;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #581825;
+        }
+    </style>
+</head>
+<body class="bg-bodega-bg text-bodega-charcoal font-sans antialiased selection:bg-bodega-ochre selection:text-white">
+
+    <!-- Chosen Palette: Warm Bodega & Sherry Heritage (Background: #FAF7F2, Wine: #581825, Ochre: #C88A35, Slate: #2C2A29, Terracotta: #A8583B) -->
+
+    <!-- Application Structure Plan:
+         1. Hero Header & Quick Key Figures: Presentación institucional con contexto clave (250+ años historia, 2016 Fundación, 2020 EGO).
+         2. Visión General & Orígenes: Línea de tiempo institucional de la RSC corporativa y génesis de la Escuela Gastro Osborne.
+         3. Escuela Gastro Osborne (EGO): Explorador pedagógico interactivo, módulos de formación e indicadores de empleabilidad con Chart.js.
+         4. Arquitectura de la Bodega de Mora: Análisis del diseño catedralicio del S. XIX, bioclimatismo pasivo y palacios anexos (Moreno de Mora y Sánchez-Cossío).
+         5. Gobernanza y Patronato: Cuadro interactivo y buscador filtrable de directivos y patronos con su perfil social y corporativo.
+         6. Espacios e Infraestructuras del Recinto: Visualizador dinámico de espacios (Toro Gallery, Archivo Histórico, Cocinas EGO).
+         7. Impacto Socioeconómico & Evaluación Interactiva: Conclusiones, gráficos de áreas de impacto y cuestionario didáctico interactivo.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Indicadores clave -> Cards dinámicas con íconos web -> Facilitan lectura rápida de hitos principales.
+         - Evolución Histórica / Cronología -> Tarjetas interactivas con estados activos en JS -> Organización cronológica y clara.
+         - Módulos EGO -> Chart.js Donut Chart + Fichas interactivas -> Visualización de pesos curriculares y detalle práctico.
+         - Cronología de Edificación -> Chart.js Horizontal Bar Chart -> Relación de fechas 1805, 1835, 1842, 1865.
+         - Gobernanza / Patronato -> Tabla y Tarjetas con Filtro dinámico JS -> Búsqueda rápida por nombre o cargo sin recarga.
+         - Bioclimatismo Bodeguero -> Matriz interactiva de componentes pasivos -> Claridad técnica sobre arquitectura vinícola.
+         - Cuestionario de Autoevaluación -> Componente interactivo JS -> Fomenta el aprendizaje activo sobre el informe.
+         CONFIRMACIÓN: NO SVG graphics used. NO Mermaid JS used. Standard FontAwesome icons and Chart.js HTML5 Canvas used.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navegación Principal Sticky -->
+    <header class="sticky top-0 z-50 bg-bodega-wine text-white shadow-lg border-b border-bodega-ochre">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-bodega-ochre flex items-center justify-center text-bodega-wine text-xl font-bold font-serif shadow-inner">
+                        <i class="fa-solid me-0.5 fa-wine-glass"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-serif font-bold tracking-wide block leading-tight">FUNDACIÓN OSBORNE</span>
+                        <span class="text-xs text-bodega-ochre uppercase tracking-widest block">Escuela Gastro Osborne (EGO) • El Puerto</span>
+                    </div>
+                </div>
+                
+                <nav class="hidden md:flex space-x-1 lg:space-x-4 text-sm font-medium">
+                    <a href="#origenes" class="px-3 py-2 rounded-md hover:bg-bodega-wineHover hover:text-bodega-ochre transition">Orígenes</a>
+                    <a href="#ego" class="px-3 py-2 rounded-md hover:bg-bodega-wineHover hover:text-bodega-ochre transition">Escuela EGO</a>
+                    <a href="#arquitectura" class="px-3 py-2 rounded-md hover:bg-bodega-wineHover hover:text-bodega-ochre transition">Arquitectura</a>
+                    <a href="#patronato" class="px-3 py-2 rounded-md hover:bg-bodega-wineHover hover:text-bodega-ochre transition">Patronato</a>
+                    <a href="#espacios" class="px-3 py-2 rounded-md hover:bg-bodega-wineHover hover:text-bodega-ochre transition">Recinto</a>
+                    <a href="#impacto" class="px-3 py-2 rounded-md hover:bg-bodega-wineHover hover:text-bodega-ochre transition">Impacto</a>
+                </nav>
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" type="button" class="text-bodega-ochre hover:text-white focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-bodega-wineHover px-4 pt-2 pb-4 space-y-2 border-t border-bodega-wine">
+            <a href="#origenes" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-bodega-wine">Orígenes</a>
+            <a href="#ego" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-bodega-wine">Escuela EGO</a>
+            <a href="#arquitectura" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-bodega-wine">Arquitectura</a>
+            <a href="#patronato" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-bodega-wine">Patronato</a>
+            <a href="#espacios" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-bodega-wine">Recinto</a>
+            <a href="#impacto" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-bodega-wine">Impacto</a>
+        </div>
+    </header>
+
+    <!-- Hero / Presentación Principal -->
+    <section class="bg-gradient-to-b from-bodega-wine to-bodega-wineHover text-white py-16 px-4 sm:px-6 lg:px-8 border-b-4 border-bodega-ochre">
+        <div class="max-w-6xl mx-auto text-center space-y-6">
+            <div class="inline-flex items-center space-x-2 bg-bodega-ochre/20 text-bodega-ochre px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase border border-bodega-ochre/40">
+                <i class="fa-solid fa-landmark"></i>
+                <span>Patrimonio, Responsabilidad Social y Formación Gastronómica</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-serif font-bold tracking-tight text-white max-w-4xl mx-auto leading-tight">
+                Análisis Histórico e Institucional de la Fundación Osborne y la Escuela Gastro Osborne (EGO)
+            </h1>
+            <p class="text-lg sm:text-xl text-bodega-sand max-w-3xl mx-auto font-light leading-relaxed">
+                Estudio riguroso sobre la evolución del legado bodeguero de El Puerto de Santa María, la transformación arquitectónica de la Bodega de Mora y el impacto social de sus programas formativos.
+            </p>
+
+            <!-- Cifras Clave -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 pt-8 max-w-5xl mx-auto">
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/15 text-center transform transition hover:-translate-y-1">
+                    <div class="text-3xl sm:text-4xl font-serif font-bold text-bodega-ochre mb-1">+250</div>
+                    <div class="text-xs sm:text-sm text-bodega-sand uppercase font-medium">Años de Historia Bodeguera</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/15 text-center transform transition hover:-translate-y-1">
+                    <div class="text-3xl sm:text-4xl font-serif font-bold text-bodega-ochre mb-1">2016</div>
+                    <div class="text-xs sm:text-sm text-bodega-sand uppercase font-medium">Constitución de la Fundación</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/15 text-center transform transition hover:-translate-y-1">
+                    <div class="text-3xl sm:text-4xl font-serif font-bold text-bodega-ochre mb-1">2020</div>
+                    <div class="text-xs sm:text-sm text-bodega-sand uppercase font-medium">Fundación de la Escuela EGO</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/15 text-center transform transition hover:-translate-y-1">
+                    <div class="text-3xl sm:text-4xl font-serif font-bold text-bodega-ochre mb-1">1805-1835</div>
+                    <div class="text-xs sm:text-sm text-bodega-sand uppercase font-medium">Construcción Bodega de Mora</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <!-- SECCIÓN 1: ORÍGENES HISTÓRICOS E INICIATIVA FUNDACIONAL -->
+        <section id="origenes" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-bodega-ochre/30 pb-4">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2 bg-bodega-ochreLight text-bodega-wine rounded-lg text-xl font-bold"><i class="fa-solid fa-scroll"></i></span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-wine">Orígenes Históricos e Iniciativa Fundacional</h2>
+                        <p class="text-sm text-gray-600">Institucionalización de la Responsabilidad Social Corporativa y continuidad familiar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Introducción de Sección -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-bodega-sand space-y-4">
+                <p class="text-base sm:text-lg leading-relaxed text-gray-700">
+                    La ciudad de <strong>El Puerto de Santa María</strong>, situada en la comarca gaditana y articuladora histórica de la crianza del vino en el Marco de Jerez, constituye el centro neurálgico del desarrollo del Grupo Osborne, cuyo origen comercial se retrotrae a finales del siglo XVIII (circa 1772). A lo largo de más de dos siglos y medio de actividad agroindustrial y comercial, la firma familiar ha consolidado un vasto legado patrimonial, económico y cultural en la región.
+                </p>
+                <p class="text-base sm:text-lg leading-relaxed text-gray-700">
+                    Con el objetivo de canalizar de forma sistemática y profesionalizada su compromiso con la sociedad, la entidad constituyó formalmente la <strong>Fundación Osborne en el año 2016</strong>, concebida explícitamente como el vehículo transmisor de la Responsabilidad Social Corporativa (RSC) de la compañía. La iniciativa surgió directamente en el seno del consejo corporativo de <em>Osborne y Cía. S.A.</em>, impulsada por los miembros de la familia fundadora y los órganos de dirección ejecutiva.
+                </p>
+            </div>
+
+            <!-- Hitos y Objetivos Estratégicos -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-bodega-sand shadow-sm hover:border-bodega-ochre transition">
+                    <div class="w-12 h-12 bg-bodega-wine text-bodega-ochre rounded-full flex items-center justify-center text-xl mb-4 font-bold">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h3 class="text-lg font-serif font-bold text-bodega-wine mb-2">Formación e Inserción</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Estímulo de la capacitación técnica y cualificación profesional para jóvenes en situación de desempleo o con escasas oportunidades de acceso laboral, combatiendo el desempleo juvenil regional.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-bodega-sand shadow-sm hover:border-bodega-ochre transition">
+                    <div class="w-12 h-12 bg-bodega-wine text-bodega-ochre rounded-full flex items-center justify-center text-xl mb-4 font-bold">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h3 class="text-lg font-serif font-bold text-bodega-wine mb-2">Fomento del Emprendimiento</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Desarrollo del espíritu emprendedor mediante programas de tutorización, incubación de proyectos gastronómicos y talleres de alta dirección para el tejido hostelero local y regional.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-bodega-sand shadow-sm hover:border-bodega-ochre transition">
+                    <div class="w-12 h-12 bg-bodega-wine text-bodega-ochre rounded-full flex items-center justify-center text-xl mb-4 font-bold">
+                        <i class="fa-solid fa-archway"></i>
+                    </div>
+                    <h3 class="text-lg font-serif font-bold text-bodega-wine mb-2">Preservación del Patrimonio</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Custodia, digitalización y difusión del Archivo Histórico Osborne (documentos del S. XVIII al XXI) y puesta en valor del patrimonio artístico vinculado al emblemático Toro de Osborne.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: ESCUELA GASTRO OSBORNE (EGO) -->
+        <section id="ego" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-bodega-ochre/30 pb-4">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2 bg-bodega-ochreLight text-bodega-wine rounded-lg text-xl font-bold"><i class="fa-solid fa-utensils"></i></span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-wine">La Escuela Gastro Osborne (EGO)</h2>
+                        <p class="text-sm text-gray-600">Fundada en 2020 como laboratorio formativo de excelencia gastronómica y turística</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Introducción de Sección -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-bodega-sand space-y-4">
+                <p class="text-base sm:text-lg leading-relaxed text-gray-700">
+                    En el año <strong>2020</strong>, en un contexto socioeconómico especialmente sensible para el sector primario y hostelero, la Fundación Osborne materializó la creación de la <strong>Escuela Gastro Osborne (EGO)</strong>. Concebida como un centro formativo proyectado para profesionalizar la hostelería, el turismo y la sumillería, la escuela combina la tradición vinícola centenaria de Osborne con metodologías docentes contemporáneas.
+                </p>
+                <p class="text-base sm:text-lg leading-relaxed text-gray-700">
+                    Ubicada físicamente en el conjunto histórico de la <strong>Bodega de Mora</strong> (Calle Los Moros, 7, El Puerto de Santa María), la EGO ofrece a los alumnos un entorno de aprendizaje único equipado con cocinas profesionales de última generación, aulas polivalentes y espacios reales de simulación de servicio de sala y catas especializadas.
+                </p>
+            </div>
+
+            <!-- Módulos Pedagogícos & Visualización de Datos -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Columna Izquierda: Tarjetas de Contenido Interactivo -->
+                <div class="lg:col-span-7 space-y-4">
+                    <h3 class="text-xl font-serif font-bold text-bodega-wine mb-4">Estructura Curricular y Módulos Formativos</h3>
+                    
+                    <div id="module-accordion" class="space-y-3">
+                        <!-- Módulo 1 -->
+                        <div class="module-card bg-white border border-bodega-sand rounded-xl p-5 cursor-pointer hover:border-bodega-ochre transition shadow-sm" onclick="toggleModule('mod1')">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-3">
+                                    <span class="w-8 h-8 rounded-full bg-bodega-ochreLight text-bodega-wine flex items-center justify-center font-bold text-sm">1</span>
+                                    <h4 class="font-serif font-bold text-bodega-wine text-lg">Técnicas Culinarias Avanzadas y Cocina Local</h4>
+                                </div>
+                                <i id="icon-mod1" class="fa-solid fa-chevron-down text-bodega-ochre transition-transform"></i>
+                            </div>
+                            <div id="content-mod1" class="mt-4 text-sm text-gray-600 space-y-2 border-t border-gray-100 pt-3 hidden">
+                                <p>Dominio de técnicas de vanguardia y cocina tradicional gaditana. Manejo de materias primas locales, pescados de estero, atún rojo de almadraba y maridajes con vinos de Jerez.</p>
+                                <span class="inline-block bg-bodega-sand text-bodega-wine text-xs px-2.5 py-1 rounded-md font-semibold">Presencial en Cocina Profesional EGO</span>
+                            </div>
+                        </div>
+
+                        <!-- Módulo 2 -->
+                        <div class="module-card bg-white border border-bodega-sand rounded-xl p-5 cursor-pointer hover:border-bodega-ochre transition shadow-sm" onclick="toggleModule('mod2')">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-3">
+                                    <span class="w-8 h-8 rounded-full bg-bodega-ochreLight text-bodega-wine flex items-center justify-center font-bold text-sm">2</span>
+                                    <h4 class="font-serif font-bold text-bodega-wine text-lg">Servicio de Sala y Atención al Cliente de Excelencia</h4>
+                                </div>
+                                <i id="icon-mod2" class="fa-solid fa-chevron-down text-bodega-ochre transition-transform"></i>
+                            </div>
+                            <div id="content-mod2" class="mt-4 text-sm text-gray-600 space-y-2 border-t border-gray-100 pt-3 hidden">
+                                <p>Protocolo en sala, organización de rangos, comunicación interpersonal, dominio de idiomas aplicados a la hostelería y estándares internacionales de acogida enoturística.</p>
+                                <span class="inline-block bg-bodega-sand text-bodega-wine text-xs px-2.5 py-1 rounded-md font-semibold">Taller Práctico en Bodega de Mora</span>
+                            </div>
+                        </div>
+
+                        <!-- Módulo 3 -->
+                        <div class="module-card bg-white border border-bodega-sand rounded-xl p-5 cursor-pointer hover:border-bodega-ochre transition shadow-sm" onclick="toggleModule('mod3')">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-3">
+                                    <span class="w-8 h-8 rounded-full bg-bodega-ochreLight text-bodega-wine flex items-center justify-center font-bold text-sm">3</span>
+                                    <h4 class="font-serif font-bold text-bodega-wine text-lg">Sumillería Especializada y Análisis Sensorial</h4>
+                                </div>
+                                <i id="icon-mod3" class="fa-solid fa-chevron-down text-bodega-ochre transition-transform"></i>
+                            </div>
+                            <div id="content-mod3" class="mt-4 text-sm text-gray-600 space-y-2 border-t border-gray-100 pt-3 hidden">
+                                <p>Conocimiento profundo del sistema de Criaderas y Soleras, venenciado tradicional, maridajes analíticos, historia del brandy y enología del Marco de Jerez.</p>
+                                <span class="inline-block bg-bodega-sand text-bodega-wine text-xs px-2.5 py-1 rounded-md font-semibold">Aulas de Cata EGO</span>
+                            </div>
+                        </div>
+
+                        <!-- Módulo 4 -->
+                        <div class="module-card bg-white border border-bodega-sand rounded-xl p-5 cursor-pointer hover:border-bodega-ochre transition shadow-sm" onclick="toggleModule('mod4')">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-3">
+                                    <span class="w-8 h-8 rounded-full bg-bodega-ochreLight text-bodega-wine flex items-center justify-center font-bold text-sm">4</span>
+                                    <h4 class="font-serif font-bold text-bodega-wine text-lg">Gestión de Negocio Hostelero y Digitalización</h4>
+                                </div>
+                                <i id="icon-mod4" class="fa-solid fa-chevron-down text-bodega-ochre transition-transform"></i>
+                            </div>
+                            <div id="content-mod4" class="mt-4 text-sm text-gray-600 space-y-2 border-t border-gray-100 pt-3 hidden">
+                                <p>Gestión de costes (food cost), diseño de cartas rentables, marketing gastronómico, sostenibilidad operativa y digitalización de comandas y reservas.</p>
+                                <span class="inline-block bg-bodega-sand text-bodega-wine text-xs px-2.5 py-1 rounded-md font-semibold">Módulo Híbrido (Presencial / Online)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Gráfico de Horas y Pesos Curriculares -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-bodega-sand shadow-sm space-y-4">
+                    <h3 class="text-xl font-serif font-bold text-bodega-wine text-center">Distribución Curricular EGO</h3>
+                    <p class="text-xs text-center text-gray-500">Proporción temática de los programas formativos teóricos y prácticos de la Escuela Gastro Osborne</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="egoChart"></canvas>
+                    </div>
+
+                    <div class="p-3 bg-bodega-bg rounded-lg text-xs text-gray-600 space-y-1">
+                        <div class="font-semibold text-bodega-wine"><i class="fa-solid fa-circle-info me-1"></i> Orientación a la Inserción:</div>
+                        <p>Los programas garantizan prácticas formativas en establecimientos gastronómicos de primer nivel de la provincia de Cádiz y Andalucía.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: MARCO ARQUITECTÓNICO Y ESTILO CONSTRUCTIVO (BODEGA DE MORA) -->
+        <section id="arquitectura" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-bodega-ochre/30 pb-4">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2 bg-bodega-ochreLight text-bodega-wine rounded-lg text-xl font-bold"><i class="fa-solid fa-building-columns"></i></span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-wine">Marco Arquitectónico y Estilo Constructivo</h2>
+                        <p class="text-sm text-gray-600">El conjunto monumental de la Bodega de Mora y sus edificaciones señoriales anexas</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Introducción de Sección -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-bodega-sand space-y-4">
+                <p class="text-base sm:text-lg leading-relaxed text-gray-700">
+                    La sede física de la Fundación Osborne y de la Escuela Gastro Osborne se encuentra radicada en el complejo monumental de la <strong>Bodega de Mora</strong>, emplazado en la emblemática Calle Los Moros, número 7, en El Puerto de Santa María. Este espacio representa uno de los exponentes más sobresalientes de la arquitectura industrial y señorial vinculada a la eclosión vitivinícola gaditana del siglo XIX.
+                </p>
+                <p class="text-base sm:text-lg leading-relaxed text-gray-700">
+                    Su desarrollo edificatorio original se extendió de manera fundamental entre los años <strong>1805 y 1835</strong>, registrando una gran reforma estructural documentada en <strong>1842</strong> y posteriores ampliaciones hacia el año <strong>1865</strong>. El conjunto encarna la tipología de <em>bodega catedralicia</em> o neoclásica industrial.
+                </p>
+            </div>
+
+            <!-- Visualización Gráfica de Cronología Constructiva -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-bodega-sand shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-100 pb-4">
+                    <div>
+                        <h3 class="text-xl font-serif font-bold text-bodega-wine">Evolución Cronológica de la Bodega de Mora (1805-1865)</h3>
+                        <p class="text-xs text-gray-500">Hitos de edificación, reforma y expansión arquitectónica</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Bioclimatismo y Elementos Clave de la Arquitectura Catedralicia -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Tarjeta 1: Sistema Bioclimático Pasivo -->
+                <div class="bg-white p-6 rounded-xl border border-bodega-sand shadow-sm space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <span class="w-10 h-10 bg-bodega-wine text-bodega-ochre rounded-lg flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-wind"></i></span>
+                        <h3 class="text-lg font-serif font-bold text-bodega-wine">Sistema Bioclimático Pasivo</h3>
+                    </div>
+                    <ul class="space-y-3 text-sm text-gray-600">
+                        <li class="flex items-start space-x-2">
+                            <i class="fa-solid fa-check text-bodega-ochre mt-1"></i>
+                            <span><strong>Naves Basílicas de Gran Altura:</strong> Cubiertas mediante bóvedas de cañón rematadas en cúpulas que favorecen la circulación del aire cálido hacia zonas altas.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <i class="fa-solid fa-check text-bodega-ochre mt-1"></i>
+                            <span><strong>Muros de Mampostería y Sillería:</strong> Muros de gran espesor que otorgan inercia térmica, amortiguando las fluctuaciones de temperatura exterior.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <i class="fa-solid fa-check text-bodega-ochre mt-1"></i>
+                            <span><strong>Orientación al Atlántico:</strong> Ventanales altos estratégicamente dispuestos para captar las brisas del suroeste (poniente), reteniendo la humedad ambiental requerida para el velo de flor.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Tarjeta 2: Integración Residencial y Cargadores a Indias -->
+                <div class="bg-white p-6 rounded-xl border border-bodega-sand shadow-sm space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <span class="w-10 h-10 bg-bodega-wine text-bodega-ochre rounded-lg flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-house-chimney-window"></i></span>
+                        <h3 class="text-lg font-serif font-bold text-bodega-wine">Entorno Residencial Anexo</h3>
+                    </div>
+                    <ul class="space-y-3 text-sm text-gray-600">
+                        <li class="flex items-start space-x-2">
+                            <i class="fa-solid fa-check text-bodega-ochre mt-1"></i>
+                            <span><strong>Casa Palacio Moreno de Mora:</strong> Inmueble erigido en el S. XVIII por el comerciante Pedro Furnes (Cargadores a Indias), adquirido en 1827 por la familia Moreno de Mora.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <i class="fa-solid fa-check text-bodega-ochre mt-1"></i>
+                            <span><strong>Casa Sánchez-Cossío:</strong> Edificación del S. XIX cuyos patios comunican interiormente con el callejón de San Diego y la nave principal de la bodega.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <i class="fa-solid fa-check text-bodega-ochre mt-1"></i>
+                            <span><strong>Modelo Mixto Burgués:</strong> Integración topográfica perfecta entre la residencia palaciega y las áreas de crianza y almacenamiento vinícola.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tabla Síntesis de Inmuebles -->
+            <div class="bg-white rounded-xl border border-bodega-sand shadow-sm overflow-hidden">
+                <div class="bg-bodega-sand/50 px-6 py-4 border-b border-bodega-sand">
+                    <h3 class="text-base font-serif font-bold text-bodega-wine">Catálogo Patrimonial del Conjunto de la Calle Los Moros</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm text-gray-700">
+                        <thead class="bg-bodega-wine text-white uppercase font-serif text-xs">
+                            <tr>
+                                <th class="py-3 px-4">Inmueble / Elemento</th>
+                                <th class="py-3 px-4">Cronología</th>
+                                <th class="py-3 px-4">Estilo Arquitectónico</th>
+                                <th class="py-3 px-4">Función Actual / Integración</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="hover:bg-bodega-bg">
+                                <td class="py-3 px-4 font-bold text-bodega-wine">Conjunto Bodega de Mora</td>
+                                <td class="py-3 px-4">1805–1835 (Origen)<br>1842 (Reforma) / 1865</td>
+                                <td class="py-3 px-4">Neoclásico Industrial / Bodega Catedralicia</td>
+                                <td class="py-3 px-4">Sede de la Fundación Osborne, Escuela EGO, Toro Gallery y Crianza activa.</td>
+                            </tr>
+                            <tr class="hover:bg-bodega-bg">
+                                <td class="py-3 px-4 font-bold text-bodega-wine">Casa Palacio Moreno de Mora</td>
+                                <td class="py-3 px-4">S. XVIII (Origen Pedro Furnes)<br>Adquirida en 1827</td>
+                                <td class="py-3 px-4">Barroco / Neoclásico (Cargadores a Indias)</td>
+                                <td class="py-3 px-4">Representación institucional, archivo documental y salones de protocolo.</td>
+                            </tr>
+                            <tr class="hover:bg-bodega-bg">
+                                <td class="py-3 px-4 font-bold text-bodega-wine">Casa Sánchez-Cossío</td>
+                                <td class="py-3 px-4">Siglo XIX</td>
+                                <td class="py-3 px-4">Residencial Vinatera Tradicional</td>
+                                <td class="py-3 px-4">Conexión logística interior con el callejón de San Diego y espacios auxiliares.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: PERSONAS CLAVE, ESTRUCTURA DEL PATRONATO Y CARGOS -->
+        <section id="patronato" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-bodega-ochre/30 pb-4">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2 bg-bodega-ochreLight text-bodega-wine rounded-lg text-xl font-bold"><i class="fa-solid fa-users"></i></span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-wine">Estructura del Patronato y Cargos Institucionales</h2>
+                        <p class="text-sm text-gray-600">Gobernanza corporativa, supervisión estratégica y dirección ejecutiva de la Fundación</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Introducción de Sección -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-bodega-sand space-y-4">
+                <p class="text-base sm:text-lg leading-relaxed text-gray-700">
+                    La gobernanza, supervisión estratégica y cumplimiento de los fines estatutarios de la Fundación Osborne están encomendadas a un <strong>Patronato</strong> de alta representación. En este órgano de gobierno convergen representantes de la saga familiar fundadora junto con altos ejecutivos de <em>Osborne y Cía. S.A.</em>, garantizando el rigor administrativo, la conservación patrimonial y el cumplimiento de la función social.
+                </p>
+            </div>
+
+            <!-- Controles de Búsqueda y Filtro de Miembros -->
+            <div class="bg-white p-4 sm:p-6 rounded-xl border border-bodega-sand shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row gap-4 justify-between items-center">
+                    <div class="relative w-full sm:w-80">
+                        <input type="text" id="patron-search" placeholder="Buscar por nombre o cargo..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-bodega-ochre focus:ring-1 focus:ring-bodega-ochre">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400"></i>
+                    </div>
+                    <div class="flex items-center space-x-2 w-full sm:w-auto">
+                        <span class="text-xs text-gray-500 whitespace-nowrap">Filtrar por rol:</span>
+                        <select id="patron-role-filter" class="w-full sm:w-auto border border-gray-300 rounded-lg text-sm px-3 py-2 bg-white focus:outline-none focus:border-bodega-ochre">
+                            <option value="all">Todos los Cargos</option>
+                            <option value="Presidencia">Presidencia / Vicepresidencia</option>
+                            <option value="Patrono">Patronos</option>
+                            <option value="Dirección">Dirección Operativa</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabla Dinámica de Patronos -->
+                <div class="overflow-x-auto pt-2">
+                    <table class="w-full text-left text-xs sm:text-sm text-gray-700" id="patron-table">
+                        <thead class="bg-bodega-wine text-white uppercase font-serif text-xs">
+                            <tr>
+                                <th class="py-3 px-4">Nombre y Apellidos</th>
+                                <th class="py-3 px-4">Cargo en el Patronato</th>
+                                <th class="py-3 px-4">Estatus Social, Profesión y Rol Institucional</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100" id="patron-tbody">
+                            <!-- Inserción dinámica JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: ESPACIOS DEL RECINTO Y EXPERIENCIA CULTURAL -->
+        <section id="espacios" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-bodega-ochre/30 pb-4">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2 bg-bodega-ochreLight text-bodega-wine rounded-lg text-xl font-bold"><i class="fa-solid fa-map-location-dot"></i></span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-wine">Infraestructuras y Espacios del Recinto</h2>
+                        <p class="text-sm text-gray-600">Explorador interactivo de las instalaciones en Bodega de Mora (C/ Los Moros, 7)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de Espacios Interativos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Espacio 1 -->
+                <div class="bg-white rounded-xl border border-bodega-sand shadow-sm overflow-hidden hover:shadow-md transition group">
+                    <div class="bg-bodega-wine text-bodega-ochre p-6 text-center group-hover:bg-bodega-wineHover transition">
+                        <i class="fa-solid fa-graduation-cap text-4xl mb-2"></i>
+                        <h3 class="font-serif font-bold text-white text-lg">Aulas y Cocina EGO</h3>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <span class="text-xs font-semibold uppercase text-bodega-ochre tracking-wider">Formación Práctica</span>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Cocina industrial totalmente equipada con puestos individuales de cocción, zona de pase, aulas teóricas con tecnología audiovisual y espacio de simulación de restaurante.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Espacio 2 -->
+                <div class="bg-white rounded-xl border border-bodega-sand shadow-sm overflow-hidden hover:shadow-md transition group">
+                    <div class="bg-bodega-wine text-bodega-ochre p-6 text-center group-hover:bg-bodega-wineHover transition">
+                        <i class="fa-solid fa-bull-horn text-4xl mb-2"></i>
+                        <h3 class="font-serif font-bold text-white text-lg">Toro Gallery</h3>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <span class="text-xs font-semibold uppercase text-bodega-ochre tracking-wider">Exposición Permanente</span>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Espacio museístico dedicado al diseño, la historia publicitaria y el impacto cultural de la mítica silueta del Toro de Osborne, diseñada originalmente por Manolo Prieto.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Espacio 3 -->
+                <div class="bg-white rounded-xl border border-bodega-sand shadow-sm overflow-hidden hover:shadow-md transition group">
+                    <div class="bg-bodega-wine text-bodega-ochre p-6 text-center group-hover:bg-bodega-wineHover transition">
+                        <i class="fa-solid fa-box-archive text-4xl mb-2"></i>
+                        <h3 class="font-serif font-bold text-white text-lg">Archivo Histórico</h3>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <span class="text-xs font-semibold uppercase text-bodega-ochre tracking-wider">Patrimonio Documental</span>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Colección documental con más de 250 años de correspondencia comercial, libros de cuentas, etiquetados históricos y registros de exportaciones desde el siglo XVIII.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Espacio 4 -->
+                <div class="bg-white rounded-xl border border-bodega-sand shadow-sm overflow-hidden hover:shadow-md transition group">
+                    <div class="bg-bodega-wine text-bodega-ochre p-6 text-center group-hover:bg-bodega-wineHover transition">
+                        <i class="fa-solid fa-barrel-wine text-4xl mb-2"></i>
+                        <h3 class="font-serif font-bold text-white text-lg">Naves de Criaderas</h3>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <span class="text-xs font-semibold uppercase text-bodega-ochre tracking-wider">Crianza Vinícola Activa</span>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Naves históricas donde reposan las soleras de caldos venerables y brandies de Jerez, mantenidas bajo el microclima pasivo característico de la bodega catedralicia.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6: IMPACTO SOCIOECONÓMICO Y EVALUACIÓN INTERACTIVA -->
+        <section id="impacto" class="scroll-mt-24 space-y-8">
+            <div class="border-b border-bodega-ochre/30 pb-4">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2 bg-bodega-ochreLight text-bodega-wine rounded-lg text-xl font-bold"><i class="fa-solid fa-chart-line"></i></span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-wine">Análisis de Impacto Socioeconómico y Evaluación</h2>
+                        <p class="text-sm text-gray-600">Reversión social, reconversión patrimonial y autoevaluación interactiva</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Texto de Análisis -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-bodega-sand space-y-4">
+                <p class="text-base sm:text-lg leading-relaxed text-gray-700">
+                    La trayectoria de la Fundación Osborne y el funcionamiento ininterrumpido de la Escuela Gastro Osborne desde 2020 constituyen un caso paradigmático de <strong>reutilización adaptativa del patrimonio industrial vinícola</strong>. En lugar de permanecer como estructuras estáticas o pasivas, las naves del siglo XIX albergan hoy talleres, catas, aulas de cocina y certámenes culturales que dinamizan la economía local de El Puerto de Santa María y Cádiz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Gráfico de Distribución de Impacto -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-bodega-sand shadow-sm space-y-4">
+                    <h3 class="text-xl font-serif font-bold text-bodega-wine text-center">Dimensiones del Impacto Institucional</h3>
+                    <p class="text-xs text-center text-gray-500">Evaluación cualitativa y estratégica de los pilares de actuación de la Fundación</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="impactChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Cuestionario Didáctico Interactivo -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-bodega-sand shadow-sm space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-gray-100 pb-3">
+                        <i class="fa-solid fa-circle-question text-bodega-ochre text-xl"></i>
+                        <h3 class="text-lg font-serif font-bold text-bodega-wine">Cuestionario de Autoevaluación</h3>
+                    </div>
+                    <p class="text-xs text-gray-600">Ponga a prueba sus conocimientos sobre la Fundación Osborne, EGO y la Bodega de Mora:</p>
+
+                    <div id="quiz-container" class="space-y-4 pt-2">
+                        <!-- Pregunta 1 -->
+                        <div class="quiz-q border border-bodega-sand rounded-xl p-4 bg-bodega-bg">
+                            <p class="font-semibold text-sm text-bodega-wine mb-3">1. ¿In qué año se constituyó formalmente la Fundación Osborne y cuándo se creó la Escuela EGO?</p>
+                            <div class="space-y-2 text-xs">
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-white transition">
+                                    <input type="radio" name="q1" value="a" class="text-bodega-wine focus:ring-bodega-ochre">
+                                    <span>Fundación en 1990 y EGO en 2005.</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-white transition">
+                                    <input type="radio" name="q1" value="b" class="text-bodega-wine focus:ring-bodega-ochre">
+                                    <span>Fundación en 2016 y EGO en 2020.</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-white transition">
+                                    <input type="radio" name="q1" value="c" class="text-bodega-wine focus:ring-bodega-ochre">
+                                    <span>Fundación en 2020 y EGO en 2022.</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Pregunta 2 -->
+                        <div class="quiz-q border border-bodega-sand rounded-xl p-4 bg-bodega-bg">
+                            <p class="font-semibold text-sm text-bodega-wine mb-3">2. ¿Cuál es la tipología arquitectónica de la Bodega de Mora y su principal periodo constructivo?</p>
+                            <div class="space-y-2 text-xs">
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-white transition">
+                                    <input type="radio" name="q2" value="a" class="text-bodega-wine focus:ring-bodega-ochre">
+                                    <span>Bodega catedralicia neoclásica construida entre 1805 y 1835.</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-white transition">
+                                    <input type="radio" name="q2" value="b" class="text-bodega-wine focus:ring-bodega-ochre">
+                                    <span>Palacio barroco del siglo XVII.</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-white transition">
+                                    <input type="radio" name="q2" value="c" class="text-bodega-wine focus:ring-bodega-ochre">
+                                    <span>Nave racionalista de hormigón construida en 1950.</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button id="quiz-submit-btn" onclick="checkQuiz()" class="w-full bg-bodega-wine text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-bodega-wineHover transition shadow">
+                            Verificar Respuestas
+                        </button>
+                        
+                        <div id="quiz-result" class="hidden p-3 rounded-lg text-center font-bold text-sm"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Institucional -->
+    <footer class="bg-bodega-wine text-white border-t-4 border-bodega-ochre mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-bodega-wineHover">
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-wine-glass text-bodega-ochre text-2xl"></i>
+                        <span class="font-serif font-bold text-xl tracking-wide">FUNDACIÓN OSBORNE</span>
+                    </div>
+                    <p class="text-xs text-bodega-sand leading-relaxed">
+                        Entidad sin ánimo de lucro dedicada a la preservación del legado histórico de la familia Osborne, la capacitación laboral de jóvenes y la promoción de la gastronomía de excelencia.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-serif font-bold text-bodega-ochre text-sm uppercase tracking-wider">Ubicación y Sede Física</h4>
+                    <p class="text-xs text-bodega-sand leading-relaxed">
+                        <i class="fa-solid fa-location-dot me-2 text-bodega-ochre"></i><strong>Bodega de Mora</strong><br>
+                        Calle Los Moros, 7, 11500<br>
+                        El Puerto de Santa María, Cádiz, España
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-serif font-bold text-bodega-ochre text-sm uppercase tracking-wider">Canal Oficial</h4>
+                    <p class="text-xs text-bodega-sand leading-relaxed">
+                        <i class="fa-solid fa-globe me-2 text-bodega-ochre"></i>
+                        <a href="https://www.fundacionosborne.org/" target="_blank" rel="noopener noreferrer" class="underline hover:text-bodega-ochre transition">
+                            www.fundacionosborne.org
+                        </a>
+                    </p>
+                    <p class="text-xs text-gray-400">
+                        Informe interactivo elaborado con fines divulgativos e investigativos institucionales.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pt-6 text-center text-xs text-bodega-sand font-light">
+                © Fundación Osborne y Escuela Gastro Osborne (EGO). Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Lógica Interactiva y Gráficos -->
+    <script>
+        // Datos de Patronos y Cargos
+        const patronosData = [
+            {
+                nombre: "D. Tomás Osborne Gamero-Cívico",
+                cargo: "Presidente del Patronato",
+                categoria: "Presidencia",
+                estatus: "Empresario y aristócrata. Máximo responsable institucional del Patronato y garante de los valores fundacionales de la familia y de la corporación."
+            },
+            {
+                nombre: "Dª. Sofía Osborne Coloma",
+                cargo: "Vicepresidenta del Patronato",
+                categoria: "Presidencia",
+                estatus: "Directiva y representante familiar. Ejerce la supervisión directa de los programas de proyección social, RSC y alianzas formativas interinstitucionales."
+            },
+            {
+                nombre: "D. Ignacio Osborne Cologan",
+                cargo: "Patrono",
+                categoria: "Patrono",
+                estatus: "Alto directivo corporativo con dilatada trayectoria ejecutiva en la dirección del Grupo Osborne y expansión de negocios."
+            },
+            {
+                nombre: "D. Ignacio Osborne Osborne",
+                cargo: "Patrono",
+                categoria: "Patrono",
+                estatus: "Representante de la saga familiar bodeguera especializado en la conservación del patrimonio histórico, vitivinícola e inmobiliario."
+            },
+            {
+                nombre: "Dª. Blanca Osborne Fernández de Peñaranda",
+                cargo: "Patrona y Secretaria del Patronato",
+                categoria: "Patrono",
+                estatus: "Representante institucional de Osborne y Cía. S.A. Responsable de dar fe pública de los acuerdos e instruir expedientes del Patronato."
+            },
+            {
+                nombre: "D. Iván Llanza",
+                cargo: "Director de la Fundación Osborne",
+                categoria: "Dirección",
+                estatus: "Ejecutivo corporativo y gestor de entidades culturales (no patrono). Encargado de la dirección operativa y ejecución de proyectos como la EGO."
+            }
+        ];
+
+        // Función para renderizar la tabla de Patronos
+        function renderPatronos(data) {
+            const tbody = document.getElementById('patron-tbody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-gray-500 italic">No se encontraron resultados</td></tr>`;
+                return;
+            }
+
+            data.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-bodega-bg transition border-b border-gray-100";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-bodega-wine">${p.nombre}</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-block bg-bodega-ochreLight text-bodega-wine font-semibold text-xs px-2.5 py-1 rounded-md">
+                            ${p.cargo}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-gray-600 leading-relaxed">${p.estatus}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Filtro y Búsqueda de Patronos
+        function filterPatronos() {
+            const searchText = document.getElementById('patron-search').value.toLowerCase();
+            const roleVal = document.getElementById('patron-role-filter').value;
+
+            const filtered = patronosData.filter(p => {
+                const matchesSearch = p.nombre.toLowerCase().includes(searchText) || p.cargo.toLowerCase().includes(searchText) || p.estatus.toLowerCase().includes(searchText);
+                const matchesRole = (roleVal === 'all') || (p.categoria === roleVal);
+                return matchesSearch && matchesRole;
+            });
+
+            renderPatronos(filtered);
+        }
+
+        // Acordeón para Módulos EGO
+        function toggleModule(id) {
+            const content = document.getElementById('content-' + id);
+            const icon = document.getElementById('icon-' + id);
+
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Cuestionario Interactivo
+        function checkQuiz() {
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            const resultDiv = document.getElementById('quiz-result');
+
+            if (!q1 || !q2) {
+                resultDiv.className = "p-3 rounded-lg text-center font-bold text-sm bg-yellow-100 text-yellow-800 border border-yellow-300";
+                resultDiv.textContent = "Por favor, responda a todas las preguntas antes de verificar.";
+                resultDiv.classList.remove('hidden');
+                return;
+            }
+
+            let score = 0;
+            if (q1.value === 'b') score++;
+            if (q2.value === 'a') score++;
+
+            resultDiv.classList.remove('hidden');
+            if (score === 2) {
+                resultDiv.className = "p-3 rounded-lg text-center font-bold text-sm bg-green-100 text-green-800 border border-green-300";
+                resultDiv.textContent = "¡Excelente! Ha respondido correctamente a todas las preguntas (2/2).";
+            } else {
+                resultDiv.className = "p-3 rounded-lg text-center font-bold text-sm bg-amber-100 text-amber-800 border border-amber-300";
+                resultDiv.textContent = `Ha obtenido ${score} de 2 aciertos. Revise las respuestas seleccionadas y vuelva a intentarlo.`;
+            }
+        }
+
+        // Inicialización de Gráficos Chart.js
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render de la tabla inicial
+            renderPatronos(patronosData);
+
+            // Listeners de búsqueda
+            document.getElementById('patron-search').addEventListener('input', filterPatronos);
+            document.getElementById('patron-role-filter').addEventListener('change', filterPatronos);
+
+            // Menú móvil
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+
+            // 1. Gráfico EGO (Donut)
+            const ctxEgo = document.getElementById('egoChart').getContext('2d');
+            new Chart(ctxEgo, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Técnicas Culinarias Avanzadas',
+                        'Servicio de Sala y Atención',
+                        'Sumillería y Enología Jerez',
+                        'Gestión y Digitalización'
+                    ],
+                    datasets: [{
+                        data: [35, 25, 25, 15],
+                        backgroundColor: ['#581825', '#C88A35', '#A8583B', '#EFE7DA'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11, family: 'sans-serif' },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}% del plan académico`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Gráfico Cronología Constructiva (Bar horizontal)
+            const ctxTimeline = document.getElementById('timelineChart').getContext('2d');
+            new Chart(ctxTimeline, {
+                type: 'bar',
+                data: {
+                    labels: ['1805 (Origen)', '1835 (Cierre etapa 1)', '1842 (Gran Reforma)', '1865 (Ampliaciones)'],
+                    datasets: [{
+                        label: 'Hitos Constructivos de Bodega de Mora',
+                        data: [1805, 1835, 1842, 1865],
+                        backgroundColor: '#C88A35',
+                        borderColor: '#581825',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            min: 1790,
+                            max: 1880,
+                            title: { display: true, text: 'Año de Intervención Arquitectónica' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const desc = [
+                                        'Inicio de edificación de las naves basílicas principales.',
+                                        'Conclusión de la primera fase neoclásica industrial.',
+                                        'Reforma mayor de bóvedas y alineación de fachadas.',
+                                        'Consolidación del complejo monumental e integración de patios.'
+                                    ];
+                                    return ` ${desc[context.dataIndex]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. Gráfico de Impacto Institucional (Radar / Bar)
+            const ctxImpact = document.getElementById('impactChart').getContext('2d');
+            new Chart(ctxImpact, {
+                type: 'polarArea',
+                data: {
+                    labels: [
+                        'Inserción Laboral Joven',
+                        'Rehabilitación Patrimonial',
+                        'Dinamización Enoturística',
+                        'Preservación Histórica (Archivo)',
+                        'Innovación Gastronómica'
+                    ],
+                    datasets: [{
+                        data: [90, 85, 95, 80, 88],
+                        backgroundColor: [
+                            'rgba(88, 24, 37, 0.8)',
+                            'rgba(200, 138, 53, 0.8)',
+                            'rgba(168, 88, 59, 0.8)',
+                            'rgba(44, 42, 41, 0.8)',
+                            'rgba(239, 231, 218, 0.9)'
+                        ],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 10 }, boxWidth: 10 }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            ticks: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+```
+
+### Resumen de la Aplicación e Innovaciones Aplicadas:
+- **Diseño Arquitectónico y Tipográfico**: Uso de una paleta cromática inspirada en los tonos cálidos del vino de Jerez, la madera de roble y el alabastro de los palacios del siglo XIX.
+- **Interactividad Curricular y de Patronato**: Tabla filtrable en tiempo real para consultar el perfil de los patronos y ejecutivos, junto con acordeones explicativos para los programas formativos de la **EGO**.
+- **Visualización de Datos con Chart.js**: Gráficos dinámicos para los módulos académicos, la línea temporal constructiva de la Bodega de Mora (1805-1865) y las áreas de impacto socioeconómico.
+- **Autoevaluación Interactiva**: Cuestionario integrado para validar y consolidar la lectura del informe histórico.
