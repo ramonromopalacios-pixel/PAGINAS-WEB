@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vicente Sordo Díaz | Archivo Interactivo y Legado en El Puerto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAF8F5;
+            color: #292524;
+        }
+        h1, h2, h3, .font-serif-display {
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+        .tab-active {
+            border-bottom: 2px solid #881337;
+            color: #881337;
+            font-weight: 600;
+        }
+        .card-hover {
+            transition: all 0.25s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(41, 37, 36, 0.08);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-900 selection:text-amber-50">
+
+<!-- Chosen Palette: Caoba & Papel de Jerez (Warm Stone #FAF8F5, Deep Mahogany/Burgundy #881337, Aged Amber/Gold #B45309, Charcoal Ink #292524) -->
+<!-- Application Structure Plan: Designed as an interactive biographical archive and cultural dashboard ("Expediente Patrimonial"). Instead of a linear wall of text, the SPA organizes the source report into 4 thematic, user-driven modules: 1. Ficha Biográfica & Hitos (Quick synthesis of personal data, life span, and key milestones), 2. Cronología Interactiva & Evolución del Local (Exploring the timeline from 1692/1926 to the 3rd generation and visualizing decades of stewardship), 3. El Museo Vivo: Cultura, Cine y Gastronomía (Interactive thematic explorer covering the Mahogany aesthetics, literary salon, cinema appearances, and culinary heritage like the meatballs), and 4. Red de Vínculos y Generaciones (Filterable network of family, predecessors, staff, and cultural figures). This architecture maximizes user engagement and allows both quick reference and deep reading. -->
+<!-- Visualization & Content Choices: 
+1. Life & Stewardship Timeline Chart -> Goal: Change/Compare -> Horizontal Bar/Timeline Chart (Chart.js Canvas) showing the eras of the building/bar (1926-present) alongside Vicente Sordo's life stages (Camijanes, Chicuco, Proprietor, Legacy) -> Interaction: Hover tooltips with wrapped labels and click-to-filter era details -> Justification: Visually anchors his 62-year stewardship (1950-2012) within the centennial history of the establishment.
+2. Pillars of Legacy Radar/Doughnut Chart -> Goal: Inform/Organize -> Doughnut Chart (Chart.js Canvas) breaking down the 4 dimensions of Bar Vicente's cultural impact (Gastronomía Tradicional, Tertulia Literaria, Patrimonio Estético, Ética Chicuco) -> Interaction: Clicking segments updates the adjacent cultural spotlight card -> Justification: Replaces static bullet points with an interactive visual synthesis.
+3. Interactive Relationship Matrix -> Goal: Organize/Compare -> Filterable Grid (HTML/Tailwind + Vanilla JS) categorizing the 8 key people by role (Familia Directa, Predecesores, Equipo y Cultura) -> Interaction: Category buttons and detail modal/drawer -> Justification: Makes the report's structured table dynamic and easy to explore on any screen size.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-rose-950 text-amber-100 font-serif-display text-xl font-bold shadow-sm">VS</span>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-stone-900 leading-none">Vicente Sordo Díaz</h1>
+                        <p class="text-xs text-stone-500 uppercase tracking-wider mt-1">Archivo Biográfico • Bar Vicente "Los Pepes" (El Puerto de Santa María)</p>
+                    </div>
+                </div>
+                <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto pb-1 sm:pb-0 text-sm">
+                    <a href="#biografia" class="px-3 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/60 hover:text-rose-900 transition whitespace-nowrap">Datos Personales</a>
+                    <a href="#cronologia" class="px-3 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/60 hover:text-rose-900 transition whitespace-nowrap">Cronología & Bar</a>
+                    <a href="#museo" class="px-3 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/60 hover:text-rose-900 transition whitespace-nowrap">El Museo Vivo</a>
+                    <a href="#vinculos" class="px-3 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/60 hover:text-rose-900 transition whitespace-nowrap">Personas Clave</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+        <!-- HERO & KPIS -->
+        <section class="bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-10 shadow-sm relative overflow-hidden">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-semibold mb-4">
+                    <span>🏛️</span>
+                    <span>Diploma de Patrimonio Histórico (2002)</span>
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-bold text-stone-900 leading-tight mb-4">
+                    De <span class="italic text-rose-900">"chicuco"</span> montañés a guardián de la memoria portuense
+                </h2>
+                <p class="text-stone-600 text-base sm:text-lg leading-relaxed mb-6">
+                    Una exploración rigurosa e interactiva sobre la vida, la ética laboral y el legado cultural de <strong>Vicente Sordo Díaz (c. 1922/1923 – 2012)</strong>, el patriarca que transformó un histórico despacho de vinos de La Placilla en un templo de la gastronomía tradicional, la tertulia literaria y la identidad de El Puerto de Santa María.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-6 border-t border-stone-100">
+                <div class="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/60">
+                    <p class="text-xs text-stone-500 uppercase tracking-wide font-semibold">Llegada a El Puerto</p>
+                    <p class="text-2xl sm:text-3xl font-serif-display font-bold text-rose-900 mt-1">Sept. 1937</p>
+                    <p class="text-xs text-stone-600 mt-1">Con 15 años desde Camijanes (Cantabria)</p>
+                </div>
+                <div class="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/60">
+                    <p class="text-xs text-stone-500 uppercase tracking-wide font-semibold">Al frente del Bar</p>
+                    <p class="text-2xl sm:text-3xl font-serif-display font-bold text-stone-900 mt-1">62 Años</p>
+                    <p class="text-xs text-stone-600 mt-1">Traspaso adquirido en mayo de 1950</p>
+                </div>
+                <div class="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/60">
+                    <p class="text-xs text-stone-500 uppercase tracking-wide font-semibold">Inicio en "La Pileta"</p>
+                    <p class="text-2xl sm:text-3xl font-serif-display font-bold text-amber-800 mt-1">12 Años</p>
+                    <p class="text-xs text-stone-600 mt-1">Filosofía de humildad y trabajo manual</p>
+                </div>
+                <div class="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/60">
+                    <p class="text-xs text-stone-500 uppercase tracking-wide font-semibold">Relevo Familiar</p>
+                    <p class="text-2xl sm:text-3xl font-serif-display font-bold text-stone-900 mt-1">3 Generaciones</p>
+                    <p class="text-xs text-stone-600 mt-1">Vicente padre, hijo ("Vicentín") y nieto ("Tito")</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: DATOS PERSONALES Y ORÍGENES -->
+        <section id="biografia" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-rose-900 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">1. Ficha Biográfica y Orígenes Personales</h2>
+                <p class="text-stone-600 text-sm sm:text-base mt-1">
+                    Esta sección sintetiza los datos vitales documentados de Vicente Sordo Díaz, su genealogía montañesa vinculada a la hostelería andaluza, su formación temprana y los hitos de su núcleo familiar. Utilice el selector de vista para alternar entre el relato biográfico redactado y la ficha estructurada de registro.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-stone-100">
+                    <div class="flex gap-2">
+                        <button id="btn-bio-relato" onclick="toggleBioView('relato')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-950 text-white transition">
+                            📖 Redacción Biográfica Completa
+                        </button>
+                        <button id="btn-bio-ficha" onclick="toggleBioView('ficha')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                            🗂️ Ficha Técnica de Datos
+                        </button>
+                    </div>
+                    <span class="text-xs text-stone-500 italic">Fallecido el lunes 28 de mayo de 2012 (89 años)</span>
+                </div>
+
+                <!-- Vista Redacción -->
+                <div id="view-bio-relato" class="space-y-4 text-stone-700 leading-relaxed text-base">
+                    <p>
+                        <strong>Vicente Sordo Díaz</strong> representa una de las figuras más insustituibles y emblemáticas en la historia contemporánea de la hostelería de la bahía gaditana. Nacido en la pequeña localidad de <strong>Camijanes, en la región de Cantabria</strong>, los registros sitúan su nacimiento entre los años <strong>1922 y 1923</strong>, deduciéndose esta fecha de su longevidad, puesto que, si bien el día y mes exactos de su alumbramiento no constan en la documentación pública, falleció a los <strong>89 años de edad</strong>. En el seno de una familia de arraigada tradición comercial, era hijo de <strong>Francisco Sordo Rubín</strong>, un emprendedor montañés que ya había iniciado la saga hostelera familiar en Jerez de la Frontera, y nieto de <strong>Mateo Sordo</strong>.
+                    </p>
+                    <p>
+                        En el ámbito estrictamente personal y familiar, Vicente Sordo contrajo matrimonio con <strong>Ascensión Gómez Recalde</strong>, mujer perteneciente a otra estirpe cántabra afincada en Andalucía y vinculada al sector de la alimentación. De esta unión nacieron tres hijos: <strong>Ciony, Lola y Vicente Sordo Gómez</strong>, siendo este último quien tomaría el relevo directo al frente del establecimiento familiar.
+                    </p>
+                    <p>
+                        En lo que respecta a sus <strong>estudios</strong>, la formación académica de Vicente Sordo fue muy básica y escasa, una circunstancia habitual en la España rural de principios del siglo XX, la cual él mismo asumía con franqueza al reconocer que su poca afinidad por los libros escolares en su niñez lo impulsó tempranamente al mundo del trabajo. Su <strong>profesión</strong>, a la que dedicó su vida entera con devoción casi monástica, fue la <strong>hostelería</strong>. Esta carrera culminó tras décadas de trabajo ininterrumpido hasta la fecha completa de su fallecimiento, acaecido el <strong>lunes 28 de mayo de 2012, a mediodía</strong>, en la ciudad que lo acogió y vio prosperar: <strong>El Puerto de Santa María (Cádiz)</strong>.
+                    </p>
+                </div>
+
+                <!-- Vista Ficha -->
+                <div id="view-bio-ficha" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/70">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-900">Nacimiento</span>
+                        <p class="font-semibold text-stone-900 mt-1">Entre 1922 y 1923 (Día/mes no registrados públicamente)</p>
+                        <p class="text-sm text-stone-600 mt-0.5">Lugar: Camijanes (Herrerías, Cantabria)</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/70">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-900">Fallecimiento</span>
+                        <p class="font-semibold text-stone-900 mt-1">Lunes, 28 de mayo de 2012 (a mediodía)</p>
+                        <p class="text-sm text-stone-600 mt-0.5">Lugar: El Puerto de Santa María, Cádiz (a los 89 años)</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/70">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-900">Genealogía y Familia</span>
+                        <p class="text-sm text-stone-700 mt-1"><strong>Padres/Abuelo:</strong> Hijo de Francisco Sordo Rubín y nieto de Mateo Sordo. Hermano de Maximino Sordo Díaz.</p>
+                        <p class="text-sm text-stone-700 mt-1"><strong>Cónyuge e Hijos:</strong> Casado con Ascensión Gómez Recalde. Padre de Ciony, Lola y Vicente Sordo Gómez.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/70">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-900">Estudios y Profesión</span>
+                        <p class="text-sm text-stone-700 mt-1"><strong>Formación:</strong> Estudios primarios básicos; aprendizaje práctico en el oficio desde los 12 años.</p>
+                        <p class="text-sm text-stone-700 mt-1"><strong>Profesión:</strong> Hostelero y tabernero (Propietario del Bar Vicente "Los Pepes" desde 1950).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CRONOLOGÍA & HISTORIA DEL BAR -->
+        <section id="cronologia" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-amber-700 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">2. De "Chicuco" a Patriarca: Cronología y Evolución del Local</h2>
+                <p class="text-stone-600 text-sm sm:text-base mt-1">
+                    Explore el recorrido vital de Vicente Sordo y la historia centenaria del inmueble de la calle Abastos (junto a La Placilla). El gráfico superior compara las etapas históricas del establecimiento desde su fundación en 1926 hasta la tercera generación actual, mientras que el selector inferior permite profundizar en cada capítulo de su trayectoria.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Chart Panel -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-stone-900 mb-1">Etapas Históricas del Establecimiento (1926 – Actualidad)</h3>
+                    <p class="text-xs text-stone-500 mb-4">Duración en años de cada denominación y gestión en la calle Abastos (Edificio de 1692).</p>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 rounded-lg bg-amber-50/70 border border-amber-200/60 text-xs text-stone-700">
+                        <strong>Nota histórica:</strong> En mayo de 1950, al adquirir el traspaso de <em>Los Dos Pepes</em>, Vicente rebautizó el local como <em>Bar Vicente</em>, pero mantuvo el sobrenombre de <em>"Los Pepes"</em> por respeto a la costumbre popular de los parroquianos.
+                    </div>
+                </div>
+
+                <!-- Interactive Era Explorer -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-stone-900 mb-3">Capítulos de una Vida de Trabajo</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5" id="era-buttons">
+                            <button onclick="selectEra(0)" class="era-btn px-3 py-2 rounded-lg text-xs font-semibold bg-rose-950 text-white text-center transition">1937: El Chicuco</button>
+                            <button onclick="selectEra(1)" class="era-btn px-3 py-2 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 text-center transition">Ética Laboral</button>
+                            <button onclick="selectEra(2)" class="era-btn px-3 py-2 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 text-center transition">1950: El Traspaso</button>
+                            <button onclick="selectEra(3)" class="era-btn px-3 py-2 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 text-center transition">2002-Hoy: Legado</button>
+                        </div>
+
+                        <div id="era-content" class="space-y-3 text-stone-700 text-sm sm:text-base leading-relaxed min-h-[250px]">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: EL MUSEO VIVO (CULTURA, CINE Y GASTRONOMÍA) -->
+        <section id="museo" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-rose-900 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">3. El "Museo" Vivo: Estética, Literatura, Cine y Gastronomía</h2>
+                <p class="text-stone-600 text-sm sm:text-base mt-1">
+                    Más allá de la barra, Vicente Sordo convirtió su taberna en un bastión cultural de El Puerto de Santa María. Seleccione cualquiera de los cuatro pilares en el gráfico interactivo o mediante las pestañas para descubrir cómo la conservación estética, los libros, el séptimo arte y las célebres albóndigas en tomate forjaron un espacio irrepetible.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Chart -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-stone-900 mb-1">Dimensiones del Legado Cultural</h3>
+                    <p class="text-xs text-stone-500 mb-4">Haga clic en un sector del gráfico para explorar esa faceta.</p>
+                    <div class="chart-container">
+                        <canvas id="pillarsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Dynamic Spotlight Card -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+                    <div class="flex flex-wrap gap-2 border-b border-stone-200 pb-4 mb-6">
+                        <button onclick="selectPillar(0)" class="pillar-tab tab-active px-3 py-1.5 text-sm transition">🏛️ Estética de Museo</button>
+                        <button onclick="selectPillar(1)" class="pillar-tab text-stone-600 hover:text-stone-900 px-3 py-1.5 text-sm transition">📚 Ateneo Literario</button>
+                        <button onclick="selectPillar(2)" class="pillar-tab text-stone-600 hover:text-stone-900 px-3 py-1.5 text-sm transition">🍲 Cocina y Albóndigas</button>
+                        <button onclick="selectPillar(3)" class="pillar-tab text-stone-600 hover:text-stone-900 px-3 py-1.5 text-sm transition">🎬 Plató de Cine</button>
+                    </div>
+
+                    <div id="pillar-detail" class="space-y-4">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RED DE PERSONAS RELEVANTES -->
+        <section id="vinculos" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-amber-700 pl-4">
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">4. Red de Vínculos y Personas Relevantes en su Vida</h2>
+                <p class="text-stone-600 text-sm sm:text-base mt-1">
+                    La trayectoria de Vicente Sordo estuvo sostenida por una sólida red de familiares montañeses, predecesores en el oficio, trabajadores leales y figuras de la cultura y la gastronomía. Filtre por categoría para examinar el papel que desempeñó cada persona en su vida y en la continuidad del Bar Vicente.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <!-- Filter Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap gap-2" id="people-filters">
+                        <button onclick="filterPeople('all')" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-rose-950 text-white transition">Todos (8)</button>
+                        <button onclick="filterPeople('familia')" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Familia y Saga (4)</button>
+                        <button onclick="filterPeople('oficio')" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Oficio y Predecesores (2)</button>
+                        <button onclick="filterPeople('cultura')" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Cultura y Gastronomía (2)</button>
+                    </div>
+                    <input type="text" id="people-search" onkeyup="searchPeople()" placeholder="Buscar por nombre o vínculo..." class="w-full sm:w-64 px-3.5 py-2 text-sm rounded-lg border border-stone-300 focus:outline-none focus:border-rose-900 bg-[#FAF8F5]">
+                </div>
+
+                <!-- Cards Grid -->
+                <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-300 mt-16 py-10 border-t border-stone-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div>
+                <p class="font-serif-display text-lg text-amber-100 font-bold">Memoria Histórica de El Puerto de Santa María</p>
+                <p class="text-stone-400 mt-1">Síntesis biográfica documentada sobre Vicente Sordo Díaz y el Bar Vicente "Los Pepes" (Calle Abastos / La Placilla).</p>
+            </div>
+            <div class="text-stone-400 text-right">
+                <p>Diploma de Patrimonio Histórico • Excmo. Ayuntamiento de El Puerto (2002)</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const erasData = [
+            {
+                badge: "1937 • Inmigración Montañesa",
+                title: "De Camijanes a la Bahía: La Forja de un Chicuco",
+                paragraphs: [
+                    "La trayectoria vital de Vicente Sordo se enmarca en el fenómeno sociológico de los 'chicucos': jóvenes montañeses cántabros que emigraban al sur de España para emplearse como aprendices en tiendas de ultramarinos y tabernas bajo condiciones muy exigentes.",
+                    "En septiembre de 1937, con apenas 15 años, dejó su Camijanes natal impulsado por su hermano mayor, Maximino Sordo Díaz, quien ya trabajaba en la hostelería local y dirigía el afamado restaurante El Resbaladero. Bajo su tutela, Vicente se curtió en establecimientos históricos como La Fuentecilla y el Bar Pavoni."
+                ]
+            },
+            {
+                badge: "Vocación y Disciplina",
+                title: "El Trabajo Incansable y la Filosofía de 'La Pileta'",
+                paragraphs: [
+                    "La ética laboral de la familia Sordo se cimentó desde edades tan tempranas como los 12 años, comenzando en el escalafón más humilde del oficio: 'la pileta', la zona de lavado de platos y cacharros. Esta escuela forjó una humildad inquebrantable.",
+                    "A pesar de convertirse en propietario y patriarca, Vicente afirmaba con orgullo que 'nunca ascendió de puesto', manteniendo siempre el contacto directo con la barra y el servicio manual. En El Puerto se recuerda su temple espartano trabajando y atendiendo incluso con un brazo escayolado o en cabestrillo."
+                ]
+            },
+            {
+                badge: "Mayo de 1950 • La Consolidación",
+                title: "La Toma de Posesión en La Placilla",
+                paragraphs: [
+                    "Con 28 años, en mayo de 1950, Vicente Sordo adquirió el traspaso del local situado en la calle Abastos, junto a La Placilla, integrado en el edificio de la antigua Carnicería Pública construida en 1692.",
+                    "El bar había sido fundado en 1926 por José Ruiz Sordo ('Las Mellizas') y rebautizado en 1945 por José Sánchez Sousa como 'Los Dos Pepes'. Vicente le dio su propio nombre, Bar Vicente, pero respetó la memoria popular aceptando el sobrenombre de 'Los Pepes' con el que los clientes seguían identificándolo."
+                ]
+            },
+            {
+                badge: "2002 – Actualidad • Continuidad",
+                title: "Reconocimiento Patrimonial y Relevo Generacional",
+                paragraphs: [
+                    "En el año 2002, el Ayuntamiento de El Puerto de Santa María le concedió el Diploma de Patrimonio Histórico, distinguiendo su labor decisiva en la conservación arquitectónica, sociológica y sentimental de este establecimiento centenario.",
+                    "Tras su fallecimiento en mayo de 2012, su legado pervive intacto gracias a su hijo Vicente Sordo Gómez ('Vicentín') y a su nieto Vicente Sordo Fernández ('Tito'), ingeniero técnico forestal que asumió la regencia en el siglo XXI para preservar la esencia del café familiar."
+                ]
+            }
+        ];
+
+        const pillarsData = [
+            {
+                icon: "🏛️",
+                title: "Un 'Museo' Vivo de Mediados del Siglo XX",
+                subtitle: "Resistencia frente a la modernización impersonal",
+                content: "Desde 1950, Vicente Sordo tomó la decisión consciente de preservar inalterada la estética original del local. Sus estanterías de caoba, los antiguos anuncios de licores, la cartelería taurina añeja y las botellas históricas de Jerez convierten el espacio en un auténtico museo vivo. En sus veladores de mármol se entrelazan hoy las historias de hijos, nietos y bisnietos de los parroquianos originales.",
+                highlight: "Conservación integral del mobiliario de caoba, veladores de mármol y cartelería histórica original."
+            },
+            {
+                icon: "📚",
+                title: "Ateneo Cultural y Biblioteca Portuense",
+                subtitle: "Un espacio de lectura, tertulia y creación literaria",
+                content: "Ávido lector pese a su escasa escolarización infantil, Vicente reunió una valiosa colección de libros en el interior del bar, con especial atención a los autores portuenses. El salón posterior se consolidó como un espontáneo ateneo cultural y sede de tertulias y presentaciones literarias, destacando su estrecha amistad con el escritor José Joaquín García de Romeu, cuyas tramas nacieron entre sus mesas.",
+                highlight: "Colección bibliográfica de autores locales y sede habitual de tertulias literarias en su salón interior."
+            },
+            {
+                icon: "🍲",
+                title: "Santuario de la Cocina Tradicional y las Albóndigas",
+                subtitle: "Del mollete con pringá al elogio de la alta cocina",
+                content: "El bar alcanzó fama por sus desayunos clásicos (molletes con pringá o manteca) y su tapeo tradicional, donde las albóndigas en tomate brillan como símbolo indiscutible de la gastronomía local. Vicente transmitió sus recetas y secretos a la histórica cocinera Inmaculada González durante más de cuatro décadas. Su autenticidad ha sido elogiada públicamente por figuras como el chef Ángel León.",
+                highlight: "Las albóndigas en tomate, elaboradas según las directrices de Vicente por Inmaculada González, son un icono culinario."
+            },
+            {
+                icon: "🎬",
+                title: "Escenario Cinematográfico",
+                subtitle: "La atmósfera inconfundible capturada por el séptimo arte",
+                content: "La singularidad estética y la atmósfera detenida en el tiempo del Bar Vicente 'Los Pepes' atrajeron la atención de directores y productores de cine. El establecimiento sirvió como plató natural de diversas producciones audiovisuales, sobresaliendo el rodaje en 1992 del largometraje 'Demasiado Corazón', protagonizado por Antonio Banderas y Victoria Abril.",
+                highlight: "Plató del largometraje 'Demasiado Corazón' (1992) con Antonio Banderas y Victoria Abril."
+            }
+        ];
+
+        const peopleData = [
+            {
+                name: "Ascensión Gómez Recalde",
+                role: "Esposa",
+                category: "familia",
+                tag: "Familia Directa",
+                desc: "Compañera vital y pilar de la estabilidad familiar. Perteneciente también a la colonia cántabra afincada en Andalucía y vinculada a la alimentación, fue el apoyo fundamental que permitió a Vicente sostener las exigentes jornadas hosteleras."
+            },
+            {
+                name: "Maximino Sordo Díaz",
+                role: "Hermano mayor",
+                category: "familia",
+                tag: "Familia Directa",
+                desc: "El catalizador de su llegada a El Puerto en septiembre de 1937. Director del restaurante El Resbaladero, introdujo a Vicente en la profesión y le inculcó la disciplina y los valores comerciales montañeses."
+            },
+            {
+                name: "Vicente Sordo Gómez ('Vicentín')",
+                role: "Hijo (2ª Generación)",
+                category: "familia",
+                tag: "Familia Directa",
+                desc: "Representante de la segunda generación. Iniciado desde los 12 años en 'la pileta', heredó la bondad y el trato cercano de su padre, consolidando la fidelidad intergeneracional de la clientela."
+            },
+            {
+                name: "Vicente Sordo Fernández ('Tito')",
+                role: "Nieto (3ª Generación)",
+                category: "familia",
+                tag: "Familia Directa",
+                desc: "Tercera generación al frente del negocio. Ingeniero técnico forestal de formación que asumió la regencia contemporánea del Bar Vicente, garantizando la pervivencia de este patrimonio vivo en el siglo XXI."
+            },
+            {
+                name: "Inmaculada González",
+                role: "Cocinera histórica",
+                category: "oficio",
+                tag: "Oficio y Local",
+                desc: "Instruida en los fogones por el propio Vicente Sordo durante más de 40 años. Fiel ejecutora del recetario tradicional del bar, especialmente de las célebres albóndigas en tomate."
+            },
+            {
+                name: "José Ruiz Sordo ('El Rubio')",
+                role: "Familiar lejano y fundador original",
+                category: "oficio",
+                tag: "Oficio y Local",
+                desc: "Originario también de Camijanes, fundó el establecimiento original en 1926 bajo el nombre de 'Las Mellizas', sentando las bases comerciales del enclave en La Placilla."
+            },
+            {
+                name: "José Joaquín García de Romeu",
+                role: "Escritor y cliente ilustre",
+                category: "cultura",
+                tag: "Cultura y Gastronomía",
+                desc: "Abogado y escritor portuense que simboliza el vínculo intelectual de Vicente con las letras locales; utilizó los veladores del bar como fuente de inspiración, escenario literario y sede de tertulias."
+            },
+            {
+                name: "Ángel León",
+                role: "Chef ('Chef del Mar')",
+                category: "cultura",
+                tag: "Cultura y Gastronomía",
+                desc: "Referente de la gastronomía contemporánea en El Puerto (Aponiente). Su admiración pública y defensa del Bar Vicente han puesto en valor el legado de la taberna tradicional a nivel nacional."
+            }
+        ];
+
+        function wrapLabel(str, maxLen = 16) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length <= maxLen) {
+                    currentLine = (currentLine + ' ' + word).trim();
+                } else {
+                    if (currentLine) lines.push(currentLine);
+                    currentLine = word;
+                }
+            });
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        function toggleBioView(view) {
+            const relato = document.getElementById('view-bio-relato');
+            const ficha = document.getElementById('view-bio-ficha');
+            const btnRelato = document.getElementById('btn-bio-relato');
+            const btnFicha = document.getElementById('btn-bio-ficha');
+
+            if (view === 'relato') {
+                relato.classList.remove('hidden');
+                ficha.classList.add('hidden');
+                btnRelato.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-rose-950 text-white transition";
+                btnFicha.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition";
+            } else {
+                relato.classList.add('hidden');
+                ficha.classList.remove('hidden');
+                btnFicha.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-rose-950 text-white transition";
+                btnRelato.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition";
+            }
+        }
+
+        function selectEra(index) {
+            const data = erasData[index];
+            const buttons = document.querySelectorAll('.era-btn');
+            buttons.forEach((btn, i) => {
+                if (i === index) {
+                    btn.className = "era-btn px-3 py-2 rounded-lg text-xs font-semibold bg-rose-950 text-white text-center transition";
+                } else {
+                    btn.className = "era-btn px-3 py-2 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 text-center transition";
+                }
+            });
+
+            const container = document.getElementById('era-content');
+            container.innerHTML = `
+                <div class="inline-block px-2.5 py-1 rounded bg-amber-100/80 text-amber-950 text-xs font-bold">${data.badge}</div>
+                <h4 class="text-xl font-serif-display font-bold text-stone-900">${data.title}</h4>
+                ${data.paragraphs.map(p => `<p>${p}</p>`).join('')}
+            `;
+        }
+
+        function selectPillar(index) {
+            const data = pillarsData[index];
+            const tabs = document.querySelectorAll('.pillar-tab');
+            tabs.forEach((tab, i) => {
+                if (i === index) {
+                    tab.className = "pillar-tab tab-active px-3 py-1.5 text-sm transition";
+                } else {
+                    tab.className = "pillar-tab text-stone-600 hover:text-stone-900 px-3 py-1.5 text-sm transition";
+                }
+            });
+
+            const detail = document.getElementById('pillar-detail');
+            detail.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <span class="text-3xl">${data.icon}</span>
+                    <div>
+                        <h4 class="text-2xl font-serif-display font-bold text-stone-900">${data.title}</h4>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-rose-900 mt-0.5">${data.subtitle}</p>
+                    </div>
+                </div>
+                <p class="text-stone-700 leading-relaxed text-sm sm:text-base">${data.content}</p>
+                <div class="p-4 rounded-xl bg-[#FAF8F5] border-l-4 border-amber-700 text-xs sm:text-sm text-stone-800 font-medium">
+                    📌 ${data.highlight}
+                </div>
+            `;
+        }
+
+        let currentCategory = 'all';
+
+        function renderPeople(list) {
+            const grid = document.getElementById('people-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `<p class="text-stone-500 text-sm col-span-2 py-6 text-center">No se encontraron personas que coincidan con el criterio de búsqueda.</p>`;
+                return;
+            }
+            grid.innerHTML = list.map(person => `
+                <div class="p-5 rounded-xl bg-[#FAF8F5] border border-stone-200/80 card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <h4 class="font-serif-display text-xl font-bold text-stone-900">${person.name}</h4>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-950/10 text-rose-950 whitespace-nowrap">${person.tag}</span>
+                        </div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2">${person.role}</p>
+                        <p class="text-sm text-stone-700 leading-relaxed">${person.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterPeople(category) {
+            currentCategory = category;
+            const buttons = document.querySelectorAll('.filter-btn');
+            const map = ['all', 'familia', 'oficio', 'cultura'];
+            buttons.forEach((btn, idx) => {
+                if (map[idx] === category) {
+                    btn.className = "filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-rose-950 text-white transition";
+                } else {
+                    btn.className = "filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition";
+                }
+            });
+            searchPeople();
+        }
+
+        function searchPeople() {
+            const query = document.getElementById('people-search').value.toLowerCase().trim();
+            const filtered = peopleData.filter(p => {
+                const matchesCat = currentCategory === 'all' || p.category === currentCategory;
+                const matchesText = p.name.toLowerCase().includes(query) || p.role.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+                return matchesCat && matchesText;
+            });
+            renderPeople(filtered);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            selectEra(0);
+            selectPillar(0);
+            renderPeople(peopleData);
+
+            const ctxTimeline = document.getElementById('timelineChart').getContext('2d');
+            const rawLabels = [
+                'Las Mellizas (José Ruiz Sordo, 1926-1945)',
+                'Los Dos Pepes (J. Sánchez Sousa, 1945-1950)',
+                'Bar Vicente Los Pepes (Vicente Sordo Díaz, 1950-2012)',
+                'Relevo Generacional (Hijo y Nieto, 2012-Actualidad)'
+            ];
+
+            new Chart(ctxTimeline, {
+                type: 'bar',
+                data: {
+                    labels: rawLabels.map(l => wrapLabel(l, 22)),
+                    datasets: [{
+                        label: 'Años de gestión / etapa',
+                        data: [19, 5, 62, 14],
+                        backgroundColor: [
+                            '#D6D3D1',
+                            '#A8A29E',
+                            '#881337',
+                            '#B45309'
+                        ],
+                        borderRadius: 6,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    return rawLabels[context[0].dataIndex];
+                                },
+                                label: function(context) {
+                                    return ` Duración aproximada: ${context.parsed.x} años`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { color: '#F5F5F4' },
+                            title: { display: true, text: 'Años de actividad', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            const ctxPillars = document.getElementById('pillarsChart').getContext('2d');
+            const pillarLabels = [
+                'Estética de Museo',
+                'Ateneo Literario',
+                'Cocina y Albóndigas',
+                'Plató de Cine'
+            ];
+
+            new Chart(ctxPillars, {
+                type: 'doughnut',
+                data: {
+                    labels: pillarLabels.map(l => wrapLabel(l, 16)),
+                    datasets: [{
+                        data: [30, 25, 30, 15],
+                        backgroundColor: [
+                            '#881337',
+                            '#B45309',
+                            '#44403C',
+                            '#D97706'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            selectPillar(elements[0].index);
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, padding: 14, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${pillarLabels[context.dataIndex]} (Clic para ver detalle)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

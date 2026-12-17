@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>José Ignacio González Viña — Archivo Biográfico y Deportivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1F2421;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .card-surface {
+      background-color: #FFFFFF;
+      border: 1px solid #E6E0D6;
+    }
+    .accent-badge {
+      background-color: #EFE9DF;
+      color: #5C4D3C;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900">
+<!-- Chosen Palette: Warm Andalusian Limestone & Albinegro Heritage (#FAF8F5 background, #FFFFFF cards, #1F2421 charcoal ink, #9A3412 warm terracotta & #1E3A5F coastal navy accents) -->
+<!-- Application Structure Plan: The SPA is organized into four thematic, task-oriented sections accessible via a sticky navigation bar: (1) Perfil Biográfico y Ficha Técnica, presenting his personal origins, 13-sibling family context, physical archetype, and executive career KPIs; (2) Trayectoria y Analítica Deportiva, combining an interactive era selector (1977-1989) with Chart.js visualizations and an interactive match-log explorer for his 1981-82 First Division campaign; (3) Vínculo con El Puerto de Santa María, highlighting his status among the 11 local players in La Liga and his formative Racing Club Portuense tenure; and (4) Red de Personas Clave, an interactive filterable directory with a live detail inspector covering family, coaches (Paquito, Benito Joanet, Luiche), and fellow Portuense footballers. This non-linear architecture transforms a dense historical biography into an engaging exploratory dossier. -->
+<!-- Visualization & Content Choices: 1. Career Distribution Doughnut/Bar Charts (Chart.js Canvas) -> Goal: Compare career matches (451) and goals (84) across tiers and clubs -> Interaction: Toggle between 'Distribución de Partidos' and 'Desglose de Goles' -> Justification: Clearly contrasts his 10-year Castellón longevity and First Division peak without clutter. 2. Interactive 1981-82 First Division Milestone Timeline (HTML/CSS + JS) -> Goal: Change/Inform on his 6 key Primera División dates (debut, 4 goals vs Hércules, Zaragoza, Athletic, Atlético, and finale vs Cádiz) -> Interaction: Clickable chronological cards updating a match detail panel -> Justification: Makes specific historical dates memorable and easy to inspect. 3. Filterable Key Figures Matrix + Detail Panel (HTML/JS) -> Goal: Organize relationships -> Interaction: Category filter buttons + card selection updating a spotlight panel -> Justification: Allows structured exploration of mentors, family, and Portuense peers. 4. NO SVG graphics used; NO Mermaid JS used; Unicode symbols and styled CSS badges used exclusively. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E6E0D6]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#1F2421] text-[#FAF8F5] font-bold text-sm tracking-wider">JV</span>
+          <div>
+            <span class="text-xs uppercase tracking-widest text-[#8C6D46] font-semibold block">Archivo Biográfico · Fútbol Español</span>
+            <h1 class="text-base sm:text-lg font-bold text-[#1F2421] leading-tight">José Ignacio González Viña</h1>
+          </div>
+        </div>
+        <nav aria-label="Navegación principal" class="flex flex-wrap gap-1.5 sm:gap-2">
+          <a href="#biografia" class="nav-link px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-[#3D4440] hover:bg-[#EFE9DF] transition">Datos Personales</a>
+          <a href="#trayectoria" class="nav-link px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-[#3D4440] hover:bg-[#EFE9DF] transition">Trayectoria y Datos</a>
+          <a href="#puerto" class="nav-link px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-[#3D4440] hover:bg-[#EFE9DF] transition">El Puerto de Sta. María</a>
+          <a href="#relaciones" class="nav-link px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-[#3D4440] hover:bg-[#EFE9DF] transition">Personas Clave</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+    <section class="card-surface rounded-2xl p-6 sm:p-8 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full accent-badge text-xs font-semibold">
+            <span>⚽</span>
+            <span>Delantero · Generación de la Transición (1977–1989)</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#1F2421] tracking-tight">
+            El «currelante del balón» portuense que hizo historia en Castalia
+          </h2>
+          <p class="text-sm sm:text-base text-[#4A524D] leading-relaxed">
+            Este expediente interactivo sintetiza la trayectoria vital y deportiva de <strong>José Ignacio González Viña</strong>, nacido en El Puerto de Santa María en 1957. Explore su ficha biográfica completa, analice sus 451 partidos oficiales y sus goles en Primera División, y descubra las personas que marcaron su carrera desde la bahía de Cádiz hasta una década ininterrumpida en el C.D. Castellón.
+          </p>
+        </div>
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+          <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-4 text-center">
+            <span class="block text-2xl sm:text-3xl font-extrabold text-[#9A3412]">451</span>
+            <span class="text-xs font-medium text-[#5C6660] mt-1 block">Partidos Oficiales</span>
+          </div>
+          <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-4 text-center">
+            <span class="block text-2xl sm:text-3xl font-extrabold text-[#1E3A5F]">84</span>
+            <span class="text-xs font-medium text-[#5C6660] mt-1 block">Goles Totales</span>
+          </div>
+          <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-4 text-center">
+            <span class="block text-2xl sm:text-3xl font-extrabold text-[#1F2421]">10</span>
+            <span class="text-xs font-medium text-[#5C6660] mt-1 block">Años en Castellón</span>
+          </div>
+          <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-4 text-center">
+            <span class="block text-2xl sm:text-3xl font-extrabold text-[#8C6D46]">1 de 11</span>
+            <span class="text-xs font-medium text-[#5C6660] mt-1 block">Portuenses en 1ª Div.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="biografia" class="scroll-mt-20 space-y-6">
+      <div class="max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#9A3412]">01 · Perfil Biográfico</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#1F2421] mt-1">Datos Personales, Orígenes y Etapa Formativa</h2>
+        <p class="text-sm sm:text-base text-[#4A524D] mt-2 leading-relaxed">
+          Esta sección recoge la filiación civil, el contexto sociofamiliar y el perfil físico-profesional de José Ignacio González Viña. Permite comprender cómo su crianza en una familia numerosa andaluza forjó la ética de sacrificio que definió su carrera deportiva.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 card-surface rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-bold text-[#1F2421] border-b border-[#EFE9DF] pb-3">Reseña Biográfica Documentada</h3>
+          <p class="text-sm sm:text-base text-[#363D39] leading-relaxed">
+            <strong>José Ignacio González Viña</strong> es una figura emblemática del fútbol español de la década de los ochenta, cuyo perfil biográfico y deportivo refleja fielmente la evolución del balompié nacional durante los años de la Transición. Nació el <strong>4 de agosto de 1957</strong> en la localidad costera de <strong>El Puerto de Santa María</strong>, situada en la provincia de Cádiz, Andalucía, España. En la actualidad, según los registros documentales vigentes en 2026, González Viña se encuentra con vida, habiendo alcanzado los <strong>69 años de edad</strong>, motivo por el cual no consta fecha ni lugar de fallecimiento en su biografía.
+          </p>
+          <p class="text-sm sm:text-base text-[#363D39] leading-relaxed">
+            El entorno sociofamiliar en el que se crio estuvo profundamente marcado por las dinámicas demográficas de la España de mediados del siglo XX: provino del seno de una familia extraordinariamente numerosa, siendo <strong>uno de trece hermanos</strong>. Crecer en un hogar de estas características forjó en él un carácter resiliente, solidario y altamente competitivo. En cuanto a sus estudios y formación académica, su instrucción formal quedó supeditada desde muy joven a su vocación deportiva. Su única profesión documentada es la de <strong>futbolista</strong>, operando bajo el modelo de los denominados <em>«currelantes del balón»</em>, profesionales que basaban su carrera en el esfuerzo físico, la dedicación absoluta y el sacrificio constante.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 card-surface rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-[#1F2421] border-b border-[#EFE9DF] pb-3">Ficha de Identidad y Morfología</h3>
+            <dl class="mt-4 space-y-3 text-sm">
+              <div class="flex justify-between py-1.5 border-b border-[#F5F1EB]">
+                <dt class="text-[#636E68] font-medium">Nombre completo</dt>
+                <dd class="font-semibold text-[#1F2421] text-right">José Ignacio González Viña</dd>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-[#F5F1EB]">
+                <dt class="text-[#636E68] font-medium">Fecha de nacimiento</dt>
+                <dd class="font-semibold text-[#1F2421] text-right">4 de agosto de 1957</dd>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-[#F5F1EB]">
+                <dt class="text-[#636E68] font-medium">Lugar de nacimiento</dt>
+                <dd class="font-semibold text-[#1F2421] text-right">El Puerto de Santa María (Cádiz)</dd>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-[#F5F1EB]">
+                <dt class="text-[#636E68] font-medium">Estado vital (2026)</dt>
+                <dd class="font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded text-right">Con vida (69 años) · Sin fallecimiento</dd>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-[#F5F1EB]">
+                <dt class="text-[#636E68] font-medium">Núcleo familiar</dt>
+                <dd class="font-semibold text-[#1F2421] text-right">Uno de 13 hermanos</dd>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-[#F5F1EB]">
+                <dt class="text-[#636E68] font-medium">Estudios y profesión</dt>
+                <dd class="font-semibold text-[#1F2421] text-right">Vocación temprana · Futbolista</dd>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-[#F5F1EB]">
+                <dt class="text-[#636E68] font-medium">Demarcación</dt>
+                <dd class="font-semibold text-[#1F2421] text-right">Delantero ágil y veloz</dd>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <dt class="text-[#636E68] font-medium">Biotipo competitivo</dt>
+                <dd class="font-semibold text-[#1F2421] text-right">1,71 m · 65 kg</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-3.5 text-xs text-[#525C56]">
+            <strong>Registro Histórico Nacional:</strong> Figura oficialmente como el jugador número <strong>5.985</strong> en debutar en toda la historia de la Primera División española.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="trayectoria" class="scroll-mt-20 space-y-6">
+      <div class="max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#1E3A5F]">02 · Analítica de Carrera</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#1F2421] mt-1">Trayectoria Profesional y Consolidación en el C.D. Castellón</h2>
+        <p class="text-sm sm:text-base text-[#4A524D] mt-2 leading-relaxed">
+          Analice cuantitativamente la carrera de Viña entre 1977 y 1989. Utilice los controles interactivos para comparar sus registros por categoría y explorar cronológicamente cada uno de sus hitos y goles durante la histórica temporada 1981-82 en Primera División.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#EFE9DF] pb-3">
+            <div>
+              <h3 class="text-lg font-bold text-[#1F2421]">Distribución Estadística Oficial</h3>
+              <p class="text-xs text-[#636E68]">Balance global: 451 partidos y 84 goles</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-[#FAF8F5] p-1 border border-[#E6E0D6]">
+              <button id="btnMetricMatches" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-[#1F2421] text-white transition">Partidos (451)</button>
+              <button id="btnMetricGoals" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-[#4A524D] hover:text-[#1F2421] transition">Goles (84)</button>
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="careerChart"></canvas>
+          </div>
+
+          <p id="chartSummaryNote" class="text-xs text-[#525C56] bg-[#FAF8F5] p-3 rounded-lg border border-[#E6E0D6]">
+            De sus 451 encuentros oficiales, 24 corresponden a Primera División (1981-82), 33 están documentados en Segunda B con el Racing Portuense (1978-79) y 394 abarcan el resto de su década en Segunda División y Copa con el C.D. Castellón.
+          </p>
+        </div>
+
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div class="border-b border-[#EFE9DF] pb-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-[#1F2421]">Bitácora de Primera División (1981–1982)</h3>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#1E3A5F] text-white">24 PJ · 4 Goles</span>
+            </div>
+            <p class="text-xs text-[#636E68] mt-1">Seleccione un hito cronológico para inspeccionar los detalles del encuentro</p>
+          </div>
+
+          <div id="milestonesButtons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+          <div id="milestoneDetailCard" class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-5 space-y-2.5 transition">
+            <div class="flex items-center justify-between">
+              <span id="msDate" class="text-xs font-bold uppercase tracking-wider text-[#9A3412]">1 de noviembre de 1981</span>
+              <span id="msTag" class="text-xs font-semibold px-2 py-0.5 rounded bg-white border border-[#E6E0D6] text-[#1F2421]">Debut en 1ª División</span>
+            </div>
+            <h4 id="msTitle" class="text-base sm:text-lg font-bold text-[#1F2421]">C.D. Castellón 0 – 3 Sevilla C.F.</h4>
+            <p id="msDesc" class="text-xs sm:text-sm text-[#3D4440] leading-relaxed">
+              Jornada 8 del Campeonato Nacional de Liga en el Estadio de Castalia. Bajo la dirección de Benito Joanet, Viña disputó 68 minutos en su estreno en la máxima categoría del fútbol español.
+            </p>
+          </div>
+
+          <div class="pt-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#636E68] mb-2">Palmarés y Logros Colectivos en el C.D. Castellón</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E0D6]">
+                <span class="font-bold text-[#1F2421] block">🏆 Liga 2ª División</span>
+                <span class="text-[#5C6660]">Campeón 1980–81</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E0D6]">
+                <span class="font-bold text-[#1F2421] block">🏆 Copa de la Liga</span>
+                <span class="text-[#5C6660]">Campeón 2ª Div. 1983–84</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E0D6]">
+                <span class="font-bold text-[#1F2421] block">⬆️ Ascenso a 1ª Div.</span>
+                <span class="text-[#5C6660]">1988–89 (19 PJ con 31 años)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#EFE9DF] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h3 class="text-base font-bold text-[#1F2421]">Tabla Resumen de Hitos Profesionales y Estadísticos</h3>
+          <span class="text-xs text-[#636E68]">Fuente: Registros históricos verificados</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#FAF8F5] border-b border-[#E6E0D6] text-xs uppercase tracking-wider text-[#5C6660]">
+                <th class="py-3 px-6 font-semibold">Hito Profesional y Estadístico</th>
+                <th class="py-3 px-6 font-semibold">Detalles Relevantes</th>
+                <th class="py-3 px-6 font-semibold">Registros y Oponentes</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EFE9DF] text-[#2C332F]">
+              <tr class="hover:bg-[#FAF8F5]/70">
+                <td class="py-3.5 px-6 font-semibold">Balance Global de Carrera</td>
+                <td class="py-3.5 px-6">Totalidad de su trayectoria oficial</td>
+                <td class="py-3.5 px-6 font-medium">451 partidos y 84 goles</td>
+              </tr>
+              <tr class="hover:bg-[#FAF8F5]/70">
+                <td class="py-3.5 px-6 font-semibold">Etapa Racing Club Portuense</td>
+                <td class="py-3.5 px-6">Segunda División B (1977–1979)</td>
+                <td class="py-3.5 px-6 font-medium">33 PJ (30 titular), 2.898 min y 1 gol en 1978–79</td>
+              </tr>
+              <tr class="hover:bg-[#FAF8F5]/70">
+                <td class="py-3.5 px-6 font-semibold">Participación en Primera División</td>
+                <td class="py-3.5 px-6">Temporada 1981–82 (C.D. Castellón)</td>
+                <td class="py-3.5 px-6 font-medium">24 partidos, 4 goles</td>
+              </tr>
+              <tr class="hover:bg-[#FAF8F5]/70">
+                <td class="py-3.5 px-6 font-semibold">Goles en la Máxima Categoría</td>
+                <td class="py-3.5 px-6">Equipos batidos en 1ª División</td>
+                <td class="py-3.5 px-6 font-medium">Hércules, Real Zaragoza, Athletic Club, Atlético de Madrid</td>
+              </tr>
+              <tr class="hover:bg-[#FAF8F5]/70">
+                <td class="py-3.5 px-6 font-semibold">Títulos Nacionales Oficiales</td>
+                <td class="py-3.5 px-6">Palmarés con el C.D. Castellón</td>
+                <td class="py-3.5 px-6 font-medium">Liga 2ª División (1980–81), Copa de la Liga 2ª Div. (1983–84)</td>
+              </tr>
+              <tr class="hover:bg-[#FAF8F5]/70">
+                <td class="py-3.5 px-6 font-semibold">Campaña de Ascenso 1988–89</td>
+                <td class="py-3.5 px-6">Última temporada destacada con el Castellón</td>
+                <td class="py-3.5 px-6 font-medium">19 partidos disputados a la edad de 31 años</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="puerto" class="scroll-mt-20 space-y-6">
+      <div class="max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#8C6D46]">03 · Identidad y Territorio</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#1F2421] mt-1">Vínculos y Relación con El Puerto de Santa María</h2>
+        <p class="text-sm sm:text-base text-[#4A524D] mt-2 leading-relaxed">
+          El Puerto de Santa María constituye el eje de su identidad personal y el trampolín hacia la élite. Explore su paso por el decano Racing Club Portuense y su pertenencia al selecto club de los once futbolistas nacidos en la ciudad que alcanzaron la Primera División.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#EFE9DF] pb-3">
+            <h3 class="text-lg font-bold text-[#1F2421]">El Racing Club Portuense (1977–1979)</h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded bg-red-50 text-red-900 border border-red-200">Segunda División B</span>
+          </div>
+          <p class="text-sm text-[#363D39] leading-relaxed">
+            La carrera de Viña comenzó defendiendo los colores de la entidad decana de su ciudad natal. Entre 1977 y 1979 compitió en la exigente Segunda División B, donde su entrega y movilidad llamaron la atención de los ojeadores nacionales. En la campaña <strong>1978–79</strong> fue pieza indiscutible: acumuló <strong>2.898 minutos</strong> en 33 encuentros (30 de ellos como titular) y anotó un gol antes de su traspaso al C.D. Castellón en el verano de 1979.
+          </p>
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-3 text-center">
+              <span class="text-xl font-extrabold text-[#1F2421] block">33</span>
+              <span class="text-xs text-[#636E68]">Partidos (78/79)</span>
+            </div>
+            <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-3 text-center">
+              <span class="text-xl font-extrabold text-[#9A3412] block">30</span>
+              <span class="text-xs text-[#636E68]">Titularidades</span>
+            </div>
+            <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-3 text-center">
+              <span class="text-xl font-extrabold text-[#1E3A5F] block">2.898'</span>
+              <span class="text-xs text-[#636E68]">Minutos jugados</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#EFE9DF] pb-3">
+            <h3 class="text-lg font-bold text-[#1F2421]">El Club de los 11 Portuenses en Primera</h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded accent-badge">Élite Histórica</span>
+          </div>
+          <p class="text-sm text-[#363D39] leading-relaxed">
+            A lo largo de toda la historia del Campeonato Nacional de Liga, únicamente <strong>once futbolistas nacidos en El Puerto de Santa María</strong> han logrado debutar en Primera División. Viña ocupa un lugar de honor en la memoria deportiva local, siendo homenajeado por cronistas e historiadores portuenses y cerrando simbólicamente su paso por Primera el 25 de abril de 1982 enfrentándose precisamente al <strong>Cádiz C.F.</strong> en Castalia.
+          </p>
+          <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-4 space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#636E68] block">Referentes Portuenses Documentados en 1ª División</span>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-[#1F2421] text-white text-xs font-bold">José Ignacio González Viña (Nº 5.985)</span>
+              <span class="px-3 py-1 rounded-full bg-white border border-[#D8CFC2] text-[#2C332F] text-xs font-medium">Joaquín Sánchez</span>
+              <span class="px-3 py-1 rounded-full bg-white border border-[#D8CFC2] text-[#2C332F] text-xs font-medium">José Manuel Pinto</span>
+              <span class="px-3 py-1 rounded-full bg-white border border-[#D8CFC2] text-[#2C332F] text-xs font-medium">Abraham Paz</span>
+              <span class="px-3 py-1 rounded-full bg-white border border-[#D8CFC2] text-[#2C332F] text-xs font-medium">Zunzunegui</span>
+              <span class="px-3 py-1 rounded-full bg-white border border-[#D8CFC2] text-[#2C332F] text-xs font-medium">Nono</span>
+              <span class="px-3 py-1 rounded-full bg-white border border-[#D8CFC2] text-[#2C332F] text-xs font-medium">Montero</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="relaciones" class="scroll-mt-20 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#9A3412]">04 · Ecosistema Humano y Deportivo</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-[#1F2421] mt-1">Relación de Personas Más Relacionadas en su Vida</h2>
+          <p class="text-sm sm:text-base text-[#4A524D] mt-2 leading-relaxed">
+            Filtre por ámbito de influencia y seleccione cada ficha para consultar el vínculo específico que unió a estas personas con la trayectoria vital y profesional de José Ignacio González Viña.
+          </p>
+        </div>
+        <div id="relationFilters" class="flex flex-wrap gap-1.5">
+          <button type="button" data-filter="all" class="rel-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1F2421] text-white transition">Todos (8)</button>
+          <button type="button" data-filter="familia" class="rel-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#E6E0D6] text-[#3D4440] hover:bg-[#EFE9DF] transition">Entorno Familiar</button>
+          <button type="button" data-filter="entrenadores" class="rel-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#E6E0D6] text-[#3D4440] hover:bg-[#EFE9DF] transition">Mentores y Técnicos</button>
+          <button type="button" data-filter="portuenses" class="rel-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#E6E0D6] text-[#3D4440] hover:bg-[#EFE9DF] transition">Ilustres Portuenses</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="relationsGrid" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <div class="lg:col-span-5">
+          <div id="relationSpotlight" class="card-surface rounded-2xl p-6 sticky top-24 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#EFE9DF] pb-3">
+              <span id="spotCategory" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded accent-badge">Mentores y Entrenadores</span>
+              <span id="spotPeriod" class="text-xs font-medium text-[#636E68]">Temporada 1981–1982</span>
+            </div>
+            <div>
+              <h3 id="spotName" class="text-xl font-bold text-[#1F2421]">Benito Joanet</h3>
+              <p id="spotRole" class="text-sm font-medium text-[#9A3412] mt-0.5">Entrenador del debut en Primera División</p>
+            </div>
+            <p id="spotBio" class="text-sm text-[#363D39] leading-relaxed">
+              Técnico trascendental en la biografía del delantero portuense. Detectó su madurez deportiva en el C.D. Castellón y le otorgó la confianza definitiva para debutar en Primera División el 1 de noviembre de 1981 frente al Sevilla C.F. en Castalia.
+            </p>
+            <div class="bg-[#FAF8F5] border border-[#E6E0D6] rounded-xl p-3.5">
+              <span class="text-xs font-bold text-[#1F2421] block">Impacto en su trayectoria:</span>
+              <span id="spotImpact" class="text-xs text-[#525C56] mt-1 block">Apertura de las puertas de la máxima categoría del fútbol español tras dos temporadas de consolidación en Segunda.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#E6E0D6] bg-white mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#636E68]">
+      <p>Informe Histórico y Biográfico · <strong>José Ignacio González Viña</strong> (El Puerto de Santa María, 1957)</p>
+      <p>Datos documentados hasta 2026 · Racing Club Portuense &amp; C.D. Castellón</p>
+    </div>
+  </footer>
+
+  <script>
+    function wrapLabel(label) {
+      if (label.length <= 16) return label;
+      const words = label.split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(word => {
+        if ((current + ' ' + word).trim().length <= 16) {
+          current = (current + ' ' + word).trim();
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    const careerDatasets = {
+      matches: {
+        label: 'Partidos Oficiales Disputados',
+        labels: [
+          'C.D. Castellón (2ª Div. y Copa)',
+          'Racing Club Portuense (2ª Div. B)',
+          'C.D. Castellón (1ª División)'
+        ],
+        data: [394, 33, 24],
+        colors: ['#1F2421', '#9A3412', '#1E3A5F'],
+        note: 'De sus 451 encuentros oficiales, 24 corresponden a Primera División (1981-82), 33 están documentados en Segunda B con el Racing Portuense (1978-79) y 394 abarcan el resto de su década en Segunda División y Copa con el C.D. Castellón.'
+      },
+      goals: {
+        label: 'Goles Oficiales Anotados',
+        labels: [
+          'C.D. Castellón (2ª Div. y Copa)',
+          'C.D. Castellón (1ª División)',
+          'Racing Club Portuense (2ª Div. B)'
+        ],
+        data: [79, 4, 1],
+        colors: ['#1F2421', '#1E3A5F', '#9A3412'],
+        note: 'De sus 84 goles oficiales totales, 4 fueron anotados en Primera División (Hércules, Zaragoza, Athletic Club y Atlético de Madrid), 1 está registrado en Segunda B con el Racing Portuense (1978-79) y 79 en competiciones de Segunda y Copa con el Castellón.'
+      }
+    };
+
+    const ctx = document.getElementById('careerChart').getContext('2d');
+    const careerChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: careerDatasets.matches.labels.map(wrapLabel),
+        datasets: [{
+          label: careerDatasets.matches.label,
+          data: careerDatasets.matches.data,
+          backgroundColor: careerDatasets.matches.colors,
+          borderRadius: 8,
+          maxBarThickness: 56
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#1F2421',
+            padding: 12,
+            callbacks: {
+              title: function(items) {
+                const raw = items[0].label;
+                return Array.isArray(raw) ? raw.join(' ') : raw;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#EFE9DF' },
+            ticks: { color: '#525C56', font: { size: 11 } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#1F2421', font: { size: 11, weight: '600' } }
+          }
+        }
+      }
+    });
+
+    const btnMatches = document.getElementById('btnMetricMatches');
+    const btnGoals = document.getElementById('btnMetricGoals');
+    const chartSummaryNote = document.getElementById('chartSummaryNote');
+
+    function switchMetric(type) {
+      const ds = careerDatasets[type];
+      careerChart.data.labels = ds.labels.map(wrapLabel);
+      careerChart.data.datasets[0].label = ds.label;
+      careerChart.data.datasets[0].data = ds.data;
+      careerChart.data.datasets[0].backgroundColor = ds.colors;
+      careerChart.update();
+      chartSummaryNote.textContent = ds.note;
+
+      if (type === 'matches') {
+        btnMatches.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-[#1F2421] text-white transition';
+        btnGoals.className = 'px-3 py-1 rounded-md text-xs font-semibold text-[#4A524D] hover:text-[#1F2421] transition';
+      } else {
+        btnGoals.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-[#1F2421] text-white transition';
+        btnMatches.className = 'px-3 py-1 rounded-md text-xs font-semibold text-[#4A524D] hover:text-[#1F2421] transition';
+      }
+    }
+
+    btnMatches.addEventListener('click', () => switchMetric('matches'));
+    btnGoals.addEventListener('click', () => switchMetric('goals'));
+
+    const milestonesData = [
+      {
+        short: '01 Nov 81 · Debut',
+        date: '1 de noviembre de 1981',
+        tag: 'Debut en 1ª División',
+        title: 'C.D. Castellón 0 – 3 Sevilla C.F.',
+        desc: 'Jornada 8 del Campeonato Nacional de Liga en el Estadio de Castalia. Bajo la dirección de Benito Joanet, Viña disputó 68 minutos en su estreno en la máxima categoría del fútbol español (jugador nº 5.985 en debutar).'
+      },
+      {
+        short: '08 Nov 81 · Gol 1',
+        date: '8 de noviembre de 1981',
+        tag: 'Primer Gol en 1ª',
+        title: 'Hércules C.F. 2 – 2 C.D. Castellón',
+        desc: 'Apenas una semana después de debutar, inscribió su nombre como goleador en el Estadio José Rico Pérez al anotar el segundo tanto de su equipo en el minuto 27.'
+      },
+      {
+        short: '11 Nov 81 · Gol 2',
+        date: '11 de noviembre de 1981',
+        tag: 'Segundo Gol en 1ª',
+        title: 'C.D. Castellón vs Real Zaragoza',
+        desc: 'Confirmó su racha realizadora en la élite perforando la portería del conjunto maño apenas tres días después de su estreno goleador en Alicante.'
+      },
+      {
+        short: '06 Dic 81 · Gol 3',
+        date: '6 de diciembre de 1981',
+        tag: 'Tercer Gol en 1ª',
+        title: 'C.D. Castellón vs Athletic Club',
+        desc: 'Volvió a ver puerta ante uno de los clubes históricos del campeonato, el Athletic Club de Bilbao, consolidándose como referencia ofensiva en Castalia.'
+      },
+      {
+        short: '14 Feb 82 · Gol 4',
+        date: '14 de febrero de 1982',
+        tag: 'Cuarto Gol en 1ª',
+        title: 'C.D. Castellón vs Atlético de Madrid',
+        desc: 'Cerró su cuenta particular de 4 tantos en la máxima categoría batiendo la portería del Atlético de Madrid en la segunda vuelta del campeonato.'
+      },
+      {
+        short: '25 Abr 82 · Cierre',
+        date: '25 de abril de 1982',
+        tag: 'Último Partido en 1ª',
+        title: 'C.D. Castellón 0 – 1 Cádiz C.F.',
+        desc: 'El destino quiso que su último encuentro en Primera División en Castalia fuese frente al equipo representativo de su provincia natal, el Cádiz C.F.'
+      }
+    ];
+
+    const milestonesContainer = document.getElementById('milestonesButtons');
+    let activeMilestoneIndex = 0;
+
+    function renderMilestones() {
+      milestonesContainer.innerHTML = '';
+      milestonesData.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = idx === activeMilestoneIndex;
+        btn.className = isActive
+          ? 'px-3 py-2 rounded-lg text-xs font-bold bg-[#9A3412] text-white text-left transition shadow-xs'
+          : 'px-3 py-2 rounded-lg text-xs font-medium bg-[#FAF8F5] border border-[#E6E0D6] text-[#3D4440] hover:bg-[#EFE9DF] text-left transition';
+        btn.textContent = item.short;
+        btn.addEventListener('click', () => {
+          activeMilestoneIndex = idx;
+          document.getElementById('msDate').textContent = item.date;
+          document.getElementById('msTag').textContent = item.tag;
+          document.getElementById('msTitle').textContent = item.title;
+          document.getElementById('msDesc').textContent = item.desc;
+          renderMilestones();
+        });
+        milestonesContainer.appendChild(btn);
+      });
+    }
+    renderMilestones();
+
+    const relationsData = [
+      {
+        id: 'joanet',
+        category: 'entrenadores',
+        categoryLabel: 'Mentores y Entrenadores',
+        name: 'Benito Joanet',
+        role: 'Entrenador del debut en Primera División',
+        period: 'Temporada 1981–1982',
+        bio: 'Técnico trascendental en la biografía del delantero portuense. Detectó su madurez deportiva en el C.D. Castellón y le otorgó la confianza definitiva para debutar en Primera División el 1 de noviembre de 1981 frente al Sevilla C.F. en Castalia.',
+        impact: 'Apertura de las puertas de la máxima categoría del fútbol español tras dos temporadas de consolidación.'
+      },
+      {
+        id: 'paquito',
+        category: 'entrenadores',
+        categoryLabel: 'Mentores y Entrenadores',
+        name: 'Paquito (Francisco García Gómez)',
+        role: 'Tutor en su llegada al C.D. Castellón',
+        period: 'Temporada 1979–1980',
+        bio: 'Entrenador del C.D. Castellón en el curso 1979-80. Fue el encargado de recibir al joven atacante gaditano recién traspasado desde el Racing Club Portuense y facilitar su compleja adaptación al fútbol profesional levantino.',
+        impact: 'Cimentó su transición exitosa desde la Segunda División B andaluza al fútbol profesional en Castalia.'
+      },
+      {
+        id: 'luiche',
+        category: 'entrenadores',
+        categoryLabel: 'Mentores y Entrenadores',
+        name: 'Luis García Martínez «Luiche»',
+        role: 'Técnico del ascenso veterano a Primera',
+        period: 'Temporada 1988–1989',
+        bio: 'Dirigió al C.D. Castellón en la campaña 1988-89 y supo gestionar la experiencia y veteranía de un Viña de 31 años, quien aportó 19 apariciones clave dentro y fuera del vestuario.',
+        impact: 'Culminación brillante de su ciclo competitivo con el histórico ascenso a Primera División de 1989.'
+      },
+      {
+        id: 'familia',
+        category: 'familia',
+        categoryLabel: 'Entorno Familiar',
+        name: 'Padres y Doce Hermanos',
+        role: 'Núcleo familiar de trece hermanos',
+        period: 'Infancia y juventud en El Puerto',
+        bio: 'Procedente de una familia muy numerosa compuesta por trece hermanos en El Puerto de Santa María, su entorno doméstico representó el pilar emocional y el modelo de solidaridad y esfuerzo necesario para superar barreras socioeconómicas.',
+        impact: 'Forjó la mentalidad resiliente y solidaria propia de un «currelante del balón» en la élite.'
+      },
+      {
+        id: 'joaquin',
+        category: 'portuenses',
+        categoryLabel: 'Ilustres Portuenses',
+        name: 'Joaquín Sánchez',
+        role: 'Referente histórico del fútbol portuense',
+        period: 'Linaje de los 11 portuenses en 1ª',
+        bio: 'El futbolista nacido en El Puerto de Santa María más laureado de la historia. Aunque pertenece a una generación posterior, comparte con Viña el privilegio de pertenecer al selecto grupo de once portuenses en Primera División.',
+        impact: 'Hermandad simbólica como eslabones de una misma cadena de talento surgida en la bahía gaditana.'
+      },
+      {
+        id: 'pinto',
+        category: 'portuenses',
+        categoryLabel: 'Ilustres Portuenses',
+        name: 'José Manuel Pinto',
+        role: 'Guardameta portuense en Primera División',
+        period: 'Relevo generacional en 1ª División',
+        bio: 'Portero natural de El Puerto de Santa María que tomó el relevo generacional de pioneros locales como Viña para mantener el nombre de la ciudad en la máxima categoría del fútbol español.',
+        impact: 'Continuidad de la presencia portuense en la élite nacional.'
+      },
+      {
+        id: 'abraham',
+        category: 'portuenses',
+        categoryLabel: 'Ilustres Portuenses',
+        name: 'Abraham Paz',
+        role: 'Defensa portuense en Primera División',
+        period: 'Relevo generacional en 1ª División',
+        bio: 'Zaguero nacido en El Puerto de Santa María que, al igual que Viña, llevó el nombre de su localidad natal a los estadios de la Primera División española.',
+        impact: 'Consolidación del prestigio de la cantera portuense en el fútbol profesional.'
+      },
+      {
+        id: 'clasicos',
+        category: 'portuenses',
+        categoryLabel: 'Ilustres Portuenses',
+        name: 'Zunzunegui, Nono y Montero',
+        role: 'Compañeros del panteón ilustre local',
+        period: 'Historia del fútbol de El Puerto',
+        bio: 'Centrocampistas y delanteros nacidos en El Puerto de Santa María que completan junto a Viña la nómina histórica de futbolistas locales que lograron alcanzar la Primera División.',
+        impact: 'Pertenencia compartida a la élite histórica del balompié portuense.'
+      }
+    ];
+
+    let currentFilter = 'all';
+    let selectedRelationId = 'joanet';
+
+    const relationsGrid = document.getElementById('relationsGrid');
+    const filterButtons = document.querySelectorAll('.rel-filter-btn');
+
+    function updateSpotlight(item) {
+      document.getElementById('spotCategory').textContent = item.categoryLabel;
+      document.getElementById('spotPeriod').textContent = item.period;
+      document.getElementById('spotName').textContent = item.name;
+      document.getElementById('spotRole').textContent = item.role;
+      document.getElementById('spotBio').textContent = item.bio;
+      document.getElementById('spotImpact').textContent = item.impact;
+    }
+
+    function renderRelations() {
+      relationsGrid.innerHTML = '';
+      const filtered = currentFilter === 'all'
+        ? relationsData
+        : relationsData.filter(r => r.category === currentFilter);
+
+      if (!filtered.some(r => r.id === selectedRelationId) && filtered.length > 0) {
+        selectedRelationId = filtered[0].id;
+        updateSpotlight(filtered[0]);
+      }
+
+      filtered.forEach(item => {
+        const isSelected = item.id === selectedRelationId;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = isSelected
+          ? 'text-left p-4 rounded-xl bg-[#1F2421] text-white border border-[#1F2421] shadow-sm transition space-y-1.5'
+          : 'text-left p-4 rounded-xl bg-white text-[#1F2421] border border-[#E6E0D6] hover:border-[#8C6D46] transition space-y-1.5';
+
+        const badgeClass = isSelected
+          ? 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-white/15 text-amber-200'
+          : 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded accent-badge';
+
+        const roleClass = isSelected ? 'text-xs text-stone-300 block' : 'text-xs text-[#636E68] block';
+
+        card.innerHTML = `
+          <span class="${badgeClass}">${item.categoryLabel}</span>
+          <strong class="text-sm sm:text-base font-bold block">${item.name}</strong>
+          <span class="${roleClass}">${item.role}</span>
+        `;
+
+        card.addEventListener('click', () => {
+          selectedRelationId = item.id;
+          updateSpotlight(item);
+          renderRelations();
+        });
+
+        relationsGrid.appendChild(card);
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter');
+        filterButtons.forEach(b => {
+          b.className = 'rel-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#E6E0D6] text-[#3D4440] hover:bg-[#EFE9DF] transition';
+        });
+        btn.className = 'rel-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1F2421] text-white transition';
+        renderRelations();
+      });
+    });
+
+    renderRelations();
+  </script>
+</body>
+</html>

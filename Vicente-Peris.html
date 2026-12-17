@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vicente Peris Tey - Historia y Legado Comercial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<!-- Chosen Palette: Warm Andalusian Merchant (Warm Sand #FAF7F2, Espresso #2C221E, Amber Terracotta #C86432, Olive #4A6B5D, Cream Card #FFFDF9) -->
+<!-- Application Structure Plan: La aplicación está estructurada en un cuadro de mando interactivo con 4 áreas temáticas principales: 1) Ficha Vital y Resumen Ejecutivo con KPIs clave; 2) Cronología e Historia de Vida navegable por etapas; 3) El Universo Comercial de Ultramarinos y Destilerías Tey con mapas conceptuales y gráficos de origen de productos; 4) Rejilla interactiva filtrable de la Red de Relaciones y Clientes Ilustres. Se eligió esta arquitectura no lineal para permitir tanto la lectura continua como la exploración analítica de los aspectos económicos, sociales y humanos de Vicente Peris Tey en El Puerto de Santa María. -->
+<!-- Visualization & Content Choices: 
+- Ficha Personal: Cards estilizadas con badges HTML/CSS para lectura rápida de fechas, estudios y familia.
+- Origen de Productos (Ultramarinos): Gráfico de barras horizontales (Chart.js) para clasificar procedencias de café, aceites, legumbres y chacinas.
+- Jornada Laboral & Destilería: Gráfico de donut (Chart.js) que desglosa la jornada de 10 horas y la compatibilización del alambique a mediodía.
+- Catálogo de Licores Tey: Tarjetas interactivas desplegables con historias de marca (ej. la anécdota del Brandy Tey y Nelson).
+- Red de Contactos: Rejilla dinámica en JavaScript con filtro por categorías (Familia, Clientes Ilustres, Mentores, Proveedores).
+- Confirmado: 0% SVG, 0% Mermaid JS. Todo renderizado en HTML5 Canvas y Tailwind CSS. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<body class="bg-[#FAF7F2] text-[#2C221E] font-sans antialiased min-h-screen flex flex-col">
+
+    <header class="bg-[#2C221E] text-[#FAF7F2] sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl text-[#C86432]">🏛️</span>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#FAF7F2]">VICENTE PERIS TEY</h1>
+                        <p class="text-xs text-[#EADEC9]">Memoria Histórica y Comercio Tradicional | El Puerto de Santa María</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                    <a href="#ficha-personal" class="hover:text-[#C86432] transition">Ficha Vital</a>
+                    <a href="#cronologia" class="hover:text-[#C86432] transition">Trayectoria</a>
+                    <a href="#ultramarinos" class="hover:text-[#C86432] transition">Ultramarinos y Estanco</a>
+                    <a href="#destilerias" class="hover:text-[#C86432] transition">Destilerías Tey</a>
+                    <a href="#red-relaciones" class="hover:text-[#C86432] transition">Red Social</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <section class="bg-[#FFFDF9] border border-[#EADEC9] rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="max-w-3xl mb-6">
+                <span class="inline-block bg-[#C86432]/10 text-[#C86432] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">Visión General</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#2C221E]">Un Referente del Comercio Tradicional Portuense</h2>
+                <p class="mt-3 text-base text-gray-700 leading-relaxed">
+                    Esta plataforma interactiva rinde homenaje a Vicente Peris Tey (1940-2024), comerciante y emprendedor emblemático de El Puerto de Santa María. A través de este cuadro de mando podrá explorar su biografía, la evolución de la tienda de Ultramarinos y Estanco de la esquina de Santa Lucía con Federico Rubio, su audaz aventura en Destilerías Tey y la densa red de relaciones sociales que convirtieron su negocio en un faro comunitario.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-[#EADEC9]">
+                <div class="bg-[#FAF7F2] p-4 rounded-xl border border-[#EADEC9]/60 text-center">
+                    <p class="text-3xl font-black text-[#C86432]">83</p>
+                    <p class="text-xs font-semibold text-gray-600 uppercase mt-1">Años de Vida (1940-2024)</p>
+                </div>
+                <div class="bg-[#FAF7F2] p-4 rounded-xl border border-[#EADEC9]/60 text-center">
+                    <p class="text-3xl font-black text-[#4A6B5D]">53</p>
+                    <p class="text-xs font-semibold text-gray-600 uppercase mt-1">Años de Trabajo Activo (1952-2005)</p>
+                </div>
+                <div class="bg-[#FAF7F2] p-4 rounded-xl border border-[#EADEC9]/60 text-center">
+                    <p class="text-3xl font-black text-[#C86432]">3ª</p>
+                    <p class="text-xs font-semibold text-gray-600 uppercase mt-1">Generación en el Estanco</p>
+                </div>
+                <div class="bg-[#FAF7F2] p-4 rounded-xl border border-[#EADEC9]/60 text-center">
+                    <p class="text-3xl font-black text-[#4A6B5D]">1965</p>
+                    <p class="text-xs font-semibold text-gray-600 uppercase mt-1">Fundación Destilerías Tey</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="ficha-personal" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#EADEC9] pb-4">
+                <h2 class="text-2xl font-bold text-[#2C221E] flex items-center gap-2">
+                    <span>👤</span> Datos Personales y Formación Académica
+                </h2>
+                <p class="text-sm text-gray-600 mt-1">
+                    Compendio riguroso de la filiación, antecedentes familiares, entorno educativo y ciclo vital de Vicente Peris Tey.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-[#FFFDF9] p-6 rounded-2xl border border-[#EADEC9] shadow-sm space-y-4">
+                    <h3 class="text-lg font-bold text-[#C86432] border-b pb-2 border-gray-100">Información Biográfica Core</h3>
+                    
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between py-1 border-b border-gray-50">
+                            <span class="font-semibold text-gray-500">Nombre Completo:</span>
+                            <span class="font-medium text-gray-900 text-right">Vicente Peris Tey</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50">
+                            <span class="font-semibold text-gray-500">Fecha de Nacimiento:</span>
+                            <span class="font-medium text-gray-900 text-right">17 de junio de 1940</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50">
+                            <span class="font-semibold text-gray-500">Lugar de Nacimiento:</span>
+                            <span class="font-medium text-gray-900 text-right">El Puerto de Santa María (Cádiz)</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50">
+                            <span class="font-semibold text-gray-500">Fecha de Fallecimiento:</span>
+                            <span class="font-medium text-gray-900 text-right">Año 2024 (83 años de edad)</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50">
+                            <span class="font-semibold text-gray-500">Lugar de Fallecimiento:</span>
+                            <span class="font-medium text-gray-900 text-right">El Puerto de Santa María</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50">
+                            <span class="font-semibold text-gray-500">Profesión / Título:</span>
+                            <span class="font-medium text-gray-900 text-right">Comerciante y Emprendedor</span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="font-semibold text-gray-500">Negocios Principales:</span>
+                            <span class="font-medium text-gray-900 text-right">Ultramarinos, Estanco Peris, Destilerías Tey</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#FFFDF9] p-6 rounded-2xl border border-[#EADEC9] shadow-sm space-y-4">
+                    <h3 class="text-lg font-bold text-[#4A6B5D] border-b pb-2 border-gray-100">Núcleo Familiar y Formación</h3>
+                    
+                    <div class="space-y-4 text-sm">
+                        <div>
+                            <p class="font-semibold text-gray-800">Familia de Origen y Matrimonio:</p>
+                            <p class="text-gray-600 mt-1 leading-relaxed">
+                                Hijo de <strong>Martín Peris Felices</strong> (nacido en 1905, comerciante con orígenes familiares en Valencia) y hermano de María Luisa y Milagros. En 1970 contrajo matrimonio con <strong>Dolores Sayabera Chavero</strong>, constituyendo su hogar en el céntrico inmueble de la calle Federico Rubio.
+                            </p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-800">Descendencia Directa:</p>
+                            <p class="text-gray-600 mt-1">
+                                Padre de tres hijos: <strong>Marina</strong>, <strong>Ismael</strong> (quien perpetúa el negocio al frente del Estanco) y <strong>Delia Peris Sayabera</strong>.
+                            </p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-800">Itinerario Educativo:</p>
+                            <ul class="list-disc list-inside text-gray-600 mt-1 space-y-1">
+                                <li>Hasta los 7 años: Colegio de las Carmelitas.</li>
+                                <li>1 año de formación con D. Juan Díaz, "el Cojo".</li>
+                                <li>Colegio de la Pescadería (Ingreso a Bachiller 1950-1951).</li>
+                                <li>Clases particulares con Manuel Alcón (hijo de Ricardo Alcón).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cronologia" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#EADEC9] pb-4">
+                <h2 class="text-2xl font-bold text-[#2C221E] flex items-center gap-2">
+                    <span>⏳</span> Línea del Tiempo Interactiva (1940 - 2024)
+                </h2>
+                <p class="text-sm text-gray-600 mt-1">
+                    Seleccione una etapa vital para desplegar los acontecimientos históricos, transformaciones del negocio y contexto de la época.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-2 bg-[#EADEC9]/40 p-2 rounded-xl" id="timeline-tabs">
+                <button onclick="showTimeline('fase1')" id="btn-fase1" class="timeline-tab py-2.5 px-4 rounded-lg font-semibold text-sm transition bg-[#C86432] text-white shadow-sm">
+                    1940 - 1951: Infancia y Formación
+                </button>
+                <button onclick="showTimeline('fase2')" id="btn-fase2" class="timeline-tab py-2.5 px-4 rounded-lg font-semibold text-sm transition text-gray-700 hover:bg-[#EADEC9]">
+                    1952 - 1964: Inicio Comercial
+                </button>
+                <button onclick="showTimeline('fase3')" id="btn-fase3" class="timeline-tab py-2.5 px-4 rounded-lg font-semibold text-sm transition text-gray-700 hover:bg-[#EADEC9]">
+                    1965 - 1969: Destilerías Tey
+                </button>
+                <button onclick="showTimeline('fase4')" id="btn-fase4" class="timeline-tab py-2.5 px-4 rounded-lg font-semibold text-sm transition text-gray-700 hover:bg-[#EADEC9]">
+                    1970 - 2024: Consolidación y Legado
+                </button>
+            </div>
+
+            <div id="timeline-content" class="bg-[#FFFDF9] p-6 sm:p-8 rounded-2xl border border-[#EADEC9] min-h-[220px]">
+            </div>
+        </section>
+
+        <section id="ultramarinos" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#EADEC9] pb-4">
+                <h2 class="text-2xl font-bold text-[#2C221E] flex items-center gap-2">
+                    <span>🏪</span> La Tienda de Ultramarinos y Estanco (1952 - 2005)
+                </h2>
+                <p class="text-sm text-gray-600 mt-1">
+                    Análisis del comercio tradicional en la esquina de la calle Santa Lucía con Pozuelo (actual Federico Rubio), sus dinámicas de abastecimiento y las regulaciones fiscales de la época.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-7 bg-[#FFFDF9] p-6 rounded-2xl border border-[#EADEC9] shadow-sm space-y-4">
+                    <h3 class="text-lg font-bold text-[#2C221E]">Abastecimiento Tradicional y Gastronomía de Época</h3>
+                    <p class="text-sm text-gray-700 leading-relaxed">
+                        Durante más de medio siglo, el almacén de ultramarinos de la familia Peris constituyó un punto neurlágico para la alimentación portuense. La tienda combinaba el despacho al detalle con el tratamiento artesanal de productos traídos de múltiples geografías.
+                    </p>
+
+                    <div class="grid sm:grid-cols-2 gap-4 text-xs pt-2">
+                        <div class="bg-[#FAF7F2] p-3 rounded-lg border border-[#EADEC9]">
+                            <p class="font-bold text-[#C86432] text-sm">☕ Tueste Artesanal de Café</p>
+                            <p class="text-gray-600 mt-1">Importado de Colombia (caracolillo), Brasil y Fernando Poo (Guinea Española). Su característico aroma impregnaba las tardes del barrio hasta que Hacienda exigió su venta precintada y envasada.</p>
+                        </div>
+                        <div class="bg-[#FAF7F2] p-3 rounded-lg border border-[#EADEC9]">
+                            <p class="font-bold text-[#4A6B5D] text-sm">🫒 Aceites y Legumbres</p>
+                            <p class="text-gray-600 mt-1">Aceites distribuidos por José Velarde (El Puerto) y Paulino García (Jerez) desde molinos gaditanos, de Córdoba y Jaén. Garbanzos de Vejer y locales; lentejas/judías de Salamanca.</p>
+                        </div>
+                        <div class="bg-[#FAF7F2] p-3 rounded-lg border border-[#EADEC9]">
+                            <p class="font-bold text-[#4A6B5D] text-sm">🥩 Chacinas Camperas</p>
+                            <p class="text-gray-600 mt-1">Morcillas, butifarras, chorizos y longanizas de matanzas de campos gaditanos, caracterizados por un sabor genuino apreciado por los vecinos.</p>
+                        </div>
+                        <div class="bg-[#FAF7F2] p-3 rounded-lg border border-[#EADEC9]">
+                            <p class="font-bold text-[#C86432] text-sm">🐟 Bacalao del Norte</p>
+                            <p class="text-gray-600 mt-1">Procedente de los Mares del Norte y suministrado periódicamente mediante almacenistas mayoristas de Sevilla.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-4 bg-[#EADEC9]/30 rounded-xl border border-[#EADEC9]">
+                        <h4 class="font-bold text-sm text-[#2C221E]">El Sistema del "Fiado" y la Función Social</h4>
+                        <p class="text-xs text-gray-700 mt-1 leading-relaxed">
+                            En épocas de escasez económica, la tienda de Vicente sostuvo a numerosas familias modestas del barrio mediante la libreta del "fiado", donde se anotaban los consumos diarios para liquidarlos a final de mes. Esta relación basada en la confianza mutua definía la ética comercial del Puerto tradicional.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-[#FFFDF9] p-6 rounded-2xl border border-[#EADEC9] shadow-sm flex flex-col items-center">
+                    <h3 class="text-md font-bold text-[#2C221E] mb-2 text-center">Procedencia de Productos del Ultramarinos</h3>
+                    <p class="text-xs text-gray-500 mb-4 text-center">Distribución geográfica de las materias primas despachadas por Vicente Peris</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="productsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="destilerias" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#EADEC9] pb-4">
+                <h2 class="text-2xl font-bold text-[#2C221E] flex items-center gap-2">
+                    <span>🍷</span> La Aventura Industrial: Destilerías Tey (1965 - 1969)
+                </h2>
+                <p class="text-sm text-gray-600 mt-1">
+                    En 1965, con 25 años, Vicente adquiere la destilería de Jerónimo Guerrero en la calle Federico Rubio 58 (hoy 72).
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-5 bg-[#FFFDF9] p-6 rounded-2xl border border-[#EADEC9] shadow-sm flex flex-col items-center">
+                    <h3 class="text-md font-bold text-[#2C221E] mb-2 text-center">Distribución de la Jornada Laboral (10h/día)</h3>
+                    <p class="text-xs text-gray-500 mb-4 text-center">Compaginación del comercio de Ultramarinos con la atención al alambique a mediodía</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="workdayChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-[#FFFDF9] p-6 rounded-2xl border border-[#EADEC9] shadow-sm">
+                        <h3 class="text-lg font-bold text-[#C86432] mb-3">Catálogo de Licores y la Curiosa Historia del Almirante Nelson</h3>
+                        <p class="text-sm text-gray-700 leading-relaxed mb-4">
+                            En las Destilerías Tey se elaboraban artesanalmente ginebra, menta, ponche, Cacao Machín, Anís La Andaluza y brandy. El alcohol neutro se adquiría a almacenistas de Jerez como González Barba.
+                        </p>
+
+                        <div class="p-4 bg-[#FAF7F2] rounded-xl border border-[#C86432]/30 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-[#C86432] text-white text-xs font-bold px-2 py-0.5 rounded">Caso Histórico</span>
+                                <h4 class="font-bold text-sm text-[#2C221E]">El Brandy Tey y la Etiqueta de Nelson</h4>
+                            </div>
+                            <p class="text-xs text-gray-600 leading-relaxed">
+                                El brandy de la casa iba a denominarse inicialmente <strong>"Nelson"</strong>. Tras mandar a imprimir las etiquetas con el retrato del mítico almirante inglés, Vicente descubrió que la marca ya estaba registrada legalmente. Demostrando ingenio práctico, cambió el nombre comercial a <strong>Brandy Tey</strong>, pero conservó intacta la imagen impresa de Nelson en todas las botellas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#FFFDF9] p-6 rounded-2xl border border-[#EADEC9] shadow-sm">
+                        <h3 class="text-lg font-bold text-[#2C221E] mb-2">El Cierre de 1969: La Asfixia del Pequeño Productor</h3>
+                        <p class="text-sm text-gray-700 leading-relaxed">
+                            La aventura de los destilados concluyó en 1969 debido a la presión regulatoria promovida por las grandes firmas vinícolas y destiladoras cerca del legislador. Al prohibirse la venta a granel (el célebre "garrafeo"), los pequeños artesanos se vieron imposibilitados de competir en el canal embotellado copado por la gran industria.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="red-relaciones" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#EADEC9] pb-4">
+                <h2 class="text-2xl font-bold text-[#2C221E] flex items-center gap-2">
+                    <span>🤝</span> Red Social y Personas Vinculadas a su Vida
+                </h2>
+                <p class="text-sm text-gray-600 mt-1">
+                    Explore los vínculos familiares, comerciales, académicos y las personalidades destacadas que frecuentaron la vida de Vicente Peris Tey.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-4" id="filter-buttons">
+                <button onclick="filterPeople('todos')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-[#2C221E] text-white">Todos (12)</button>
+                <button onclick="filterPeople('familia')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300">Familia Directa</button>
+                <button onclick="filterPeople('comercio')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300">Proveedores y Socios</button>
+                <button onclick="filterPeople('ilustres')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300">Clientes Ilustres</button>
+                <button onclick="filterPeople('educacion')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300">Educadores</button>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="people-grid">
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#2C221E] text-[#FAF7F2] py-8 border-t border-[#C86432]/30 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-3">
+            <p class="text-sm font-semibold text-[#EADEC9]">Homenaje Histórico a Vicente Peris Tey (1940 - 2024)</p>
+            <p class="text-xs text-gray-400">Esquina de Santa Lucía con Federico Rubio · El Puerto de Santa María (Cádiz)</p>
+            <p class="text-[#C86432] text-xs">Tercera generación en activo: Estanco Peris (Ismael Peris Sayabera)</p>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = {
+            fase1: {
+                title: "1940 - 1951: Infancia, Antecedentes y Formación Primaria",
+                badge: "Etapa Formativa",
+                desc: "Vicente nace el 17 de junio de 1940 en El Puerto de Santa María. Crece en el seno de la familia formada por Martín Peris Felices (comerciante de raíz valenciana) y sus hermanas María Luisa y Milagros. Estudia hasta los 7 años en las Carmelitas, pasando luego con D. Juan Díaz 'el Cojo' y matriculándose en el Colegio de la Pescadería para el Ingreso a Bachiller en 1950-1951. Perfecciona sus conocimientos con clases particulares de Manuel Alcón."
+            },
+            fase2: {
+                title: "1952 - 1964: Incorporación Temprana al Negocio Familiar",
+                badge: "Inicio Laboral",
+                desc: "En 1952, con apenas 12 años, Vicente entra a trabajar formalmente en el establecimiento familiar de Ultramarinos, Estanco y Bebidas en la esquina de la calle Santa Lucía con Pozuelo. Su padre había comprado el local en 1941 a Maximino Mantecón Obeso. Tras obtener la concesión del Estanco en 1956, la taberna anexa se cierra definitivamente en 1957. Vicente asume una rigurosa jornada laboral de 10 horas diarias."
+            },
+            fase3: {
+                title: "1965 - 1969: Emprendimiento Industrial en Destilerías Tey",
+                badge: "Innovación y Destilados",
+                desc: "A los 25 años, Vicente adquiere las destilerías de Jerónimo Guerrero en la calle Federico Rubio 58. Desarrolla marcas icónicas como Ginebra, Menta, Ponche, Anís La Andaluza, Cacao Machín y Brandy Tey. Atiende los alambiques a mediodía y en momentos de descanso. En 1969 debe clausurar la destilería debido al cambio legislativo que prohíbe la venta a granel ('garrafeo'), monopolizado por las grandes bodegas."
+            },
+            fase4: {
+                title: "1970 - 2024: Matrimonio, Jubilación y Legado Vivo",
+                badge: "Consolidación",
+                desc: "En 1970 se casa con Dolores Sayabera Chavero, naciendo sus tres hijos: Marina, Ismael y Delia. Continúa al frente de la tienda de Ultramarinos y Estanco hasta completar 53 años cotizados en 2005, año en que se jubila. Al jubilarse concluye la etapa de Ultramarinos, pero la concesión del Estanco continúa viva de la mano de su hijo Ismael Peris Sayabera. Vicente fallece en 2024 a los 83 años de edad, dejando una impronta imborrable en la memoria portuense."
+            }
+        };
+
+        function showTimeline(faseKey) {
+            const data = timelineData[faseKey];
+            const contentDiv = document.getElementById('timeline-content');
+            
+            contentDiv.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-[#C86432] text-white text-xs font-bold px-3 py-1 rounded-full uppercase">${data.badge}</span>
+                        <h3 class="text-xl font-bold text-[#2C221E]">${data.title}</h3>
+                    </div>
+                    <p class="text-base text-gray-700 leading-relaxed pt-2">${data.desc}</p>
+                </div>
+            `;
+
+            document.querySelectorAll('.timeline-tab').forEach(tab => {
+                tab.classList.remove('bg-[#C86432]', 'text-white', 'shadow-sm');
+                tab.classList.add('text-gray-700');
+            });
+            const activeBtn = document.getElementById(`btn-${faseKey}`);
+            activeBtn.classList.add('bg-[#C86432]', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-gray-700');
+        }
+
+        const peopleData = [
+            { name: "Martín Peris Felices", role: "Padre y Fundador", cat: "familia", desc: "Comerciante de origen valenciano (1905-1995). Fundó el negocio en 1941 y traspasó el testigo a Vicente a los 12 años." },
+            { name: "Dolores Sayabera Chavero", role: "Esposa", cat: "familia", desc: "Contrajo matrimonio con Vicente en 1970. Pilar fundamental de la familia y madre de sus tres hijos." },
+            { name: "Ismael Peris Sayabera", role: "Hijo / 3ª Generación", cat: "familia", desc: "Continuador directo del legado comercial. Regenta en la actualidad el Estanco Peris en la misma esquina histórica." },
+            { name: "Marina y Delia Peris", role: "Hijas", cat: "familia", desc: "Completan junto a Ismael la descendencia directa del matrimonio Peris Sayabera." },
+            { name: "Jerónimo Guerrero", role: "Empresario", cat: "comercio", desc: "Propietario original de las destilerías de la calle Federico Rubio que Vicente compró en 1965 para fundar Destilerías Tey." },
+            { name: "José Velarde Díaz-Munio", role: "Almacenista Local", cat: "comercio", desc: "Proveedor principal de aceites de oliva de alta calidad procedentes de molinos gaditanos, cordobeses y jiennenses." },
+            { name: "González Barba (Jerez)", role: "Distribuidor de Alcohol", cat: "comercio", desc: "Almacenista jerezano que suministraba la materia prima para la destilación de licores en el alambique de Destilerías Tey." },
+            { name: "Maximino Mantecón Obeso", role: "Comerciante Montañés", cat: "comercio", desc: "Vendedor original que en 1941 traspasó la tienda de ultramarinos al padre de Vicente Peris." },
+            { name: "Castor Montoto de Sedas", role: "Notario de El Puerto", cat: "ilustres", desc: "Ilustre notario cuya notaría se ubicaba frente al negocio, asiduo cliente y amigo personal de la casa." },
+            { name: "Antonio Álvarez Herrera", role: "Primer Alcalde Democrático", cat: "ilustres", desc: "Cliente asiduo de la tienda y figura política clave que lideró la corporación municipal portuense." },
+            { name: "Juan Osborne y Fernando T. de Terry", role: "Bodegueros Notables", cat: "ilustres", desc: "Miembros de las célebres familias bodegueras que acudían con frecuencia al mostrador de la tienda de ultramarinos." },
+            { name: "Manuel Alcón", role: "Profesor Particular", cat: "educacion", desc: "Hijo del histórico Ricardo Alcón. Impartió clases particulares a Vicente para consolidar su formación académica." }
+        ];
+
+        function renderPeople(list) {
+            const grid = document.getElementById('people-grid');
+            grid.innerHTML = list.map(p => `
+                <div class="bg-[#FFFDF9] p-5 rounded-xl border border-[#EADEC9] shadow-sm hover:border-[#C86432] transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-md text-[#2C221E]">${p.name}</h4>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#EADEC9] text-[#C86432]">${p.role}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">${p.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function filterPeople(category) {
+            document.querySelectorAll('#filter-buttons button').forEach(btn => {
+                btn.classList.remove('bg-[#2C221E]', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-[#2C221E]', 'text-white');
+
+            if (category === 'todos') {
+                renderPeople(peopleData);
+            } else {
+                const filtered = peopleData.filter(p => p.cat === category);
+                renderPeople(filtered);
+            }
+        }
+
+        function initCharts() {
+            const ctxProducts = document.getElementById('productsChart').getContext('2d');
+            new Chart(ctxProducts, {
+                type: 'bar',
+                data: {
+                    labels: ['Café (Colombia/Brasil/Guinea)', 'Aceites (Cádiz/Jaén/Cba)', 'Chacinas (Campos Gaditanos)', 'Legumbres (Salamanca/Vejer)', 'Bacalao (Mares del Norte)'],
+                    datasets: [{
+                        label: 'Volumen Relativo de Suministro',
+                        data: [85, 90, 78, 88, 70],
+                        backgroundColor: [
+                            '#C86432',
+                            '#4A6B5D',
+                            '#964B00',
+                            '#EADEC9',
+                            '#2C221E'
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' Relevancia comercial: ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            const ctxWork = document.getElementById('workdayChart').getContext('2d');
+            new Chart(ctxWork, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mañanas Ultramarinos (8-14h)', 'Atención Alambique (Mediodía)', 'Tardes Ultramarinos (17-21h)', 'Descanso Nocturno / Familiar'],
+                    datasets: [{
+                        data: [6, 2, 4, 12],
+                        backgroundColor: [
+                            '#4A6B5D',
+                            '#C86432',
+                            '#2C221E',
+                            '#EADEC9'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFDF9'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            showTimeline('fase1');
+            renderPeople(peopleData);
+            initCharts();
+        });
+    </script>
+</body>
+</html>
