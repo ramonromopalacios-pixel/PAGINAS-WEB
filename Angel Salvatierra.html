@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ángel Salvatierra Velázquez — Perfil Biográfico y Legado Médico</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    background-color: #FAF8F5;
+    color: #1E293B;
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 300px;
+    max-height: 380px;
+  }
+  @media (min-width: 768px) {
+    .chart-container {
+      height: 340px;
+    }
+  }
+  .nav-pill.active {
+    background-color: #1E293B;
+    color: #FAF8F5;
+  }
+  .filter-btn.active {
+    background-color: #8C3B3B;
+    color: #FFFFFF;
+    border-color: #8C3B3B;
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-stone-300 selection:text-slate-900">
+<!-- Chosen Palette: Warm Alabaster & Slate Academic (Background #FAF8F5, Surface #FFFFFF, Primary #1E293B, Accent #8C3B3B, Secondary #2D6A6A) -->
+<!-- Application Structure Plan: El SPA se organiza en cinco vistas temáticas navegables y cohesivas diseñadas para facilitar la exploración no lineal de la biografía: 1) Ficha Personal y Síntesis (datos biográficos completos, estado vital y aclaraciones documentales), 2) Cronología Vital e Hitos (línea temporal interactiva filtrable por etapa personal, médica o portuense), 3) Trayectoria Clínica y Científica (visualizaciones cuantitativas de trasplantes y producción académica), 4) Vínculos con El Puerto de Santa María (explorador interactivo de lugares e instituciones clave en su ciudad natal) y 5) Red de Personas Relacionadas (directorio filtrable por ámbito familiar, portuense y médico). Esta arquitectura transforma una biografía extensa en una experiencia de consulta ágil, rigurosa y estructurada. -->
+<!-- Visualization & Content Choices: 1) Tarjetas de Indicadores Clave -> Informar sobre hitos cuantitativos (40 años de servicio, ~500 trasplantes, >100 artículos) -> HTML/Tailwind. 2) Línea Temporal Filtrable -> Mostrar evolución cronológica y contraste de fuentes -> HTML/JS dinámico. 3) Gráfico de Barras/Línea de Evolución de Trasplantes -> Comparar hitos clínicos acumulados (1993, 2010, 2024) -> Chart.js Canvas. 4) Gráfico Donut de Producción Científica -> Mostrar proporción de publicaciones (artículos, libros/capítulos, ponencias) -> Chart.js Canvas. 5) Selector de Enclaves Portuenses -> Organizar geografía sentimental e institucional -> Grid interactivo HTML/JS. 6) Directorio Filtrable de Personas -> Organizar red relacional -> Tarjetas con búsqueda y filtro en JS. Confirmado: Sin SVG ni Mermaid. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-stone-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-widest text-[#8C3B3B]">Dossier Biográfico Riguroso</span>
+      <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Dr. Ángel Salvatierra Velázquez</h1>
+    </div>
+    <nav class="flex flex-wrap gap-1.5" aria-label="Navegación principal">
+      <a href="#datos-personales" class="nav-pill active px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors bg-stone-200/70 text-slate-800 hover:bg-stone-300">Datos Personales</a>
+      <a href="#cronologia" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors bg-stone-200/70 text-slate-800 hover:bg-stone-300">Historia y Carrera</a>
+      <a href="#metricas" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors bg-stone-200/70 text-slate-800 hover:bg-stone-300">Impacto Clínico</a>
+      <a href="#puerto" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors bg-stone-200/70 text-slate-800 hover:bg-stone-300">El Puerto</a>
+      <a href="#personas" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors bg-stone-200/70 text-slate-800 hover:bg-stone-300">Personas Clave</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-14">
+
+  <section id="datos-personales" class="scroll-mt-24 space-y-6">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 border-b border-stone-100 pb-6">
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+            <span>&#9679;</span> Estado vital confirmado: Vivo (actividad institucional documentada hasta febrero de 2025)
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Datos Personales y Perfil Académico</h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            Esta sección sintetiza la filiación civil, orígenes familiares, formación académica y trayectoria profesional de Ángel Antonio Salvatierra Velázquez, integrando el rigor documental y señalando explícitamente los matices entre fuentes históricas y periodísticas.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+          <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3 text-center">
+            <div class="text-xl font-bold text-[#8C3B3B]">6 Ago 1954</div>
+            <div class="text-xs text-slate-500 mt-0.5">Nacimiento en El Puerto</div>
+          </div>
+          <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3 text-center">
+            <div class="text-xl font-bold text-slate-900">40 años</div>
+            <div class="text-xs text-slate-500 mt-0.5">Hospital Reina Sofía</div>
+          </div>
+          <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3 text-center">
+            <div class="text-xl font-bold text-[#2D6A6A]">~500</div>
+            <div class="text-xs text-slate-500 mt-0.5">Trasplantes pulmonares</div>
+          </div>
+          <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3 text-center">
+            <div class="text-xl font-bold text-slate-900">2005 / 2016</div>
+            <div class="text-xs text-slate-500 mt-0.5">Hijo Predilecto Local y Andaluz</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+        <div class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+          <h3 class="text-base font-bold text-slate-900 uppercase tracking-wide border-l-4 border-[#8C3B3B] pl-3">Filiación, Familia y Estado Vital</h3>
+          <p>
+            <strong>Ángel Antonio Salvatierra Velázquez</strong> nació el <strong>6 de agosto de 1954</strong> en <strong>El Puerto de Santa María (Cádiz)</strong>. No se ha producido su fallecimiento: consta plenamente activo en actos públicos hasta febrero de 2025, tras su jubilación hospitalaria en 2024.
+          </p>
+          <p>
+            Es hijo de un empresario portuense de apellido Salvatierra —titular de <em>Salvatierra Radio</em> y cofundador de los almacenes <em>Porto Moda: Moresco y Salvatierra</em>— y de doña Angelita (de apellido Velázquez), así como nieto de un teniente de alcalde de la ciudad (sin que los nombres de pila de padre y abuelo consten en las crónicas publicadas). Tiene dos hermanos profesores de piano, <strong>Pedro</strong> y <strong>Mari Luz</strong> (también citada como Mary Luz). Está casado con <strong>Teresa Vázquez</strong>, a quien conoció a los 17 años, y son padres de dos hijas: <strong>Teresa</strong> (artista plástica) y <strong>Blanca</strong>.
+          </p>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+          <h3 class="text-base font-bold text-slate-900 uppercase tracking-wide border-l-4 border-[#2D6A6A] pl-3">Estudios y Profesión</h3>
+          <p>
+            Cursó estudios primarios y de bachillerato en el <strong>Colegio San Luis Gonzaga</strong> de El Puerto de Santa María y estudios de violín en el <strong>Conservatorio de Cádiz</strong>. Se licenció en <strong>Medicina y Cirugía por la Universidad de Cádiz</strong> (en 1978 o 1979 según distintas semblanzas) y se especializó en <strong>Cirugía Torácica</strong> como médico residente en el Hospital Ramón y Cajal de Madrid, ampliando su formación en la <strong>Washington University de Saint Louis</strong> (EE. UU.) y en <strong>París</strong>.
+          </p>
+          <p>
+            En 1984 defendió su tesis doctoral en la Universidad de Cádiz bajo la dirección de Felipe Garrido García obteniendo <strong>sobresaliente <em>cum laude</em></strong>. De profesión cirujano torácico y trasplantador pulmonar, ejerció en el <strong>Hospital Universitario Reina Sofía de Córdoba</strong> (1984–2024) y como profesor asociado de Cirugía en la Universidad de Córdoba desde 1992 hasta su retiro en 2024.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 bg-stone-50 border border-stone-200 rounded-xl p-4">
+        <button id="toggle-audit-btn" type="button" class="w-full flex items-center justify-between text-left text-xs sm:text-sm font-semibold text-slate-800">
+          <span>&#9432; Notas de rigor documental y verificación de fuentes (discrepancias resueltas y datos no publicados)</span>
+          <span id="audit-icon" class="text-slate-500 font-mono">[+]</span>
+        </button>
+        <div id="audit-content" class="hidden mt-3 pt-3 border-t border-stone-200 text-xs sm:text-sm text-slate-600 space-y-2">
+          <p><strong>1. Inicio de trasplantes (1993) vs. Cruz Sencilla de Sanidad (2003):</strong> Algunas notas de prensa invierten ambas fechas. Los registros oficiales del Hospital Reina Sofía, la literatura científica y <em>Gente del Puerto</em> confirman que el primer trasplante pulmonar de Andalucía se realizó en otoño de 1993 y que el Ministerio concedió la Cruz Sencilla de Sanidad al servicio en 2003.</p>
+          <p><strong>2. Datos sin fecha exacta en registros públicos:</strong> No constan el día exacto de su jubilación en 2024 (ya figuraba como recién jubilado en octubre de ese año) ni el día exacto del pleno de Hijo Predilecto de El Puerto en 2005 (reseñado el 13 de noviembre de 2005 en <em>Diario Córdoba</em>). Tampoco se han hecho públicos los nombres de pila de sus progenitores paternos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cronologia" class="scroll-mt-24 space-y-6">
+    <div class="space-y-2">
+      <h2 class="text-2xl font-bold text-slate-900">Historia de su Vida y Trayectoria Profesional</h2>
+      <p class="text-sm sm:text-base text-slate-600 max-w-3xl">
+        Recorrido cronológico desde su infancia en la esquina de Nevería y Ricardo Alcón hasta el liderazgo del programa andaluz de trasplante pulmonar. Utiliza los filtros para explorar cada etapa vital.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar etapas biográficas">
+      <button type="button" data-stage="all" class="filter-btn active px-4 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm font-medium bg-white text-slate-700 transition-colors">Todas las etapas</button>
+      <button type="button" data-stage="infancia" class="filter-btn px-4 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm font-medium bg-white text-slate-700 transition-colors">Infancia y Vocación</button>
+      <button type="button" data-stage="formacion" class="filter-btn px-4 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm font-medium bg-white text-slate-700 transition-colors">Formación Médica</button>
+      <button type="button" data-stage="carrera" class="filter-btn px-4 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm font-medium bg-white text-slate-700 transition-colors">Carrera en Córdoba</button>
+      <button type="button" data-stage="honores" class="filter-btn px-4 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm font-medium bg-white text-slate-700 transition-colors">Reconocimientos</button>
+    </div>
+
+    <div id="timeline-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </section>
+
+  <section id="metricas" class="scroll-mt-24 space-y-6">
+    <div class="space-y-2">
+      <h2 class="text-2xl font-bold text-slate-900">Impacto Clínico, Docente y Científico</h2>
+      <p class="text-sm sm:text-base text-slate-600 max-w-3xl">
+        Durante cuatro décadas en el Hospital Universitario Reina Sofía de Córdoba, el Dr. Salvatierra consolidó una unidad de referencia nacional e internacional, defendiendo la sanidad pública y rechazando ofertas externas para permanecer en Andalucía.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+        <div class="mb-4">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Evolución Acumulada del Programa de Trasplante Pulmonar</h3>
+          <p class="text-xs sm:text-sm text-slate-500">Hitos cuantitativos documentados en el Hospital Reina Sofía (1993–2024), incluyendo el primer injerto <em>ex vivo</em> en 2020.</p>
+        </div>
+        <div class="chart-container">
+          <canvas id="transplantsChart"></canvas>
+        </div>
+        <p class="mt-4 text-xs text-slate-500 border-t border-stone-100 pt-3">
+          Fuente: Hospital Universitario Reina Sofía, <em>Gente del Puerto</em> y crónicas de jubilación (2024).
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+        <div class="mb-4">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Producción Científica y Académica Documentada</h3>
+          <p class="text-xs sm:text-sm text-slate-500">Distribución mínima acreditada de sus publicaciones científicas, libros y comunicaciones en congresos (corte a 2010, ampliada posteriormente en el IMIBIC).</p>
+        </div>
+        <div class="chart-container">
+          <canvas id="publicationsChart"></canvas>
+        </div>
+        <p class="mt-4 text-xs text-slate-500 border-t border-stone-100 pt-3">
+          Incluye investigación principal en el IMIBIC, dirección de tesis doctorales y vocalía en la Comisión de Ética e Investigación Sanitaria de Andalucía (2024).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="puerto" class="scroll-mt-24 space-y-6">
+    <div class="space-y-2">
+      <h2 class="text-2xl font-bold text-slate-900">Vínculos y Relación con El Puerto de Santa María</h2>
+      <p class="text-sm sm:text-base text-slate-600 max-w-3xl">
+        Aunque desarrolló su labor clínica en Córdoba desde 1984, Ángel Salvatierra mantuvo un lazo inquebrantable con su ciudad natal, declarándose «portuense hasta la médula». Selecciona cada enclave o distinción para consultar sus detalles históricos.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="puerto-list" class="lg:col-span-5 space-y-2.5"></div>
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
+        <div id="puerto-detail" class="space-y-4"></div>
+        <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Memoria viva de El Puerto de Santa María</span>
+          <span id="puerto-year-badge" class="font-semibold text-[#8C3B3B]"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="personas" class="scroll-mt-24 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="space-y-2">
+        <h2 class="text-2xl font-bold text-slate-900">Personas Más Relacionadas en su Vida</h2>
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+          Relación ordenada por ámbitos de las figuras familiares, portuenses, culturales y médico-científicas vinculadas a su biografía.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="person-search" type="search" placeholder="Buscar por nombre o vínculo..." class="px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm text-slate-800 focus:outline-none focus:border-[#8C3B3B]">
+        <select id="person-category" aria-label="Filtrar por ámbito" class="px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm text-slate-800 focus:outline-none focus:border-[#8C3B3B]">
+          <option value="all">Todos los ámbitos</option>
+          <option value="familiar">Entorno Familiar</option>
+          <option value="portuense">Círculo Portuense y Cultural</option>
+          <option value="medico">Ámbito Médico e Institucional</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+</main>
+
+<footer class="border-t border-stone-200 bg-white mt-16 py-8">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+    <p>Síntesis biográfica documentada sobre el Dr. Ángel Antonio Salvatierra Velázquez (El Puerto de Santa María, 1954).</p>
+    <p>Fuentes contrastadas: <em>Gente del Puerto</em>, Hospital Reina Sofía, Junta de Andalucía, Academia Santa Cecilia y prensa histórica.</p>
+  </div>
+</footer>
+
+<script>
+const timelineData = [
+  {
+    year: "1954",
+    stage: "infancia",
+    title: "Nacimiento y hogar en calle Nevería",
+    text: "Nace el 6 de agosto en El Puerto de Santa María. Crece en el primer piso de la esquina entre Nevería y Ricardo Alcón, un hogar recordado como un «paraíso musical» junto a sus padres y sus hermanos Pedro y Mari Luz."
+  },
+  {
+    year: "1964–1971",
+    stage: "infancia",
+    title: "Afección pulmonar, vocación y San Luis Gonzaga",
+    text: "Sufre una afección pulmonar infantil que exige reposo y una estancia en la sierra de Cádiz con su madre, germen de su vocación torácica definida ya a los 14 años. Alumno brillante y delegado en San Luis Gonzaga (promoción 1964-65), estudia violín en Cádiz y toca en un grupo escolar con Kiko Guerrero y Cayetano Fernández Balcells."
+  },
+  {
+    year: "1978–1984",
+    stage: "formacion",
+    title: "Licenciatura, especialidad en Madrid y Doctorado",
+    text: "Se licencia en Medicina y Cirugía por la Universidad de Cádiz (1978/1979), completa la residencia de Cirugía Torácica en el Hospital Ramón y Cajal de Madrid, amplía estudios en la Washington University (Saint Louis) y París, y obtiene el doctorado en Cádiz en 1984 con sobresaliente cum laude."
+  },
+  {
+    year: "1984–1992",
+    stage: "carrera",
+    title: "Incorporación al Hospital Reina Sofía y docencia",
+    text: "Ingresa en la plantilla del Hospital Universitario Reina Sofía de Córdoba en 1984. Es nombrado jefe de sección de Cirugía Torácica en 1991 y profesor asociado de Cirugía en la Universidad de Córdoba en 1992."
+  },
+  {
+    year: "1993",
+    stage: "carrera",
+    title: "Primer trasplante pulmonar de Andalucía",
+    text: "En otoño de 1993 dirige con éxito el primer trasplante pulmonar realizado en Andalucía, poniendo en marcha un programa público que se convertiría en referente nacional."
+  },
+  {
+    year: "2003–2005",
+    stage: "carrera",
+    title: "Cruz Sencilla de Sanidad y Jefatura de Servicio",
+    text: "El servicio recibe la Cruz Sencilla de Sanidad en 2003. En octubre de 2005 asume la Jefatura de Servicio de Cirugía Torácica del Hospital Reina Sofía, rechazando ofertas de centros privados y extranjeros."
+  },
+  {
+    year: "2005–2006",
+    stage: "honores",
+    title: "Hijo Predilecto de El Puerto y Académico de Santa Cecilia",
+    text: "En 2005 es proclamado Hijo Predilecto de El Puerto de Santa María en el Monasterio de la Victoria. Elegido académico de Bellas Artes Santa Cecilia en noviembre de 2005, ingresa a finales de 2006 con el discurso «Dilemas éticos del trasplante»."
+  },
+  {
+    year: "2010–2016",
+    stage: "honores",
+    title: "Médico Ejemplar e Hijo Predilecto de Andalucía",
+    text: "Supera los 300 trasplantes y recibe los premios Andaluz y Médico Ejemplar (2010) y el Averroes de Oro. En febrero de 2016 es nombrado Hijo Predilecto de Andalucía junto a Joaquín Sabina."
+  },
+  {
+    year: "2020–2025",
+    stage: "honores",
+    title: "Trasplante ex vivo, Centro de Salud, Jubilación y Galería Ilustre",
+    text: "Realiza el primer trasplante pulmonar ex vivo en 2020. En febrero de 2022 se inaugura el Centro de Salud Ángel Salvatierra en El Puerto. Se jubila en 2024 tras 40 años de servicio con ~500 trasplantes, y en febrero de 2025 su retrato ingresa en la Galería de Alumnos Ilustres de San Luis Gonzaga."
+  }
+];
+
+const puertoMilestones = [
+  {
+    id: "hijo-predilecto",
+    year: "2005",
+    subtitle: "Máxima distinción municipal",
+    title: "Hijo Predilecto de El Puerto de Santa María",
+    content: "Concedido en 2005 (reseñado el 13 de noviembre en Diario Córdoba) a propuesta de la Cruz Roja Local en un pleno solemne celebrado en el Monasterio de la Victoria, siguiendo la estela de figuras como Juan Lara Izquierdo o Rafael Alberti. En su discurso se declaró «portuense hasta la médula», evocando a su padre y a su abuelo teniente de alcalde, la Prioral, el olor del Corpus, los dulces de La Perla y al popular Tonino."
+  },
+  {
+    id: "santa-cecilia",
+    year: "2005–2006",
+    subtitle: "Humanismo, música y bioética",
+    title: "Academia de Bellas Artes Santa Cecilia",
+    content: "Elegido académico el 24 de noviembre de 2005, formalizó su ingreso a finales de 2006 (15 de noviembre o 15 de diciembre según los anales de la institución) con el discurso titulado «Dilemas éticos del trasplante», que fue contestado por su presidente, José Argemí Renom, uniendo su formación musical juvenil con la reflexión ética médica."
+  },
+  {
+    id: "centro-salud",
+    year: "2017–2022",
+    subtitle: "Sanidad pública en la Zona Norte",
+    title: "Centro de Salud Ángel Salvatierra (La Florida)",
+    content: "El 25 de enero de 2017 el Ayuntamiento anunció que el nuevo centro sanitario de la Zona Norte llevaría su nombre. Tras iniciarse las obras en octubre de 2017 con una inversión de 4,3 millones de euros, el Centro de Salud Ángel Salvatierra fue inaugurado oficialmente el 17 de febrero de 2022 en La Florida."
+  },
+  {
+    id: "galeria-ilustre",
+    year: "2024–2025",
+    subtitle: "Colegio San Luis Gonzaga",
+    title: "Galería de Alumnos Ilustres",
+    content: "A propuesta de su compañero de promoción y facultad Antonio Bollullo Altamirano (gestada el 4 de octubre de 2024 en el 60.º aniversario de la promoción 1964-65), el 13 de febrero de 2025 ingresó su retrato al óleo (1,45 × 1 m), pintado por su hija Teresa Salvatierra Vázquez, junto a los de Rafael Alberti, Pedro Muñoz Seca e Hipólito Sancho de Sopranis."
+  },
+  {
+    id: "neveria",
+    year: "Infancia",
+    subtitle: "Raíces familiares y comerciales",
+    title: "Calle Nevería, Salvatierra Radio y Porto Moda",
+    content: "La familia residió en el primer piso de la esquina entre Nevería y Ricardo Alcón, centro de tertulias juveniles y música de cámara doméstica. Su padre regentó negocios emblemáticos del comercio portuense como «Salvatierra Radio» y los almacenes «Porto Moda: Moresco y Salvatierra»."
+  }
+];
+
+const peopleData = [
+  { name: "Teresa Vázquez", category: "familiar", role: "Esposa", desc: "Conocida cuando Ángel tenía 17 años; compañera de vida y madre de sus dos hijas." },
+  { name: "Teresa Salvatierra Vázquez", category: "familiar", role: "Hija mayor", desc: "Artista plástica, autora del retrato al óleo (2024) expuesto en la Galería de Alumnos Ilustres de San Luis Gonzaga." },
+  { name: "Blanca Salvatierra Vázquez", category: "familiar", role: "Hija menor", desc: "Segunda hija del matrimonio formado por Ángel Salvatierra y Teresa Vázquez." },
+  { name: "Doña Angelita (Velázquez)", category: "familiar", role: "Madre", desc: "Figura fundamental en su infancia; lo acompañó en su convalecencia pulmonar en la sierra de Cádiz." },
+  { name: "Padre y abuelo Salvatierra", category: "familiar", role: "Raíces paternas", desc: "Su padre impulsó Salvatierra Radio y Porto Moda; su abuelo fue teniente de alcalde de El Puerto." },
+  { name: "Pedro y Mari Luz Salvatierra", category: "familiar", role: "Hermanos", desc: "Ambos profesores de piano; Pedro es padre de la pianista, soprano y directora de orquesta Elena Salvatierra Sánchez." },
+  { name: "Antonio Bollullo Altamirano", category: "portuense", role: "Compañero y promotor", desc: "Médico portuense, compañero de colegio y facultad que impulsó su ingreso en la Galería de Alumnos Ilustres en 2024-2025." },
+  { name: "Kiko Guerrero y Cayetano Fernández Balcells", category: "portuense", role: "Amigos de juventud", desc: "Compañeros del grupo musical escolar en San Luis Gonzaga junto al violín de Ángel." },
+  { name: "Juan Gómez Benítez", category: "portuense", role: "Compañero y cronista", desc: "Compañero de promoción y autor de semblanzas biográficas detalladas en Gente del Puerto." },
+  { name: "José Argemí Renom", category: "portuense", role: "Presidente de Santa Cecilia", desc: "Contestó el discurso de ingreso de Salvatierra en la Academia de Bellas Artes Santa Cecilia en 2006." },
+  { name: "Felipe Garrido García", category: "medico", role: "Director de tesis doctoral", desc: "Dirigió su tesis doctoral en la Universidad de Cádiz, defendida en 1984 con sobresaliente cum laude." },
+  { name: "R. Lama, Álvarez Kindelán y F. J. Algar", category: "medico", role: "Equipo de trasplante pulmonar", desc: "Colaboradores clave en cirugía torácica y neumología del Hospital Reina Sofía y el IMIBIC." },
+  { name: "Joaquín Sabina", category: "medico", role: "Co-galardonado institucional", desc: "Compartió con Ángel Salvatierra el nombramiento de Hijo Predilecto de Andalucía en febrero de 2016." }
+];
+
+function wrapLabel(label) {
+  if (label.length <= 16) return label;
+  const words = label.split(" ");
+  const lines = [];
+  let currentLine = "";
+  words.forEach(word => {
+    if ((currentLine + " " + word).trim().length <= 16) {
+      currentLine = (currentLine + " " + word).trim();
+    } else {
+      if (currentLine) lines.push(currentLine);
+      currentLine = word;
+    }
+  });
+  if (currentLine) lines.push(currentLine);
+  return lines;
+}
+
+function renderTimeline(stageFilter) {
+  const container = document.getElementById("timeline-container");
+  const filtered = stageFilter === "all" ? timelineData : timelineData.filter(item => item.stage === stageFilter);
+  container.innerHTML = filtered.map(item => `
+    <article class="bg-white rounded-xl border border-stone-200 p-5 shadow-sm hover:border-stone-300 transition-colors flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-md bg-stone-100 text-[#8C3B3B] font-bold text-xs">${item.year}</span>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">${item.stage}</span>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 mb-1.5">${item.title}</h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${item.text}</p>
+      </div>
+    </article>
+  `).join("");
+}
+
+function renderPuertoList(activeId) {
+  const listContainer = document.getElementById("puerto-list");
+  const detailContainer = document.getElementById("puerto-detail");
+  const yearBadge = document.getElementById("puerto-year-badge");
+
+  listContainer.innerHTML = puertoMilestones.map(item => {
+    const isActive = item.id === activeId;
+    return `
+      <button type="button" data-puerto="${item.id}" class="w-full text-left p-4 rounded-xl border transition-all ${isActive ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-800 border-stone-200 hover:bg-stone-50'}">
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="${isActive ? 'text-stone-300' : 'text-[#8C3B3B]'} font-semibold">${item.subtitle}</span>
+          <span class="font-mono ${isActive ? 'text-stone-300' : 'text-slate-400'}">${item.year}</span>
+        </div>
+        <div class="font-bold text-sm sm:text-base">${item.title}</div>
+      </button>
+    `;
+  }).join("");
+
+  const selected = puertoMilestones.find(m => m.id === activeId) || puertoMilestones[0];
+  detailContainer.innerHTML = `
+    <div class="inline-block px-3 py-1 rounded-full bg-stone-100 text-[#8C3B3B] text-xs font-semibold">${selected.subtitle}</div>
+    <h3 class="text-xl sm:text-2xl font-bold text-slate-900">${selected.title}</h3>
+    <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${selected.content}</p>
+  `;
+  yearBadge.textContent = "Hito cronológico: " + selected.year;
+
+  listContainer.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => renderPuertoList(btn.dataset.puerto));
+  });
+}
+
+function renderPeople() {
+  const query = document.getElementById("person-search").value.toLowerCase().trim();
+  const cat = document.getElementById("person-category").value;
+  const grid = document.getElementById("people-grid");
+
+  const badgeColors = {
+    familiar: "bg-amber-50 text-amber-800 border-amber-200",
+    portuense: "bg-rose-50 text-[#8C3B3B] border-rose-200",
+    medico: "bg-teal-50 text-[#2D6A6A] border-teal-200"
+  };
+
+  const categoryLabels = {
+    familiar: "Entorno Familiar",
+    portuense: "Círculo Portuense",
+    medico: "Ámbito Médico"
+  };
+
+  const filtered = peopleData.filter(p => {
+    const matchesCat = cat === "all" || p.category === cat;
+    const matchesQuery = !query || p.name.toLowerCase().includes(query) || p.role.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+    return matchesCat && matchesQuery;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-stone-200 p-6 text-center text-sm text-slate-500">No se encontraron personas con los criterios seleccionados.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => `
+    <div class="bg-white rounded-xl border border-stone-200 p-5 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeColors[p.category]}">${categoryLabels[p.category]}</span>
+          <span class="text-xs text-slate-400 font-medium">${p.role}</span>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 mb-1.5">${p.name}</h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${p.desc}</p>
+      </div>
+    </div>
+  `).join("");
+}
+
+function initCharts() {
+  const ctxTransplants = document.getElementById("transplantsChart").getContext("2d");
+  new Chart(ctxTransplants, {
+    type: "bar",
+    data: {
+      labels: [
+        wrapLabel("1993 Primer trasplante andaluz"),
+        wrapLabel("2010 Hito 300 trasplantes"),
+        wrapLabel("2020 Primer injerto ex vivo"),
+        wrapLabel("2024 Jubilación (~500 injertos)")
+      ],
+      datasets: [{
+        label: "Trasplantes pulmonares acumulados",
+        data: [1, 300, 420, 500],
+        backgroundColor: ["#94A3B8", "#2D6A6A", "#475569", "#8C3B3B"],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              return " " + ctx.parsed.y + " intervenciones acumuladas";
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: "#F1F5F9" },
+          ticks: { font: { size: 11 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 11 } }
+        }
+      }
+    }
+  });
+
+  const ctxPubs = document.getElementById("publicationsChart").getContext("2d");
+  new Chart(ctxPubs, {
+    type: "doughnut",
+    data: {
+      labels: [
+        wrapLabel("Ponencias y comunicaciones (>150)"),
+        wrapLabel("Artículos científicos (>100)"),
+        wrapLabel("Libros y capítulos (>30)")
+      ],
+      datasets: [{
+        data: [150, 100, 30],
+        backgroundColor: ["#1E293B", "#8C3B3B", "#2D6A6A"],
+        borderWidth: 2,
+        borderColor: "#FFFFFF"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: { boxWidth: 12, font: { size: 11 } }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              return " Más de " + ctx.parsed + " contribuciones";
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderTimeline("all");
+  renderPuertoList("hijo-predilecto");
+  renderPeople();
+  initCharts();
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTimeline(btn.dataset.stage);
+    });
+  });
+
+  document.getElementById("toggle-audit-btn").addEventListener("click", () => {
+    const content = document.getElementById("audit-content");
+    const icon = document.getElementById("audit-icon");
+    const isHidden = content.classList.contains("hidden");
+    content.classList.toggle("hidden");
+    icon.textContent = isHidden ? "[-]" : "[+]";
+  });
+
+  document.getElementById("person-search").addEventListener("input", renderPeople);
+  document.getElementById("person-category").addEventListener("change", renderPeople);
+
+  document.querySelectorAll(".nav-pill").forEach(link => {
+    link.addEventListener("click", () => {
+      document.querySelectorAll(".nav-pill").forEach(l => l.classList.remove("active"));
+      link.classList.add("active");
+    });
+  });
+});
+</script>
+</body>
+</html>

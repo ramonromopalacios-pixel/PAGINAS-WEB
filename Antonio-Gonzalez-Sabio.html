@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antonio González Sabio | Maestro de Plata de El Puerto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+        body {
+            background-color: #FAF8F5;
+            color: #292524;
+        }
+        .nav-active {
+            background-color: #881337;
+            color: #FFFFFF;
+            border-color: #881337;
+        }
+        .timeline-item-active {
+            border-left-color: #881337;
+            background-color: #FFF1F2;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-900 selection:text-white">
+
+    <!-- Chosen Palette: Warm Albero & Burdeos Taurino (Fondo principal #FAF8F5 crema cálido, tarjetas #FFFFFF y #F5F2EB piedra suave, texto #292524 carbón cálido, acentos #881337 grana/burdeos y #B45309 oro viejo/albero). -->
+
+    <!-- Application Structure Plan: Se ha diseñado una arquitectura de información temática e interactiva en una sola página dividida en un encabezado de contexto histórico, métricas clave de trayectoria y cuatro módulos explorables mediante pestañas funcionales: 1) 'Perfil y Orígenes' (ficha biográfica narrativa y contexto familiar/educativo en el Cortijo Buenavista), 2) 'Cronología Taurina' (línea de tiempo interactiva con detalle de hitos desde 1940 hasta 2027 y visualización gráfica de las etapas de su vida profesional), 3) 'Vínculo con El Puerto' (explorador de su huella institucional en la Plaza Real, asesoría presidencial y distinciones como la Plazuela de 2026), y 4) 'Red de Relaciones' (directorio interactivo filtrable por categoría y gráfico de distribución de sus vínculos personales, profesionales e institucionales). Esta estructura prioriza la síntesis visual y la exploración no lineal frente a la lectura lineal de un informe tradicional, facilitando tanto la consulta rápida de datos biográficos como el análisis profundo de su legado en El Puerto de Santa María. -->
+
+    <!-- Visualization & Content Choices: 1. Métricas Clave (KPIs HTML/Tailwind) -> Informar -> Tarjetas resumen (Nacimiento 1940, 30 años con Galloso, Despedida 1998, Plazuela 2026) -> Sin interacción, lectura inmediata. 2. Distribución de Etapas Vitales y Profesionales (Gráfico de Barras Horizontales / Doughnut en Chart.js Canvas) -> Comparar duración y peso de sus facetas (Infancia/Bolaños, Novillero, Subalterno con Galloso, Asesor/Legado) -> Hover con tooltips explicativos -> Chart.js Canvas. 3. Línea de Tiempo Interactiva (HTML/Tailwind + JS) -> Cambio/Evolución -> Selector de hitos cronológicos (1940, 1948, 1961, 1969, 1998, 2007-2009, 2022, 2025, 2026) -> Clic en cada hito actualiza dinámicamente el panel de crónica detallada -> Vanilla JS. 4. Red de Personas Vinculadas (Gráfico Doughnut Chart.js + Tabla/Tarjetas Filtrables con Buscador JS) -> Organizar y Relacionar -> Filtro por ámbito (Familia, Maestros y Matadores, Palco Plaza Real, Ámbito Local) y búsqueda por texto -> Permite aislar su círculo íntimo o profesional -> Chart.js Canvas + Vanilla JS. -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="border-b border-stone-200 bg-white shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-amber-100 text-amber-900 mb-3">
+                        <span>&#9733;</span> Figura Histórica de la Tauromaquia Portuense
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+                        Antonio González Sabio
+                    </h1>
+                    <p class="mt-2 text-base sm:text-lg text-stone-600 max-w-2xl">
+                        «Maestro de plata con trayectoria de oro»: banderillero de referencia, mano derecha de José Luis Galloso durante tres décadas y asesor presidencial de la Plaza Real de El Puerto de Santa María.
+                    </p>
+                </div>
+                <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm text-stone-700 shrink-0">
+                    <div class="font-semibold text-stone-900 mb-1">Ficha Rápida de Estado</div>
+                    <p><span class="text-stone-500">Nacimiento:</span> 31 de mayo de 1940</p>
+                    <p><span class="text-stone-500">Origen:</span> El Puerto de Santa María (Cádiz)</p>
+                    <p><span class="text-stone-500">Estado:</span> Activo en vida pública (2026)</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+                <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-4">
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500">Debut con Picadores</div>
+                    <div class="mt-1 text-2xl font-bold text-rose-900">1961</div>
+                    <div class="mt-1 text-xs text-stone-600">21 de septiembre en Villamartín</div>
+                </div>
+                <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-4">
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500">Junto a J. L. Galloso</div>
+                    <div class="mt-1 text-2xl font-bold text-amber-800">30 Años</div>
+                    <div class="mt-1 text-xs text-stone-600">Desde su paso a plata en 1969</div>
+                </div>
+                <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-4">
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500">Despedida Oficial</div>
+                    <div class="mt-1 text-2xl font-bold text-rose-900">1998</div>
+                    <div class="mt-1 text-xs text-stone-600">15 de febrero en la Plaza Real</div>
+                </div>
+                <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-4">
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500">Homenaje Urbano</div>
+                    <div class="mt-1 text-2xl font-bold text-amber-800">2026</div>
+                    <div class="mt-1 text-xs text-stone-600">Inauguración de su Plazuela en junio</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-stone-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex overflow-x-auto py-3 gap-2 no-scrollbar" role="tablist" aria-label="Secciones de la biografía">
+                <button type="button" data-tab="perfil" class="tab-btn nav-active px-4 py-2 rounded-lg text-sm font-semibold border border-stone-200 transition whitespace-nowrap">
+                    1. Datos Personales y Orígenes
+                </button>
+                <button type="button" data-tab="trayectoria" class="tab-btn bg-white text-stone-700 hover:bg-stone-100 px-4 py-2 rounded-lg text-sm font-semibold border border-stone-200 transition whitespace-nowrap">
+                    2. Historia y Carrera Taurina
+                </button>
+                <button type="button" data-tab="puerto" class="tab-btn bg-white text-stone-700 hover:bg-stone-100 px-4 py-2 rounded-lg text-sm font-semibold border border-stone-200 transition whitespace-nowrap">
+                    3. Vínculo con El Puerto
+                </button>
+                <button type="button" data-tab="relaciones" class="tab-btn bg-white text-stone-700 hover:bg-stone-100 px-4 py-2 rounded-lg text-sm font-semibold border border-stone-200 transition whitespace-nowrap">
+                    4. Personas Vinculadas
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- SECCIÓN 1: DATOS PERSONALES Y ORÍGENES -->
+        <section id="sec-perfil" class="tab-section space-y-6">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900">Biografía Personal, Familia y Formación</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed">
+                    Esta sección recoge con rigor documental los datos biográficos fundamentales de Antonio González Sabio: su nacimiento en El Puerto de Santa María, su entorno familiar ligado al campo bravo, su singular etapa escolar y las distintas facetas profesionales que desempeñó a lo largo de su vida. Puedes alternar entre las tarjetas temáticas inferiores para examinar cada dimensión personal.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                    <div class="lg:col-span-2 space-y-4 text-stone-700 leading-relaxed bg-[#FAF8F5] p-6 rounded-xl border border-stone-200">
+                        <h3 class="text-lg font-bold text-rose-900 border-b border-stone-200 pb-2">Semblanza Biográfica Documentada</h3>
+                        <p>
+                            <strong>Nacimiento y entorno rural:</strong> Antonio González Sabio nació el <strong>31 de mayo de 1940</strong> en <strong>El Puerto de Santa María</strong> (provincia de Cádiz). Su infancia transcurrió en el entorno del <strong>Cortijo Buenavista</strong>, rodeado de reses bravas debido a la estrecha relación laboral de su familia con la ganadería de José Luis Osborne Vázquez.
+                        </p>
+                        <p>
+                            <strong>Núcleo familiar:</strong> Perteneció a una familia numerosa de <strong>siete hijos</strong>. Su padre, <strong>Francisco «Paco» González</strong>, ejerció como mayoral y profundo conocedor del ganado de Osborne en la finca «Bolaños». De sus hermanos consta documentalmente el nombre de <strong>Paco</strong>, compañero inseparable durante la niñez, mientras que el nombre de su madre no figura en los registros públicos consultados. En el plano afectivo, González Sabio considera al diestro <strong>José Luis Galloso</strong> su «octavo hermano». Por afinidad familiar se documenta su parentesco con <strong>Felipe Romo</strong> (cuñado); aunque el nombre de su esposa no aparece recogido en las crónicas disponibles, sí consta que tuvo hijos —al menos una hija—, así como nietos y nietas que lo acompañan habitualmente en sus actos públicos.
+                        </p>
+                        <p>
+                            <strong>Estudios y disciplina escolar:</strong> No se documentan titulaciones académicas superiores ni regladas más allá de su instrucción escolar básica en El Puerto de Santa María. Dicha escolarización estuvo marcada por la exigencia del ganadero José Luis Osborne, quien impuso la asistencia obligatoria al colegio como condición para que las familias con niños pudieran residir en el Cortijo Buenavista; por ello, Antonio y su hermano Paco recorrían a diario <strong>en burro</strong> el trayecto entre el cortijo y la ciudad.
+                        </p>
+                        <p>
+                            <strong>Profesión y situación actual:</strong> Profesionalmente fue torero: inició su andadura como novillero con picadores antes de consolidarse desde 1969 como subalterno y banderillero. De forma complementaria, colaboró en su juventud con su padre en las faenas ganaderas de «Bolaños», trabajó durante una etapa como taxista y, tras retirarse de los ruedos, desempeñó durante varias temporadas el cargo de asesor taurino en el palco presidencial de la Plaza Real. <strong>No se ha producido su fallecimiento:</strong> continúa vivo en 2026, año en que protagonizó la inauguración de su plazuela en junio y fue distinguido con un nuevo galardón en octubre.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-white border border-stone-200 rounded-xl p-5 shadow-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2">Ámbito Familiar</div>
+                            <ul class="space-y-2 text-sm text-stone-700">
+                                <li class="flex justify-between border-b border-stone-100 pb-1">
+                                    <span class="text-stone-500">Padre:</span>
+                                    <span class="font-medium text-right">Francisco «Paco» González</span>
+                                </li>
+                                <li class="flex justify-between border-b border-stone-100 pb-1">
+                                    <span class="text-stone-500">Fratría:</span>
+                                    <span class="font-medium text-right">7 hermanos (doc. Paco)</span>
+                                </li>
+                                <li class="flex justify-between border-b border-stone-100 pb-1">
+                                    <span class="text-stone-500">Hermano adoptivo:</span>
+                                    <span class="font-medium text-right">José Luis Galloso («8º hermano»)</span>
+                                </li>
+                                <li class="flex justify-between border-b border-stone-100 pb-1">
+                                    <span class="text-stone-500">Familia política:</span>
+                                    <span class="font-medium text-right">Felipe Romo (cuñado)</span>
+                                </li>
+                                <li class="flex justify-between">
+                                    <span class="text-stone-500">Descendencia:</span>
+                                    <span class="font-medium text-right">Hijos (al menos 1 hija) y nietos</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white border border-stone-200 rounded-xl p-5 shadow-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-rose-900 mb-2">Ocupaciones Desempeñadas</div>
+                            <div class="space-y-2 text-sm">
+                                <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-100">
+                                    <span class="font-semibold text-stone-900">1. Auxiliar de campo bravo:</span> Ayudante de su padre en la finca «Bolaños».
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-100">
+                                    <span class="font-semibold text-stone-900">2. Novillero con picadores:</span> Etapa inicial desde 1958 (debut en 1961).
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-100">
+                                    <span class="font-semibold text-stone-900">3. Subalterno / Banderillero:</span> Escalafón de plata entre 1969 y 1998.
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-100">
+                                    <span class="font-semibold text-stone-900">4. Taxista y Asesor Taurino:</span> Servicio público y asesoría en el palco de la Plaza Real.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: HISTORIA Y CARRERA TAURINA -->
+        <section id="sec-trayectoria" class="tab-section hidden space-y-6">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900">Evolución Profesional y Hitos en los Ruedos</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed">
+                    Explora la trayectoria taurina de Antonio González Sabio desde sus primeros lances infantiles en el campo hasta su histórica despedida en 1998. Selecciona cualquier año en la cronología interactiva de la izquierda para leer la crónica detallada de esa etapa, y consulta en el gráfico de la derecha la distribución temporal de sus distintas fases vitales.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6 items-start">
+                    <!-- Cronología Interactiva -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex flex-wrap gap-2" id="timeline-buttons">
+                            <!-- Botones generados por JS -->
+                        </div>
+
+                        <div id="timeline-detail" class="bg-[#FAF8F5] border-l-4 border-rose-900 rounded-r-xl p-6 border-t border-r border-b border-stone-200 transition-all">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span id="td-year" class="px-2.5 py-0.5 rounded bg-rose-900 text-white text-xs font-bold">1948 - 1949</span>
+                                <span id="td-tag" class="text-xs font-semibold uppercase tracking-wider text-amber-800">Vocación Temprana</span>
+                            </div>
+                            <h3 id="td-title" class="text-xl font-serif font-bold text-stone-900">Primeras becerras junto al maestro Rafael Ortega</h3>
+                            <p id="td-desc" class="mt-3 text-stone-700 leading-relaxed text-sm sm:text-base">
+                                Con apenas ocho o nueve años, Antonio González Sabio se puso por primera vez delante de una becerra mansa en el campo bravo donde trabajaba su padre. Contó con la tutela directa y los consejos del maestro Rafael Ortega, quien valoró sus aptitudes naturales y lo presentó ante distintos ganaderos andaluces.
+                            </p>
+                            <div id="td-extra" class="mt-4 pt-3 border-t border-stone-200 text-xs text-stone-600">
+                                <strong>Dato clave:</strong> Su vocación nació de forma orgánica entre el Cortijo Buenavista y la finca «Bolaños» de la familia Osborne.
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950">
+                            <strong>Nota de rigor histórico:</strong> Las crónicas locales precisan expresamente que no debe confundirse la figura del portuense Antonio González Sabio con la de su homónimo sevillano Antonio González, también novillero en la década de 1960.
+                        </div>
+                    </div>
+
+                    <!-- Gráfico de Etapas Vitales -->
+                    <div class="lg:col-span-5 bg-[#FAF8F5] border border-stone-200 rounded-xl p-5">
+                        <h3 class="text-base font-bold text-stone-900 text-center">Distribución Temporal de su Trayectoria</h3>
+                        <p class="text-xs text-stone-500 text-center mb-4">Duración aproximada en años de cada etapa documentada (1940–2026)</p>
+                        <div class="chart-container">
+                            <canvas id="careerChart"></canvas>
+                        </div>
+                        <p class="mt-3 text-xs text-stone-600 text-center">
+                            Pasa el cursor sobre cada barra para consultar el periodo exacto y su relevancia biográfica.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: VÍNCULO CON EL PUERTO DE SANTA MARÍA -->
+        <section id="sec-puerto" class="tab-section hidden space-y-6">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900">Arraigo, Palco Presidencial y Homenajes en El Puerto</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed">
+                    El vínculo de González Sabio con El Puerto de Santa María trasciende los ruedos para integrarse en la identidad cultural de la ciudad. Tras colgar el traje de luces en 1998, mantuvo su fidelidad como aficionado en el tendido 2 de la Plaza Real, colaboró como asesor técnico de la presidencia y recibió los máximos honores cívicos y taurinos de su tierra.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <!-- Bloque Plaza Real -->
+                    <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-6 space-y-4">
+                        <div class="inline-block px-3 py-1 rounded bg-rose-100 text-rose-900 text-xs font-bold uppercase">La Plaza Real</div>
+                        <h3 class="text-xl font-serif font-bold text-stone-900">Asesoría Presidencial y Fidelidad al Coso</h3>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            Autoridades municipales y aficionados destacan su contribución decisiva junto a José Luis Galloso al prestigio nacional e internacional de la Plaza Real. Lejos de desvincularse tras su retirada en 1998, continuó acudiendo cada temporada a su localidad habitual en la <strong>fila trasera del tendido 2</strong>.
+                        </p>
+                        <div class="space-y-2 text-sm text-stone-700">
+                            <div class="bg-white p-3 rounded-lg border border-stone-200">
+                                <span class="font-bold text-stone-900">Asesor Taurino del Palco:</span> Ejerció durante varias temporadas junto a presidentes como <strong>Rafael Sestelo</strong>, <strong>Eugenio Pérez</strong> (julio de 2007) y <strong>Ana Alonso</strong> (mayo de 2009), acompañados por el veterinario <strong>Antonio Ruiz</strong>.
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-stone-200">
+                                <span class="font-bold text-stone-900">Presencia Institucional:</span> Participó activamente en hitos de la memoria taurina, como el <strong>145 aniversario de la Plaza Real (2025)</strong> o representando a los subalternos junto a Álvaro Montes en el sepelio de <strong>Limeño (2016)</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloque Cronología de Reconocimientos -->
+                    <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-6 space-y-4">
+                        <div class="inline-block px-3 py-1 rounded bg-amber-100 text-amber-900 text-xs font-bold uppercase">Tributos Cívicos e Institucionales</div>
+                        <h3 class="text-xl font-serif font-bold text-stone-900">Reconocimientos en su Ciudad Natal</h3>
+                        
+                        <div class="space-y-3">
+                            <div class="bg-white p-3.5 rounded-lg border border-stone-200">
+                                <div class="flex justify-between items-center text-xs font-bold text-rose-900 mb-1">
+                                    <span>23 DE SEPTIEMBRE DE 2022</span>
+                                    <span>Bodegones de la Plaza Real</span>
+                                </div>
+                                <div class="font-bold text-stone-900 text-sm">II Socio de Honor de «De Sal y Oro»</div>
+                                <p class="text-xs text-stone-600 mt-1">Nombrado por el Espacio Cultural Taurino en un acto conducido por el informador Luis Ángel Íñigo.</p>
+                            </div>
+
+                            <div class="bg-white p-3.5 rounded-lg border border-stone-200">
+                                <div class="flex justify-between items-center text-xs font-bold text-rose-900 mb-1">
+                                    <span>28 DE NOVIEMBRE DE 2025</span>
+                                    <span>Calle Luis Mazzantini</span>
+                                </div>
+                                <div class="font-bold text-stone-900 text-sm">Homenaje del Club Taurino El Rabo</div>
+                                <p class="text-xs text-stone-600 mt-1">Clausura del XXV ciclo de tertulias invernales en la sede de la histórica entidad portuense.</p>
+                            </div>
+
+                            <div class="bg-white p-3.5 rounded-lg border-2 border-amber-400">
+                                <div class="flex justify-between items-center text-xs font-bold text-amber-800 mb-1">
+                                    <span>12 DE JUNIO DE 2026</span>
+                                    <span>Calles Valdés y Villa de Rota</span>
+                                </div>
+                                <div class="font-bold text-stone-900 text-sm">Inauguración de la Plazuela Antonio González Sabio</div>
+                                <p class="text-xs text-stone-600 mt-1">Presidida por el alcalde Germán Beardo y el edil Carmelo Navarro. José Luis Galloso lo definió públicamente como su «padre taurino».</p>
+                            </div>
+
+                            <div class="bg-white p-3.5 rounded-lg border border-stone-200">
+                                <div class="flex justify-between items-center text-xs font-bold text-rose-900 mb-1">
+                                    <span>OCTUBRE DE 2026 (Gala 16 enero 2027)</span>
+                                    <span>VII Gala «De Sal y Oro»</span>
+                                </div>
+                                <div class="font-bold text-stone-900 text-sm">Trofeo Paco Moreno a Toda una Trayectoria</div>
+                                <p class="text-xs text-stone-600 mt-1">Distinción honorífica otorgada en reconocimiento a una vida dedicada al toro y a El Puerto.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: RELACIÓN DE PERSONAS VINCULADAS -->
+        <section id="sec-relaciones" class="tab-section hidden space-y-6">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900">Mapa de Relaciones Personales, Profesionales e Institucionales</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed">
+                    A lo largo de más de ocho décadas, Antonio González Sabio ha tejido una extensa red de afectos y colaboración profesional. Utiliza los filtros por categoría o el buscador por nombre para explorar a las personas más influyentes en su vida, y observa en el gráfico cómo se distribuyen estos vínculos.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
+                    <!-- Gráfico de distribución de relaciones -->
+                    <div class="lg:col-span-4 bg-[#FAF8F5] border border-stone-200 rounded-xl p-5">
+                        <h3 class="text-base font-bold text-stone-900 text-center">Composición de su Círculo Vital</h3>
+                        <p class="text-xs text-stone-500 text-center mb-4">Clasificación de los grupos de personas documentados</p>
+                        <div class="chart-container">
+                            <canvas id="relationsChart"></canvas>
+                        </div>
+                        <p class="mt-3 text-xs text-stone-600 text-center">
+                            Haz clic en los filtros de la derecha para aislar cada grupo en el listado.
+                        </p>
+                    </div>
+
+                    <!-- Buscador y Listado Filtrable -->
+                    <div class="lg:col-span-8 space-y-4">
+                        <div class="flex flex-col sm:flex-row gap-3 justify-between">
+                            <div class="flex flex-wrap gap-1.5" id="rel-filters">
+                                <button type="button" data-cat="Todos" class="rel-filter-btn bg-rose-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">Todos</button>
+                                <button type="button" data-cat="Familia" class="rel-filter-btn bg-stone-100 text-stone-700 hover:bg-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Familia y Amistad</button>
+                                <button type="button" data-cat="Toreo" class="rel-filter-btn bg-stone-100 text-stone-700 hover:bg-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Toreo y Ganadería</button>
+                                <button type="button" data-cat="Institucional" class="rel-filter-btn bg-stone-100 text-stone-700 hover:bg-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Plaza Real e Instituciones</button>
+                            </div>
+                            <input type="text" id="rel-search" placeholder="Buscar nombre o papel..." class="px-3 py-1.5 text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-rose-900 bg-white">
+                        </div>
+
+                        <div id="relations-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1">
+                            <!-- Tarjetas generadas dinámicamente por JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-stone-200 bg-white mt-12 py-6">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-stone-500">
+            <div>Biografía Interactiva de Antonio González Sabio · El Puerto de Santa María (Cádiz)</div>
+            <div>Basado en documentación institucional, prensa local y crónicas taurinas</div>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            {
+                year: "1940",
+                tag: "Nacimiento",
+                title: "Nacimiento en El Puerto de Santa María",
+                desc: "El 31 de mayo de 1940 nace Antonio González Sabio en El Puerto de Santa María. Crece en el seno de una familia numerosa de siete hijos vinculada al Cortijo Buenavista y a la ganadería brava de José Luis Osborne Vázquez.",
+                extra: "Su padre, Francisco «Paco» González, era mayoral y conocedor del ganado en la finca «Bolaños»."
+            },
+            {
+                year: "1948 - 1949",
+                tag: "Vocación Temprana",
+                title: "Primeras becerras junto al maestro Rafael Ortega",
+                desc: "Con apenas ocho o nueve años se pone por primera vez delante de una becerra mansa bajo la tutela y los consejos del maestro Rafael Ortega, quien aprecia sus cualidades y lo presenta ante diversos ganaderos andaluces.",
+                extra: "Simultáneamente acudía a diario en burro junto a su hermano Paco desde el Cortijo Buenavista al colegio en El Puerto."
+            },
+            {
+                year: "1958 - 1961",
+                tag: "Novillero",
+                title: "Inicios formales y debut con picadores en Villamartín",
+                desc: "Su carrera formal arranca en 1958 y cristaliza el 21 de septiembre de 1961 con su debut con picadores en la plaza gaditana de Villamartín. Como novillero cosecha importantes triunfos en El Puerto y pisa cosos de primera categoría como Las Ventas de Madrid y la Monumental de Barcelona.",
+                extra: "Las crónicas subrayan no confundirlo con su homónimo sevillano Antonio González, también novillero de aquella época."
+            },
+            {
+                year: "1969",
+                tag: "Cambio de Escalafón",
+                title: "Paso a los de plata y unión con José Luis Galloso",
+                desc: "Un encuentro casual en la finca «Bolaños», el día en que el joven José Luis Galloso toreó allí una becerra, reorienta su destino. En 1969 ingresa en el escalafón de subalternos y entra en la cuadrilla del diestro portuense como su peón de máxima confianza.",
+                extra: "González Sabio ha reconocido que, de no haberse cruzado con Galloso, probablemente habría seguido los pasos paternos como mayoral."
+            },
+            {
+                year: "1969 - 1998",
+                tag: "Tres Décadas de Oro",
+                title: "Treinta años junto a Galloso y grandes figuras",
+                desc: "Durante tres décadas comparte paseíllos por toda España y largas campañas americanas de seis meses de duración junto a Galloso, forjando una relación fraterna. Además, actúa en las cuadrillas de Rafael de Paula, Eduardo Dávila Miura, Emilio y Abel Oliva, Alonso Morillo, Víctor Manuel Coronado, Marcos Cruz y Rafi Camino.",
+                extra: "Por su maestría con los palos y su brega fue consagrado como un «maestro de plata con trayectoria de oro»."
+            },
+            {
+                year: "15 Feb 1998",
+                tag: "Retirada",
+                title: "Histórico festival de despedida en la Plaza Real",
+                desc: "Pone fin a su carrera en activo con un festival homenaje en El Puerto de Santa María bajo la presidencia de Fernando Gago. En el primer novillo (Hermanos Sampedro), Galloso compartió quites al alimón por chicuelinas con El Niño de la Capea y alternó en banderillas con González Sabio.",
+                extra: "Completaron el cartel Litri, Rafael Camino, Celso Ortega, Jesulín de Ubrique, Finito de Córdoba y Víctor Janeiro, quien indultó a «Turulato» de Núñez del Cuvillo."
+            },
+            {
+                year: "2007 - 2009",
+                tag: "Palco Presidencial",
+                title: "Asesor taurino de la presidencia en la Plaza Real",
+                desc: "Tras su retirada continúa acudiendo cada temporada a su localidad en la fila trasera del tendido 2 y colabora institucionalmente ejerciendo como asesor taurino de la presidencia junto a presidentes como Rafael Sestelo, Eugenio Pérez (2007) o Ana Alonso (2009) y el veterinario Antonio Ruiz.",
+                extra: "También trabajó en una etapa como taxista y participó en actos como el 145 aniversario de la plaza (2025)."
+            },
+            {
+                year: "2022 - 2026",
+                tag: "Honores Eternos",
+                title: "Socio de Honor y Plazuela Antonio González Sabio",
+                desc: "El 23 de septiembre de 2022 es nombrado II Socio de Honor de «De Sal y Oro», y en noviembre de 2025 lo homenajea el Club Taurino El Rabo. El 12 de junio de 2026 el alcalde Germán Beardo inaugura la Plazuela Antonio González Sabio, y en octubre recibe el Trofeo Paco Moreno.",
+                extra: "En la inauguración de su plazuela, José Luis Galloso lo definió públicamente como su «padre taurino»."
+            }
+        ];
+
+        const relationsData = [
+            { name: "Francisco «Paco» González", role: "Padre", category: "Familia", detail: "Mayoral en la finca «Bolaños»; le transmitió el conocimiento del toro bravo." },
+            { name: "Paco González", role: "Hermano", category: "Familia", detail: "Compañero diario en burro desde el Cortijo Buenavista al colegio de El Puerto." },
+            { name: "Felipe Romo", role: "Cuñado", category: "Familia", detail: "Familiar político documentado en las crónicas locales portuenses." },
+            { name: "Hijos, hija y nietos", role: "Descendencia", category: "Familia", detail: "Núcleo familiar presente en sus homenajes de 2022 y 2025." },
+            { name: "Aniceto Perdiguero", role: "Amigo íntimo", category: "Familia", detail: "Amistad personal conservada desde su juventud en El Puerto de Santa María." },
+            { name: "José Luis Galloso", role: "Matador de toros", category: "Toreo", detail: "Diestro al que sirvió 30 años; lo considera su «octavo hermano» y «padre taurino»." },
+            { name: "Rafael Ortega", role: "Maestro torero", category: "Toreo", detail: "Guió sus primeros pasos frente a una becerra con apenas ocho o nueve años." },
+            { name: "José Luis Osborne Vázquez", role: "Ganadero", category: "Toreo", detail: "Titular de la ganadería familiar; promovió su escolarización obligatoria." },
+            { name: "Rafael de Paula", role: "Matador de toros", category: "Toreo", detail: "Figura del toreo en cuya cuadrilla actuó como subalterno de confianza." },
+            { name: "Eduardo Dávila Miura", role: "Matador de toros", category: "Toreo", detail: "Matador sevillano con el que toreó en su etapa en el escalafón de plata." },
+            { name: "Emilio y Abel Oliva", role: "Matadores de toros", category: "Toreo", detail: "Diestros con los que formó parte de sus respectivas cuadrillas." },
+            { name: "Alonso Morillo, V. M. Coronado, Marcos Cruz y Rafi Camino", role: "Toreros y novilleros", category: "Toreo", detail: "Otros espadas con los que actuó como banderillero durante su carrera." },
+            { name: "El Niño de la Capea, Litri, Jesulín, Finito, Celso Ortega y Víctor Janeiro", role: "Cartel de despedida (1998)", category: "Toreo", detail: "Protagonistas del festival homenaje celebrado en la Plaza Real el 15 de febrero de 1998." },
+            { name: "Rafael Sestelo, Ana Alonso, Eugenio Pérez y Antonio Ruiz", role: "Palco de la Plaza Real", category: "Institucional", detail: "Presidentes y veterinario del coso portuense con los que colaboró como asesor taurino." },
+            { name: "Germán Beardo y Carmelo Navarro", role: "Alcalde y Concejal", category: "Institucional", detail: "Autoridades municipales impulsoras de la Plazuela Antonio González Sabio en 2026." },
+            { name: "Luis Ángel Íñigo, Jesús Parra, Jesús Domínguez y Javier Bello", role: "Ámbito cultural y municipal", category: "Institucional", detail: "Cronista, presidentes de entidades taurinas y edil participantes en sus tributos." }
+        ];
+
+        function wrapLabel(str, maxLen = 16) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length <= maxLen) {
+                    currentLine = (currentLine + ' ' + word).trim();
+                } else {
+                    if (currentLine) lines.push(currentLine);
+                    currentLine = word;
+                }
+            });
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Navegación por pestañas
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabSections = document.querySelectorAll('.tab-section');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-tab');
+                    tabButtons.forEach(b => {
+                        b.classList.remove('nav-active');
+                        b.classList.add('bg-white', 'text-stone-700');
+                    });
+                    btn.classList.add('nav-active');
+                    btn.classList.remove('bg-white', 'text-stone-700');
+
+                    tabSections.forEach(sec => {
+                        if (sec.id === `sec-${target}`) {
+                            sec.classList.remove('hidden');
+                        } else {
+                            sec.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // Cronología interactiva
+            const timelineButtonsContainer = document.getElementById('timeline-buttons');
+            const tdYear = document.getElementById('td-year');
+            const tdTag = document.getElementById('td-tag');
+            const tdTitle = document.getElementById('td-title');
+            const tdDesc = document.getElementById('td-desc');
+            const tdExtra = document.getElementById('td-extra');
+
+            function renderTimelineButtons(activeIndex = 1) {
+                timelineButtonsContainer.innerHTML = '';
+                timelineData.forEach((item, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = item.year;
+                    btn.className = idx === activeIndex
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-900 text-white shadow-sm transition'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+                    btn.addEventListener('click', () => {
+                        updateTimelineDetail(idx);
+                        renderTimelineButtons(idx);
+                    });
+                    timelineButtonsContainer.appendChild(btn);
+                });
+            }
+
+            function updateTimelineDetail(idx) {
+                const item = timelineData[idx];
+                tdYear.textContent = item.year;
+                tdTag.textContent = item.tag;
+                tdTitle.textContent = item.title;
+                tdDesc.textContent = item.desc;
+                tdExtra.innerHTML = `<strong>Dato clave:</strong> ${item.extra}`;
+            }
+
+            renderTimelineButtons(1);
+            updateTimelineDetail(1);
+
+            // Gráfico 1: Etapas vitales (Chart.js)
+            const careerCtx = document.getElementById('careerChart').getContext('2d');
+            new Chart(careerCtx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        wrapLabel('Infancia y campo bravo (1940-1958)'),
+                        wrapLabel('Etapa de novillero (1958-1968)'),
+                        wrapLabel('Subalterno / Plata (1969-1998)'),
+                        wrapLabel('Asesor y Legado (1998-2026)')
+                    ],
+                    datasets: [{
+                        label: 'Duración aproximada (años)',
+                        data: [18, 10, 30, 28],
+                        backgroundColor: ['#D97706', '#B45309', '#881337', '#44403C'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.parsed.x} años documentados`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 35,
+                            grid: { color: '#E7E5E4' },
+                            ticks: { color: '#57534E', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#292524', font: { size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico 2: Distribución de Relaciones (Chart.js)
+            const relCtx = document.getElementById('relationsChart').getContext('2d');
+            new Chart(relCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        wrapLabel('Toreo y Ganadería'),
+                        wrapLabel('Familia y Amistad'),
+                        wrapLabel('Plaza Real e Instituciones')
+                    ],
+                    datasets: [{
+                        data: [8, 5, 3],
+                        backgroundColor: ['#881337', '#B45309', '#57534E'],
+                        borderColor: '#FAF8F5',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#292524',
+                                font: { size: 11 },
+                                padding: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.parsed} registros clave`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Filtrado de personas vinculadas
+            const relGrid = document.getElementById('relations-grid');
+            const relFilterBtns = document.querySelectorAll('.rel-filter-btn');
+            const relSearchInput = document.getElementById('rel-search');
+            let currentCategory = 'Todos';
+            let currentSearch = '';
+
+            function renderRelations() {
+                relGrid.innerHTML = '';
+                const filtered = relationsData.filter(person => {
+                    const matchCat = currentCategory === 'Todos' || person.category === currentCategory;
+                    const term = currentSearch.toLowerCase();
+                    const matchText = person.name.toLowerCase().includes(term) ||
+                                      person.role.toLowerCase().includes(term) ||
+                                      person.detail.toLowerCase().includes(term);
+                    return matchCat && matchText;
+                });
+
+                if (filtered.length === 0) {
+                    relGrid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-stone-500">No se encontraron personas con esos criterios de búsqueda.</div>`;
+                    return;
+                }
+
+                filtered.forEach(p => {
+                    let badgeClass = 'bg-stone-200 text-stone-800';
+                    if (p.category === 'Familia') badgeClass = 'bg-amber-100 text-amber-900';
+                    if (p.category === 'Toreo') badgeClass = 'bg-rose-100 text-rose-900';
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-[#FAF8F5] border border-stone-200 rounded-xl p-4 flex flex-col justify-between hover:border-rose-900/40 transition';
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-bold text-stone-900 text-sm">${p.name}</h4>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${badgeClass}">${p.category}</span>
+                            </div>
+                            <div class="text-xs font-semibold text-rose-900 mt-0.5">${p.role}</div>
+                            <p class="text-xs text-stone-600 mt-2 leading-relaxed">${p.detail}</p>
+                        </div>
+                    `;
+                    relGrid.appendChild(card);
+                });
+            }
+
+            relFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentCategory = btn.getAttribute('data-cat');
+                    relFilterBtns.forEach(b => {
+                        b.classList.remove('bg-rose-900', 'text-white');
+                        b.classList.add('bg-stone-100', 'text-stone-700');
+                    });
+                    btn.classList.add('bg-rose-900', 'text-white');
+                    btn.classList.remove('bg-stone-100', 'text-stone-700');
+                    renderRelations();
+                });
+            });
+
+            relSearchInput.addEventListener('input', (e) => {
+                currentSearch = e.target.value;
+                renderRelations();
+            });
+
+            renderRelations();
+        });
+    </script>
+</body>
+</html>

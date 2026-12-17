@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álvaro Valiente Cuevas - Historia de un Hostelero Portuense</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 280px;
+            max-height: 360px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 320px;
+            }
+        }
+        body {
+            background-color: #faf8f5;
+            color: #292524;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900">
+
+<!-- Chosen Palette: Warm Stone & Terracotta Amber (Background: #faf8f5, Cards: #ffffff, Text: #292524, Primary Accent: #b45309, Secondary Accent: #0f766e) -->
+<!-- Application Structure Plan: Se ha diseñado una aplicación de página única (SPA) estructurada en cuatro áreas temáticas navegables: 1) Perfil y Datos Biográficos, 2) Cronología y Geografía Portuense, 3) Legado Gastronómico ("Yo te pongo" y Ventas), y 4) Red de Vínculos Personales y Profesionales. Esta arquitectura transforma una biografía lineal en una exploración multidimensional, permitiendo al usuario cruzar las etapas vitales con los barrios de El Puerto de Santa María, visualizar la magnitud de su carrera mediante gráficos y filtrar fácilmente a las más de treinta personas clave de su entorno. -->
+<!-- Visualization & Content Choices: 1) Resumen KPI en cabecera -> Informar -> Tarjetas numéricas -> Sin interacción -> Síntesis rápida de hitos. 2) Duración de etapas profesionales -> Comparar/Cambio -> Gráfico de barras horizontales -> Tooltip detallado y sincronización con línea de tiempo -> Chart.js (Canvas). 3) Evolución Urbana en El Puerto -> Organizar -> Diagrama de cuadrícula interactivo -> Clic para ver locales por zona -> HTML/CSS/JS (Sin SVG). 4) Oferta Gastronómica y Precios -> Informar/Comparar -> Gráfico de barras/anillo y explorador de menú -> Selector de menú/desayuno -> Chart.js (Canvas) + JS. 5) Red de Personas -> Organizar/Buscar -> Directorio interactivo -> Filtro por categoría y buscador en tiempo real -> HTML/JS. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-stone-900 text-stone-100 border-b-4 border-amber-600 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-900/50 border border-amber-700/60 text-amber-200 text-xs font-semibold tracking-wider uppercase mb-3">
+                        <span>&#9733;</span> Memoria Hostelera de El Puerto de Santa María
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+                        Álvaro Valiente Cuevas
+                    </h1>
+                    <p class="mt-2 text-stone-300 text-base sm:text-lg max-w-2xl">
+                        Más de seis décadas tras la barra y los fogones: del barrio del Pozuelo a creador del histórico menú «yo te pongo» y referente de la carretera de Sanlúcar.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 shrink-0">
+                    <div class="bg-stone-800/90 border border-stone-700 p-3.5 rounded-xl text-center">
+                        <span class="block text-2xl sm:text-3xl font-bold text-amber-400">1952</span>
+                        <span class="text-xs text-stone-400 uppercase tracking-wide">Nacimiento (El Pozuelo)</span>
+                    </div>
+                    <div class="bg-stone-800/90 border border-stone-700 p-3.5 rounded-xl text-center">
+                        <span class="block text-2xl sm:text-3xl font-bold text-amber-400">+60</span>
+                        <span class="text-xs text-stone-400 uppercase tracking-wide">Años de oficio</span>
+                    </div>
+                    <div class="bg-stone-800/90 border border-stone-700 p-3.5 rounded-xl text-center">
+                        <span class="block text-2xl sm:text-3xl font-bold text-teal-400">24</span>
+                        <span class="text-xs text-stone-400 uppercase tracking-wide">Años Bar Transporte</span>
+                    </div>
+                    <div class="bg-stone-800/90 border border-stone-700 p-3.5 rounded-xl text-center">
+                        <span class="block text-2xl sm:text-3xl font-bold text-teal-400">1984</span>
+                        <span class="text-xs text-stone-400 uppercase tracking-wide">Origen «Yo te pongo»</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex overflow-x-auto no-scrollbar space-x-1 sm:space-x-4 py-2" id="main-nav">
+                <button data-target="sec-datos" class="nav-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors bg-amber-700 text-white">
+                    &#128100; Datos Personales y Formación
+                </button>
+                <button data-target="sec-historia" class="nav-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors text-stone-600 hover:bg-stone-100">
+                    &#128336; Trayectoria y Geografía
+                </button>
+                <button data-target="sec-gastronomia" class="nav-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors text-stone-600 hover:bg-stone-100">
+                    &#127869; Legado Gastronómico
+                </button>
+                <button data-target="sec-personas" class="nav-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors text-stone-600 hover:bg-stone-100">
+                    &#129309; Red de Relaciones
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <section id="sec-datos" class="app-section space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                <h2 class="text-2xl font-bold text-stone-900 mb-2">Ficha Biográfica y Datos Personales</h2>
+                <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
+                    Esta sección recoge los datos filiatorios, familiares, educativos y profesionales documentados sobre Álvaro Valiente Cuevas a través de las semblanzas históricas de <em>Gente del Puerto</em> y las crónicas gastronómicas de <em>Cosas de Comé</em>. Permite comprender su origen humilde, su formación autodidacta en la barra y la continuidad intergeneracional de su negocio.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="p-5 rounded-xl bg-stone-50 border border-stone-200/80">
+                        <div class="text-amber-700 font-bold text-xs uppercase tracking-wider mb-1">&#128197; Nacimiento y Origen</div>
+                        <p class="text-stone-900 font-semibold text-lg">13 de febrero de 1952</p>
+                        <p class="text-stone-600 text-sm mt-1">
+                            Nació en el <strong>n.º 51 de la calle Federico Rubio</strong>, en el popular barrio del Pozuelo de El Puerto de Santa María (Cádiz), durante la alcaldía de Luis Caballero Noguera.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-stone-50 border border-stone-200/80">
+                        <div class="text-amber-700 font-bold text-xs uppercase tracking-wider mb-1">&#128106; Familia de Origen</div>
+                        <p class="text-stone-900 font-semibold text-lg">Cuarto de ocho hermanos</p>
+                        <p class="text-stone-600 text-sm mt-1">
+                            Hijo del matrimonio Valiente Cuevas. Sus hermanos son: <strong>Lolichi, Margara, Paquito (fallecido), Mari, Sofía, Inés y Antonio</strong> (quien trabajó con él en el Bar Transporte).
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-stone-50 border border-stone-200/80">
+                        <div class="text-amber-700 font-bold text-xs uppercase tracking-wider mb-1">&#128141; Núcleo Familiar Propio</div>
+                        <p class="text-stone-900 font-semibold text-lg">Casado con Leni Daza Peña</p>
+                        <p class="text-stone-600 text-sm mt-1">
+                            Padre de <strong>Almudena</strong> y <strong>Beatriz Valiente Daza</strong>. En el negocio familiar participan activamente su yerno <strong>Ramón Cordero</strong> y su sobrina <strong>Anabel Daza Perdiguero</strong>.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-stone-50 border border-stone-200/80">
+                        <div class="text-teal-700 font-bold text-xs uppercase tracking-wider mb-1">&#128218; Estudios y Alfabetización</div>
+                        <p class="text-stone-900 font-semibold text-lg">Colegio La Salle y aprendizaje en barra</p>
+                        <p class="text-stone-600 text-sm mt-1">
+                            Dejó la escuela a los <strong>10 años</strong> para ayudar a la economía familiar. Aprendió a leer y escribir siendo aprendiz en el Bar Liba, tutelado por Eloy López Vergara con el <em>Diario de Cádiz</em>.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-stone-50 border border-stone-200/80">
+                        <div class="text-teal-700 font-bold text-xs uppercase tracking-wider mb-1">&#127864; Profesión</div>
+                        <p class="text-stone-900 font-semibold text-lg">Hostelero y Empresario</p>
+                        <p class="text-stone-600 text-sm mt-1">
+                            Iniciado como mandadero y aprendiz de camarero en 1962, desarrolló una carrera ininterrumpida como empleado y posteriormente propietario de bares, bodegas de celebraciones y ventas.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-stone-50 border border-stone-200/80">
+                        <div class="text-teal-700 font-bold text-xs uppercase tracking-wider mb-1">&#9989; Estado Vital y Actualidad</div>
+                        <p class="text-stone-900 font-semibold text-lg">Sin constancia de fallecimiento</p>
+                        <p class="text-stone-600 text-sm mt-1">
+                            En octubre de 2024 seguía activo y pendiente de su negocio a los 72 años. Las guías gastronómicas actualizadas en febrero de 2026 lo sitúan junto a su familia al frente de la <strong>Venta El Pájaro</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 rounded-xl bg-amber-50/80 border border-amber-200 flex items-start gap-3">
+                    <span class="text-amber-700 text-xl leading-none mt-0.5">&#9432;</span>
+                    <div class="text-xs sm:text-sm text-stone-700">
+                        <strong>Rigor documental y límites de las fuentes:</strong> Toda la reconstrucción biográfica procede de fuentes periodísticas y memorialísticas locales de solvencia contrastada (principalmente <em>Gente del Puerto</em>, dirigida por José María Morillo, y <em>Cosas de Comé</em>, de Pepe Monforte). No existen partidas registrales públicas ni expedientes académicos digitalizados que complementen estos testimonios directos.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-historia" class="app-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                <h2 class="text-2xl font-bold text-stone-900 mb-2">Historia de su Vida y Vínculos con El Puerto</h2>
+                <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
+                    La biografía de Álvaro Valiente es también una crónica urbana de El Puerto de Santa María durante más de sesenta años. Explore las distintas etapas de su trayectoria mediante el selector cronológico, compare la duración de sus principales destinos profesionales en el gráfico y descubra cómo su actividad conectó el centro histórico con la expansión hacia la carretera de Sanlúcar.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex flex-wrap gap-2" id="timeline-tabs">
+                            <button data-stage="0" class="stage-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-700 text-white transition-colors">1. Infancia y Primeros Oficios (1962-1972)</button>
+                            <button data-stage="1" class="stage-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">2. Mili y Romerijo (1972-1978)</button>
+                            <button data-stage="2" class="stage-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">3. Bar Transporte (1978-2002)</button>
+                            <button data-stage="3" class="stage-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">4. Bodega y Venta El Rubio (2002-2018)</button>
+                            <button data-stage="4" class="stage-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">5. Venta El Pájaro (2019-Actualidad)</button>
+                        </div>
+
+                        <div id="stage-detail-card" class="p-6 rounded-xl bg-stone-50 border border-stone-200 min-h-[270px] flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span id="stage-period" class="text-xs font-bold uppercase tracking-wider text-amber-700">1962 — 1972</span>
+                                    <span id="stage-zone" class="text-xs px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-medium">El Pozuelo y Casco Histórico</span>
+                                </div>
+                                <h3 id="stage-title" class="text-xl font-bold text-stone-900 mb-3">Infancia en el Pozuelo y aprendizaje en el centro</h3>
+                                <p id="stage-text" class="text-stone-700 text-sm sm:text-base leading-relaxed">
+                                    Tras jugar en el Pozuelo con Antonio Carbonell, los hermanos Baleirón Segura y Luis Cárave («el Gorri»), empezó a trabajar con diez años como mandadero en el ultramarinos de Pedregal (Ángeles Valenzuela Carribero), en Federico Rubio esquina con San Bartolomé. Meses después ingresó en el Hostal de Doña Irene (Hostal San Nicolás), donde compraba tabaco en el Bar La Concha para clientes estadounidenses. Pasó luego por el Bar Los Tres Reyes (Nevería, 13) con José Sánchez «el Nene», el Bar Liba frente al muelle del Vapor (donde aparece fotografiado en 1963 ante la cafetera y aprendió a leer) y unos dos años en el Bar La Ponderosa, de Vicente y Alejandra.
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-stone-200 flex flex-wrap gap-2" id="stage-locales">
+                                <span class="text-xs font-semibold text-stone-500">Establecimientos:</span>
+                                <span class="text-xs bg-white border border-stone-300 px-2 py-0.5 rounded text-stone-700">Ultramarinos Pedregal</span>
+                                <span class="text-xs bg-white border border-stone-300 px-2 py-0.5 rounded text-stone-700">Hostal San Nicolás</span>
+                                <span class="text-xs bg-white border border-stone-300 px-2 py-0.5 rounded text-stone-700">Bar Los Tres Reyes</span>
+                                <span class="text-xs bg-white border border-stone-300 px-2 py-0.5 rounded text-stone-700">Bar Liba</span>
+                                <span class="text-xs bg-white border border-stone-300 px-2 py-0.5 rounded text-stone-700">Bar La Ponderosa</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-stone-50 p-5 rounded-xl border border-stone-200 flex flex-col">
+                        <h3 class="text-base font-bold text-stone-900 mb-1">Duración Estimada de Etapas Clave (Años)</h3>
+                        <p class="text-xs text-stone-500 mb-4">Comparativa temporal de su permanencia en los distintos bloques profesionales.</p>
+                        <div class="chart-container">
+                            <canvas id="careerChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-8 border-t border-stone-200">
+                    <h3 class="text-lg font-bold text-stone-900 mb-2">Cartografía Vital en El Puerto de Santa María</h3>
+                    <p class="text-sm text-stone-600 mb-4">Seleccione un eje urbano para explorar cómo la trayectoria de Álvaro Valiente refleja la evolución social y económica de la ciudad:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="geo-grid">
+                        <div data-geo="0" class="geo-card cursor-pointer p-5 rounded-xl border-2 border-amber-600 bg-amber-50/40 transition-all">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold text-stone-900">1. El Pozuelo y Casco Antiguo</span>
+                                <span class="text-amber-700 font-bold">&#9679;</span>
+                            </div>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Calle Federico Rubio, San Bartolomé, Nevería, Muelle del Vapor y Campo de Guía. Escenario de su nacimiento, su aprendizaje infantil, el impacto de la Base de Rota en los 60 y su etapa de celebraciones en la bodega de Carmen Cuvillo.
+                            </p>
+                        </div>
+                        <div data-geo="1" class="geo-card cursor-pointer p-5 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition-all">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold text-stone-900">2. Plaza de Abastos y Ribera</span>
+                                <span class="text-stone-400 font-bold">&#9675;</span>
+                            </div>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                El Mercado de Abastos de El Puerto y el entorno de Romerijo (cervecería La Guachi). Base de su filosofía de producto fresco diario, compras en volumen y conexión directa con los productores y pescaderos locales.
+                            </p>
+                        </div>
+                        <div data-geo="2" class="geo-card cursor-pointer p-5 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition-all">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold text-stone-900">3. Eje Avenida y Ctra. de Sanlúcar</span>
+                                <span class="text-stone-400 font-bold">&#9675;</span>
+                            </div>
+                            <p class="text-xs text-stone-600 leading-relaxed">
+                                Frente al recinto ferial (Bar Transporte) y kilómetro 6 de la carretera de Sanlúcar (Venta El Rubio y Venta El Pájaro), además del Camino Viejo de Rota (Venta Simeón). Centro logístico de transportistas, obreros y familias.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-gastronomia" class="app-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                <h2 class="text-2xl font-bold text-stone-900 mb-2">Aportación Gastronómica y Modelo de Negocio</h2>
+                <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
+                    Álvaro Valiente es considerado por la crítica gastronómica (como Pepe Monforte en <em>Cosas de Comé</em>) un precursor del menú degustación en la provincia de Cádiz. Aquí puede analizar la historia del célebre «yo te pongo», sus especialidades matinales de bocadillos y la estructura de precios documentada en la Venta El Pájaro.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="p-6 rounded-xl bg-amber-50/70 border border-amber-200">
+                            <span class="inline-block px-2.5 py-1 rounded bg-amber-700 text-white text-xs font-bold uppercase tracking-wider mb-2">Hito Culinario • 1984</span>
+                            <h3 class="text-xl font-bold text-stone-900 mb-2">La invención del «Yo te pongo»</h3>
+                            <p class="text-stone-700 text-sm leading-relaxed mb-3">
+                                En 1984, en el Bar Transporte, grupos de clientes habituales comenzaron a pedirle que les sirviera lo que él considerara oportuno sin mirar carta. Álvaro acuñó la respuesta <strong>«yo te pongo»</strong>, institucionalizando un menú cerrado a compartir antes de que el concepto de menú degustación se popularizara en los años noventa.
+                            </p>
+                            <ul class="text-xs sm:text-sm text-stone-700 space-y-1.5 border-t border-amber-200/80 pt-3">
+                                <li><strong>&#10003; Ventaja logística:</strong> Le permitía acudir cada mañana a la plaza de abastos y comprar género fresco de mayor calidad y en mayor volumen.</li>
+                                <li><strong>&#10003; Composición actual (Venta El Pájaro):</strong> Cuatro entrantes al centro para compartir más un plato principal de arroz caldoso de marisco (20 € sin bebida en 2024).</li>
+                                <li><strong>&#10003; Platos insignia:</strong> Ensaladilla de pulpo, guisos tradicionales, pescado fresco de la bahía y arroces marineros.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-xl bg-stone-50 border border-stone-200">
+                            <h4 class="font-bold text-stone-900 text-base mb-2">&#129386; El fenómeno de los desayunos y bocadillos</h4>
+                            <p class="text-stone-600 text-sm leading-relaxed">
+                                Tanto en la Venta El Rubio (34 especialidades en media barra) como en la actual Venta El Pájaro (más de 30 especialidades y más de 100 bocadillos despachados cada mañana desde las 7:30 h en laborables y 8:30 h los sábados), su barra es punto de encuentro indispensable para trabajadores de la zona y transportistas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-stone-50 p-5 rounded-xl border border-stone-200 flex flex-col">
+                        <h3 class="text-base font-bold text-stone-900 mb-1">Estructura de Precios y Volumen en Venta El Pájaro</h3>
+                        <p class="text-xs text-stone-500 mb-4">Comparativa de tarifas documentadas (2024) y capacidad operativa diaria.</p>
+                        <div class="chart-container">
+                            <canvas id="gastroChart"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-white p-2.5 rounded-lg border border-stone-200">
+                                <span class="block text-lg font-bold text-stone-900">10,00 €</span>
+                                <span class="text-[11px] text-stone-500">Menú Laborable</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-stone-200">
+                                <span class="block text-lg font-bold text-stone-900">13,50 €</span>
+                                <span class="text-[11px] text-stone-500">Menú Fin de Semana</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-amber-300">
+                                <span class="block text-lg font-bold text-amber-700">20,00 €</span>
+                                <span class="text-[11px] text-stone-600 font-medium">Menú «Yo te pongo»</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-personas" class="app-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                <h2 class="text-2xl font-bold text-stone-900 mb-2">Personas Más Relacionadas en su Vida</h2>
+                <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
+                    A lo largo de su trayectoria, Álvaro Valiente tejió una extensa red humana en El Puerto de Santa María. Utilice los filtros por categoría o el buscador por nombre/establecimiento para consultar el papel que cada familiar, maestro, propietario, compañero de barra o amigo de infancia desempeñó en su biografía.
+                </p>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex flex-wrap gap-2" id="people-filters">
+                        <button data-cat="all" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white transition-colors">Todos (35)</button>
+                        <button data-cat="familia" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">Entorno Familiar</button>
+                        <button data-cat="mentores" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">Mentores y Propietarios</button>
+                        <button data-cat="companeros" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">Compañeros de Oficio</button>
+                        <button data-cat="amistades" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">Infancia y Amistades</button>
+                    </div>
+                    <div class="w-full sm:w-64">
+                        <input type="text" id="people-search" placeholder="Buscar nombre o bar..." class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                    </div>
+                </div>
+
+                <div id="people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="people-empty" class="hidden text-center py-8 text-stone-500 text-sm">
+                    No se encontraron personas que coincidan con el filtro aplicado.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 border-t border-stone-800 mt-12 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+            <div>
+                <p class="text-stone-300 font-semibold">Investigación Biográfica: Álvaro Valiente Cuevas (El Puerto de Santa María)</p>
+                <p class="mt-1">Fuentes documentales: Semblanzas de <em>Gente del Puerto</em> (2014, 2021) y crónicas de <em>Cosas de Comé</em> (2019-2026).</p>
+            </div>
+            <div class="text-stone-500">
+                Aplicación interactiva de consulta histórica y gastronómica
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const stagesData = [
+            {
+                period: "1962 — 1972",
+                zone: "El Pozuelo y Casco Histórico",
+                title: "Infancia en el Pozuelo y aprendizaje en el centro",
+                text: "Tras jugar en el Pozuelo con Antonio Carbonell, los hermanos Baleirón Segura y Luis Cárave («el Gorri»), empezó a trabajar con diez años como mandadero en el ultramarinos de Pedregal (Ángeles Valenzuela Carribero), en Federico Rubio esquina con San Bartolomé. Meses después ingresó en el Hostal de Doña Irene (Hostal San Nicolás), donde compraba tabaco en el Bar La Concha para clientes estadounidenses. Pasó luego por el Bar Los Tres Reyes (Nevería, 13) con José Sánchez «el Nene», el Bar Liba frente al muelle del Vapor (donde aparece fotografiado en 1963 ante la cafetera y aprendió a leer) y unos dos años en el Bar La Ponderosa, de Vicente y Alejandra.",
+                locales: ["Ultramarinos Pedregal", "Hostal San Nicolás", "Bar Los Tres Reyes", "Bar Liba", "Bar La Ponderosa"]
+            },
+            {
+                period: "1972 — 1978",
+                zone: "Cartagena, Base de Rota y Ribera",
+                title: "Servicio militar en la Marina y etapa en Romerijo",
+                text: "Cumplió el servicio militar en la Marina, primero en Cartagena (Murcia) y después en la Base Naval de Rota, ejerciendo como camarero en el bar hispano-americano del club «Hay Motivo». Como pernoctaba en su casa de El Puerto, por las tardes trabajaba junto a José Basteiro Pereira en la Cervecería Cruz Blanca (hoy Cervecería de El Puerto). Al licenciarse en 1974 se incorporó a la cervecería «La Guachi» (grupo Romerijo), de Pepe Romero Zarazaga; su responsable, Baldomero Rodríguez Sánchez, retrasó la apertura del local hasta que Álvaro terminó la mili.",
+                locales: ["Club Hay Motivo (Base de Rota)", "Cervecería Cruz Blanca", "Cervecería La Guachi (Romerijo)"]
+            },
+            {
+                period: "1978 — 2002",
+                zone: "Avenida de Sanlúcar (Frente Recinto Ferial)",
+                title: "El Bar Transporte y el origen del «yo te pongo»",
+                text: "En 1978 inició su etapa más prolongada —24 años— en el Bar Transporte, propiedad inicial del transportista Lorenzo Cauqui Badallo, que adquirió al poco tiempo. Situado en la avenida de Sanlúcar frente al recinto ferial, destacó por sus celebraciones y actuó como centro logístico informal donde Álvaro ejercía de «cosario sobrevenido», tramitando encargos de transporte a toda España junto a su hermano Antonio y la cocinera Jeroma Oreni. En 1984 inventó allí el menú «yo te pongo».",
+                locales: ["Bar Transporte (Avda. de Sanlúcar)"]
+            },
+            {
+                period: "2002 — 2018",
+                zone: "Campo de Guía y Ctra. de Sanlúcar km 6",
+                title: "Bodega de Carmen Cuvillo, Venta Simeón y Venta El Rubio",
+                text: "Dejó el Bar Transporte para gestionar grandes celebraciones en la bodega de Carmen Cuvillo (calle San Bartolomé, 61, junto al Callejón de San Diego) con Jesús Ramírez en cocina, hasta que el contrato terminó por el proyectado desarrollo urbanístico de PRASA en Campo de Guía. Tras ayudar a Juan Luis Arévalo en La Choza y llevar unos meses la Venta Simeón (Camino Viejo de Rota), regentó la Venta El Rubio en la carretera de Sanlúcar junto a su hija Beatriz como gerente y su sobrina Anabel en cocina.",
+                locales: ["Bodega Carmen Cuvillo", "La Choza", "Venta Simeón", "Venta El Rubio"]
+            },
+            {
+                period: "2019 — Actualidad",
+                zone: "Carretera de Sanlúcar (Km 6)",
+                title: "Venta El Pájaro y consolidación familiar",
+                text: "El deterioro del antiguo inmueble de El Rubio motivó el traslado familiar el 2 de enero de 2019 a la nueva Venta El Pájaro, a apenas cien metros en la misma carretera de Sanlúcar. Con cuatro salones, terraza y aparcamiento propio, despacha más de cien bocadillos cada mañana y mantiene vigente el menú degustación «yo te pongo» bajo la gerencia de su hija Almudena Valiente y con su yerno Ramón Cordero al frente de los salones.",
+                locales: ["Venta El Pájaro (4 salones y terraza)"]
+            }
+        ];
+
+        const peopleData = [
+            { name: "Leni Daza Peña", role: "Esposa de Álvaro Valiente Cuevas y pilar del proyecto familiar.", category: "familia", tag: "Familia" },
+            { name: "Almudena Valiente Daza", role: "Hija; gerente de la Venta El Pájaro.", category: "familia", tag: "Familia" },
+            { name: "Beatriz Valiente Daza", role: "Hija; gerente durante la etapa de la Venta El Rubio.", category: "familia", tag: "Familia" },
+            { name: "Ramón Cordero", role: "Yerno (esposo de Almudena); responsable de los salones en Venta El Pájaro.", category: "familia", tag: "Familia" },
+            { name: "Anabel Daza Perdiguero", role: "Sobrina; cocinera en el equipo familiar de las ventas.", category: "familia", tag: "Familia" },
+            { name: "Antonio Valiente Cuevas", role: "Hermano menor; compañero inseparable de trabajo en el Bar Transporte.", category: "familia", tag: "Familia" },
+            { name: "Lolichi, Margara y Paquito (+)", role: "Hermanos mayores de Álvaro en la fratria de ocho hijos del Pozuelo.", category: "familia", tag: "Familia" },
+            { name: "Mari, Sofía e Inés Valiente", role: "Hermanas de Álvaro Valiente Cuevas.", category: "familia", tag: "Familia" },
+            { name: "Ángeles Valenzuela Carribero", role: "Propietaria del ultramarinos de Pedregal, donde tuvo su primer empleo con 10 años.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "Eloy López Vergara", role: "Propietario del Bar Liba (muelle del Vapor); le enseñó a leer y escribir con la prensa.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "José Sánchez «el Nene»", role: "Propietario del Bar Los Tres Reyes (calle Nevería, 13).", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "Vicente y Alejandra", role: "Matrimonio jiennense propietario del Bar La Ponderosa.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "José Basteiro Pereira", role: "Propietario de la Cervecería Cruz Blanca, donde trabajó por las tardes durante la mili.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "Pepe Romero Zarazaga", role: "Fundador del grupo Romerijo y propietario de la cervecería La Guachi.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "Baldomero Rodríguez Sánchez", role: "Encargado de La Guachi; retrasó la apertura del local hasta que Álvaro se licenció.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "Lorenzo Cauqui Badallo", role: "Transportista y propietario original del Bar Transporte en 1978.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "Carmen Cuvillo", role: "Propietaria de la bodega de calle San Bartolomé 61, usada para celebraciones.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "Pepe Simeón y Juan Luis Arévalo", role: "Propietarios de la Venta Simeón y del restaurante La Choza respectivamente.", category: "mentores", tag: "Mentores y Propietarios" },
+            { name: "Manolo de la Flor «Cositagüena»", role: "Compañero de trabajo en el Hostal San Nicolás (Hostal de Doña Irene).", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "«El Rubio» y Julio Romero «el Cordobés»", role: "Compañeros de barra en el Bar Liba frente al muelle del Vapor.", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "Manuel Caraballo Pacheco", role: "Compañero en el Bar La Ponderosa y posteriormente en La Guachi (Romerijo).", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "Paquito y Esteban", role: "Compañeros de oficio durante su etapa en el Bar La Ponderosa.", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "Leoncio y Manolo Leveque", role: "Cocineros con los que coincidió en la cervecería La Guachi.", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "Manolo Laínez", role: "Compañero de plantilla en la cervecería La Guachi (grupo Romerijo).", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "Jeroma Oreni", role: "Cocinera histórica durante su etapa en el Bar Transporte.", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "Isidoro y Pepito", role: "Compañeros de trabajo en el Bar Transporte.", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "Jesús Ramírez", role: "Cocinero en el salón de celebraciones de la bodega de Carmen Cuvillo.", category: "companeros", tag: "Compañeros de Oficio" },
+            { name: "Antonio Carbonell", role: "Amigo de juegos de la infancia en el barrio del Pozuelo.", category: "amistades", tag: "Infancia y Amistades" },
+            { name: "Hermanos Baleirón Segura", role: "Manolín, Pepín y Antonio «el Gordito» (+), amigos de infancia en el Pozuelo.", category: "amistades", tag: "Infancia y Amistades" },
+            { name: "Luis Cárave («el Gorri»)", role: "Compañero de juegos infantiles en las calles del Pozuelo.", category: "amistades", tag: "Infancia y Amistades" },
+            { name: "Minervino Cortina y Miguel Mateo", role: "Amistades del círculo cercano de Álvaro Valiente.", category: "amistades", tag: "Infancia y Amistades" },
+            { name: "Patino de Venta la Vega", role: "Amigo y colega del sector hostelero portuense.", category: "amistades", tag: "Infancia y Amistades" },
+            { name: "Paco Rodríguez «el Escayola» y Andrés", role: "Miembros de su círculo habitual de amigos.", category: "amistades", tag: "Infancia y Amistades" }
+        ];
+
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length <= 16) {
+                    currentLine = (currentLine + ' ' + word).trim();
+                } else {
+                    if (currentLine) lines.push(currentLine);
+                    currentLine = word;
+                }
+            });
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.app-section');
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                navBtns.forEach(b => {
+                    b.classList.remove('bg-amber-700', 'text-white');
+                    b.classList.add('text-stone-600', 'hover:bg-stone-100');
+                });
+                btn.classList.add('bg-amber-700', 'text-white');
+                btn.classList.remove('text-stone-600', 'hover:bg-stone-100');
+
+                sections.forEach(sec => {
+                    if (sec.id === targetId) {
+                        sec.classList.remove('hidden');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        const stageBtns = document.querySelectorAll('.stage-btn');
+        stageBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-stage'), 10);
+                const data = stagesData[idx];
+
+                stageBtns.forEach(b => {
+                    b.classList.remove('bg-amber-700', 'text-white');
+                    b.classList.add('bg-stone-100', 'text-stone-700');
+                });
+                btn.classList.add('bg-amber-700', 'text-white');
+                btn.classList.remove('bg-stone-100', 'text-stone-700');
+
+                document.getElementById('stage-period').textContent = data.period;
+                document.getElementById('stage-zone').textContent = data.zone;
+                document.getElementById('stage-title').textContent = data.title;
+                document.getElementById('stage-text').textContent = data.text;
+
+                const localesContainer = document.getElementById('stage-locales');
+                localesContainer.innerHTML = '<span class="text-xs font-semibold text-stone-500">Establecimientos:</span>' +
+                    data.locales.map(l => `<span class="text-xs bg-white border border-stone-300 px-2 py-0.5 rounded text-stone-700">${l}</span>`).join('');
+            });
+        });
+
+        const geoCards = document.querySelectorAll('.geo-card');
+        geoCards.forEach(card => {
+            card.addEventListener('click', () => {
+                geoCards.forEach(c => {
+                    c.classList.remove('border-2', 'border-amber-600', 'bg-amber-50/40');
+                    c.classList.add('border', 'border-stone-200', 'bg-white');
+                    c.querySelector('span:last-child').innerHTML = '&#9675;';
+                    c.querySelector('span:last-child').classList.replace('text-amber-700', 'text-stone-400');
+                });
+                card.classList.remove('border', 'border-stone-200', 'bg-white');
+                card.classList.add('border-2', 'border-amber-600', 'bg-amber-50/40');
+                card.querySelector('span:last-child').innerHTML = '&#9679;';
+                card.querySelector('span:last-child').classList.replace('text-stone-400', 'text-amber-700');
+            });
+        });
+
+        let currentCat = 'all';
+        let currentQuery = '';
+
+        function renderPeople() {
+            const grid = document.getElementById('people-grid');
+            const empty = document.getElementById('people-empty');
+            const filtered = peopleData.filter(p => {
+                const matchCat = currentCat === 'all' || p.category === currentCat;
+                const matchQuery = p.name.toLowerCase().includes(currentQuery) || p.role.toLowerCase().includes(currentQuery);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = filtered.map(p => {
+                let badgeClass = 'bg-stone-100 text-stone-700';
+                if (p.category === 'familia') badgeClass = 'bg-amber-100 text-amber-800';
+                if (p.category === 'mentores') badgeClass = 'bg-teal-100 text-teal-800';
+                if (p.category === 'companeros') badgeClass = 'bg-blue-100 text-blue-800';
+
+                return `
+                    <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${badgeClass} mb-2">${p.tag}</span>
+                            <h4 class="font-bold text-stone-900 text-base">${p.name}</h4>
+                            <p class="text-stone-600 text-xs sm:text-sm mt-1 leading-relaxed">${p.role}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentCat = btn.getAttribute('data-cat');
+                document.querySelectorAll('.cat-btn').forEach(b => {
+                    b.classList.remove('bg-stone-900', 'text-white');
+                    b.classList.add('bg-stone-100', 'text-stone-700');
+                });
+                btn.classList.add('bg-stone-900', 'text-white');
+                btn.classList.remove('bg-stone-100', 'text-stone-700');
+                renderPeople();
+            });
+        });
+
+        document.getElementById('people-search').addEventListener('input', (e) => {
+            currentQuery = e.target.value.toLowerCase().trim();
+            renderPeople();
+        });
+
+        renderPeople();
+
+        const careerCtx = document.getElementById('careerChart').getContext('2d');
+        new Chart(careerCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('Primeros oficios en el centro'),
+                    wrapLabel('Servicio Militar y Romerijo'),
+                    wrapLabel('Bar Transporte (Etapa cumbre)'),
+                    wrapLabel('Bodega Cuvillo y Venta El Rubio'),
+                    wrapLabel('Venta El Pájaro (Actualidad)')
+                ],
+                datasets: [{
+                    label: 'Años aproximados',
+                    data: [10, 6, 24, 16, 7],
+                    backgroundColor: [
+                        '#d6d3d1',
+                        '#a8a29e',
+                        '#b45309',
+                        '#0f766e',
+                        '#d97706'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.x + ' años en esta etapa';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: '#e7e5e4' },
+                        ticks: { color: '#57534e', font: { size: 11 } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#292524', font: { size: 11, weight: '600' } }
+                    }
+                }
+            }
+        });
+
+        const gastroCtx = document.getElementById('gastroChart').getContext('2d');
+        new Chart(gastroCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('Menú Diario Laborable (€)'),
+                    wrapLabel('Menú Fin de Semana (€)'),
+                    wrapLabel('Menú Degustación Yo te pongo (€)'),
+                    wrapLabel('Especialidades Bocadillos'),
+                    wrapLabel('Bocadillos Servidos / Mañana')
+                ],
+                datasets: [{
+                    label: 'Valor / Cantidad',
+                    data: [10, 13.5, 20, 34, 100],
+                    backgroundColor: [
+                        '#0f766e',
+                        '#0d9488',
+                        '#b45309',
+                        '#78716c',
+                        '#d97706'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const idx = context.dataIndex;
+                                if (idx <= 2) return context.parsed.y.toFixed(2) + ' € (tarifa sin bebida)';
+                                if (idx === 3) return 'Más de ' + context.parsed.y + ' variedades registradas';
+                                return 'Más de ' + context.parsed.y + ' unidades cada mañana';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#e7e5e4' },
+                        ticks: { color: '#57534e', font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#292524', font: { size: 10, weight: '600' } }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

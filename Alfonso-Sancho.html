@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alfonso Sancho Mateos (1858–1952) | Archivo Interactivo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    background-color: #FAF8F5;
+    color: #1C1917;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  .serif-title {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 300px;
+    max-height: 400px;
+  }
+  @media (min-width: 768px) {
+    .chart-container {
+      height: 340px;
+    }
+  }
+  .nav-pill.active {
+    background-color: #78350F;
+    color: #FAF8F5;
+    border-color: #78350F;
+  }
+  .timeline-btn.active {
+    background-color: #92400E;
+    color: #FFFFFF;
+  }
+  .brand-card.active {
+    border-color: #78350F;
+    background-color: #FEF3C7;
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+
+<!-- Chosen Palette: Tierra de Albariza y Solera (Warm neutral background #FAF8F5, pure white cards #FFFFFF, stone borders #E7E5E4, deep sherry mahogany/amber accents #78350F and #92400E, olive heritage secondary #3F6212) -->
+
+<!-- Application Structure Plan: The SPA is organized into an executive header with core biographical KPIs followed by a sticky thematic navigation bar dividing the report into four interactive modules: (1) Perfil y Cronología Vital (combining personal data, international education route, and a filterable interactive timeline 1858-1952), (2) Imperio Vinatero y Viticultura (exploring his three bodegas, wine brands catalog, anti-phylloxera innovation, D.O. Jerez defense, and a Chart.js comparative timeline/milestone chart), (3) Alcaldía y Obra Pública 1924-1930 (featuring a Chart.js breakdown of the 1924 mayoral election votes and interactive case files on the Guadalete dredging and the 1929 La Alberca water dispute), and (4) Red Familiar, Social y Legado (an interactive filterable directory of key historical figures linked to his life alongside a Chart.js family composition chart). This thematic, non-linear architecture transforms dense biographical text into self-paced exploratory modules. -->
+
+<!-- Visualization & Content Choices: 1. Personal & Family Demographics -> Inform/Compare -> Donut Chart (Chart.js Canvas) showing sibling composition (8 women, 3 men including Alfonso) -> Hover tooltips -> Clarifies family structure quickly -> Chart.js. 2. Wine Business & International Presence -> Compare/Organize -> Horizontal Bar Chart (Chart.js Canvas) showing years of active operation across his key firms and institutions -> Interactive hover -> Visualizes corporate evolution from Sancho Hermanos to A. & A. Sancho -> Chart.js. 3. 1924 Mayoral Election Results -> Inform/Compare -> Bar Chart (Chart.js Canvas) displaying the 21 council votes (15 Alfonso Sancho, 5 Sebastián Péndola, 1 José Jiménez) -> Dynamic tooltip -> Highlights broad municipal consensus -> Chart.js. 4. Chronology, Wine Brands, and Social Network -> Organize/Explore -> Interactive HTML/CSS/Tailwind filterable grids and detail panels -> Click-to-filter and inspect -> Zero SVG/Mermaid used; relies purely on semantic HTML, Unicode icons, and Canvas. -->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<header class="bg-stone-900 text-stone-100 border-b-4 border-amber-800">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-900/60 border border-amber-700 text-amber-200 text-xs font-semibold tracking-wider uppercase mb-4">
+          <span>🍷</span>
+          <span>Investigación Histórica y Biográfica · El Puerto de Santa María</span>
+        </div>
+        <h1 class="serif-title text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+          Alfonso Sancho Mateos <span class="text-amber-400 font-normal">(1858–1952)</span>
+        </h1>
+        <p class="mt-3 text-lg sm:text-xl text-stone-300 italic serif-title">
+          «Un portuense no nacido en El Puerto»: pionero antifiloxérico, exportador internacional de vinos de Jerez y alcalde modernizador del Guadalete.
+        </p>
+      </div>
+      <div class="bg-stone-800/90 border border-stone-700 rounded-xl p-5 shrink-0 max-w-xs">
+        <p class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Ficha de Identidad</p>
+        <ul class="mt-2 space-y-1.5 text-sm text-stone-200">
+          <li><strong class="text-white">Nacimiento:</strong> 6 de agosto de 1858 (Jerez de la Frontera)</li>
+          <li><strong class="text-white">Fallecimiento:</strong> 29 de octubre de 1952 (El Puerto, 94 años)</li>
+          <li><strong class="text-white">Grafía correcta:</strong> Sancho Mateos (con «s» final)</li>
+          <li><strong class="text-white">Cargos:</strong> Bodeguero, Vicecónsul y Alcalde (1924–1930)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-8 border-t border-stone-800">
+      <div class="bg-stone-800/60 rounded-lg p-4 border border-stone-700/80">
+        <div class="text-2xl sm:text-3xl font-bold text-amber-400">94 años</div>
+        <div class="text-xs sm:text-sm text-stone-300 mt-1">Longevidad vital (1858–1952), los últimos 11 invidente</div>
+      </div>
+      <div class="bg-stone-800/60 rounded-lg p-4 border border-stone-700/80">
+        <div class="text-2xl sm:text-3xl font-bold text-amber-400">4.000 vols.</div>
+        <div class="text-xs sm:text-sm text-stone-300 mt-1">Biblioteca privada multilingüe en Doctor Palou, 13</div>
+      </div>
+      <div class="bg-stone-800/60 rounded-lg p-4 border border-stone-700/80">
+        <div class="text-2xl sm:text-3xl font-bold text-amber-400">1897</div>
+        <div class="text-xs sm:text-sm text-stone-300 mt-1">1.ª viña de Jerez (El Caribe) con injertos americanos</div>
+      </div>
+      <div class="bg-stone-800/60 rounded-lg p-4 border border-stone-700/80">
+        <div class="text-2xl sm:text-3xl font-bold text-amber-400">1924–1930</div>
+        <div class="text-xs sm:text-sm text-stone-300 mt-1">Alcalde de El Puerto e impulsor del dragado del río</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-stone-200 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-2 py-3 overflow-x-auto no-scrollbar">
+      <button type="button" data-target="sec-perfil" class="nav-pill active whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium border border-stone-300 bg-white text-stone-700 hover:border-amber-800 transition">
+        📜 1. Datos Personales y Cronología
+      </button>
+      <button type="button" data-target="sec-bodegas" class="nav-pill whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium border border-stone-300 bg-white text-stone-700 hover:border-amber-800 transition">
+        🍇 2. Imperio Vinatero y D.O. Jerez
+      </button>
+      <button type="button" data-target="sec-alcaldia" class="nav-pill whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium border border-stone-300 bg-white text-stone-700 hover:border-amber-800 transition">
+        🏛️ 3. Alcaldía y Obra Pública (1924–1930)
+      </button>
+      <button type="button" data-target="sec-personas" class="nav-pill whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium border border-stone-300 bg-white text-stone-700 hover:border-amber-800 transition">
+        👥 4. Red Familiar y Personas Vinculadas
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+  <section id="sec-perfil" class="scroll-mt-20 space-y-6">
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+      <div class="border-l-4 border-amber-800 pl-4 mb-6">
+        <h2 class="serif-title text-2xl sm:text-3xl font-bold text-stone-900">1. Datos Personales, Formación y Cronología Vital</h2>
+        <p class="text-stone-600 mt-1 text-sm sm:text-base">
+          Esta sección reúne la filiación exacta documentada en archivos parroquiales y municipales, su exigente formación cosmopolita en cuatro países europeos y una línea del tiempo interactiva que permite recorrer sus 94 años de vida.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-4 text-stone-700 leading-relaxed text-sm sm:text-base">
+          <p>
+            <strong class="text-stone-900">Nacimiento y origen familiar:</strong> Alfonso Sancho Mateos —cuyo segundo apellido lleva «s» final y no <em>Mateo</em>— nació el <strong>6 de agosto de 1858</strong> en Jerez de la Frontera (Cádiz), siendo bautizado en la parroquia de San Miguel como <em>Ildefonso, Manuel, Juan, Francisco, Jerónimo, de la Santísima Trinidad</em> en honor a su abuelo materno. Pese a nacer circunstancialmente en Jerez (al igual que su hermana Josefa), la historiografía lo define como «un portuense no nacido en El Puerto», pues sus padres y los nueve hermanos restantes eran naturales de El Puerto de Santa María.
+          </p>
+          <p>
+            <strong class="text-stone-900">Padres, matrimonio y descendencia:</strong> Fue el primogénito de once hijos del abogado y bodeguero portuense <strong>Antonio Sancho Díez de Alda-Sopranis</strong> (1824–1903) y de <strong>María Antonia Mateos Valdés</strong> (1835–1899). En 1884 contrajo matrimonio con la gaditana <strong>Mercedes Peñasco García</strong> (1861–1929), con quien tuvo tres hijos: <strong>Félix</strong> (1885–1958, ingeniero agrónomo), <strong>Alfonso</strong> (1896–1971) y <strong>Mercedes</strong> (1899–1994).
+          </p>
+          <p>
+            <strong class="text-stone-900">Estudios y perfil profesional:</strong> Siguiendo el modelo educativo de la alta burguesía vinatera del Marco, cursó estudios en el colegio jesuita de San Luis Gonzaga en El Puerto (1867–1868) y en el Beaumont College de Inglaterra (1871–1874). Amplió formación comercial y de ciencias naturales en Hamburgo con A. Wedemeyer (desde octubre de 1875) y culminó en la Escuela Superior de Comercio de París, donde obtuvo el 24 de julio de 1879 el diploma de capacidad y la medalla de plata de la Cámara de Comercio. Ejerció como bodeguero, viticultor, exportador internacional, vicecónsul de Chile y Argentina en El Puerto y gestor público.
+          </p>
+          <p>
+            <strong class="text-stone-900">Fallecimiento y últimos años:</strong> Murió en su residencia portuense de la calle Doctor Palou, 13 («la casa grande», adquirida en 1905 a su primo José María Sancho Delgado y ampliada hasta 1.600 m²) el <strong>29 de octubre de 1952</strong>, a los 94 años de edad. Durante sus últimos once años sufrió ceguera, etapa en la que su hija Mercedes lo cuidó y le leía en voz alta obras de su biblioteca de unos 4.000 volúmenes en varios idiomas.
+          </p>
+        </div>
+
+        <div class="bg-stone-50 rounded-xl p-5 border border-stone-200 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-stone-900 text-base mb-1">Estructura de la Fratría Sancho Mateos</h3>
+            <p class="text-xs text-stone-500 mb-3">Distribución de los 11 hijos del matrimonio Sancho-Mateos (8 mujeres y 3 varones, siendo Alfonso el primogénito).</p>
+            <div class="chart-container" style="height: 220px;">
+              <canvas id="familyChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-200 text-xs text-stone-600">
+            <strong>Dato clave:</strong> Su hermano <strong>Antonio Sancho Mateos</strong> (1873–1940) fue su socio inseparable en <em>A. &amp; A. Sancho</em> y teniente de alcalde sustituto en 1924.
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-stone-200">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="serif-title text-xl font-bold text-stone-900">Itinerario Biográfico Interactivo (1858–1952)</h3>
+            <p class="text-xs sm:text-sm text-stone-600">Filtra los hitos históricos por etapa vital para explorar su evolución personal y pública.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="timeline-filters">
+            <button type="button" data-era="all" class="timeline-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 text-stone-800 transition">Todas las etapas</button>
+            <button type="button" data-era="formacion" class="timeline-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 text-stone-800 transition">🎓 Formación</button>
+            <button type="button" data-era="empresa" class="timeline-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 text-stone-800 transition">🍷 Bodegas</button>
+            <button type="button" data-era="politica" class="timeline-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 text-stone-800 transition">🏛️ Alcaldía y Cívica</button>
+          </div>
+        </div>
+        <div id="timeline-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-bodegas" class="scroll-mt-20 space-y-6">
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+      <div class="border-l-4 border-amber-800 pl-4 mb-6">
+        <h2 class="serif-title text-2xl sm:text-3xl font-bold text-stone-900">2. Trayectoria Bodeguera, Innovación y Defensa de la D.O. Jerez</h2>
+        <p class="text-stone-600 mt-1 text-sm sm:text-base">
+          Explora cómo Alfonso Sancho Mateos lideró la reconstrucción vitícola tras la plaga de la filoxera, internacionalizó las marcas portuenses y defendió el derecho histórico de El Puerto a integrar la Denominación de Origen «Jerez».
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <div class="space-y-5">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-5">
+            <h3 class="font-bold text-amber-950 text-base flex items-center gap-2">
+              <span>🌱</span> Pionero Antifiloxérico en la Viña «El Caribe» (1897)
+            </h3>
+            <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+              Al frente del negocio familiar, dirigió desde 1897 la replantación del viñedo devastado por la filoxera. Su viña <strong>El Caribe</strong>, situada en el pago jerezano de Añina, fue la <strong>primera de todo el término de Jerez</strong> en ensayar con éxito injertos de vides americanas importadas directamente de Francia, salvando la continuidad varietal de la región.
+            </p>
+          </div>
+
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-5">
+            <h3 class="font-bold text-stone-900 text-base flex items-center gap-2">
+              <span>🛡️</span> Impulsor de la Denominación de Origen «Jerez» (1923–1935)
+            </h3>
+            <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+              Como presidente de la <em>Asociación Gremial Portuense de Criadores y Exportadores de Vinos de la Región Jerezana</em>, encabezó desde noviembre de 1923 la oposición contra el intento del Ayuntamiento de Jerez de reservar en exclusiva la marca «Jerez» a su término municipal. Logró que El Puerto y las localidades del Marco fueran reconocidas como zona legítima de producción y crianza, formando parte en 1934–1935 del primer Consejo Regulador por el Sindicato de Viñadores.
+            </p>
+          </div>
+
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-5">
+            <h3 class="font-bold text-stone-900 text-base flex items-center gap-2">
+              <span>🌍</span> Expansión Atlántica y Cesión a Pedro Domecq (1925)
+            </h3>
+            <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+              Tras obtener <em>Sancho Hermanos</em> medalla de oro en Burdeos (1895), realizó cuatro viajes comerciales a Estados Unidos a principios del siglo XX y estableció agencias en París, Burdeos, Londres y Nueva York. En 1923 el escritor Luis Pérez Gutiérrez lo calificó como el empresario vinatero más capacitado de la región. Sin embargo, el impacto de la <strong>Ley Seca estadounidense (1920–1933)</strong> y su dedicación plena a la alcaldía provocaron que en enero de 1925 vendiera las existencias y marcas de <em>A. &amp; A. Sancho</em> a <strong>Pedro Domecq y Compañía</strong>, conservando las bodegas de calle Valdés y las viñas <em>El Caribe</em> y <em>La Peña</em>.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-stone-50 rounded-xl p-5 border border-stone-200">
+            <h3 class="font-bold text-stone-900 text-base mb-1">Cronología de Sociedades y Cargos Vitivinícolas</h3>
+            <p class="text-xs text-stone-500 mb-3">Duración temporal (en años) de las principales empresas y representaciones sectoriales vinculadas a su carrera.</p>
+            <div class="chart-container" style="height: 250px;">
+              <canvas id="bodegasChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-5 border border-stone-200">
+            <h3 class="font-bold text-stone-900 text-base mb-1">Catálogo Interactivo de Marcas Comerciales</h3>
+            <p class="text-xs text-stone-500 mb-3">Haz clic en cada marca emblemática comercializada por <em>A. &amp; A. Sancho</em> (con el célebre emblema de Don Quijote sobre un barril, atribuido hacia 1903 a Teodomiro Martínez Hidalgo) para ver sus detalles.</p>
+            <div class="flex flex-wrap gap-2 mb-4" id="brand-buttons"></div>
+            <div id="brand-detail" class="p-4 rounded-lg bg-amber-50/60 border border-amber-200 text-sm text-stone-800"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-alcaldia" class="scroll-mt-20 space-y-6">
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+      <div class="border-l-4 border-amber-800 pl-4 mb-6">
+        <h2 class="serif-title text-2xl sm:text-3xl font-bold text-stone-900">3. Compromiso Cívico y Alcaldía de El Puerto (1924–1930)</h2>
+        <p class="text-stone-600 mt-1 text-sm sm:text-base">
+          Análisis de su etapa al frente del Ayuntamiento portuense durante el Directorio Militar y Civil de Primo de Rivera, destacando la apertura marítima del río Guadalete y la defensa del agua potable frente a Cádiz.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 bg-stone-50 rounded-xl p-5 border border-stone-200">
+          <h3 class="font-bold text-stone-900 text-base mb-1">Elección Municipal del 29 de abril de 1924</h3>
+          <p class="text-xs text-stone-500 mb-3">Resultado de la votación del Pleno (21 concejales) bajo el artículo 94 del Estatuto Municipal, que permitía elegir alcalde sin ser concejal previo.</p>
+          <div class="chart-container" style="height: 240px;">
+            <canvas id="electionChart"></canvas>
+          </div>
+          <p class="text-xs text-stone-600 mt-3 leading-relaxed">
+            <strong>Contexto histórico:</strong> Alfonso Sancho Mateos no buscó el cargo; aceptó tras una «ruda defensa» y fue homenajeado el 7 de mayo en el Casino Portuense con discurso de Antonio Peñasco Bueno. (Nota: alguna fuente cita por errata «abril, 1921», fecha descartada documentalmente). Presidió también la Unión Patriótica local.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="border border-stone-200 rounded-xl p-5 hover:border-amber-700 transition bg-white">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded">Hito de Infraestructura · 1928–1929</span>
+              <span class="text-lg">🚢</span>
+            </div>
+            <h3 class="serif-title text-lg font-bold text-stone-900 mt-2">Dragado y Encauzamiento del Río Guadalete</h3>
+            <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+              Su mayor logro administrativo fue desbloquear las obras de dragado y encauzamiento de la barra del Guadalete. El jefe del Gobierno, <strong>Miguel Primo de Rivera</strong>, inauguró oficialmente los trabajos el <strong>11 de febrero de 1928</strong>. Gracias a esta obra portuaria, el <strong>17 de noviembre de 1929</strong> pudo entrar el vapor <em>San Tirso</em>, cargando mil toneladas de sal directamente en El Puerto.
+            </p>
+          </div>
+
+          <div class="border border-stone-200 rounded-xl p-5 hover:border-amber-700 transition bg-white">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-900 bg-emerald-100 px-2.5 py-0.5 rounded">Defensa Territorial · Verano de 1929</span>
+              <span class="text-lg">💧</span>
+            </div>
+            <h3 class="serif-title text-lg font-bold text-stone-900 mt-2">El Litigio de las Aguas en el Valle de Sidueña</h3>
+            <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+              En agosto de 1929 se enfrentó al alcalde de Cádiz, <strong>Ramón de Carranza</strong>, por unas prospecciones gaditanas en la Huerta del Alcaide (Valle de Sidueña) que amenazaban el manantial portuense de <strong>La Alberca</strong>. Apoyado en un informe técnico del ingeniero <strong>Juan Gavala</strong>, Sancho ordenó suspender las obras el 29 de agosto y defendió con firmeza los derechos de El Puerto el 10 de septiembre ante el gobernador civil Manuel Laulhé, Carranza y José María Pemán.
+            </p>
+          </div>
+
+          <div class="border border-stone-200 rounded-xl p-5 bg-stone-50">
+            <h3 class="font-bold text-stone-900 text-sm">Otras Instituciones Culturales y Cívicas</h3>
+            <ul class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-stone-700">
+              <li class="flex items-start gap-2"><span>🎨</span><span><strong>Academia de Bellas Artes Santa Cecilia:</strong> Primer presidente (1900–1901) y Socio de Honor desde 1903.</span></li>
+              <li class="flex items-start gap-2"><span>📚</span><span><strong>Instrucción y Censo:</strong> Vocal de Instrucción Pública y presidente de la Junta Municipal del Censo Electoral (Ley Maura, 1907).</span></li>
+              <li class="flex items-start gap-2"><span>🗳️</span><span><strong>Elecciones de 1903:</strong> Elegido concejal independiente en noviembre de 1903, celebró la posterior anulación gubernativa de aquellos comicios.</span></li>
+              <li class="flex items-start gap-2"><span>🕊️</span><span><strong>Cese en 1930:</strong> Viudo desde el 19 de junio de 1929, presentó su dimisión el 12 de febrero de 1930 tras la caída de Primo de Rivera. Pese a su legado, ninguna calle de El Puerto lleva hoy su nombre.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-personas" class="scroll-mt-20 space-y-6">
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+      <div class="border-l-4 border-amber-800 pl-4 mb-6">
+        <h2 class="serif-title text-2xl sm:text-3xl font-bold text-stone-900">4. Relación de Personas Más Vinculadas a su Vida</h2>
+        <p class="text-stone-600 mt-1 text-sm sm:text-base">
+          Directorio interactivo con las figuras familiares, empresariales, institucionales e historiográficas que marcaron la trayectoria de Alfonso Sancho Mateos. Filtra por ámbito o busca por nombre.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div class="flex flex-wrap gap-2" id="people-filters">
+          <button type="button" data-role="all" class="role-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-800 text-white transition">Todos (16)</button>
+          <button type="button" data-role="familia" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">👨‍👩‍👧‍👦 Familia Directa</button>
+          <button type="button" data-role="empresa" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">🍷 Socios y Bodegas</button>
+          <button type="button" data-role="politica" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">🏛️ Vida Pública y Política</button>
+          <button type="button" data-role="legado" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">📖 Biografía y Cultura</button>
+        </div>
+        <div class="w-full sm:w-64">
+          <input type="text" id="people-search" placeholder="Buscar persona o vínculo..." class="w-full px-3.5 py-1.5 text-sm rounded-lg border border-stone-300 focus:outline-none focus:border-amber-800 bg-stone-50">
+        </div>
+      </div>
+
+      <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-stone-900 text-stone-400 py-8 border-t border-stone-800 mt-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+    <div>
+      <strong class="text-stone-200">Síntesis Histórica: Alfonso Sancho Mateos (1858–1952)</strong> · El Puerto de Santa María (Cádiz).
+    </div>
+    <div class="text-stone-400">
+      Fuentes documentales: <em>Revista de Historia de El Puerto</em>, Archivo Histórico Municipal y estudios de Bernardo Rodríguez Caparrini.
+    </div>
+  </div>
+</footer>
+
+<script>
+  const timelineData = [
+    { year: '1858', era: 'formacion', title: 'Nacimiento en Jerez', desc: 'Nace el 6 de agosto en Jerez de la Frontera y es bautizado en San Miguel. Hijo primogénito de padres portuenses.' },
+    { year: '1867–1874', era: 'formacion', title: 'Educación Jesuita en España e Inglaterra', desc: 'Estudia en San Luis Gonzaga (El Puerto, 1867–1868) y en Beaumont College (Inglaterra, 1871–1874).' },
+    { year: '1875–1879', era: 'formacion', title: 'Comercio en Hamburgo y París', desc: 'Cursa ciencias naturales en Hamburgo y obtiene en julio de 1879 el diploma y medalla de plata de la Escuela Superior de Comercio de París.' },
+    { year: '1880–1881', era: 'empresa', title: 'Agente Comercial en Londres', desc: 'Representa a Sancho Hermanos en Mark Lane (Londres). Se conservan 843 cartas enviadas a su prometida Mercedes Peñasco.' },
+    { year: '1884', era: 'formacion', title: 'Matrimonio en Cádiz', desc: 'Contrae matrimonio con la gaditana Mercedes Peñasco García (1861–1929), con quien tendrá tres hijos: Félix, Alfonso y Mercedes.' },
+    { year: '1888–1891', era: 'empresa', title: 'Residencia Profesional en París', desc: 'Vive en la capital francesa junto a su esposa y su primogénito Félix gestionando la expansión europea de la bodega familiar.' },
+    { year: '1897', era: 'empresa', title: 'Pionero contra la Filoxera', desc: 'Ensaya en su viña El Caribe (pago de Añina) los primeros injertos de vides americanas traídas de Francia en el término de Jerez.' },
+    { year: '1900–1907', era: 'politica', title: 'Liderazgo Cultural y Cívico', desc: 'Primer presidente de la Academia de Bellas Artes Santa Cecilia (1900), concejal electo en 1903 (elección anulada) y presidente del Censo Electoral (1907).' },
+    { year: '1905', era: 'empresa', title: 'Fundación de A. & A. Sancho', desc: 'Tras disolverse Sancho Hermanos, adquiere Doctor Palou 13 y funda Alfonso e Hipólito Sancho y A. & A. Sancho (9 de noviembre) con su hermano Antonio.' },
+    { year: '1923–1925', era: 'empresa', title: 'Defensa D.O. Jerez y Venta a Domecq', desc: 'Combate el monopolio jerezano de la marca «Jerez» (1923). Afectado por la Ley Seca y la alcaldía, vende existencias y marcas a Pedro Domecq en enero de 1925.' },
+    { year: '1924–1930', era: 'politica', title: 'Alcalde de El Puerto de Santa María', desc: 'Elegido el 29 de abril de 1924. Impulsa el dragado del Guadalete (1928) y defiende el manantial de La Alberca frente a Cádiz (1929). Cesa en febrero de 1930.' },
+    { year: '1934–1952', era: 'politica', title: 'Consejo Regulador y Últimos Años', desc: 'Vocal del primer Consejo Regulador del Jerez (1934–1935). Invidente desde 1941, fallece en El Puerto el 29 de octubre de 1952 a los 94 años.' }
+  ];
+
+  const brandsData = [
+    { name: 'Amontillado Quijote', type: 'Amontillado Viejo', desc: 'Marca insignia de A. & A. Sancho. Su etiqueta mostraba a Don Quijote cabalgando sobre un barril de jerez, ilustración atribuida hacia 1903 a Teodomiro Martínez Hidalgo.' },
+    { name: 'Fino Caribe', type: 'Fino de Crianza Biológica', desc: 'Bautizado en honor a la célebre viña El Caribe en el pago de Añina, primera explotación jerezana replantada con portainjertos americanos tras la filoxera.' },
+    { name: 'Hércules', type: 'Vino Generoso de Exportación', desc: 'Etiqueta orientada al comercio atlántico y europeo, distribuida a través de las agencias propias en Londres, París, Burdeos y Nueva York.' },
+    { name: 'Pax & Único', type: 'Selección de Solera', desc: 'Marcas registradas por la sociedad A. & A. Sancho (calle Valdés) antes del traspaso de existencias y patentes a Pedro Domecq y Compañía en enero de 1925.' },
+    { name: 'El Playero y Milagritos', type: 'Marcas Portuenses', desc: 'Denominaciones de profundo arraigo local en El Puerto de Santa María que completaban el catálogo comercial de la firma familiar.' }
+  ];
+
+  const peopleData = [
+    { name: 'Antonio Sancho Díez de Alda-Sopranis', years: '1824–1903', role: 'familia', badge: 'Padre y Socio', desc: 'Abogado y bodeguero portuense, socio de Sancho Hermanos. Transmitió a Alfonso la tradición vinatera y el arraigo en El Puerto.' },
+    { name: 'María Antonia Mateos Valdés', years: '1835–1899', role: 'familia', badge: 'Madre', desc: 'Natural de El Puerto de Santa María. Madre de once hijos, de los cuales Alfonso fue el primogénito.' },
+    { name: 'Mercedes Peñasco García', years: '1861–1929', role: 'familia', badge: 'Esposa', desc: 'Gaditana casada con Alfonso en 1884. Destinataria de 843 cartas desde Londres y presidenta local de la Cruz Roja y Acción Social Católica.' },
+    { name: 'Mercedes Sancho Peñasco', years: '1899–1994', role: 'familia', badge: 'Hija', desc: 'Hija menor del matrimonio. Cuidó con abnegación a su padre durante sus últimos once años de ceguera y le leía su biblioteca de 4.000 volúmenes.' },
+    { name: 'Félix y Alfonso Sancho Peñasco', years: '1885–1958 / 1896–1971', role: 'familia', badge: 'Hijos Varones', desc: 'Félix fue ingeniero agrónomo y Alfonso continuó la vinculación familiar con la casa de Doctor Palou, 13.' },
+    { name: 'Antonio Sancho Mateos', years: '1873–1940', role: 'empresa', badge: 'Hermano y Socio', desc: 'Cofundador junto a Alfonso de la firma A. & A. Sancho en noviembre de 1905 y teniente de alcalde sustituto en el Ayuntamiento de 1924.' },
+    { name: 'Hipólito Sancho García', years: 'Siglos XIX–XX', role: 'empresa', badge: 'Primo y Socio', desc: 'Cofundador de la sociedad Alfonso e Hipólito Sancho (calle Aurora, 1905–1914). A su pariente Hipólito Sancho se atribuye la catalogación de su biblioteca.' },
+    { name: 'Juan de Mata Sancho Díez de Alda-Sopranis', years: '1822–1886', role: 'politica', badge: 'Tío y Alcalde', desc: 'Tío paterno de Alfonso, socio de Sancho Hermanos, diputado y alcalde de El Puerto de Santa María entre 1867 y 1868.' },
+    { name: 'José María Sancho Delgado', years: 'Siglos XIX–XX', role: 'familia', badge: 'Primo Hermano', desc: 'Propietario original de la finca de la calle Doctor Palou, 13 («la casa grande»), vendida a Alfonso Sancho Mateos en febrero de 1905.' },
+    { name: 'Miguel Primo de Rivera', years: '1870–1930', role: 'politica', badge: 'Jefe del Gobierno', desc: 'Inauguró junto a Alfonso Sancho el 11 de febrero de 1928 las esperadas obras de dragado y encauzamiento de la barra del Guadalete.' },
+    { name: 'Ramón de Carranza', years: '1863–1937', role: 'politica', badge: 'Alcalde de Cádiz', desc: 'Adversario institucional en el verano de 1929 durante el conflicto por los sondeos gaditanos junto al manantial portuense de La Alberca.' },
+    { name: 'Juan Gavala y Laborde', years: '1885–1977', role: 'politica', badge: 'Ingeniero Geólogo', desc: 'Autor del informe técnico en el que se apoyó Alfonso Sancho en agosto de 1929 para paralizar las obras de Cádiz en el Valle de Sidueña.' },
+    { name: 'Manuel Laulhé y José María Pemán', years: '1929', role: 'politica', badge: 'Mediación Provincial', desc: 'Gobernador civil de Cádiz y escritor gaditano presentes en la reunión del 10 de septiembre de 1929 para dirimir el conflicto del agua.' },
+    { name: 'Sebastián Péndola Soto', years: 'Siglo XX', role: 'politica', badge: 'Alcalde Antecesor', desc: 'Alcalde saliente en abril de 1924; obtuvo 5 votos frente a los 15 logrados por Alfonso Sancho Mateos en el Pleno municipal.' },
+    { name: 'Antonio Peñasco Bueno', years: 'Siglo XX', role: 'legado', badge: 'Orador y Pariente', desc: 'Pronunció el discurso oficial en el homenaje tributado a Alfonso Sancho en el Casino Portuense el 7 de mayo de 1924.' },
+    { name: 'Bernardo Rodríguez Caparrini', years: 'Historiador actual', role: 'legado', badge: 'Bisnieto y Biógrafo', desc: 'Bisnieto paterno y principal investigador de su vida, autor de monografías sobre sus años formativos (1858–1879) y su trayectoria bodeguera.' }
+  ];
+
+  function wrapLabel(label) {
+    if (label.length <= 16) return label;
+    const words = label.split(' ');
+    const lines = [];
+    let currentLine = '';
+    words.forEach(word => {
+      if ((currentLine + ' ' + word).trim().length <= 16) {
+        currentLine = (currentLine + ' ' + word).trim();
+      } else {
+        if (currentLine) lines.push(currentLine);
+        currentLine = word;
+      }
+    });
+    if (currentLine) lines.push(currentLine);
+    return lines;
+  }
+
+  function renderTimeline(eraFilter) {
+    const grid = document.getElementById('timeline-grid');
+    const filtered = eraFilter === 'all' ? timelineData : timelineData.filter(item => item.era === eraFilter);
+    grid.innerHTML = filtered.map(item => `
+      <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/70 hover:bg-white hover:border-amber-700 transition">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-amber-900 text-amber-50">${item.year}</span>
+          <span class="text-xs text-stone-400 uppercase font-semibold">${item.era === 'formacion' ? 'Formación' : item.era === 'empresa' ? 'Bodegas' : 'Institucional'}</span>
+        </div>
+        <h4 class="font-bold text-stone-900 text-sm mt-2">${item.title}</h4>
+        <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">${item.desc}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderBrands() {
+    const btnContainer = document.getElementById('brand-buttons');
+    const detailContainer = document.getElementById('brand-detail');
+    btnContainer.innerHTML = brandsData.map((b, idx) => `
+      <button type="button" data-idx="${idx}" class="brand-card ${idx === 0 ? 'active' : ''} px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-800 hover:border-amber-800 transition">
+        ${b.name}
+      </button>
+    `).join('');
+
+    function updateBrandDetail(index) {
+      const b = brandsData[index];
+      detailContainer.innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <strong class="text-amber-950 text-base">${b.name}</strong>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-200/70 text-amber-950">${b.type}</span>
+        </div>
+        <p class="text-xs sm:text-sm text-stone-700 leading-relaxed mt-1">${b.desc}</p>
+      `;
+    }
+
+    updateBrandDetail(0);
+
+    btnContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.brand-card');
+      if (!btn) return;
+      document.querySelectorAll('.brand-card').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      updateBrandDetail(Number(btn.dataset.idx));
+    });
+  }
+
+  function renderPeople(roleFilter = 'all', query = '') {
+    const grid = document.getElementById('people-grid');
+    const q = query.trim().toLowerCase();
+    const filtered = peopleData.filter(p => {
+      const matchRole = roleFilter === 'all' || p.role === roleFilter;
+      const matchText = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.badge.toLowerCase().includes(q);
+      return matchRole && matchText;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-stone-500">No se encontraron coincidencias para los filtros seleccionados.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => `
+      <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/60 hover:bg-white hover:shadow-sm transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">${p.badge}</span>
+            <span class="text-xs text-stone-400 font-medium">${p.years}</span>
+          </div>
+          <h4 class="font-bold text-stone-900 text-sm sm:text-base mt-2">${p.name}</h4>
+          <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">${p.desc}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function initCharts() {
+    const tooltipConfig = {
+      callbacks: {
+        title: function(tooltipItems) {
+          const item = tooltipItems[0];
+          let label = item.chart.data.labels[item.dataIndex];
+          return Array.isArray(label) ? label.join(' ') : label;
+        }
+      }
+    };
+
+    const ctxFamily = document.getElementById('familyChart').getContext('2d');
+    new Chart(ctxFamily, {
+      type: 'doughnut',
+      data: {
+        labels: ['Hermanas (8 mujeres)', 'Hermanos varones (2)', 'Alfonso Sancho (Primogénito)'].map(wrapLabel),
+        datasets: [{
+          data: [8, 2, 1],
+          backgroundColor: ['#D97706', '#78350F', '#3F6212'],
+          borderColor: '#FAF8F5',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+          tooltip: tooltipConfig
+        }
+      }
+    });
+
+    const ctxBodegas = document.getElementById('bodegasChart').getContext('2d');
+    new Chart(ctxBodegas, {
+      type: 'bar',
+      data: {
+        labels: [
+          'Sancho Hermanos (Etapa activa)',
+          'Alfonso e Hipólito Sancho',
+          'A. & A. Sancho (Marcas propias)',
+          'Replantación Viña El Caribe',
+          'Alcaldía de El Puerto'
+        ].map(wrapLabel),
+        datasets: [{
+          label: 'Años de actividad / gestión documentada',
+          data: [26, 9, 20, 28, 6],
+          backgroundColor: ['#92400E', '#B45309', '#78350F', '#3F6212', '#57534E'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: tooltipConfig
+        },
+        scales: {
+          x: { beginAtZero: true, grid: { color: '#E7E5E4' }, ticks: { font: { size: 11 } } },
+          y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+
+    const ctxElection = document.getElementById('electionChart').getContext('2d');
+    new Chart(ctxElection, {
+      type: 'bar',
+      data: {
+        labels: [
+          'Alfonso Sancho Mateos',
+          'Sebastián Péndola Soto',
+          'José Jiménez González'
+        ].map(wrapLabel),
+        datasets: [{
+          label: 'Votos obtenidos (Pleno de 21 concejales)',
+          data: [15, 5, 1],
+          backgroundColor: ['#78350F', '#A8A29E', '#D6D3D1'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: tooltipConfig
+        },
+        scales: {
+          y: { beginAtZero: true, max: 18, grid: { color: '#E7E5E4' }, ticks: { stepSize: 3, font: { size: 11 } } },
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderTimeline('all');
+    renderBrands();
+    renderPeople('all', '');
+    initCharts();
+
+    document.querySelectorAll('.nav-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-pill').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(btn.dataset.target);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('timeline-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.timeline-btn');
+      if (!btn) return;
+      document.querySelectorAll('.timeline-btn').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      renderTimeline(btn.dataset.era);
+    });
+
+    let currentRole = 'all';
+    const searchInput = document.getElementById('people-search');
+
+    document.getElementById('people-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.role-btn');
+      if (!btn) return;
+      document.querySelectorAll('.role-btn').forEach(el => {
+        el.classList.remove('active', 'bg-amber-800', 'text-white');
+        el.classList.add('bg-stone-100', 'text-stone-700');
+      });
+      btn.classList.add('active', 'bg-amber-800', 'text-white');
+      btn.classList.remove('bg-stone-100', 'text-stone-700');
+      currentRole = btn.dataset.role;
+      renderPeople(currentRole, searchInput.value);
+    });
+
+    searchInput.addEventListener('input', () => {
+      renderPeople(currentRole, searchInput.value);
+    });
+  });
+</script>
+</body>
+</html>

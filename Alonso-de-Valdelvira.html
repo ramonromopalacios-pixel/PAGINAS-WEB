@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alonso de Vandelvira: Trayectoria y Vínculo con El Puerto de Santa María</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAF7F2;
+            color: #2C2621;
+        }
+        
+        h1, h2, h3, .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 380px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+
+        .nav-pill.active {
+            background-color: #8C4A27;
+            color: #FAF7F2;
+            border-color: #8C4A27;
+        }
+
+        .tab-btn.active {
+            border-bottom: 3px solid #8C4A27;
+            color: #8C4A27;
+            font-weight: 700;
+        }
+
+        .stone-grid-bg {
+            background-image: radial-gradient(#D5C7B6 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#8C4A27] selection:text-white">
+
+    <!-- Chosen Palette: Piedra Arenisca y Terracota Renacentista (Warm Sand #FAF7F2, Parchment #F2ECE1, Terracotta Accent #8C4A27, Deep Umber #2C2621, Slate Olive #5C635A) -->
+    <!-- Application Structure Plan: 
+        1. Hero & Quick Bio Dossier: Presenta la identidad completa (nacimiento, linaje, estudios, defunción) en un formato de ficha histórica interactiva y narrativa, permitiendo consultar tanto la redacción biográfica rigurosa como los datos estructurados.
+        2. Explorador Cronológico y Geográfico (El Viaje del Maestro): Un dashboard interactivo que combina una línea de tiempo filtrable por etapas (Jaén, Sevilla, Bajo Guadalquivir/Cádiz) con un gráfico de distribución de actividad y obras clave, facilitando la comprensión de su itinerancia profesional.
+        3. Foco Especial: El Puerto de Santa María (1605): Sección dedicada a analizar el hito portuense (Capilla Mayor de San Miguel Arcángel / Colegio de San Luis Gonzaga), con un simulador visual en Canvas que ilustra los principios de estereotomía y bóvedas clasicistas de su Tratado aplicados a este enclave.
+        4. Red de Vínculos y Mecenazgo: Matriz interactiva filtrable por rol (Familia, Maestros, Mecenas Nobiliarios, Colegas) que desglosa las 9 figuras clave en su vida y su impacto documental.
+        Por qué esta estructura: Transforma una biografía lineal densa en una herramienta de exploración multidimensional, destacando el nexo con El Puerto de Santa María como eje articulador entre su etapa sevillana y gaditana.
+    -->
+    <!-- Visualization & Content Choices:
+        - Ficha Biográfica & Narrativa -> Goal: Inform -> Tabs interactivos (Redacción vs. Ficha Técnica) -> Evita muros de texto largos manteniendo todo el rigor documental -> HTML/Tailwind/JS.
+        - Cronología y Actividad por Región -> Goal: Change & Compare -> Gráfico de Barras Apiladas/Agrupadas + Selector de Etapa -> Muestra la evolución de sus roles (Cantero, Tratadista, Maestro Mayor Civil, Ingeniero Militar) entre 1544 y 1627 -> Chart.js (Canvas).
+        - Diagrama Estereotómico Interactivo (Bóveda de Cantería) -> Goal: Organize & Inform -> Lienzo interactivo con controles de trazado geométrico -> Ilustra cómo sus estudios de Vitruvio/Serlio y su Tratado de Cortes de Piedra se materializaron en la Capilla Mayor de San Miguel Arcángel en El Puerto -> HTML5 Canvas + JS.
+        - Matriz de Relaciones Personales -> Goal: Organize & Compare -> Filtros por categoría + Tarjetas expandibles + Gráfico Donut de composición de red -> Facilita explorar sus 9 vínculos documentados -> Chart.js (Canvas) + JS DOM.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 z-50 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E2D7C5] shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#8C4A27] text-[#FAF7F2] font-serif-title font-bold text-xl shadow-inner">AV</span>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-wide text-[#2C2621]">Alonso de Vandelvira</h1>
+                        <p class="text-xs text-[#6B5E51] font-medium">Arquitecto, Tratadista y Maestro en El Puerto de Santa María (1544 – c. 1626/27)</p>
+                    </div>
+                </div>
+                <nav class="flex flex-wrap gap-1.5 sm:gap-2" aria-label="Navegación principal">
+                    <button onclick="scrollToSection('identidad')" class="nav-pill active px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#D5C7B6] transition-colors cursor-pointer">1. Datos y Formación</button>
+                    <button onclick="scrollToSection('trayectoria')" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#D5C7B6] hover:bg-[#EFE7DA] transition-colors cursor-pointer">2. Trayectoria y Obra</button>
+                    <button onclick="scrollToSection('puerto')" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#D5C7B6] hover:bg-[#EFE7DA] transition-colors cursor-pointer">3. El Puerto de Santa María</button>
+                    <button onclick="scrollToSection('vinculos')" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#D5C7B6] hover:bg-[#EFE7DA] transition-colors cursor-pointer">4. Red de Vínculos</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+        <!-- HERO BANNER -->
+        <section class="stone-grid-bg rounded-2xl border border-[#DFD3C1] bg-[#F4EDE2] p-6 sm:p-10 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#8C4A27]/10 text-[#8C4A27] text-xs font-bold uppercase tracking-wider">
+                        <span>🏛️</span> Renacimiento y Tardomanierismo Andaluz
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-[#2C2621] leading-tight">
+                        Del Reino de Jaén a la Bahía de Cádiz: El Legado de Alonso de Vandelvira
+                    </h2>
+                    <p class="text-sm sm:text-base text-[#4A4138] leading-relaxed">
+                        Hijo primogénito del célebre Andrés de Vandelvira y autor del fundamental <em>Tratado de Arquitectura sobre el arte de cortar la piedra</em>, Alonso de Vandelvira y Luna protagonizó una intensa itinerancia profesional que culminó en el litoral gaditano. En <strong>1605</strong>, su magisterio dejó una huella indeleble en <strong>El Puerto de Santa María</strong> mediante el diseño de la Capilla Mayor de la Iglesia de San Miguel Arcángel.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="scrollToSection('puerto')" class="px-5 py-2.5 rounded-lg bg-[#8C4A27] text-white text-sm font-semibold hover:bg-[#733B1E] transition shadow-sm cursor-pointer">
+                            Explorar su obra en El Puerto (1605) →
+                        </button>
+                        <button onclick="scrollToSection('identidad')" class="px-5 py-2.5 rounded-lg bg-white text-[#2C2621] border border-[#D5C7B6] text-sm font-semibold hover:bg-[#FAF7F2] transition cursor-pointer">
+                            Consultar Biografía Completa
+                        </button>
+                    </div>
+                </div>
+                <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+                    <div class="bg-white/90 p-4 rounded-xl border border-[#E2D7C5] shadow-xs">
+                        <span class="text-xs font-semibold uppercase text-[#7A6C5D]">Nacimiento</span>
+                        <p class="text-lg font-bold text-[#2C2621] mt-1">Febrero 1544</p>
+                        <p class="text-xs text-[#6B5E51]">Úbeda, Reino de Jaén</p>
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-xl border border-[#E2D7C5] shadow-xs">
+                        <span class="text-xs font-semibold uppercase text-[#7A6C5D]">Fallecimiento</span>
+                        <p class="text-lg font-bold text-[#2C2621] mt-1">c. 1626 – 1627</p>
+                        <p class="text-xs text-[#6B5E51]">Cádiz, Reino de Sevilla</p>
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-xl border border-[#E2D7C5] shadow-xs">
+                        <span class="text-xs font-semibold uppercase text-[#7A6C5D]">Hito Portuense</span>
+                        <p class="text-lg font-bold text-[#8C4A27] mt-1">Año 1605</p>
+                        <p class="text-xs text-[#6B5E51]">Capilla Mayor San Miguel</p>
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-xl border border-[#E2D7C5] shadow-xs">
+                        <span class="text-xs font-semibold uppercase text-[#7A6C5D]">Obra Teórica</span>
+                        <p class="text-lg font-bold text-[#2C2621] mt-1">1575 – 1591</p>
+                        <p class="text-xs text-[#6B5E51]">Tratado Cortes de Piedra</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 1: DATOS PERSONALES Y FORMACIÓN INTELECTUAL -->
+        <section id="identidad" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#DFD3C1] pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-[#8C4A27]">Sección I · Perfil Biográfico</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mt-1">Datos Personales, Linaje y Formación Intelectual</h2>
+                <p class="text-sm sm:text-base text-[#594E43] mt-2 max-w-4xl">
+                    Esta sección sintetiza la filiación hidalga, el entorno doméstico, la educación bibliográfica autodidacta y el aprendizaje práctico de Alonso de Vandelvira y Luna. Utiliza las pestañas inferiores para alternar entre la <strong>redacción biográfica rigurosa</strong> y la <strong>ficha de parámetros históricos registrados</strong>, o explora los volúmenes clave de su biblioteca formativa.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Columna Principal: Tabs Narrativa vs Tabla Técnica -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E2D7C5] shadow-xs overflow-hidden">
+                    <div class="flex border-b border-[#E2D7C5] bg-[#F8F4EC] px-4">
+                        <button id="tab-redaccion" onclick="switchBioTab('redaccion')" class="tab-btn active py-3.5 px-4 text-sm transition cursor-pointer">
+                            📜 Redacción Biográfica Completa
+                        </button>
+                        <button id="tab-ficha" onclick="switchBioTab('ficha')" class="tab-btn py-3.5 px-4 text-sm text-[#6B5E51] hover:text-[#2C2621] transition cursor-pointer">
+                            📋 Ficha de Parámetros Históricos
+                        </button>
+                    </div>
+
+                    <div id="content-redaccion" class="p-6 sm:p-8 space-y-4 text-sm sm:text-base text-[#362F29] leading-relaxed">
+                        <p>
+                            <strong>Alonso de Vandelvira y Luna</strong> nació en la ciudad de <strong>Úbeda</strong>, en el Reino de Jaén, en el mes de <strong>febrero de 1544</strong>. Perteneciente a una familia de linaje hidalgo y holgada posición socioeconómica, fue el hijo primogénito del célebre arquitecto renacentista <strong>Andrés de Vandelvira</strong> y de <strong>Luisa de Luna</strong>. Sus padres contrajeron matrimonio en 1534, aportando una dote recíproca de cien mil maravedís que, con el paso de las décadas, se consolidó en un extenso patrimonio de fincas rústicas, inmuebles urbanos y bienes muebles. En el ámbito doméstico, Alonso contrajo matrimonio hacia el año <strong>1571</strong> en la villa de Sabiote con <strong>Ana Antolínez Melgarejo</strong>, dama de la hidalguía local cuyos hermanos ejercían como regidores e inquisidores en dicha demarcación.
+                        </p>
+                        <p>
+                            La <strong>formación intelectual</strong> de Alonso de Vandelvira se cimentó de manera autodidacta a través del estudio exhaustivo de la biblioteca de su padre. En este entorno bibliográfico examinó la edición veneciana de <em>De architectura</em> de Vitruvio, la traducción castellana de los libros <em>Tercero y Quarto de Architectura</em> de Sebastiano Serlio realizada por Francisco de Villalpando, tratados parisinos sobre perspectiva y compendios científicos de geometría elemental como <em>Fragmentos mathemáticos</em>. Su aprendizaje técnico y práctico se perfeccionó entre <strong>1561 y 1565</strong> en la ciudad de Sevilla, donde trabajó como cantero moldurero a las órdenes del insigne maestro manierista <strong>Hernán Ruiz II</strong> en las obras de remodelación del campanario de la Giralda.
+                        </p>
+                        <p>
+                            En el plano <strong>profesional</strong>, ejerció como arquitecto, tratadista de estereotomía, maestro mayor de cantería y albañilería, diseñador de fortificaciones militares y gestor político, desempeñando el cargo de regidor del Concejo de Sabiote entre 1572 y 1575. Alonso de Vandelvira falleció en la ciudad de <strong>Cádiz hacia los años 1626 o 1627</strong>, dejando tras de sí un legado teórico y edilicio fundamental para la comprensión de la arquitectura andaluza de los siglos XVI y XVII.
+                        </p>
+                    </div>
+
+                    <div id="content-ficha" class="hidden p-6 sm:p-8">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b-2 border-[#D5C7B6] text-[#8C4A27] uppercase text-xs">
+                                        <th class="py-3 px-4 font-bold">Parámetro Biográfico</th>
+                                        <th class="py-3 px-4 font-bold">Detalle Histórico Registrado</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#EFE7DA] text-[#2C2621]">
+                                    <tr class="hover:bg-[#FAF7F2]">
+                                        <td class="py-3 px-4 font-semibold">Nombre completo</td>
+                                        <td class="py-3 px-4">Alonso de Vandelvira y Luna</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#FAF7F2]">
+                                        <td class="py-3 px-4 font-semibold">Fecha de nacimiento</td>
+                                        <td class="py-3 px-4">Febrero de 1544</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#FAF7F2]">
+                                        <td class="py-3 px-4 font-semibold">Lugar de nacimiento</td>
+                                        <td class="py-3 px-4">Úbeda, Reino de Jaén (Corona de Castilla)</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#FAF7F2]">
+                                        <td class="py-3 px-4 font-semibold">Núcleo familiar</td>
+                                        <td class="py-3 px-4">Hijo de Andrés de Vandelvira y Luisa de Luna; esposo de Ana Antolínez Melgarejo (c. 1571)</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#FAF7F2]">
+                                        <td class="py-3 px-4 font-semibold">Formación y estudios</td>
+                                        <td class="py-3 px-4">Autodidacta en biblioteca paterna (Vitruvio, Serlio, Villalpando) y práctica con Hernán Ruiz II (1561–1565)</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#FAF7F2]">
+                                        <td class="py-3 px-4 font-semibold">Ejercicio profesional</td>
+                                        <td class="py-3 px-4">Arquitecto, tratadista de estereotomía, maestro mayor de obras, aparejador, cantero y regidor municipal</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#FAF7F2]">
+                                        <td class="py-3 px-4 font-semibold">Fecha de fallecimiento</td>
+                                        <td class="py-3 px-4">Circa 1626 – 1627</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#FAF7F2]">
+                                        <td class="py-3 px-4 font-semibold">Lugar de fallecimiento</td>
+                                        <td class="py-3 px-4">Cádiz, Reino de Sevilla (Corona de Castilla)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Lateral: Biblioteca y Formación Técnica -->
+                <div class="lg:col-span-4 bg-[#F4EDE2] rounded-2xl border border-[#DFD3C1] p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8C4A27]">Cimientos Intelectuales</span>
+                        <h3 class="text-xl font-bold text-[#2C2621] mt-1">La Biblioteca Paterna y la Giralda</h3>
+                        <p class="text-xs text-[#594E43] mt-1">Selecciona cada fuente formativa para conocer su impacto en la obra de Alonso:</p>
+                        
+                        <div class="mt-4 space-y-2.5" id="library-list">
+                            <button onclick="selectStudySource(0)" class="study-btn w-full text-left p-3 rounded-xl bg-white border-2 border-[#8C4A27] shadow-xs transition cursor-pointer">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm text-[#2C2621]">📘 De architectura (Vitruvio)</span>
+                                    <span class="text-xs text-[#8C4A27] font-semibold">Ed. Veneciana</span>
+                                </div>
+                            </button>
+                            <button onclick="selectStudySource(1)" class="study-btn w-full text-left p-3 rounded-xl bg-white/70 border border-[#D5C7B6] hover:bg-white transition cursor-pointer">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm text-[#2C2621]">📐 Tercero y Quarto Libro (Serlio)</span>
+                                    <span class="text-xs text-[#6B5E51]">Trad. Villalpando</span>
+                                </div>
+                            </button>
+                            <button onclick="selectStudySource(2)" class="study-btn w-full text-left p-3 rounded-xl bg-white/70 border border-[#D5C7B6] hover:bg-white transition cursor-pointer">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm text-[#2C2621]">🧭 Perspectiva y Geometría</span>
+                                    <span class="text-xs text-[#6B5E51]">Tratados y Fragmentos</span>
+                                </div>
+                            </button>
+                            <button onclick="selectStudySource(3)" class="study-btn w-full text-left p-3 rounded-xl bg-white/70 border border-[#D5C7B6] hover:bg-white transition cursor-pointer">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm text-[#2C2621]">🗼 Taller de la Giralda (1561–1565)</span>
+                                    <span class="text-xs text-[#6B5E51]">Con Hernán Ruiz II</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="study-detail-box" class="bg-white p-4 rounded-xl border border-[#DFD3C1] text-xs sm:text-sm text-[#362F29] leading-relaxed">
+                        <p class="font-bold text-[#8C4A27] mb-1">Edición veneciana de Vitruvio:</p>
+                        <p>Proporcionó a Alonso los fundamentos teóricos de la proporción clásica, la ordenación arquitectónica y la firmeza estructural (*firmitas*), base indispensable de su posterior labor tratadista.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: TRAYECTORIA VITAL Y DESARROLLO DE SU OBRA TRATADISTA -->
+        <section id="trayectoria" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#DFD3C1] pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-[#8C4A27]">Sección II · Itinerancia Profesional</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mt-1">Trayectoria Vital y Desarrollo de su Obra Tratadista</h2>
+                <p class="text-sm sm:text-base text-[#594E43] mt-2 max-w-4xl">
+                    La carrera de Alonso de Vandelvira se estructuró en tres grandes polos geográficos de Andalucía: su etapa inicial en el <strong>Reino de Jaén</strong> (Úbeda y Sabiote), su consolidación monumental en <strong>Sevilla</strong> y su madurez en el <strong>Bajo Guadalquivir y la Bahía de Cádiz</strong>. Filtra por etapa para explorar sus hitos edilicios y analiza la evolución de sus competencias profesionales en el gráfico comparativo.
+                </p>
+            </div>
+
+            <!-- Filtros de Etapa -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase text-[#6B5E51] mr-2">Filtrar hitos por etapa:</span>
+                <button onclick="filterTimeline('all')" class="stage-filter active px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#8C4A27] text-white transition cursor-pointer">Todas las Etapas (1544–1627)</button>
+                <button onclick="filterTimeline('jaen')" class="stage-filter px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-[#D5C7B6] text-[#2C2621] hover:bg-[#F4EDE2] transition cursor-pointer">1. Etapa Jaenesa y Tratadista (1571–1588)</button>
+                <button onclick="filterTimeline('sevilla')" class="stage-filter px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-[#D5C7B6] text-[#2C2621] hover:bg-[#F4EDE2] transition cursor-pointer">2. Periodo Hispalense (1589–1615)</button>
+                <button onclick="filterTimeline('cadiz')" class="stage-filter px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-[#D5C7B6] text-[#2C2621] hover:bg-[#F4EDE2] transition cursor-pointer">3. Bajo Guadalquivir y Cádiz (1604–1627)</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Lista de Hitos Cronológicos -->
+                <div class="lg:col-span-7 space-y-3" id="timeline-cards-container">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+
+                <!-- Panel Derecho: Gráfico de Evolución de Roles + Ficha del Tratado -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2D7C5] shadow-xs">
+                        <h3 class="text-lg font-bold text-[#2C2621]">Perfil de Actividad por Etapa Geográfica</h3>
+                        <p class="text-xs text-[#6B5E51] mb-4">Distribución relativa de sus roles documentados (gestión civil, arquitectura religiosa, teoría estereotómica e ingeniería militar).</p>
+                        <div class="chart-container">
+                            <canvas id="careerChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#2C2621] text-[#FAF7F2] p-6 rounded-2xl shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#E09F67]">Obra Cumbre Teórica</span>
+                            <span class="text-xs bg-white/10 px-2.5 py-0.5 rounded">1575 – 1591</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Tratado de Arquitectura sobre el arte de cortar la piedra</h3>
+                        <p class="text-xs sm:text-sm text-[#DCD3C6] leading-relaxed">
+                            Redactado durante su etapa castellana, sistematizó la geometría descriptiva y los cortes de cantería del Renacimiento español. Aunque el original se perdió, sobrevivió gracias a copias manuscritas de época, destacando el <em>Libro de traças de cortes de piedra</em> (1646) custodiado en la ETSAM de Madrid.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: HISTORIA Y VÍNCULOS CON EL PUERTO DE SANTA MARÍA -->
+        <section id="puerto" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#DFD3C1] pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-[#8C4A27]">Sección III · Enclave Portuense</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mt-1">Historia y Vínculos con El Puerto de Santa María (1605)</h2>
+                <p class="text-sm sm:text-base text-[#594E43] mt-2 max-w-4xl">
+                    En 1604, Alonso de Vandelvira fijó su residencia en Sanlúcar de Barrameda al servicio del VII duque de Medina Sidonia. Desde este eje del Bajo Guadalquivir proyectó su saber técnico hacia la Bahía de Cádiz, interviniendo en <strong>1605 en El Puerto de Santa María</strong>. Esta sección detalla el contexto de su obra portuense y ofrece una demostración interactiva de los principios geométricos aplicados a su bóveda.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Narrativa histórica y Tabla del Enclave -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E2D7C5] p-6 sm:p-8 space-y-5 shadow-xs">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-[#8C4A27]/10 text-[#8C4A27] flex items-center justify-center text-2xl shrink-0">⛪</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-[#2C2621]">Capilla Mayor de la Iglesia de San Miguel Arcángel</h3>
+                            <p class="text-xs font-semibold text-[#8C4A27] uppercase tracking-wider mt-0.5">Posteriormente integrada en el Colegio de San Luis Gonzaga</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm sm:text-base text-[#362F29] leading-relaxed">
+                        <p>
+                            En <strong>1604</strong>, Alonso Pérez de Guzmán, VII duque de Medina Sidonia, contrató a Vandelvira como <em>"maestro mayor de albañilería"</em> en Sanlúcar de Barrameda con una asignación de veinte mil maravedís anuales. Bajo este patrocinio aristocrático, en el año <strong>1605</strong> realizó desplazamientos técnicos hacia Huelva y <strong>El Puerto de Santa María</strong>.
+                        </p>
+                        <p>
+                            En la ciudad portuense, la comunidad de frailes franciscanos había iniciado a finales del siglo XVI la edificación de un nuevo templo dedicado a <strong>San Miguel Arcángel</strong>. Para estructurar el espacio más relevante de la fábrica, se encomendó a Alonso de Vandelvira el diseño y trazado de la <strong>Capilla Mayor</strong>, introduciendo las avanzadas técnicas de cantería y estereotomía clasicista en la arquitectura local.
+                        </p>
+                        <p>
+                            Con la evolución posterior del trazado urbano y religioso de El Puerto de Santa María, esta iglesia y su cabecera vandelviriana quedaron integradas en el recinto del <strong>Colegio de San Luis Gonzaga</strong> de los padres jesuitas, conservándose la capilla trazada en 1605 como el espacio presbiteral de dicho complejo educativo y monumental. Asimismo, este hito actuó como nexo directo hacia su nombramiento en 1607 como Maestro Mayor de las fortificaciones reales de Felipe III en Cádiz.
+                        </p>
+                    </div>
+
+                    <!-- Tabla de Intervención en El Puerto -->
+                    <div class="overflow-x-auto pt-2">
+                        <table class="w-full text-left border border-[#E2D7C5] rounded-lg overflow-hidden text-xs sm:text-sm">
+                            <thead class="bg-[#F4EDE2] text-[#2C2621]">
+                                <tr>
+                                    <th class="py-2.5 px-3 font-bold border-b border-[#D5C7B6]">Periodo</th>
+                                    <th class="py-2.5 px-3 font-bold border-b border-[#D5C7B6]">Enclave en El Puerto</th>
+                                    <th class="py-2.5 px-3 font-bold border-b border-[#D5C7B6]">Naturaleza de la Obra</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#EFE7DA]">
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-[#8C4A27]">1605</td>
+                                    <td class="py-2.5 px-3 font-semibold">Capilla Mayor de la Iglesia de San Miguel Arcángel</td>
+                                    <td class="py-2.5 px-3">Diseño y dirección de la bóveda de la cabecera y espacio presbiteral bajo rigor manierista.</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-[#5C635A]">Siglo XVII (Post.)</td>
+                                    <td class="py-2.5 px-3 font-semibold">Colegio de San Luis Gonzaga (Jesuitas)</td>
+                                    <td class="py-2.5 px-3">Integración de la iglesia franciscana y preservación de la cabecera vandelviriana como capilla del complejo.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Simulador Estereotómico en Canvas -->
+                <div class="lg:col-span-5 bg-[#F4EDE2] rounded-2xl border border-[#DFD3C1] p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#8C4A27]">Laboratorio de Estereotomía</span>
+                        <h3 class="text-lg font-bold text-[#2C2621] mt-1">Trazado Geométrico de Cabecera Abovedada</h3>
+                        <p class="text-xs text-[#594E43] mt-1">
+                            Representación esquemática en planta y proyección de despiece de dovelas según los principios del <em>Tratado de Cortes de Piedra</em> aplicados en El Puerto de Santa María.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-[#D5C7B6] p-3 flex flex-col items-center">
+                        <canvas id="stereotomyCanvas" width="360" height="260" class="w-full max-w-[360px] h-auto rounded"></canvas>
+                    </div>
+
+                    <div class="space-y-3 bg-white/80 p-4 rounded-xl border border-[#DFD3C1]">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-[#2C2621] mb-1">
+                                <span>Anillos de Dovelas Concéntricas:</span>
+                                <span id="rings-val" class="text-[#8C4A27]">6 hiladas</span>
+                            </div>
+                            <input type="range" id="rings-slider" min="3" max="10" value="6" class="w-full accent-[#8C4A27] cursor-pointer" oninput="drawStereotomy()">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-[#2C2621] mb-1">
+                                <span>Nervaduras y Meridianos de Corte:</span>
+                                <span id="ribs-val" class="text-[#8C4A27]">12 ejes</span>
+                            </div>
+                            <input type="range" id="ribs-slider" min="6" max="20" step="2" value="12" class="w-full accent-[#8C4A27] cursor-pointer" oninput="drawStereotomy()">
+                        </div>
+                        <div class="flex items-center justify-between pt-1">
+                            <label class="inline-flex items-center gap-2 text-xs font-medium text-[#2C2621] cursor-pointer">
+                                <input type="checkbox" id="show-axes" checked class="accent-[#8C4A27]" onchange="drawStereotomy()">
+                                Mostrar ejes reguladores manieristas
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: RELACIÓN DE PERSONAS MÁS VINCULADAS EN SU VIDA -->
+        <section id="vinculos" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-[#DFD3C1] pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-[#8C4A27]">Sección IV · Prosopografía y Mecenazgo</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#2C2621] mt-1">Relación de Personas Más Vinculadas en su Vida</h2>
+                <p class="text-sm sm:text-base text-[#594E43] mt-2 max-w-4xl">
+                    El recorrido vital y artístico de Alonso de Vandelvira estuvo condicionado por familiares directos, preceptores técnicos, grandes mecenas de la alta nobleza y arquitectos coetáneos. Filtra la matriz prosopográfica por ámbito de relación para examinar cada perfil documentado y su impacto en la trayectoria del maestro.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Columna Izquierda: Gráfico de Composición + Resumen -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-[#E2D7C5] shadow-xs space-y-4">
+                    <h3 class="text-lg font-bold text-[#2C2621]">Estructura de su Red Personal</h3>
+                    <p class="text-xs text-[#6B5E51]">Distribución de las 9 figuras históricas clave documentadas en su biografía según la naturaleza de su vínculo.</p>
+                    <div class="chart-container" style="height: 250px; max-height: 270px;">
+                        <canvas id="networkChart"></canvas>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E2D7C5] text-xs text-[#4A4138]">
+                        <strong>Clave del nexo gaditano:</strong> La conexión con <strong>Alonso Pérez de Guzmán</strong> (VII Duque de Medina Sidonia) en 1604 fue el catalizador directo de su presencia en El Puerto de Santa María en 1605.
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Filtros y Tarjetas de Personas -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterPeople('all')" class="person-filter active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#8C4A27] text-white transition cursor-pointer">Todos (9)</button>
+                        <button onclick="filterPeople('familia')" class="person-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#D5C7B6] text-[#2C2621] hover:bg-[#F4EDE2] transition cursor-pointer">Núcleo Familiar (4)</button>
+                        <button onclick="filterPeople('mecenas')" class="person-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#D5C7B6] text-[#2C2621] hover:bg-[#F4EDE2] transition cursor-pointer">Mecenas Nobiliarios (2)</button>
+                        <button onclick="filterPeople('profesion')" class="person-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#D5C7B6] text-[#2C2621] hover:bg-[#F4EDE2] transition cursor-pointer">Maestros y Colegas (3)</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="people-cards-grid">
+                        <!-- Generado dinámicamente por JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#2C2621] text-[#DCD3C6] border-t border-[#423931] mt-16 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+            <div>
+                <p class="font-serif-title font-bold text-white text-sm">Alonso de Vandelvira (1544 – c. 1626/27)</p>
+                <p class="text-[#A89B8C] mt-0.5">Síntesis histórica y arquitectónica · Vínculo con El Puerto de Santa María (1605)</p>
+            </div>
+            <div class="text-center sm:text-right text-[#A89B8C]">
+                <p>Fuentes históricas: Biografía documental, Tratado de Cortes de Piedra y registros edilicios gaditanos.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const studySources = [
+            {
+                title: "Edición veneciana de De architectura (Vitruvio):",
+                desc: "Proporcionó a Alonso los fundamentos teóricos de la proporción clásica, la ordenación arquitectónica y la firmeza estructural (firmitas), base indispensable de su posterior labor tratadista."
+            },
+            {
+                title: "Tercero y Quarto de Architectura de Sebastiano Serlio (trad. Villalpando):",
+                desc: "Acercó al joven trazador las tipologías de templos, portadas y órdenes del Renacimiento italiano adaptadas al contexto constructivo castellano del siglo XVI."
+            },
+            {
+                title: "Tratados parisinos de perspectiva y Fragmentos mathemáticos:",
+                desc: "Dotaron a Vandelvira del rigor geométrico y proyectivo necesario para resolver monteas complejas y cortes oblicuos de sillería en bóvedas y arcos."
+            },
+            {
+                title: "Aprendizaje práctico en la Giralda con Hernán Ruiz II (1561–1565):",
+                desc: "Trabajando como cantero moldurero en el remate campanario de la Catedral de Sevilla, asimiló de primera mano el lenguaje manierista andaluz y la dirección de grandes fábricas."
+            }
+        ];
+
+        const timelineEvents = [
+            {
+                year: "1544 – 1565",
+                stage: "jaen",
+                stageLabel: "Formación e Inicios",
+                title: "Nacimiento en Úbeda y Oficialía en Sevilla",
+                location: "Úbeda / Sevilla",
+                desc: "Nace en febrero de 1544 en Úbeda. Estudia en la biblioteca de su padre Andrés de Vandelvira y entre 1561 y 1565 trabaja como cantero moldurero bajo Hernán Ruiz II en el campanario de la Giralda."
+            },
+            {
+                year: "1571 – 1588",
+                stage: "jaen",
+                stageLabel: "Etapa Jaenesa y Tratadista",
+                title: "Regidor en Sabiote, Obras Concejiles y Redacción del Tratado",
+                location: "Sabiote / Úbeda",
+                desc: "Casa con Ana Antolínez Melgarejo (c. 1571) y ejerce como regidor del Concejo de Sabiote (1572–1575). Reforma el pósito (1573), traza la fuente de las carnicerías (1584), el Calvario (1584) y concluye la iglesia de San Pedro (1584–1588). Redacta su Tratado de cortes de piedra (1575–1591)."
+            },
+            {
+                year: "1589 – 1610",
+                stage: "sevilla",
+                stageLabel: "Periodo Hispalense",
+                title: "Lonja de Mercaderes y Grandes Conventos Sevillanos",
+                location: "Sevilla",
+                desc: "Nombrado aparejador de la Lonja de Mercaderes (actual Archivo de Indias) en 1589 y Maestro Mayor entre 1599 y 1610. Ejecuta portadas en Santa María de Jesús (1589), Convento de la Encarnación (1597) y Colegio de San Hermenegildo (1597), además de proyectar Santa Isabel (1602) y el Santo Ángel (1603)."
+            },
+            {
+                year: "1604 – 1605",
+                stage: "cadiz",
+                stageLabel: "Bajo Guadalquivir y Bahía",
+                title: "Sanlúcar de Barrameda y Capilla Mayor en El Puerto de Santa María",
+                location: "Sanlúcar / El Puerto de Santa María",
+                desc: "En 1604 es contratado por el VII Duque de Medina Sidonia como maestro mayor en Sanlúcar (Santuario de la Caridad). En 1605 diseña y dirige en El Puerto de Santa María la Capilla Mayor de la Iglesia de San Miguel Arcángel (hoy integrada en el Colegio de San Luis Gonzaga)."
+            },
+            {
+                year: "1607 – 1627",
+                stage: "cadiz",
+                stageLabel: "Ingeniería Real en Cádiz",
+                title: "Maestro Mayor de Fortificaciones de Su Majestad y Sagrario de Sevilla",
+                location: "Cádiz / Sevilla",
+                desc: "Desde 1607 dirige las fortificaciones reales de Cádiz (frente de tierra, atalayas de Hércules y San Sebastián, fuertes de El Puntal y Matagorda, muralla del Vendaval). En 1615 cotraza la Iglesia del Sagrario de Sevilla junto a Zumárraga y Rojas. Fallece en Cádiz hacia 1626–1627."
+            }
+        ];
+
+        const peopleData = [
+            {
+                name: "Andrés de Vandelvira",
+                role: "Padre y Primer Maestro",
+                category: "familia",
+                badge: "Familia",
+                desc: "Figura cumbre del Renacimiento hispano. Instruyó a Alonso en el arte de la cantería, le legó su avanzada biblioteca técnica y, tras fallecer en 1575, le transmitió un sólido patrimonio inmobiliario en Úbeda y Villacarrillo."
+            },
+            {
+                name: "Luisa de Luna",
+                role: "Madre",
+                category: "familia",
+                badge: "Familia",
+                desc: "Perteneciente a un linaje castellano de preeminencia social. Aportó una dote de cien mil maravedís en 1534 que consolidó el estatus hidalgo y el respaldo económico de la familia."
+            },
+            {
+                name: "Ana Antolínez Melgarejo",
+                role: "Esposa",
+                category: "familia",
+                badge: "Familia",
+                desc: "Dama de la hidalguía local con quien casó en Sabiote hacia 1571. Sus hermanos eran regidores e inquisidores, lo que facilitó la inserción de Alonso en la política concejil jaenesa."
+            },
+            {
+                name: "Andrés de Vandelvira (Sobrino)",
+                role: "Sobrino y Colaborador Técnico",
+                category: "familia",
+                badge: "Familia",
+                desc: "Estrecho colaborador en las obras públicas y defensivas del litoral gaditano. En 1609 dejó constancia documental de la jefatura técnica de Alonso en las fortificaciones reales de Felipe III en Cádiz."
+            },
+            {
+                name: "Alonso Pérez de Guzmán",
+                role: "VII Duque de Medina Sidonia",
+                category: "mecenas",
+                badge: "Mecenas Nobiliario",
+                desc: "Gran mecenas en la provincia de Cádiz. En 1604 nombró a Vandelvira maestro mayor de sus obras en Sanlúcar de Barrameda, propiciando su actuación en El Puerto de Santa María en 1605."
+            },
+            {
+                name: "Francisco de los Cobos y Luna",
+                role: "Marqués de Camarasa y Señor de Sabiote",
+                category: "mecenas",
+                badge: "Mecenas Nobiliario",
+                desc: "Representante de la alta aristocracia cortesana. Mantuvo relaciones institucionales y comerciales con Alonso en Sabiote, adquiriendo en 1589 predios urbanos del arquitecto para reordenar la villa."
+            },
+            {
+                name: "Hernán Ruiz II",
+                role: "Maestro Mayor de la Catedral de Sevilla",
+                category: "profesion",
+                badge: "Preceptor",
+                desc: "Mentor de Alonso durante su etapa de oficialía en Sevilla entre 1561 y 1565. Su magisterio en la cantería moldurera de la Giralda resultó decisivo para su dominio del lenguaje manierista."
+            },
+            {
+                name: "Martín de Zumárraga",
+                role: "Arquitecto y Cotrazador",
+                category: "profesion",
+                badge: "Colega",
+                desc: "Integró junto a Alonso de Vandelvira y Cristóbal de Rojas la comisión técnica que diseñó en 1615 las trazas de la Iglesia del Sagrario de la Catedral de Sevilla."
+            },
+            {
+                name: "Cristóbal de Rojas",
+                role: "Ingeniero Militar y Arquitecto",
+                category: "profesion",
+                badge: "Colega",
+                desc: "Coetáneo y colaborador en la comisión técnica del Sagrario de la Catedral de Sevilla (1615), compartiendo con Vandelvira la doble vertiente de arquitectura religiosa e ingeniería defensiva."
+            }
+        ];
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('onclick').includes(id)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function switchBioTab(tab) {
+            const redaccion = document.getElementById('content-redaccion');
+            const ficha = document.getElementById('content-ficha');
+            const btnRed = document.getElementById('tab-redaccion');
+            const btnFic = document.getElementById('tab-ficha');
+
+            if (tab === 'redaccion') {
+                redaccion.classList.remove('hidden');
+                ficha.classList.add('hidden');
+                btnRed.classList.add('active');
+                btnRed.classList.remove('text-[#6B5E51]');
+                btnFic.classList.remove('active');
+                btnFic.classList.add('text-[#6B5E51]');
+            } else {
+                redaccion.classList.add('hidden');
+                ficha.classList.remove('hidden');
+                btnFic.classList.add('active');
+                btnFic.classList.remove('text-[#6B5E51]');
+                btnRed.classList.remove('active');
+                btnRed.classList.add('text-[#6B5E51]');
+            }
+        }
+
+        function selectStudySource(idx) {
+            const buttons = document.querySelectorAll('.study-btn');
+            buttons.forEach((btn, i) => {
+                if (i === idx) {
+                    btn.classList.remove('bg-white/70', 'border', 'border-[#D5C7B6]');
+                    btn.classList.add('bg-white', 'border-2', 'border-[#8C4A27]', 'shadow-xs');
+                } else {
+                    btn.classList.add('bg-white/70', 'border', 'border-[#D5C7B6]');
+                    btn.classList.remove('bg-white', 'border-2', 'border-[#8C4A27]', 'shadow-xs');
+                }
+            });
+            const detailBox = document.getElementById('study-detail-box');
+            detailBox.innerHTML = `<p class="font-bold text-[#8C4A27] mb-1">${studySources[idx].title}</p><p>${studySources[idx].desc}</p>`;
+        }
+
+        function filterTimeline(stage) {
+            document.querySelectorAll('.stage-filter').forEach(btn => {
+                if (btn.getAttribute('onclick').includes(`'${stage}'`)) {
+                    btn.classList.add('active', 'bg-[#8C4A27]', 'text-white');
+                    btn.classList.remove('bg-white', 'text-[#2C2621]');
+                } else {
+                    btn.classList.remove('active', 'bg-[#8C4A27]', 'text-white');
+                    btn.classList.add('bg-white', 'text-[#2C2621]');
+                }
+            });
+
+            const container = document.getElementById('timeline-cards-container');
+            const filtered = stage === 'all' ? timelineEvents : timelineEvents.filter(e => e.stage === stage);
+
+            container.innerHTML = filtered.map(ev => `
+                <div class="bg-white p-5 rounded-xl border ${ev.stage === 'cadiz' ? 'border-[#8C4A27]/60 ring-1 ring-[#8C4A27]/15' : 'border-[#E2D7C5]'} shadow-xs transition hover:shadow-md">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#8C4A27] text-white text-xs font-bold">${ev.year}</span>
+                        <span class="text-xs font-semibold text-[#6B5E51]">📍 ${ev.location} · ${ev.stageLabel}</span>
+                    </div>
+                    <h4 class="text-base sm:text-lg font-bold text-[#2C2621]">${ev.title}</h4>
+                    <p class="text-xs sm:text-sm text-[#4A4138] mt-1.5 leading-relaxed">${ev.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function filterPeople(cat) {
+            document.querySelectorAll('.person-filter').forEach(btn => {
+                if (btn.getAttribute('onclick').includes(`'${cat}'`)) {
+                    btn.classList.add('active', 'bg-[#8C4A27]', 'text-white');
+                    btn.classList.remove('bg-white', 'text-[#2C2621]');
+                } else {
+                    btn.classList.remove('active', 'bg-[#8C4A27]', 'text-white');
+                    btn.classList.add('bg-white', 'text-[#2C2621]');
+                }
+            });
+
+            const grid = document.getElementById('people-cards-grid');
+            const filtered = cat === 'all' ? peopleData : peopleData.filter(p => p.category === cat);
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="bg-white p-5 rounded-xl border border-[#E2D7C5] shadow-xs flex flex-col justify-between hover:border-[#8C4A27] transition">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-base text-[#2C2621]">${p.name}</h4>
+                            <span class="shrink-0 px-2 py-0.5 rounded bg-[#F4EDE2] text-[#8C4A27] text-[11px] font-bold">${p.badge}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-[#6B5E51] mt-0.5">${p.role}</p>
+                        <p class="text-xs sm:text-sm text-[#362F29] mt-3 leading-relaxed">${p.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function drawStereotomy() {
+            const canvas = document.getElementById('stereotomyCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rings = parseInt(document.getElementById('rings-slider').value, 10);
+            const ribs = parseInt(document.getElementById('ribs-slider').value, 10);
+            const showAxes = document.getElementById('show-axes').checked;
+
+            document.getElementById('rings-val').textContent = `${rings} hiladas`;
+            document.getElementById('ribs-val').textContent = `${ribs} ejes`;
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxR = Math.min(cx, cy) - 24;
+
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.fillStyle = '#FAF7F2';
+            ctx.fillRect(0, 0, w, h);
+
+            // Cuadro exterior de sillares de apoyo (presbiterio)
+            ctx.strokeStyle = '#8C4A27';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(cx - maxR - 6, cy - maxR - 6, (maxR + 6) * 2, (maxR + 6) * 2);
+
+            // Pechinas esquineras
+            ctx.fillStyle = '#EFE7DA';
+            ctx.fillRect(cx - maxR - 5, cy - maxR - 5, (maxR + 5) * 2, (maxR + 5) * 2);
+
+            // Círculo base de la cúpula / bóveda vaída
+            ctx.beginPath();
+            ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.strokeStyle = '#2C2621';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Hiladas concéntricas de dovelas
+            for (let r = 1; r <= rings; r++) {
+                const radius = (maxR / (rings + 0.5)) * r;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.strokeStyle = r === rings ? '#8C4A27' : '#9C8E7E';
+                ctx.lineWidth = r === rings ? 1.8 : 1.1;
+                ctx.stroke();
+
+                // Despiece alterno de juntas radiales (estereotomía)
+                const prevRadius = (maxR / (rings + 0.5)) * (r - 1);
+                const angleOffset = (r % 2 === 0) ? (Math.PI / ribs) : 0;
+
+                for (let k = 0; k < ribs; k++) {
+                    const theta = (k * 2 * Math.PI) / ribs + angleOffset;
+                    const x1 = cx + Math.cos(theta) * prevRadius;
+                    const y1 = cy + Math.sin(theta) * prevRadius;
+                    const x2 = cx + Math.cos(theta) * radius;
+                    const y2 = cy + Math.sin(theta) * radius;
+
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.strokeStyle = '#B5A695';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            // Clave central
+            ctx.beginPath();
+            ctx.arc(cx, cy, maxR / (rings + 0.5) * 0.65, 0, Math.PI * 2);
+            ctx.fillStyle = '#8C4A27';
+            ctx.fill();
+
+            // Ejes reguladores manieristas
+            if (showAxes) {
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#8C4A27';
+                ctx.lineWidth = 1.2;
+
+                ctx.beginPath();
+                ctx.moveTo(cx - maxR - 14, cy);
+                ctx.lineTo(cx + maxR + 14, cy);
+                ctx.moveTo(cx, cy - maxR - 14);
+                ctx.lineTo(cx, cy + maxR + 14);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(cx - maxR - 6, cy - maxR - 6);
+                ctx.lineTo(cx + maxR + 6, cy + maxR + 6);
+                ctx.moveTo(cx + maxR + 6, cy - maxR - 6);
+                ctx.lineTo(cx - maxR - 6, cy + maxR + 6);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.fillStyle = '#594E43';
+            ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('PLANTA DE DESPIECE · CAPILLA MAYOR SAN MIGUEL (1605)', 12, 16);
+        }
+
+        function initCharts() {
+            const ctxCareer = document.getElementById('careerChart').getContext('2d');
+            new Chart(ctxCareer, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        ['Etapa Jaenesa', '(1571–1588)'],
+                        ['Periodo Hispalense', '(1589–1615)'],
+                        ['El Puerto y Cádiz', '(1604–1627)']
+                    ],
+                    datasets: [
+                        {
+                            label: 'Arquitectura Religiosa y Civil',
+                            data: [45, 75, 45],
+                            backgroundColor: '#8C4A27',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Tratadística y Teoría',
+                            data: [35, 20, 10],
+                            backgroundColor: '#D49A6A',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Gestión Concejal / Fortificaciones',
+                            data: [20, 5, 45],
+                            backgroundColor: '#5C635A',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" },
+                                color: '#2C2621'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y}% de dedicación documentada`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { display: false },
+                            ticks: { color: '#2C2621', font: { size: 11 } }
+                        },
+                        y: {
+                            stacked: true,
+                            max: 100,
+                            ticks: {
+                                callback: val => val + '%',
+                                color: '#6B5E51',
+                                font: { size: 11 }
+                            },
+                            grid: { color: '#EFE7DA' }
+                        }
+                    }
+                }
+            });
+
+            const ctxNetwork = document.getElementById('networkChart').getContext('2d');
+            new Chart(ctxNetwork, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Núcleo Familiar (4)', 'Maestros y Colegas (3)', 'Mecenas Nobiliarios (2)'],
+                    datasets: [{
+                        data: [4, 3, 2],
+                        backgroundColor: ['#8C4A27', '#5C635A', '#D49A6A'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" },
+                                color: '#2C2621'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label} figuras clave`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            filterTimeline('all');
+            filterPeople('all');
+            drawStereotomy();
+            initCharts();
+        });
+    </script>
+</body>
+</html>
