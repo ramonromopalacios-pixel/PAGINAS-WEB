@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Vista Alegre (1840–1972) · Archivo Histórico Interactivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #292524;
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+    .font-sans-ui {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .timeline-btn.active {
+      background-color: #9A3412;
+      color: #FFFBEB;
+      border-color: #9A3412;
+    }
+    .filter-pill.active {
+      background-color: #1E3A5F;
+      color: #FFFFFF;
+      border-color: #1E3A5F;
+    }
+    .arch-zone.active {
+      border-color: #9A3412;
+      background-color: #FFFBEB;
+      box-shadow: 0 4px 12px rgba(154, 52, 18, 0.12);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900">
+
+<!-- Chosen Palette: Warm Heritage Neutrals (Crema #FAF7F2, Piedra cálida #F3EFE6, Terracota portuense #9A3412, Azul Bahía #1E3A5F) -->
+<!-- Application Structure Plan: Se ha diseñado una arquitectura temática orientada a la exploración activa en cuatro bloques funcionales: (1) Panorama e Indicadores Clave para contextualizar el arco temporal y relevancia; (2) Línea Temporal Interactiva de 6 hitos (1840-2024) para desgranar las etapas empresariales y aclarar las fechas fundacionales; (3) Explorador Espacial y Arquitectónico mediante tarjetas estructurales en cuadrícula CSS que recrean la disposición del edificio frente al Guadalete y documentan la ausencia de arquitecto conocido; (4) Análisis Gastronómico, Tarifario y Directorio Prosopográfico con gráficos en Canvas (Chart.js) y filtros por categoría/búsqueda para explorar los 27 personajes históricos. -->
+<!-- Visualization & Content Choices: 1) Hitos históricos -> Objetivo: Cambio y periodización -> Selector cronológico interactivo en HTML/JS -> Permite contrastar 1840, 1843 y 1846 sin sobrecargar la lectura. 2) Disposición del inmueble -> Objetivo: Organizar espacio y reformas -> Diagrama arquitectónico en cuadrícula CSS interactiva (sin SVG) -> Explica las 3 alturas, terraza fluvial, callejuela ajardinada de 1857 y cámara frigorífica de 1917. 3) Evolución de tarifas (1910-1917) -> Objetivo: Comparar -> Gráfico de barras en Canvas (Chart.js) -> Visualiza el salto de categoría tras la reforma de Rosario Rodríguez. 4) Protagonistas del hotel -> Objetivo: Informar y organizar -> Gráfico de anillo (Chart.js) + Directorio filtrable con buscador -> Facilita localizar propietarios, viajeros ilustres y homenajeados. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="border-b border-stone-300 bg-[#F3EFE6]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-12">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <span class="font-sans-ui inline-block text-xs uppercase tracking-widest font-semibold text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full mb-3">
+            El Puerto de Santa María · Memoria Hostelería y Sociedad
+          </span>
+          <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-stone-900 tracking-tight leading-tight">
+            Hotel Vista Alegre
+          </h1>
+          <p class="mt-3 text-base sm:text-lg text-stone-700 max-w-2xl leading-relaxed">
+            Crónica documentada de un siglo de hospitalidad frente al río Guadalete: desde su inauguración como fonda en 1840 y su consolidación por la familia Badanelli hasta su modernización como Gran Hotel, cierre hacia 1941 y demolición en 1972.
+          </p>
+        </div>
+        <div class="font-sans-ui bg-white/80 border border-stone-300 rounded-xl p-4 text-sm text-stone-700 shrink-0 shadow-sm">
+          <div class="font-semibold text-stone-900 mb-1">📍 Emplazamiento Histórico</div>
+          <div>Calle Micaela Aramburu, 9</div>
+          <div>Esquina C/ Guadalete (ant. Callejuela de los Baños)</div>
+          <div class="text-xs text-stone-500 mt-1">Frente al Hospital de San Juan de Dios y Muelle del Vapor</div>
+        </div>
+      </div>
+
+      <div class="font-sans-ui grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs uppercase tracking-wider text-stone-500 font-semibold">Actividad Hostelera</div>
+          <div class="text-2xl sm:text-3xl font-bold text-[#9A3412] mt-1">1840 – 1941</div>
+          <div class="text-xs text-stone-600 mt-1">Más de un siglo como referente social y turístico</div>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs uppercase tracking-wider text-stone-500 font-semibold">Autoría Arquitectónica</div>
+          <div class="text-xl sm:text-2xl font-bold text-[#1E3A5F] mt-1">No documentada</div>
+          <div class="text-xs text-stone-600 mt-1">Inmueble decimonónico sobrio sin arquitecto firmado</div>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs uppercase tracking-wider text-stone-500 font-semibold">Especialidad Culinaria</div>
+          <div class="text-xl sm:text-2xl font-bold text-stone-900 mt-1">Española e Inglesa</div>
+          <div class="text-xs text-stone-600 mt-1">Banquetes cívicos, cestas de playa y restaurante</div>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs uppercase tracking-wider text-stone-500 font-semibold">Vestigio Material</div>
+          <div class="text-xl sm:text-2xl font-bold text-amber-800 mt-1">Ómnibus Terry</div>
+          <div class="text-xs text-stone-600 mt-1">Conservado en Bodega Fundador (Jerez) tras el derribo de 1972</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="font-sans-ui bg-white border-t border-stone-200 sticky top-0 z-20 shadow-xs">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-6 py-3 text-sm font-medium text-stone-600">
+        <a href="#cronologia" class="hover:text-[#9A3412] whitespace-nowrap transition-colors">1. Cronología y Etapas</a>
+        <a href="#arquitectura" class="hover:text-[#9A3412] whitespace-nowrap transition-colors">2. Arquitectura y Espacio</a>
+        <a href="#gastronomia" class="hover:text-[#9A3412] whitespace-nowrap transition-colors">3. Negocio, Cocina y Tarifas</a>
+        <a href="#protagonistas" class="hover:text-[#9A3412] whitespace-nowrap transition-colors">4. Protagonistas y Sociedad</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-16">
+
+    <section id="cronologia" class="scroll-mt-16">
+      <div class="mb-6">
+        <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#9A3412]">Evolución Histórica</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Cronología de un Emblema Portuense</h2>
+        <p class="mt-2 text-stone-700 leading-relaxed">
+          Esta sección reconstruye los seis periodos fundamentales del establecimiento, aclarando las distintas fechas asociadas a su fundación (1840, 1843 y 1846) y detallando la transición entre sus dos grandes sagas empresariales hasta su desaparición física. Selecciona cada etapa para examinar los hechos documentados.
+        </p>
+      </div>
+
+      <div class="font-sans-ui grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-6" id="timeline-controls"></div>
+
+      <div class="bg-white border border-stone-300 rounded-2xl p-6 sm:p-8 shadow-sm" id="timeline-display">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-200">
+          <div>
+            <span id="era-badge" class="font-sans-ui text-xs font-semibold px-2.5 py-1 rounded bg-amber-100 text-amber-900"></span>
+            <h3 id="era-title" class="text-xl sm:text-2xl font-bold text-stone-900 mt-2"></h3>
+          </div>
+          <div id="era-years" class="font-sans-ui text-2xl sm:text-3xl font-extrabold text-[#1E3A5F]"></div>
+        </div>
+        <p id="era-summary" class="mt-4 text-stone-700 leading-relaxed text-base sm:text-lg"></p>
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 font-sans-ui" id="era-highlights"></div>
+      </div>
+    </section>
+
+    <section id="arquitectura" class="scroll-mt-16">
+      <div class="mb-6">
+        <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">Inmueble y Urbanismo</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Estilo Constructivo, Disposición y Autoría</h2>
+        <p class="mt-2 text-stone-700 leading-relaxed">
+          Explora la estructura física del edificio decimonónico y las reformas que transformaron su fisonomía entre 1857 y 1917. Pulsa sobre cada zona del esquema arquitectónico para consultar sus características constructivas, orientación hacia la bahía y equipamiento técnico.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-[#F3EFE6] border border-stone-300 rounded-2xl p-5 font-sans-ui">
+          <div class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3 flex items-center justify-between">
+            <span>Plano Funcional del Conjunto (Pulsa un módulo)</span>
+            <span>Orientación: Paseo del Vergel ➔ Río Guadalete</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="arch-grid"></div>
+          <div class="mt-4 p-3.5 bg-white/90 border border-stone-300 rounded-xl text-xs text-stone-700 leading-relaxed">
+            <strong class="text-stone-900">Nota de rigor sobre autoría arquitectónica:</strong> En las fuentes históricas, municipales y hemerográficas consultadas <strong>no consta ningún arquitecto ni maestro de obras documentado</strong>. El inmueble se describe por su sobriedad decimonónica, sus proporciones y su relación visual con el río, sin atribución facultativa firmada.
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white border border-stone-300 rounded-2xl p-6 shadow-sm">
+          <div class="font-sans-ui text-xs font-semibold uppercase tracking-wider text-[#9A3412]" id="arch-detail-tag">Detalle del Espacio</div>
+          <h3 class="text-xl font-bold text-stone-900 mt-1" id="arch-detail-title"></h3>
+          <p class="mt-3 text-stone-700 leading-relaxed text-sm sm:text-base" id="arch-detail-desc"></p>
+          <div class="mt-5 pt-4 border-t border-stone-200 font-sans-ui">
+            <div class="text-xs font-semibold text-stone-500 uppercase mb-2">Elementos Documentados</div>
+            <ul class="space-y-2 text-sm text-stone-800" id="arch-detail-specs"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gastronomia" class="scroll-mt-16">
+      <div class="mb-6">
+        <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#9A3412]">Modelo de Negocio y Hostelería</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Especialidad Culinaria, Servicios y Tarifas</h2>
+        <p class="mt-2 text-stone-700 leading-relaxed">
+          De fonda de viajeros a «Gran Hotel y restaurant», el Vista Alegre basó su prestigio en una cocina española e inglesa de alta calidad, grandes banquetes institucionales y servicios innovadores para el turismo de playa. Analiza la evolución de sus tarifas y su oferta comercial.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 bg-white border border-stone-300 rounded-2xl p-6 shadow-sm">
+          <div class="font-sans-ui mb-4">
+            <h3 class="text-lg font-bold text-stone-900">Evolución de Tarifas (Pesetas, 1910 vs. 1917)</h3>
+            <p class="text-xs text-stone-600 mt-1">
+              Comparativa del precio mínimo de hospedaje y servicios de comedor tras la reforma integral de Rosario Rodríguez (1914–1917).
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="tariffsChart"></canvas>
+          </div>
+          <div class="font-sans-ui mt-4 text-xs text-stone-500 bg-stone-50 p-3 rounded-lg border border-stone-200">
+            En 1910 el hospedaje partía de 5 ptas.; en 1917 duplicó su tarifa base hasta las 10 ptas., equiparándose a los hoteles de las principales capitales españolas.
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-4 font-sans-ui">
+          <div class="bg-white border border-stone-300 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-stone-900">🧺 La «Cesta con Lunch» para la Playa (1915)</h3>
+              <span class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">2,00 – 2,75 ptas.</span>
+            </div>
+            <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+              Diseñada para excursionistas y veraneantes de la bahía (2,75 ptas. con media botella de vino): incluía <strong>tortilla, emparedado de salchichón, mayonesa de langostinos, dulces y pan</strong>. Se complementaba con obsequios publicitarios como estuches de tocador (1915) y abanicos (1916).
+            </p>
+          </div>
+
+          <div class="bg-white border border-stone-300 rounded-2xl p-5 shadow-sm">
+            <h3 class="text-base font-bold text-stone-900">🍷 Negocios Anexos y Transporte de Cortesía</h3>
+            <ul class="mt-2 space-y-2 text-sm text-stone-700">
+              <li>• <strong>Tienda de vinos y comidas Vista Alegre:</strong> Situada en una accesoria del hotel con seis trabajadores montañeses.</li>
+              <li>• <strong>Taberna «Las Delicias»:</strong> Abierta por Tomás Badanelli en la Ribera antes de 1859.</li>
+              <li>• <strong>Transporte y carruajes:</strong> Alquiler de carruajes de cuatro caballos (desde 1902) y ómnibus hipomóvil patrocinado por <em>Coñac Terry</em> para recoger viajeros en la estación.</li>
+              <li>• <strong>Concesiones externas:</strong> Gestión del restaurante del <em>Tiro de Pichón</em> en la temporada de 1917.</li>
+            </ul>
+          </div>
+
+          <div class="bg-[#1E3A5F] text-white rounded-2xl p-5 shadow-sm">
+            <h3 class="text-base font-bold">🥂 Epicentro de Grandes Banquetes</h3>
+            <p class="text-sm text-blue-100 mt-1.5 leading-relaxed">
+              Escenario de celebraciones clave: el alumbrado eléctrico vinculado a Isaac Peral (1891), el homenaje provincial a Pedro Muñoz Seca como hijo predilecto (2 de enero de 1917), el almuerzo de la bodega A. & A. Sancho (1919), el tributo a Antonio Rives Bret (1931) y el banquete al Racing Club Portuense (1935).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="protagonistas" class="scroll-mt-16">
+      <div class="mb-6">
+        <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">Prosopografía y Vida Social</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Personas Relacionadas con el Edificio</h2>
+        <p class="mt-2 text-stone-700 leading-relaxed">
+          Relación exhaustiva de propietarios, gestores, empleados, escritores, diplomáticos, militares y personalidades cívicas vinculados al Hotel Vista Alegre. Filtra por categoría o busca por nombre, profesión o evento para explorar cada perfil.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 items-center">
+        <div class="lg:col-span-5 bg-white border border-stone-300 rounded-2xl p-5 shadow-sm">
+          <div class="font-sans-ui mb-2">
+            <h3 class="text-base font-bold text-stone-900">Composición por Vínculo Histórico</h3>
+            <p class="text-xs text-stone-500">Distribución de los perfiles documentados en las fuentes</p>
+          </div>
+          <div class="chart-container" style="height: 240px; max-height: 260px;">
+            <canvas id="peopleChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white border border-stone-300 rounded-2xl p-6 shadow-sm font-sans-ui space-y-4">
+          <div>
+            <label for="search-person" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+              Buscar persona, cargo, oficio o hito
+            </label>
+            <input
+              type="text"
+              id="search-person"
+              placeholder="Ej. Badanelli, Gautier, Muñoz Seca, caldereros, Rosario, Terry..."
+              class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#9A3412] bg-stone-50"
+            >
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">Filtrar por categoría</div>
+            <div class="flex flex-wrap gap-2" id="category-filters"></div>
+          </div>
+
+          <div class="pt-2 border-t border-stone-200 flex items-center justify-between text-xs text-stone-600">
+            <span>Mostrando <strong id="people-count" class="text-stone-900">0</strong> registros documentados</span>
+            <button id="reset-filters" class="text-[#9A3412] font-semibold hover:underline">Restablecer filtros</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="font-sans-ui grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="people-grid"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-stone-300 bg-[#F3EFE6] mt-16 py-8 font-sans-ui">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600">
+      <div>
+        <strong class="text-stone-900">Hotel Vista Alegre · El Puerto de Santa María (1840–1972)</strong>
+        <p class="mt-0.5">Síntesis histórica basada en fuentes hemerográficas, literarias y patrimoniales locales (Gente del Puerto, Betilo, UCA).</p>
+      </div>
+      <div class="text-stone-500">
+        Topónimo conservado en el edificio residencial de C/ Micaela Aramburu
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const erasData = [
+      {
+        id: 'origen',
+        label: '1840 – 1846',
+        badge: 'Fundación e Inicios',
+        title: 'Inauguración de la Fonda y Primeros Propietarios',
+        years: '1840 – 1846',
+        summary: 'Inaugurada en septiembre de 1840 al calor del auge veraniego de El Puerto de Santa María como escala entre Cádiz y Jerez. El escritor francés Théophile Gautier almorzó allí recién abierta y certificó que merecía su nombre «a las mil maravillas». Sus primeros dueños, la jerezana Manuela Vega y el gaditano Joaquín Sánchez, mantuvieron el nombre original sin llegar a consolidar el negocio. (Algunas reseñas patrimoniales sitúan su arco general desde 1843).',
+        highlights: [
+          { title: 'Primera propietaria (1840)', desc: 'Manuela Vega, natural de Jerez, puso en marcha la fonda original.' },
+          { title: 'Segundo propietario', desc: 'Joaquín Sánchez, gaditano, continuó la explotación antes de 1846.' },
+          { title: 'Aclaración historiográfica', desc: 'Pío Baroja atribuyó erróneamente su fundación a 1846 y a unos caldereros italianos; 1846 fue en realidad el año de compra por Badanelli.' },
+          { title: 'Elogio literario inaugural', desc: 'Théophile Gautier (septiembre de 1840) destacó su panorámica sobre el Guadalete, salinas y Sierra de San Cristóbal.' }
+        ]
+      },
+      {
+        id: 'badanelli1',
+        label: '1846 – 1875',
+        badge: 'Primera Época Dorada',
+        title: 'Consolidación bajo Tomás Badanelli Guidotti',
+        years: '1846 – c. 1875',
+        summary: 'A finales de 1846, el empresario italiano Tomás Badanelli Guidotti (nacido en 1797 y afincado en El Puerto desde 1825, hijo del posadero Bartolomé Badanelli) adquirió el inmueble y lo transformó en un establecimiento próspero. Coincidió con las veladas estivales impulsadas por el Ayuntamiento en el paseo del Vergel desde 1846, atrayendo a viajeros ilustres como John Esaías Warren (1851) y Pedro Antonio de Alarcón (1854).',
+        highlights: [
+          { title: 'Expansión urbana (1857)', desc: 'El Ayuntamiento autorizó a Badanelli a cerrar con verjas la insalubre callejuela de los Baños (hoy C/ Guadalete) para crear un salón ajardinado anexo.' },
+          { title: 'Diversificación comercial', desc: 'Abrió una tienda anexa de vinos y comidas con seis empleados y la taberna «Las Delicias» en la Ribera (antes de 1859).' },
+          { title: 'Plantilla inicial (1846–1849)', desc: 'Formada por las sanluqueñas Gertrudis Girón, Dolores y Concepción, junto a cuatro trabajadores asturianos y gallegos.' },
+          { title: 'Caldereros en la accesoria (1853)', desc: 'Los hermanos italianos Juan y Domingo Moya Blando ejercieron de caldereros en un local bajo del inmueble.' }
+        ]
+      },
+      {
+        id: 'badanelli2',
+        label: '1875 – 1913',
+        badge: 'Segunda y Tercera Generación',
+        title: 'Sucesión Familiar y Declive del Inmueble Decimonónico',
+        years: 'c. 1875 – 1913',
+        summary: 'Tras el fallecimiento de Tomás Badanelli a mediados de los años 1870, la gestión pasó a su primogénito Lucas Badanelli Noli (con apoyo de sus hermanos Pedro y Luisa). Al morir Lucas en 1886, su viuda italiana Devota Cavallari tomó las riendas junto a sus hijos Bernardo y Filomena Badanelli. Aunque en 1910 ya contaba con alumbrado eléctrico y gerente propio (Julio Tardío), el edificio acusaba desgaste físico y cerró en 1913 tras 67 años de gestión familiar.',
+        highlights: [
+          { title: 'Vínculo taurino (década de 1880)', desc: 'Lucas Badanelli fue consejero y secretario de la Compañía de la Plaza de Toros, convirtiendo el hotel en punto de reunión taurino.' },
+          { title: 'Alumbrado eléctrico (1891–1910)', desc: 'Asociado al banquete en honor a Isaac Peral (1891) y anunciado con luz eléctrica en toda la casa en 1910.' },
+          { title: 'Mirada de Pío Baroja (c. 1910)', desc: 'Describió suelos alabeados, litografías de los Alpes en los pasillos y un mapa de 1859 del Reino Lombardo-Véneto en el patio.' },
+          { title: 'Cierre de etapa (1913)', desc: 'Tras el cierre en 1913, parte de la familia Badanelli se trasladó a Sanlúcar de Barrameda.' }
+        ]
+      },
+      {
+        id: 'rosario',
+        label: '1914 – 1930',
+        badge: 'Segunda Época Dorada',
+        title: 'Reforma Integral de Rosario Rodríguez Boza',
+        years: '1914 – 1930',
+        summary: 'En abril de 1914, la experimentada empresaria hostelera andaluza Rosario Rodríguez Boza adquirió el inmueble, renovó por completo habitaciones y mobiliario y lo relanzó como «Gran Hotel de Vista Alegre», equiparándolo a los hoteles de las capitales españolas. En 1917 culminó su modernización con una marquesina exterior y una cámara frigorífica eléctrica.',
+        highlights: [
+          { title: 'Marquesina y terraza (1917)', desc: 'Instaladas en la fachada de Micaela Aramburu, ya reurbanizada con palmeras en lugar de las antiguas acacias blancas.' },
+          { title: 'Innovación tecnológica (1917)', desc: 'Incorporó una cámara frigorífica movida por motor eléctrico para conservar alimentos y fabricar hielo.' },
+          { title: 'Marketing veraniego (1915–1916)', desc: 'Lanzó cestas de lunch para la playa (2 ptas.) y regaló estuches de tocador y abanicos publicitarios.' },
+          { title: 'Homenajes cívicos', desc: 'Acogió el gran banquete provincial a Pedro Muñoz Seca (enero de 1917) y el de Bodegas A. & A. Sancho (1919).' }
+        ]
+      },
+      {
+        id: 'republica',
+        label: '1931 – 1941',
+        badge: 'Reapertura, Guerra y Cierre',
+        title: 'Gestión de los Simeón-Moreno, Requisa Bélica y Cierre',
+        years: '1931 – c. 1941',
+        summary: 'En 1931 el hotel fue reabierto por Gabriel Simeón (hijo de Rosario Rodríguez) y su cuñado Manuel Moreno Moreno (esposo de Bella Simeón Rodríguez). Durante la Guerra Civil fue requisado para alojar a oficiales italianos, manteniendo servicios puntuales de cocina. Tras una breve reapertura en la posguerra, las dificultades económicas forzaron su cierre definitivo hacia 1941.',
+        highlights: [
+          { title: 'Actividad social (1931–1935)', desc: 'Banquetes homenaje a Antonio Rives Bret (junio de 1931) y a los jugadores del Racing Club Portuense (septiembre de 1935).' },
+          { title: 'Requisa militar (1936–1939)', desc: 'Alojamiento de oficiales italianos; se conserva una factura de agosto de 1937 por fiambres suministrados al hospital.' },
+          { title: 'Nacimiento en el hotel (1938)', desc: 'El 30 de octubre de 1938 nació en el inmueble Manuel Moreno Simeón, asistido por el médico Dr. Francisco Muñoz Seca.' },
+          { title: 'Cierre definitivo (c. 1941)', desc: 'Las penurias de la posguerra pusieron fin a un siglo de actividad hotelera.' }
+        ]
+      },
+      {
+        id: 'legado',
+        label: '1941 – 2024',
+        badge: 'Usos Posteriores y Memoria',
+        title: 'Delegación Sindical, Demolición (1972) y Vestigios',
+        years: '1941 – 2024',
+        summary: 'Tras su clausura como hotel, el edificio albergó la sede de la Delegación Sindical durante tres décadas hasta su derribo definitivo en septiembre de 1972. En su solar se levantó un bloque residencial que conserva el nombre «Vista Alegre». La única pieza material preservada es su antiguo ómnibus de cortesía patrocinado por Bodegas Terry.',
+        highlights: [
+          { title: 'Sede sindical (posguerra–1972)', desc: 'Reconversión administrativa del antiguo inmueble decimonónico tras la Guerra Civil.' },
+          { title: 'Demolición (septiembre de 1972)', desc: 'Desaparición física del edificio histórico frente al paseo del Vergel y el río.' },
+          { title: 'Toponimia urbana', desc: 'El bloque de viviendas construido en su solar mantuvo la denominación «Vista Alegre».' },
+          { title: 'Ómnibus Terry (desde 2024)', desc: 'Identificado por la asociación Betilo como único resto material; expuesto en Bodega Fundador (Jerez de la Frontera).' }
+        ]
+      }
+    ];
+
+    const archModules = [
+      {
+        id: 'fachada-principal',
+        icon: '🏛️',
+        title: 'Fachada Principal (Micaela Aramburu)',
+        subtitle: 'Tres plantas · Marquesina de 1917',
+        tag: 'Alzado Urbano',
+        desc: 'Alzado decimonónico sobrio y elegante de tres alturas orientado hacia el paseo del Vergel del Conde O’Reilly (actual avenida Micaela Aramburu, n.º 9), frente al Hospital de San Juan de Dios. En 1917 Rosario Rodríguez incorporó una marquesina y terraza exterior que se convirtió en punto de tertulia social bajo las recién plantadas palmeras.',
+        specs: [
+          'Tres plantas de altura en el frente urbano.',
+          'Marquesina metálica y terraza añadida en el verano de 1917.',
+          'Parada próxima de carruajes y del ómnibus hipomóvil de Bodegas Terry.'
+        ]
+      },
+      {
+        id: 'fachada-fluvial',
+        icon: '🌊',
+        title: 'Terraza y Comedor hacia el Guadalete',
+        subtitle: 'Dos alturas hacia Bajamar · Panorámica',
+        tag: 'Alzado Fluvial',
+        desc: 'Hacia la zona de la Bajamar el inmueble presentaba menor altura (dos plantas) para abrir una amplia terraza y comedor principal sobre el río Guadalete, muy cerca del muelle del Vapor de Cádiz. De esta perspectiva sobre las marismas, salinas, el Coto de la Isleta y la Sierra de San Cristóbal nació su nombre.',
+        specs: [
+          'Comedor principal con ventanales y terraza abierta al río.',
+          'Proximidad inmediata al embarcadero del Vapor.',
+          'Escenario de banquetes cívicos, taurinos y bodegueros.'
+        ]
+      },
+      {
+        id: 'callejuela-jardin',
+        icon: '🌿',
+        title: 'Salón Ajardinado Anexo (1857)',
+        subtitle: 'Antigua Callejuela de los Baños',
+        tag: 'Ampliación Lateral',
+        desc: 'En el verano de 1857, Tomás Badanelli solicitó al Ayuntamiento la cesión de la contigua callejuela de los Baños (actual calle Guadalete), entonces poco transitada, insalubre y utilizada como vertedero. El Consistorio autorizó cerrarla con verjas para convertirla en un elegante salón ajardinado anexo a la fonda.',
+        specs: [
+          'Concesión municipal aprobada en 1857 por salubridad y ornato.',
+          'Cerramiento perimetral con verjas integrando el espacio al hotel.',
+          'Uso estival para veladas y reuniones al aire libre.'
+        ]
+      },
+      {
+        id: 'interior-tecnica',
+        icon: '❄️',
+        title: 'Patio, Habitaciones y Cámara Frigorífica',
+        subtitle: 'Alumbrado eléctrico y frío industrial',
+        tag: 'Distribución Interior',
+        desc: 'Articulado en torno a un patio central y pasillos decorados en época de los Badanelli con litografías de los Alpes y un mapa de 1859 del Reino Lombardo-Véneto. Tras la reforma de 1914 se renovó todo el mobiliario y en 1917 se instaló una cámara frigorífica con motor eléctrico para conservar alimentos y fabricar hielo.',
+        specs: [
+          'Alumbrado eléctrico documentado en toda la casa desde 1910.',
+          'Cámara frigorífica eléctrica y fábrica de hielo instalada en 1917.',
+          'Accesorias en planta baja: tienda de vinos Vista Alegre y taller de caldereros (1853).'
+        ]
+      }
+    ];
+
+    const peopleData = [
+      { name: 'Bartolomé Badanelli', role: 'Posadero y diputado del gremio de posaderos', category: 'Propietarios y Gestores', relation: 'Padre de Tomás Badanelli; regentaba una posada en El Puerto ya en 1812.' },
+      { name: 'Manuela Vega', role: 'Propietaria hostelera (jerezana)', category: 'Propietarios y Gestores', relation: 'Primera propietaria conocida de la fonda Vista Alegre desde su apertura en 1840.' },
+      { name: 'Joaquín Sánchez', role: 'Propietario hostelero (gaditano)', category: 'Propietarios y Gestores', relation: 'Segundo dueño del establecimiento en sus primeros años, antes de 1846.' },
+      { name: 'Tomás Badanelli Guidotti', role: 'Empresario hostelero italiano (n. 1797)', category: 'Propietarios y Gestores', relation: 'Afincado en El Puerto desde 1825; compró la fonda a finales de 1846 y la dirigió unas tres décadas.' },
+      { name: 'Bernardo Badanelli (hermano)', role: 'Gestor hostelero italiano', category: 'Propietarios y Gestores', relation: 'Hermano de Tomás Badanelli; colaboró en la dirección inicial del establecimiento.' },
+      { name: 'Lucas Badanelli Noli', role: 'Empresario hostelero; consejero y secretario de la Plaza de Toros', category: 'Propietarios y Gestores', relation: 'Hijo mayor de Tomás; gestionó el hotel hasta su muerte en 1886 y lo vinculó al mundo taurino.' },
+      { name: 'Pedro y Luisa Badanelli Noli', role: 'Empresarios hosteleros', category: 'Propietarios y Gestores', relation: 'Hijos de Tomás Badanelli; participaron activamente en la gestión familiar del negocio.' },
+      { name: 'Devota Cavallari', role: 'Empresaria hostelera de origen italiano', category: 'Propietarios y Gestores', relation: 'Viuda de Lucas Badanelli; encabezó la dirección familiar tras la muerte de su esposo entre 1886 y 1913.' },
+      { name: 'Bernardo y Filomena Badanelli', role: 'Empresarios hosteleros', category: 'Propietarios y Gestores', relation: 'Nietos de Tomás Badanelli; codirigieron junto a su madre la última etapa familiar hasta 1913.' },
+      { name: 'Julio Tardío', role: 'Cosario y gerente de hotel', category: 'Propietarios y Gestores', relation: 'Figuraba como gerente en la publicidad de 1910; era abuelo del pintor Rafael Tardío Alonso.' },
+      { name: 'Rosario Rodríguez Boza', role: 'Empresaria hostelera andaluza', category: 'Propietarios y Gestores', relation: 'Compró el inmueble en abril de 1914, lo modernizó como Gran Hotel y promovió su segunda época dorada.' },
+      { name: 'Gabriel Simeón Rodríguez', role: 'Empresario hostelero', category: 'Propietarios y Gestores', relation: 'Hijo de Rosario Rodríguez; reabrió el hotel en 1931 junto a su cuñado Manuel Moreno.' },
+      { name: 'Bella Simeón Rodríguez', role: 'Empresaria hostelera', category: 'Propietarios y Gestores', relation: 'Hija de Rosario Rodríguez y esposa de Manuel Moreno; vinculada a la gestión entre 1931 y 1941.' },
+      { name: 'Manuel Moreno Moreno', role: 'Empresario hostelero', category: 'Propietarios y Gestores', relation: 'Yerno de Rosario Rodríguez y cuñado de Gabriel Simeón; copartícipe en la reapertura de 1931 y gestor hasta 1941.' },
+      { name: 'Manuel Moreno Simeón', role: 'Empresario hostelero y pianista', category: 'Propietarios y Gestores', relation: 'Hijo de Manuel Moreno y Bella Simeón; nació en el hotel el 30 de octubre de 1938 y luego regentó el Bar La Solera.' },
+      { name: 'Gertrudis Girón, Dolores y Concepción', role: 'Empleadas de hostelería (sanluqueñas)', category: 'Trabajadores y Oficios', relation: 'Formaron parte de la plantilla inicial del hotel (1846–1849) junto a cuatro trabajadores asturianos y gallegos.' },
+      { name: 'Juan y Domingo Moya Blando', role: 'Caldereros italianos (naturales de Maratea)', category: 'Trabajadores y Oficios', relation: 'Documentados en 1853 trabajando como caldereros en una accesoria del edificio.' },
+      { name: 'Dr. Francisco Muñoz Seca', role: 'Médico', category: 'Trabajadores y Oficios', relation: 'Asistió el nacimiento de Manuel Moreno Simeón en el interior del hotel en octubre de 1938.' },
+      { name: 'Théophile Gautier', role: 'Escritor y viajero francés', category: 'Escritores y Viajeros', relation: 'Almorzó en la fonda recién inaugurada en septiembre de 1840 y elogió sus vistas en «Viaje por España».' },
+      { name: 'John Esaías Warren', role: 'Diplomático (agregado cultural de EE. UU.) y escritor', category: 'Escritores y Viajeros', relation: 'Visitó el establecimiento hacia 1850 y alabó su cocina y limpieza en su libro publicado en 1851.' },
+      { name: 'Pedro Antonio de Alarcón', role: 'Escritor español', category: 'Escritores y Viajeros', relation: 'Recaló en El Puerto en 1854 y definió la fonda Vista Alegre como «un modelo en su clase».' },
+      { name: 'Pío Baroja', role: 'Escritor y novelista español', category: 'Escritores y Viajeros', relation: 'Se alojó hacia 1910 y dejó célebres descripciones de su ambiente envejecido en obras de 1912 y 1933.' },
+      { name: 'Isaac Peral', role: 'Oficial de la Armada, inventor y empresario eléctrico', category: 'Sociedad y Banquetes', relation: 'Vinculado a un banquete homenaje celebrado en el hotel (citado en 1891) por la inauguración del alumbrado eléctrico.' },
+      { name: 'Pedro Muñoz Seca', role: 'Escritor y dramaturgo', category: 'Sociedad y Banquetes', relation: 'Homenajeado con un banquete provincial en el hotel el 2 de enero de 1917 al ser nombrado hijo predilecto.' },
+      { name: 'Firma A. & A. Sancho (Alfonso Sancho Mateos)', role: 'Empresa bodeguera portuense', category: 'Sociedad y Banquetes', relation: 'Ofreció un almuerzo de hermandad a sus empleados en los salones del hotel en diciembre de 1919.' },
+      { name: 'Antonio Rives Bret', role: 'Presidente del Círculo de Labradores', category: 'Sociedad y Banquetes', relation: 'Fue homenajeado con un banquete en el establecimiento el 21 de junio de 1931.' },
+      { name: 'Jugadores del Racing Club Portuense', role: 'Futbolistas y directivos deportivos', category: 'Sociedad y Banquetes', relation: 'Recibieron un banquete homenaje en el hotel el 8 de septiembre de 1935.' },
+      { name: 'Oficiales italianos', role: 'Militares extranjeros', category: 'Sociedad y Banquetes', relation: 'Alojados en el edificio durante su requisa militar en la Guerra Civil Española (1936–1939).' }
+    ];
+
+    function wrapLabel(label, maxChars = 16) {
+      if (label.length <= maxChars) return label;
+      const words = label.split(' ');
+      const lines = [];
+      let currentLine = '';
+      words.forEach(word => {
+        if ((currentLine + ' ' + word).trim().length <= maxChars) {
+          currentLine = (currentLine + ' ' + word).trim();
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = word;
+        }
+      });
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    function renderTimeline() {
+      const controls = document.getElementById('timeline-controls');
+      controls.innerHTML = '';
+      erasData.forEach((era, index) => {
+        const btn = document.createElement('button');
+        btn.className = `timeline-btn px-3 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-bold text-stone-700 hover:border-[#9A3412] transition-all text-center ${index === 0 ? 'active' : ''}`;
+        btn.textContent = era.label;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.timeline-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          updateEraDisplay(era);
+        });
+        controls.appendChild(btn);
+      });
+      updateEraDisplay(erasData[0]);
+    }
+
+    function updateEraDisplay(era) {
+      document.getElementById('era-badge').textContent = era.badge;
+      document.getElementById('era-title').textContent = era.title;
+      document.getElementById('era-years').textContent = era.years;
+      document.getElementById('era-summary').textContent = era.summary;
+      const highlightsContainer = document.getElementById('era-highlights');
+      highlightsContainer.innerHTML = era.highlights.map(h => `
+        <div class="bg-[#FAF7F2] border border-stone-200 rounded-xl p-4">
+          <div class="font-bold text-stone-900 text-sm">${h.title}</div>
+          <div class="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">${h.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderArchitecture() {
+      const grid = document.getElementById('arch-grid');
+      grid.innerHTML = '';
+      archModules.forEach((mod, index) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `arch-zone text-left p-4 rounded-xl border-2 border-stone-200 bg-white hover:border-amber-700 transition-all ${index === 0 ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="text-2xl mb-2">${mod.icon}</div>
+          <div class="font-bold text-stone-900 text-sm leading-snug">${mod.title}</div>
+          <div class="text-xs text-stone-500 mt-1">${mod.subtitle}</div>
+        `;
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.arch-zone').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          updateArchDetail(mod);
+        });
+        grid.appendChild(card);
+      });
+      updateArchDetail(archModules[0]);
+    }
+
+    function updateArchDetail(mod) {
+      document.getElementById('arch-detail-tag').textContent = mod.tag;
+      document.getElementById('arch-detail-title').textContent = mod.title;
+      document.getElementById('arch-detail-desc').textContent = mod.desc;
+      document.getElementById('arch-detail-specs').innerHTML = mod.specs.map(s => `
+        <li class="flex items-start gap-2">
+          <span class="text-[#9A3412] font-bold">▪</span>
+          <span>${s}</span>
+        </li>
+      `).join('');
+    }
+
+    function initCharts() {
+      const tariffsCtx = document.getElementById('tariffsChart').getContext('2d');
+      new Chart(tariffsCtx, {
+        type: 'bar',
+        data: {
+          labels: [
+            wrapLabel('Hospedaje mínimo (1910)'),
+            wrapLabel('Hospedaje mínimo (1917)'),
+            wrapLabel('Comida en comedor (1917)'),
+            wrapLabel('Almuerzo (1917)'),
+            wrapLabel('Té o Lunch (1917)'),
+            wrapLabel('Cesta playa con vino (1915)')
+          ],
+          datasets: [{
+            label: 'Tarifa documentada (Pesetas)',
+            data: [5, 10, 5, 4, 3, 2.75],
+            backgroundColor: [
+              '#A8A29E',
+              '#9A3412',
+              '#1E3A5F',
+              '#2B547E',
+              '#D97706',
+              '#B45309'
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.parsed.y.toFixed(2)} pesetas`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Pesetas (ptas.)',
+                font: { size: 11 }
+              },
+              grid: { color: '#E7E5E4' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 10 } }
+            }
+          }
+        }
+      });
+
+      const counts = {
+        'Propietarios y Gestores': peopleData.filter(p => p.category === 'Propietarios y Gestores').length,
+        'Sociedad y Banquetes': peopleData.filter(p => p.category === 'Sociedad y Banquetes').length,
+        'Escritores y Viajeros': peopleData.filter(p => p.category === 'Escritores y Viajeros').length,
+        'Trabajadores y Oficios': peopleData.filter(p => p.category === 'Trabajadores y Oficios').length
+      };
+
+      const peopleCtx = document.getElementById('peopleChart').getContext('2d');
+      new Chart(peopleCtx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(counts).map(l => wrapLabel(l, 18)),
+          datasets: [{
+            data: Object.values(counts),
+            backgroundColor: ['#9A3412', '#1E3A5F', '#D97706', '#57534E'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 12,
+                font: { size: 11 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.parsed} registros documentados`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    let currentCategory = 'Todos';
+    let currentSearch = '';
+
+    function renderPeopleControls() {
+      const categories = ['Todos', 'Propietarios y Gestores', 'Sociedad y Banquetes', 'Escritores y Viajeros', 'Trabajadores y Oficios'];
+      const container = document.getElementById('category-filters');
+      container.innerHTML = '';
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `filter-pill px-3 py-1.5 rounded-full border border-stone-300 text-xs font-semibold text-stone-700 hover:border-[#1E3A5F] transition-colors ${cat === currentCategory ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          currentCategory = cat;
+          document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          filterAndRenderPeople();
+        });
+        container.appendChild(btn);
+      });
+
+      const searchInput = document.getElementById('search-person');
+      searchInput.addEventListener('input', e => {
+        currentSearch = e.target.value.toLowerCase().trim();
+        filterAndRenderPeople();
+      });
+
+      document.getElementById('reset-filters').addEventListener('click', () => {
+        currentCategory = 'Todos';
+        currentSearch = '';
+        searchInput.value = '';
+        document.querySelectorAll('.filter-pill').forEach((p, i) => {
+          p.classList.toggle('active', i === 0);
+        });
+        filterAndRenderPeople();
+      });
+
+      filterAndRenderPeople();
+    }
+
+    function filterAndRenderPeople() {
+      const filtered = peopleData.filter(person => {
+        const matchesCategory = currentCategory === 'Todos' || person.category === currentCategory;
+        const matchesSearch = !currentSearch ||
+          person.name.toLowerCase().includes(currentSearch) ||
+          person.role.toLowerCase().includes(currentSearch) ||
+          person.relation.toLowerCase().includes(currentSearch);
+        return matchesCategory && matchesSearch;
+      });
+
+      document.getElementById('people-count').textContent = filtered.length;
+      const grid = document.getElementById('people-grid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-stone-300 rounded-2xl p-8 text-center text-stone-600 text-sm">
+            No se encontraron personas que coincidan con los criterios seleccionados.
+          </div>
+        `;
+        return;
+      }
+
+      const badgeColors = {
+        'Propietarios y Gestores': 'bg-amber-100 text-amber-900',
+        'Sociedad y Banquetes': 'bg-blue-100 text-blue-900',
+        'Escritores y Viajeros': 'bg-orange-100 text-orange-900',
+        'Trabajadores y Oficios': 'bg-stone-200 text-stone-800'
+      };
+
+      grid.innerHTML = filtered.map(person => `
+        <article class="bg-white border border-stone-300 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:border-stone-400 transition-colors">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeColors[person.category] || 'bg-stone-100 text-stone-800'}">
+                ${person.category}
+              </span>
+            </div>
+            <h3 class="text-base font-bold text-stone-900">${person.name}</h3>
+            <div class="text-xs font-semibold text-[#9A3412] mt-0.5">${person.role}</div>
+            <p class="text-xs sm:text-sm text-stone-700 mt-3 leading-relaxed">${person.relation}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTimeline();
+      renderArchitecture();
+      initCharts();
+      renderPeopleControls();
+    });
+  </script>
+</body>
+</html>
