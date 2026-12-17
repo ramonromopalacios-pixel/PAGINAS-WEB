@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomás el Nitri - Historiografía y Vida Interactiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#fcf8f2',
+                            card: '#ffffff',
+                            primary: '#8c2d19',
+                            secondary: '#d97736',
+                            dark: '#2c1810',
+                            accent: '#d4af37',
+                            muted: '#786c66',
+                            border: '#e8decb'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fcf8f2;
+            color: #2c1810;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1ebd9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c28859;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-secondary selection:text-white">
+
+    <!-- Chosen Palette: Terracota Flamenca y Tonos Neutros Cálidos (Crema, Marrón Arcilla, Carbón y Dorado Vulcano) -->
+    
+    <!-- Application Structure Plan: 
+        La aplicación se organiza en 5 módulos interactivos principales:
+        1. Resumen Biográfico y Registro Documental (Ficha canónica con datos de bautismo, causa de fallecimiento y cuadro genealógico básico).
+        2. Geografía y Cronología Itinerante (Línea de tiempo interactiva y mapa de vida desde El Puerto de Santa María hasta Jerez).
+        3. Árbol Genealógico y Dinastía Flamenca (Canvas dinámico interactivo representando a la estirpe de los Ortega y López).
+        4. El Paradoja Estética: El Nitri vs. Silverio Franconetti (Gráfico comparativo de radar y matriz de contraste conceptual juerga/café cantante).
+        5. Red de Vínculos y Legado en El Puerto (Fichas detalladas de personajes influyentes y la Peña Flamenca Tomás el Nitri).
+        Esta estructura desglosa el informe biográfico en capas explorables para combinar rigor documental con una experiencia de aprendizaje interactiva.
+    -->
+    
+    <!-- Visualization & Content Choices:
+        - Radar Chart (Chart.js): Compara las variables de desempeño artístico entre Tomás el Nitri (hermetismo, juerga, dinamismo trágico) y Silverio Franconetti (escenario comercial, disciplina vocal, proyección mediática).
+        - Canvas HTML5 Interactivo: Renderiza el árbol genealógico familiar (El Fillo, Curro Pabla, El Caoba, etc.) con selección de nodos.
+        - Línea de Tiempo Filtrable (JS vanilla): Permite filtrar eventos clave por etapa vital (Infancia Portuense, Época Gaditana, Bohemia y Ocaso).
+        - Modales Informativos: Despliegan detalles archivísticos sin recargar la página.
+        - NO SVG graphics used. NO Mermaid JS used.
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Navigation -->
+    <header class="bg-brand-dark text-brand-bg sticky top-0 z-50 shadow-md border-b border-brand-accent/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl text-brand-accent">🔨</span>
+                    <div>
+                        <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-white">TOMÁS EL NITRI</h1>
+                        <p class="text-xs text-brand-secondary uppercase tracking-widest font-semibold">El Puerto de Santa María (1838 – 1877)</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-1 text-sm font-semibold">
+                    <button onclick="scrollToSection('ficha-biografica')" class="px-3 py-2 rounded-md hover:text-brand-accent transition">Datos Personales</button>
+                    <button onclick="scrollToSection('cronologia-itinerario')" class="px-3 py-2 rounded-md hover:text-brand-accent transition">Cronología y Geografía</button>
+                    <button onclick="scrollToSection('arbol-genealogico')" class="px-3 py-2 rounded-md hover:text-brand-accent transition">Dinastía Ortega</button>
+                    <button onclick="scrollToSection('comparativa-estetica')" class="px-3 py-2 rounded-md hover:text-brand-accent transition">Nitri vs Silverio</button>
+                    <button onclick="scrollToSection('red-personas')" class="px-3 py-2 rounded-md hover:text-brand-accent transition">Red de Vínculos</button>
+                </nav>
+                <div class="md:hidden">
+                    <select onchange="scrollToSection(this.value)" class="bg-brand-primary text-white text-xs p-2 rounded border border-brand-accent">
+                        <option value="ficha-biografica">Datos Personales</option>
+                        <option value="cronologia-itinerario">Cronología y Geografía</option>
+                        <option value="arbol-genealogico">Dinastía Ortega</option>
+                        <option value="comparativa-estetica">Nitri vs Silverio</option>
+                        <option value="red-personas">Red de Vínculos</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-b from-brand-dark via-stone-900 to-brand-bg text-white py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto text-center">
+            <span class="inline-block px-3 py-1 bg-brand-primary/80 text-brand-accent text-xs font-bold uppercase tracking-widest rounded-full mb-4 border border-brand-accent/30">Investigación Historiográfica</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-extrabold mb-4 text-brand-bg leading-tight">Tomás Ortega López «El Nitri»</h2>
+            <p class="text-base sm:text-lg text-stone-300 max-w-3xl mx-auto font-light leading-relaxed mb-8">
+                Leyenda de la toná y la siguiriya, heredero directo de Antonio «El Fillo» y guardián del cante hermético. Una reconstrucción documental rigurosa de su vida, su estirpe gitana de herreros y su eterno arraigo en El Puerto de Santa María.
+            </p>
+            
+            <!-- Dynamic Metric Badges -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-lg border border-white/10">
+                    <span class="block font-serif text-2xl font-bold text-brand-accent">17 Dic 1838</span>
+                    <span class="text-xs text-stone-300 uppercase">Nacimiento en El Puerto</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-lg border border-white/10">
+                    <span class="block font-serif text-2xl font-bold text-brand-accent">15 Años</span>
+                    <span class="text-xs text-stone-300 uppercase">Residencia Portuense</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-lg border border-white/10">
+                    <span class="block font-serif text-2xl font-bold text-brand-accent">1ª Llave</span>
+                    <span class="text-xs text-stone-300 uppercase">Llave de Oro del Cante</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-lg border border-white/10">
+                    <span class="block font-serif text-2xl font-bold text-brand-accent">38 Años</span>
+                    <span class="text-xs text-stone-300 uppercase">Fallecimiento (1877)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- SECTION 1: DATOS PERSONALES Y FICHA REGISTRAL -->
+        <section id="ficha-biografica" class="scroll-mt-24">
+            <div class="border-l-4 border-brand-primary pl-4 mb-6">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">1. Registro de Datos Personales y Filiación</h2>
+                <p class="text-sm text-brand-muted">Reconstrucción fehaciente basada en partidas eclesiales de la Iglesia Mayor Prioral y registros judiciales del siglo XIX.</p>
+            </div>
+
+            <div class="bg-brand-card rounded-xl shadow-md border border-brand-border p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Textual Context Narrative -->
+                <div class="lg:col-span-7 space-y-4 leading-relaxed text-stone-700">
+                    <p class="text-base">
+                        <strong class="font-semibold text-brand-dark">Tomás Ortega López</strong>, conocido universalmente en la historia del arte flamenco bajo el seudónimo de <strong class="text-brand-primary">«El Nitri»</strong>, nació en la ciudad de El Puerto de Santa María el <strong>17 de diciembre de 1838</strong>. Fue bautizado seis días después, el 23 de diciembre de 1838, en la solemnidad de la <em>Iglesia Mayor Prioral</em> por el presbítero Don José Gallardo y García, quedando asentado en los libros sacramentales con el vertiginoso nombre de <em>Tomás Francisco Lázaro de la Santísima Trinidad Ortega López Heredia Monge</em>.
+                    </p>
+                    <p class="text-sm sm:text-base">
+                        Hijo legítimo del herrero natural de San Fernando <strong>Andrés Ortega Heredia</strong> (1810–1869) y de la portuense <strong>Luisa López Monge</strong>, Tomás perteneció por línea directa a una de las dinastías gitanas más determinantes para la conservación de la toná, el martinete y las siguiriyas primitivas. Sus abuelos paternos fueron Francisco Ortega (Puerto Real) y Josefa Heredia (San Fernando), mientras que por vía materna entroncaba con el herrero Tomás López (de quien tomó el nombre) y Luisa Monge.
+                    </p>
+                    <p class="text-sm sm:text-base">
+                        Careció por completo de escolarización o formación académica reglada. Su instrucción se basó en el aprendizaje gremial de la herrería y la transmisión oral del cante en el yunque familiar. Ejerció el oficio de herrero durante su mocedad antes de consagrarse por entero al cante y al baile. Su vida se truncó prematuramente el <strong>2 de noviembre de 1877</strong> a los 38 años de edad en Jerez de la Frontera (calle Álamos), a causa de una <strong>tuberculosis pulmonar (tisis)</strong>, acelerada por los excesos nocturnos y la bohemia desordenada.
+                    </p>
+                </div>
+
+                <!-- Structured Table Card -->
+                <div class="lg:col-span-5 bg-brand-bg rounded-lg p-5 border border-brand-border flex flex-col justify-between">
+                    <h3 class="font-serif font-bold text-lg text-brand-dark mb-4 border-b border-brand-border pb-2 flex items-center justify-between">
+                        <span>📜 Ficha de Registro Histórico</span>
+                        <span class="text-xs bg-brand-primary text-white px-2 py-0.5 rounded">Verificado</span>
+                    </h3>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span class="text-brand-muted font-semibold">Nombre de Bautismo:</span>
+                            <span class="text-right font-medium text-stone-900">Tomás Francisco Lázaro... Ortega</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span class="text-brand-muted font-semibold">Fecha Nacimiento:</span>
+                            <span class="text-right font-medium text-stone-900">17 de diciembre de 1838</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span class="text-brand-muted font-semibold">Lugar de Nacimiento:</span>
+                            <span class="text-right font-medium font-semibold text-brand-primary">El Puerto de Santa María</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span class="text-brand-muted font-semibold">Templo Bautismal:</span>
+                            <span class="text-right font-medium text-stone-900">Iglesia Mayor Prioral</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span class="text-brand-muted font-semibold">Oficio Primario:</span>
+                            <span class="text-right font-medium text-stone-900">Herrero de forja / Cantaor</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span class="text-brand-muted font-semibold">Instrucción:</span>
+                            <span class="text-right font-medium text-stone-900">Tradición oral / Sin estudios</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span class="text-brand-muted font-semibold">Fecha Fallecimiento:</span>
+                            <span class="text-right font-medium text-stone-900">2 de noviembre de 1877</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span class="text-brand-muted font-semibold">Lugar de Fallecimiento:</span>
+                            <span class="text-right font-medium text-stone-900">Jerez (Calle Álamos)</span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="text-brand-muted font-semibold">Causa de Muerte:</span>
+                            <span class="text-right font-medium text-red-800 font-semibold">Tuberculosis pulmonar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CRONOLOGÍA E ITINERARIO DE VIDA -->
+        <section id="cronologia-itinerario" class="scroll-mt-24">
+            <div class="border-l-4 border-brand-secondary pl-4 mb-6">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">2. Trayectoria Vital e Itinerario Geográfico</h2>
+                <p class="text-sm text-brand-muted">Explora la vida de Tomás el Nitri desde su infancia portuense hasta su deceso en Jerez de la Frontera.</p>
+            </div>
+
+            <div class="bg-brand-card rounded-xl shadow-md border border-brand-border p-6 sm:p-8">
+                <!-- Introductory Paragraph -->
+                <p class="text-stone-700 leading-relaxed mb-6">
+                    La vida de Tomás el Nitri estuvo marcada por el nomadismo bohemio y el rechazo a la sujeción laboral estricta. Nacido y criado en la fragua portuense durante sus primeros 15 años, el traslado familiar a Cádiz en 1853 encendió su llama artística. A partir de su juventud, abandonó el nido paterno para recorrer los principales feudos del cante andaluz: Triana, Málaga, Granada y Jerez, cosechando admiración absoluta y múltiples tribulaciones.
+                </p>
+
+                <!-- Filter Controls for Timeline -->
+                <div class="flex flex-wrap gap-2 mb-8 justify-center">
+                    <button onclick="filterTimeline('all')" id="btn-tl-all" class="tl-btn px-4 py-2 rounded-full text-xs font-bold bg-brand-primary text-white shadow-sm">Todas las Etapas</button>
+                    <button onclick="filterTimeline('puerto')" id="btn-tl-puerto" class="tl-btn px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200">El Puerto (1838-1853)</button>
+                    <button onclick="filterTimeline('cadiz')" id="btn-tl-cadiz" class="tl-btn px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200">Cádiz y Formación (1853-1865)</button>
+                    <button onclick="filterTimeline('bohemia')" id="btn-tl-bohemia" class="tl-btn px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200">Ruta Bohemia y Málaga</button>
+                    <button onclick="filterTimeline('ocaso')" id="btn-tl-ocaso" class="tl-btn px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200">Ocaso y Jerez (1877)</button>
+                </div>
+
+                <!-- Timeline Items Dynamic Container -->
+                <div id="timeline-container" class="relative border-l-2 border-brand-secondary/40 ml-4 sm:ml-8 space-y-8">
+                    <!-- Item 1 -->
+                    <div class="tl-item puerto relative pl-6 sm:pl-8">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-2 border-white"></div>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary">17 Diciembre 1838</span>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mt-1">Nacimiento en El Puerto de Santa María</h4>
+                        <p class="text-sm text-stone-600 mt-1">Nace en el seno de la fragua. Absorbe desde la cuna el compás de las tonás y martinetes de los herreros portuenses. Vive en la localidad hasta los 15 años.</p>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="tl-item cadiz relative pl-6 sm:pl-8">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-brand-secondary border-2 border-white"></div>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-brand-secondary/10 text-brand-secondary">Año 1853</span>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mt-1">Traslado Familiar al Barrio de Santa María (Cádiz)</h4>
+                        <p class="text-sm text-stone-600 mt-1">Su padre, Andrés Ortega, traslada a la familia a Cádiz. Tomás se cría entre los maestros gaditanos: la familia Cantoral y sus célebres parientes los Ortega.</p>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="tl-item bohemia relative pl-6 sm:pl-8">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-brand-accent border-2 border-white"></div>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Década de 1860</span>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mt-1">Abandono de la Forja y Periplo por Andalucia</h4>
+                        <p class="text-sm text-stone-600 mt-1">Abandona la disciplina del taller paterno para disfrutar de su libertad. Recorre Triana (Sevilla), Granada, Málaga y Jerez, actuando en reuniones privadas y juergas de aficionados cabales.</p>
+                    </div>
+                    <!-- Item 4 -->
+                    <div class="tl-item bohemia relative pl-6 sm:pl-8">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-brand-accent border-2 border-white"></div>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Hacia 1868 - 1870</span>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mt-1">Concesión de la 1ª Llave de Oro del Cante en Málaga</h4>
+                        <p class="text-sm text-stone-600 mt-1">Un grupo de entusiastas y aficionados malagueños le otorga la mítica Primera Llave de Oro del Cante como reconocimiento supremo a su incomparable interpretación de la siguiriya.</p>
+                    </div>
+                    <!-- Item 5 -->
+                    <div class="tl-item ocaso relative pl-6 sm:pl-8">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-stone-800 border-2 border-white"></div>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-200 text-stone-800">2 Noviembre 1877</span>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mt-1">Fallecimiento Prematuro en Jerez de la Frontera</h4>
+                        <p class="text-sm text-stone-600 mt-1">Fallece de tisis pulmonar a los 38 años en la calle Álamos. Su hábito "bebeó y juerguista" mina su salud. Es sepultado en el cementerio jerezano.</p>
+                    </div>
+                    <!-- Item 6 -->
+                    <div class="tl-item puerto relative pl-6 sm:pl-8">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-2 border-white"></div>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary">20 Diciembre 1971</span>
+                        <h4 class="font-serif font-bold text-lg text-brand-dark mt-1">Fundación de la Tertulia Flamenca «Tomás El Nitri»</h4>
+                        <p class="text-sm text-stone-600 mt-1">Nace en El Puerto de Santa María la afamada peña flamenca homónima para preservar la memoria, pureza y legado estético de su genial paisano.</p>
+                    </div>
+                </div>
+
+                <!-- Geographic Route Card Highlights -->
+                <div class="mt-10 pt-6 border-t border-brand-border">
+                    <h4 class="font-serif font-bold text-md text-brand-dark mb-4 text-center">📍 Geografía Existencial de Tomás el Nitri</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 text-center">
+                        <div class="bg-brand-bg p-3 rounded-lg border border-brand-border">
+                            <span class="block text-xl">⚓</span>
+                            <span class="font-bold text-xs block text-brand-dark">El Puerto</span>
+                            <span class="text-[10px] text-brand-muted">Cuna y Fragua (0-15 años)</span>
+                        </div>
+                        <div class="bg-brand-bg p-3 rounded-lg border border-brand-border">
+                            <span class="block text-xl">🌊</span>
+                            <span class="font-bold text-xs block text-brand-dark">Cádiz</span>
+                            <span class="text-[10px] text-brand-muted">Barrio Santa María (1853)</span>
+                        </div>
+                        <div class="bg-brand-bg p-3 rounded-lg border border-brand-border">
+                            <span class="block text-xl">💃</span>
+                            <span class="font-bold text-xs block text-brand-dark">Triana</span>
+                            <span class="text-[10px] text-brand-muted">Escuela de Cante</span>
+                        </div>
+                        <div class="bg-brand-bg p-3 rounded-lg border border-brand-border">
+                            <span class="block text-xl">🔑</span>
+                            <span class="font-bold text-xs block text-brand-dark">Málaga</span>
+                            <span class="text-[10px] text-brand-muted">1ª Llave de Oro</span>
+                        </div>
+                        <div class="bg-brand-bg p-3 rounded-lg border border-brand-border">
+                            <span class="block text-xl">🏰</span>
+                            <span class="font-bold text-xs block text-brand-dark">Granada</span>
+                            <span class="text-[10px] text-brand-muted">Bohemia y Juergas</span>
+                        </div>
+                        <div class="bg-brand-bg p-3 rounded-lg border border-brand-border">
+                            <span class="block text-xl">🍷</span>
+                            <span class="font-bold text-xs block text-brand-dark">Jerez</span>
+                            <span class="text-[10px] text-brand-muted">Últimos años y Muerte</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ÁRBOL GENEALÓGICO INTERACTIVO -->
+        <section id="arbol-genealogico" class="scroll-mt-24">
+            <div class="border-l-4 border-brand-dark pl-4 mb-6">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">3. Dinastía de la Forja y Red Genealógica</h2>
+                <p class="text-sm text-brand-muted">Visualiza el mapa de consanguinidad de Tomás el Nitri con los pilares del cante primitivo (los Ortega).</p>
+            </div>
+
+            <div class="bg-brand-card rounded-xl shadow-md border border-brand-border p-6 sm:p-8">
+                <p class="text-stone-700 leading-relaxed mb-6">
+                    Uno de los hallazgos más contundentes de la flamencología moderna ha sido la fijación exacta de la filiación familiar de Tomás el Nitri. Sobrino carnal de Antonio Ortega Heredia «El Fillo», Tomás descendía de una línea ininterrumpida de herreros de forja. Haz clic en los nodos del esquema interactivo para consultar el rol histórico de cada familiar.
+                </p>
+
+                <!-- Interactive Genealogy Canvas Container -->
+                <div class="bg-stone-900 rounded-xl p-4 shadow-inner relative overflow-hidden">
+                    <div class="text-stone-400 text-xs text-center mb-2">Esquema Genealógico Interactivo de la Dinastía Ortega-López</div>
+                    <canvas id="genealogyCanvas" class="w-full h-80 bg-stone-950 rounded border border-stone-800 cursor-pointer"></canvas>
+                    <div class="text-[11px] text-stone-400 text-center mt-2">Haz clic sobre cualquier persona en el gráfico para ver sus detalles históricos.</div>
+                </div>
+
+                <!-- Dynamic Modal / Detail Box for Selected Family Member -->
+                <div id="genealogy-detail" class="mt-6 p-4 bg-brand-bg rounded-lg border border-brand-border hidden transition-all">
+                    <h4 id="gen-name" class="font-serif font-bold text-lg text-brand-primary"></h4>
+                    <span id="gen-relation" class="inline-block px-2 py-0.5 text-xs font-bold bg-brand-secondary/20 text-brand-dark rounded mb-2"></span>
+                    <p id="gen-desc" class="text-sm text-stone-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: COMPARATIVA ESTÉTICA: NITRI VS SILVERIO -->
+        <section id="comparativa-estetica" class="scroll-mt-24">
+            <div class="border-l-4 border-brand-primary pl-4 mb-6">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">4. Paradoja Estética: El Nitri frente a Silverio Franconetti</h2>
+                <p class="text-sm text-brand-muted">Análisis dialéctico entre el hermetismo purista de la juerga y la comercialización de los cafés cantantes.</p>
+            </div>
+
+            <div class="bg-brand-card rounded-xl shadow-md border border-brand-border p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Explanatory Text -->
+                <div class="lg:col-span-6 space-y-4 text-stone-700 leading-relaxed">
+                    <h3 class="font-serif font-bold text-xl text-brand-dark">Dos Filosofías Antagónicas del Cante Jondo</h3>
+                    <p class="text-sm sm:text-base">
+                        En el último tercio del siglo XIX, la historia del flamenco quedó escindida por dos modelos irreconciliables. Por un lado, <strong>Silverio Franconetti</strong> lideró la profesionalización mercantil mediante la creación y expansión de los cafés cantantes, popularizando el cante ante públicos masivos.
+                    </p>
+                    <p class="text-sm sm:text-base">
+                        Por otro lado, <strong>Tomás el Nitri</strong> encarnó la resistencia del cante secreto, reservado para reuniones privadas y de amigotes de confianza. El Nitri se negaba sistemáticamente a cantar en público si estaba Silverio presente, rehusando competir en escenarios comerciales. Su cante era intuición pura, dolor de la forja y dramatismo trágico sin concesiones comerciales.
+                    </p>
+                    <div class="bg-amber-50 p-4 rounded-lg border-l-4 border-brand-accent text-xs sm:text-sm text-amber-900">
+                        <strong class="block font-bold mb-1">💬 Anécdota Histórica Recogida por Manuel Bohórquez:</strong>
+                        «El Nitri huía del foco público de los cafés cantantes. Prefería gastar su voz en el fragor de la noche y la bebida antes que someter su arte a la disciplina mercantil de un sueldo o un horario de actuación.»
+                    </div>
+                </div>
+
+                <!-- Chart.js Radar Visualization -->
+                <div class="lg:col-span-6 flex flex-col items-center">
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                    <span class="text-xs text-brand-muted text-center mt-3">Gráfico 1: Evaluación comparativa de perfil artístico e ideología profesional.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: RED DE PERSONAS Y VÍNCULOS LLAVE -->
+        <section id="red-personas" class="scroll-mt-24">
+            <div class="border-l-4 border-brand-secondary pl-4 mb-6">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark">5. Red de Personas Vinculadas y Legado Portuense</h2>
+                <p class="text-sm text-brand-muted">Relación exhaustiva de las figuras determinante en la vida, leyenda y rescate historiográfico de Tomás el Nitri.</p>
+            </div>
+
+            <!-- Introductory Paragraph -->
+            <p class="text-stone-700 leading-relaxed mb-6">
+                El devenir de Tomás Ortega López no puede comprenderse aisladamente. Desde la herencia innegable de sus tíos hasta el testimonio clave de su sobrino "El Caoba" en Madrid, esta red de personas moldeó su perfil biográfico real frente a los mitos erróneos difundidos durante décadas.
+            </p>
+
+            <!-- Cards Grid for Related People -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Person 1: El Fillo -->
+                <div class="bg-brand-card p-6 rounded-xl border border-brand-border shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl">🔥</span>
+                        <div>
+                            <h4 class="font-serif font-bold text-lg text-brand-primary">Antonio Ortega «El Fillo»</h4>
+                            <span class="text-xs text-brand-muted uppercase font-semibold">Tío Carnal (Rama Paterna)</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        Pilar decisivo del cante primitivo. Transmitió a su sobrino Tomás la modulativa trágica, la densidad emocional de la toná y la eco afillada que caracterizó la voz del Nitri.
+                    </p>
+                </div>
+
+                <!-- Person 2: El Caoba -->
+                <div class="bg-brand-card p-6 rounded-xl border border-brand-border shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl">⚖️</span>
+                        <div>
+                            <h4 class="font-serif font-bold text-lg text-brand-primary">José Ortega Cepeda «El Caoba»</h4>
+                            <span class="text-xs text-brand-muted uppercase font-semibold">Sobrino Carnal</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        Hijo de Juan José Ortega. Sus declaraciones judiciales en Madrid (1884) permitieron desvelar la identidad exacta del Nitri y confirmaron su carácter «bebeó y juerguista» que mermó su salud.
+                    </p>
+                </div>
+
+                <!-- Person 3: Andrés Ortega y Luisa López -->
+                <div class="bg-brand-card p-6 rounded-xl border border-brand-border shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl">👨‍👩‍👦</span>
+                        <div>
+                            <h4 class="font-serif font-bold text-lg text-brand-primary">Andrés Ortega y Luisa López</h4>
+                            <span class="text-xs text-brand-muted uppercase font-semibold">Padres Legítimos</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        Andrés, herrero de San Fernando, trasladó la familia a Cádiz en 1853. Luisa López aportó el arraigo de la estirpe gitana portuense al linaje del artista.
+                    </p>
+                </div>
+
+                <!-- Person 4: Curro Pabla y Juan Encueros -->
+                <div class="bg-brand-card p-6 rounded-xl border border-brand-border shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl">🎶</span>
+                        <div>
+                            <h4 class="font-serif font-bold text-lg text-brand-primary">Curro Pabla y Juan Encueros</h4>
+                            <span class="text-xs text-brand-muted uppercase font-semibold">Tíos Carnales</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        Hermanos de El Fillo y Andrés. Mantuvieron vivo el repertorio arcaico en Triana y la Bahía de Cádiz, nutriendo el ambiente cantaor del joven Tomás.
+                    </p>
+                </div>
+
+                <!-- Person 5: Silverio Franconetti -->
+                <div class="bg-brand-card p-6 rounded-xl border border-brand-border shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl">👑</span>
+                        <div>
+                            <h4 class="font-serif font-bold text-lg text-brand-primary">Silverio Franconetti</h4>
+                            <span class="text-xs text-brand-muted uppercase font-semibold">Antagonista Estético</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        Cantaor y empresario sevillano. Encarnó el polo opuesto: la mercantilización del cante en cafés cantantes, frente al hermetismo gitano de Tomás.
+                    </p>
+                </div>
+
+                <!-- Person 6: Afición de El Puerto y la Peña -->
+                <div class="bg-brand-card p-6 rounded-xl border border-brand-border shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl">🏛️</span>
+                        <div>
+                            <h4 class="font-serif font-bold text-lg text-brand-primary">Peña Flamenca Tomás El Nitri</h4>
+                            <span class="text-xs text-brand-muted uppercase font-semibold">Custodios del Legado</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        Fundada el 20 de diciembre de 1971 en El Puerto de Santa María, esta veterana tertulia mantiene viva la divulgación e investigación de la estirpe portuense.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Focus Card: Peña Flamenca in El Puerto -->
+            <div class="mt-10 bg-gradient-to-r from-brand-dark to-stone-900 text-white rounded-xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-3 max-w-2xl">
+                    <span class="px-2.5 py-1 bg-brand-primary text-xs font-bold rounded uppercase tracking-wider text-brand-accent">El Puerto de Santa María</span>
+                    <h3 class="font-serif text-2xl font-bold">La Tertulia Flamenca «Tomás El Nitri»</h3>
+                    <p class="text-sm text-stone-300 leading-relaxed">
+                        Constituida en 1971 en la ciudad natal del cantaor, esta institución sigue siendo un baluarte fundamental para el estudio del cante jondo. Honra la memoria del herrero portuense que transformó el dolor del yunque en puro arte flamenco.
+                    </p>
+                </div>
+                <div class="text-center md:text-right shrink-0">
+                    <span class="block text-4xl mb-1">🍷⚓</span>
+                    <span class="text-xs text-brand-accent font-mono block">Fundada: 20-12-1971</span>
+                    <span class="text-xs text-stone-400 block">El Puerto de Santa María</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-dark text-stone-400 py-8 border-t border-brand-border mt-16 text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-serif text-sm text-brand-bg">Investigación Historiográfica Rigurosa sobre Tomás Ortega López «El Nitri»</p>
+            <p>Fuentes: Registros eclesiales de la Iglesia Mayor Prioral de El Puerto, Archivos de Jerez, Testimonios de José Ortega «El Caoba» y Flamencología Crítica.</p>
+            <p class="text-stone-500 pt-2">© El Puerto de Santa María - Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Smooth scroll function
+        function scrollToSection(sectionId) {
+            const el = document.getElementById(sectionId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Timeline Filter Function
+        function filterTimeline(category) {
+            const items = document.querySelectorAll('.tl-item');
+            const buttons = document.querySelectorAll('.tl-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-brand-primary', 'text-white');
+                btn.classList.add('bg-stone-100', 'text-stone-700');
+            });
+
+            const activeBtn = document.getElementById('btn-tl-' + category);
+            if(activeBtn) {
+                activeBtn.classList.remove('bg-stone-100', 'text-stone-700');
+                activeBtn.classList.add('bg-brand-primary', 'text-white');
+            }
+
+            items.forEach(item => {
+                if (category === 'all' || item.classList.contains(category)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Chart.js Radar Initialization (Nitri vs Silverio)
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Hermetismo / Juerga Privada',
+                        'Dramatismo Trágico',
+                        'Improvisación en Cante',
+                        'Proyección en Café Cantante',
+                        'Repertorio Comercial',
+                        'Continuidad Profesional'
+                    ],
+                    datasets: [
+                        {
+                            label: 'Tomás el Nitri',
+                            data: [95, 98, 92, 15, 20, 30],
+                            backgroundColor: 'rgba(140, 45, 25, 0.35)',
+                            borderColor: '#8c2d19',
+                            pointBackgroundColor: '#8c2d19',
+                            pointBorderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Silverio Franconetti',
+                            data: [25, 80, 75, 98, 95, 90],
+                            backgroundColor: 'rgba(217, 119, 54, 0.35)',
+                            borderColor: '#d97736',
+                            pointBackgroundColor: '#d97736',
+                            pointBorderColor: '#fff',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.08)' },
+                            pointLabels: {
+                                font: { size: 10, family: 'Plus Jakarta Sans', weight: '600' },
+                                color: '#2c1810'
+                            },
+                            ticks: { display: false, max: 100 }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Cinzel', size: 12, weight: 'bold' },
+                                color: '#2c1810'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + '/100';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Initialize Dynamic Genealogy Canvas
+            initGenealogyCanvas();
+        });
+
+        // Interactive HTML5 Canvas for Genealogy Tree
+        function initGenealogyCanvas() {
+            const canvas = document.getElementById('genealogyCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = 320;
+                drawTree();
+            }
+
+            const familyMembers = [
+                { id: 1, name: 'El Fillo', rel: 'Tío Carnal', x: 0.2, y: 0.25, color: '#d97736', desc: 'Antonio Ortega Heredia «El Fillo». Cantaor mítico de Triana, creador del estilo afillado y principal influencia de Tomás.' },
+                { id: 2, name: 'Curro Pabla', rel: 'Tío Carnal', x: 0.5, y: 0.25, color: '#d97736', desc: 'Francisco de Paula Ortega. Maestro del cante gitano en la Bahía de Cádiz y Triana.' },
+                { id: 3, name: 'Andrés Ortega', rel: 'Padre (Herrero)', x: 0.8, y: 0.25, color: '#8c2d19', desc: 'Herrero nacido en San Fernando. Trasladó la familia a Cádiz en 1853.' },
+                { id: 4, name: 'TOMÁS EL NITRI', rel: 'Sujeto Principal', x: 0.5, y: 0.6, color: '#d4af37', desc: 'Tomás Ortega López (1838-1877). Nacido en El Puerto. 1ª Llave de Oro del Cante en Málaga.' },
+                { id: 5, name: 'El Caoba', rel: 'Sobrino Carnal', x: 0.5, y: 0.85, color: '#786c66', desc: 'José Ortega Cepeda. Sus declaraciones en Madrid (1884) permitieron esclarecer la biografía del Nitri.' }
+            ];
+
+            function drawTree() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const w = canvas.width;
+                const h = canvas.height;
+
+                // Draw connections
+                ctx.strokeStyle = '#444';
+                ctx.lineWidth = 2;
+
+                // Uncle & Father to Nitri connections
+                familyMembers.forEach(m => {
+                    if (m.id <= 3) {
+                        ctx.beginPath();
+                        ctx.moveTo(m.x * w, m.y * h);
+                        ctx.lineTo(0.5 * w, 0.6 * h);
+                        ctx.stroke();
+                    }
+                });
+
+                // Nitri to Caoba connection
+                ctx.beginPath();
+                ctx.moveTo(0.5 * w, 0.6 * h);
+                ctx.lineTo(0.5 * w, 0.85 * h);
+                ctx.stroke();
+
+                // Draw Nodes
+                familyMembers.forEach(m => {
+                    const cx = m.x * w;
+                    const cy = m.y * h;
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+                    ctx.fillStyle = m.color;
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+
+                    // Text
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 11px Plus Jakarta Sans';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(m.name, cx, cy + 34);
+                });
+            }
+
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+                const w = canvas.width;
+                const h = canvas.height;
+
+                familyMembers.forEach(m => {
+                    const cx = m.x * w;
+                    const cy = m.y * h;
+                    const dist = Math.hypot(clickX - cx, clickY - cy);
+                    if (dist <= 25) {
+                        showMemberDetail(m);
+                    }
+                });
+            });
+
+            function showMemberDetail(member) {
+                const box = document.getElementById('genealogy-detail');
+                document.getElementById('gen-name').innerText = member.name;
+                document.getElementById('gen-relation').innerText = member.rel;
+                document.getElementById('gen-desc').innerText = member.desc;
+                box.classList.remove('hidden');
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+        }
+    </script>
+</body>
+</html>

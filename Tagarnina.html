@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuel Pinto Muñoz «El Tagarnina» | Memoria Viva de El Puerto</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Palette Setup -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#FAF8F5',
+                            card: '#FFFFFF',
+                            primary: '#991B1B', // Red Racing Club
+                            primaryLight: '#FEE2E2',
+                            accent: '#D97706',  // Amber / Serrín / Ocre
+                            accentLight: '#FEF3C7',
+                            dark: '#1F2937',
+                            muted: '#6B7280',
+                            border: '#E5E7EB'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom chart container constraint styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        /* Tab transitions */
+        .tab-btn.active {
+            border-bottom-color: #991B1B;
+            color: #991B1B;
+            font-weight: 700;
+            background-color: #FEF2F2;
+        }
+    </style>
+</head>
+<body class="bg-brand-bg text-brand-dark min-h-screen flex flex-col font-sans antialiased">
+
+<!-- Chosen Palette: Warm Andalusian & Racing Red (Fondo Beige Cálido #FAF8F5, Rojo Pasión Racinguista #991B1B, Ocre Serrín #D97706, Texto Pizarra #1F2937) -->
+
+<!-- Application Structure Plan:
+     La SPA no refleja un documento estático, sino una experiencia de exploración temática articulada en 5 áreas interactivas:
+     1. Hero & Resumen Ejecutivo Biográfico: Tarjetas resumidas con datos nac/fallecimiento, apodos e hitos clave.
+     2. Línea del Tiempo Interactiva: Eventos clave desde su nacimiento en plena Guerra Civil (1937), posguerra, época de esplendor en el muelle, el reparto de serrín, su rol racinguista, el homenaje de 2019 y su fallecimiento.
+     3. Transformación Económica y Oficios Perdidos: Sección de análisis de los oficios populares (estiba de pescado y reparto de serrín) con gráficos interactivos sobre la desintegración del modelo artesanal (Chart.js) y cita reflexiva "Sic transit gloria mundi".
+     4. Devoción Racinguista & El Estadio Cuvillo: Espacio dedicado a su arraigo con el Rácing Club Portuense, la gacetilla, su famosa boina y anécdotas de utilería.
+     5. Red de Relaciones Vitales: Directorio interactivo con tarjetas filtrables y buscador de personajes clave en su vida (Chicharito, Morillo, Elías Ahuja, etc.).
+-->
+
+<!-- Visualization & Content Choices:
+     - Biografía y Datos: Tarjetas de métricas y ficha técnica interactiva (HTML/Tailwind).
+     - Evolución de Oficios Tradicionales: Chart.js Bar & Line Chart dinámico mostrando la correlación entre la pérdida del muelle pesquero y el declive del reparto de serrín en hostelería.
+     - Red de Contactos: Grid dinámico con filtro por categorías (Deporte, Cronistas, Historia/Mecenazgo).
+     - NO SVG graphics used. NO Mermaid JS used. Todo renderizado en HTML/CSS estilizado y Canvas para Chart.js.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-brand-border sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <div class="flex items-center space-x-3">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-primary text-white font-bold text-lg">
+                        T
+                    </span>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold leading-tight text-brand-dark">Manuel Pinto Muñoz</h1>
+                        <p class="text-xs text-brand-primary font-semibold tracking-wide uppercase">«El Tagarnina» • El Puerto de Santa María</p>
+                    </div>
+                </div>
+                <!-- Navigation Tabs -->
+                <nav class="hidden md:flex space-x-1" id="desktop-nav">
+                    <button onclick="switchTab('biografia')" class="tab-btn active px-3 py-2 text-sm font-medium border-b-2 border-transparent rounded-t-md hover:text-brand-primary transition-colors">
+                        Ficha Biográfica
+                    </button>
+                    <button onclick="switchTab('cronologia')" class="tab-btn px-3 py-2 text-sm font-medium border-b-2 border-transparent rounded-t-md hover:text-brand-primary transition-colors">
+                        Cronología
+                    </button>
+                    <button onclick="switchTab('oficios')" class="tab-btn px-3 py-2 text-sm font-medium border-b-2 border-transparent rounded-t-md hover:text-brand-primary transition-colors">
+                        Oficios y Memoria
+                    </button>
+                    <button onclick="switchTab('racing')" class="tab-btn px-3 py-2 text-sm font-medium border-b-2 border-transparent rounded-t-md hover:text-brand-primary transition-colors">
+                        Vínculo Racinguista
+                    </button>
+                    <button onclick="switchTab('red')" class="tab-btn px-3 py-2 text-sm font-medium border-b-2 border-transparent rounded-t-md hover:text-brand-primary transition-colors">
+                        Red de Relaciones
+                    </button>
+                </nav>
+            </div>
+        </div>
+        <!-- Mobile Navigation Subbar -->
+        <div class="md:hidden border-t border-brand-border bg-white px-2 py-2 flex overflow-x-auto space-x-1 text-xs">
+            <button onclick="switchTab('biografia')" class="tab-btn-mobile px-3 py-1.5 rounded-full bg-brand-primaryLight text-brand-primary font-bold whitespace-nowrap">Biografía</button>
+            <button onclick="switchTab('cronologia')" class="tab-btn-mobile px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 whitespace-nowrap">Cronología</button>
+            <button onclick="switchTab('oficios')" class="tab-btn-mobile px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 whitespace-nowrap">Oficios</button>
+            <button onclick="switchTab('racing')" class="tab-btn-mobile px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 whitespace-nowrap">Racing</button>
+            <button onclick="switchTab('red')" class="tab-btn-mobile px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 whitespace-nowrap">Relaciones</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- TAB 1: FICHA BIOGRÁFICA -->
+        <section id="sec-biografia" class="tab-content block space-y-8">
+            <!-- Introducción explicativa -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-brand-border">
+                <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-brand-accentLight text-brand-accent rounded-full mb-3">Contexto General & Semblanza</span>
+                <h2 class="text-2xl font-bold text-brand-dark mb-2">Semblanza Biográfica y Registro de Datos</h2>
+                <p class="text-gray-600 leading-relaxed text-sm sm:text-base">
+                    Esta sección condensa la información personal, origen y perfil vital de Manuel Pinto Muñoz, conocido en las calles y gradas portuenses como <strong>«El Tagarnina»</strong>. Su trayectoria representa el fiel reflejo del paisaje humano de El Puerto de Santa María durante la segunda mitad del siglo XX, marcado por la cultura del trabajo popular de calle y una inquebrantable devoción comunitaria.
+                </p>
+            </div>
+
+            <!-- Key Quick Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-brand-border shadow-sm text-center">
+                    <span class="block text-xs uppercase font-semibold text-gray-400">Año de Nacimiento</span>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-brand-primary mt-1 block">1937</span>
+                    <span class="text-xs text-gray-500 mt-1 block">En plena Guerra Civil</span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-brand-border shadow-sm text-center">
+                    <span class="block text-xs uppercase font-semibold text-gray-400">Lugar de Origen</span>
+                    <span class="text-xl sm:text-2xl font-bold text-brand-dark mt-1 block">El Puerto</span>
+                    <span class="text-xs text-gray-500 mt-1 block">Cádiz, España</span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-brand-border shadow-sm text-center">
+                    <span class="block text-xs uppercase font-semibold text-gray-400">Fallecimiento</span>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-gray-700 mt-1 block">2019</span>
+                    <span class="text-xs text-gray-500 mt-1 block">Octubre (82 años)</span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-brand-border shadow-sm text-center">
+                    <span class="block text-xs uppercase font-semibold text-gray-400">Símbolo Vital</span>
+                    <span class="text-xl sm:text-2xl font-bold text-brand-accent mt-1 block">R.C. Portuense</span>
+                    <span class="text-xs text-gray-500 mt-1 block">Utilería y Afición</span>
+                </div>
+            </div>
+
+            <!-- Detailed Redacción Biográfica -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Left 2 Cols: Comprehensive Biography text -->
+                <div class="md:col-span-2 bg-white rounded-xl p-6 sm:p-8 border border-brand-border shadow-sm space-y-4">
+                    <h3 class="text-xl font-bold text-brand-dark border-b border-gray-100 pb-3">Registro de Vida y Rasgos Biográficos</h3>
+                    
+                    <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+                        <strong>Manuel Pinto Muñoz</strong>, conocido cariñosamente a lo largo de su vida como «El Tagarnina» (y en ocasiones reseñado como «Tagasnina» o «El Taga»), nació en 1937 en la ciudad gaditana de El Puerto de Santa María. Su venida al mundo aconteció en pleno conflicto de la Guerra Civil Española, por lo que su infancia transcurrió en el ambiente de estrechez y racionamiento propio de los primeros años de la posguerra franquista.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+                        Criado en el seno de una familia humilde dentro del tejido popular portuense, las apremiantes circunstancias socioeconómicas de la época condicionaron su escolarización, recibiendo una formación de carácter fundamentalmente autodidacta e informal, fraguada directamente en las vivencias del trabajo callejero. Desde muy joven se incorporó a la actividad laboral no cualificada para contribuir al sustento familiar.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+                        Durante los años dorados del muelle pesquero portuense, desempeñó duras tareas de estiba manual y carga de cajas de pescado. Más tarde, ante la transformación de las infraestructuras portuarias, adaptó su actividad diaria al reparto artesanal de serrín con un carro de tracción manual para surtir a los establecimientos hosteleros y comercios tradicionales de la localidad. 
+                    </p>
+                    <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+                        Paralelamente a sus labores de subsistencia, se convirtió en una figura indispensable en la vida cotidiana del <strong>Rácing Club Portuense</strong>, donde ejerció voluntaria e ininterrumpidamente durante décadas labores de auxilio en utilería, pegada de cartelería oficial por las esquinas del municipio y animación entusiasta desde la grada del Estadio José del Cuvillo.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+                        Tras una vida repleta de cariño popular y tras haber recibido en mayo de 2019 un emotivo homenaje sobre el césped por parte de los veteranos del club rojiblanco, Manuel Pinto Muñoz falleció en su ciudad natal en <strong>octubre de 2019</strong> a la edad de 82 años.
+                    </p>
+                </div>
+
+                <!-- Right 1 Col: Structured Summary Data Table -->
+                <div class="bg-gray-50 rounded-xl p-6 border border-brand-border space-y-4">
+                    <h3 class="text-lg font-bold text-brand-dark border-b border-gray-200 pb-2">Ficha Técnica Biográfica</h3>
+                    
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div>
+                            <span class="text-gray-400 font-semibold block uppercase text-[10px]">Nombre Completo</span>
+                            <span class="font-bold text-gray-800">Manuel Pinto Muñoz</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 font-semibold block uppercase text-[10px]">Apodos Populares</span>
+                            <span class="font-bold text-brand-primary">«El Tagarnina», «Tagasnina», «El Taga»</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 font-semibold block uppercase text-[10px]">Fecha de Nacimiento</span>
+                            <span class="font-medium text-gray-800">Año 1937</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 font-semibold block uppercase text-[10px]">Lugar de Nacimiento</span>
+                            <span class="font-medium text-gray-800">El Puerto de Santa María (Cádiz)</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 font-semibold block uppercase text-[10px]">Entorno Familiar y Estudios</span>
+                            <span class="font-medium text-gray-800">Familia humilde de posguerra. Aprendizaje práctico de calle.</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 font-semibold block uppercase text-[10px]">Oficios Principales</span>
+                            <span class="font-medium text-gray-800">Cargador de pescado, repartidor de serrín, auxiliar del R.C. Portuense</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 font-semibold block uppercase text-[10px]">Fecha de Fallecimiento</span>
+                            <span class="font-medium text-gray-800">Octubre de 2019 (82 años)</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 font-semibold block uppercase text-[10px]">Lugar de Fallecimiento</span>
+                            <span class="font-medium text-gray-800">El Puerto de Santa María (Cádiz)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CRONOLOGÍA VITAL -->
+        <section id="sec-cronologia" class="tab-content hidden space-y-8">
+            <!-- Introducción explicativa -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-brand-border">
+                <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-brand-primaryLight text-brand-primary rounded-full mb-3">Línea del Tiempo</span>
+                <h2 class="text-2xl font-bold text-brand-dark mb-2">Hitos Biográficos y Etapas Vitales</h2>
+                <p class="text-gray-600 leading-relaxed text-sm sm:text-base">
+                    Recorrido cronológico a través de las etapas clave de la vida de Manuel Pinto Muñoz. Haz clic en cada evento para desplegar los detalles históricos y comprender su evolución en el contexto de la historia reciente de El Puerto de Santa María.
+                </p>
+            </div>
+
+            <!-- Dynamic Interactive Timeline -->
+            <div class="bg-white p-6 sm:p-8 rounded-xl border border-brand-border shadow-sm">
+                <div class="relative border-l-2 border-brand-primary/30 ml-4 sm:ml-32 space-y-8" id="timeline-container">
+                    
+                    <!-- Event 1 -->
+                    <div class="relative group cursor-pointer" onclick="toggleTimelineDetail(1)">
+                        <div class="absolute -left-[25px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white shadow"></div>
+                        <div class="hidden sm:block absolute -left-32 top-1 text-xs font-bold text-gray-400 text-right w-24">1937</div>
+                        <div class="bg-gray-50 hover:bg-red-50/50 p-4 rounded-lg border border-gray-100 transition-all">
+                            <span class="sm:hidden inline-block text-xs font-bold text-brand-primary mb-1">1937</span>
+                            <h3 class="font-bold text-brand-dark text-base">Nacimiento en la Guerra Civil</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-1">Nace en El Puerto de Santa María en medio del ambiente de penuria de la España bélica.</p>
+                            <div id="timeline-detail-1" class="hidden mt-3 pt-3 border-t border-gray-200 text-xs text-gray-700 space-y-1">
+                                <p>Creció durante la dura posguerra, memorizando vagamente los primeros años de racionamiento. Esta etapa moldeó un carácter humilde, trabajador y enormemente sociable.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 2 -->
+                    <div class="relative group cursor-pointer" onclick="toggleTimelineDetail(2)">
+                        <div class="absolute -left-[25px] top-1.5 w-4 h-4 rounded-full bg-brand-accent border-4 border-white shadow"></div>
+                        <div class="hidden sm:block absolute -left-32 top-1 text-xs font-bold text-gray-400 text-right w-24">Década 1950-60</div>
+                        <div class="bg-gray-50 hover:bg-amber-50/50 p-4 rounded-lg border border-gray-100 transition-all">
+                            <span class="sm:hidden inline-block text-xs font-bold text-brand-accent mb-1">Década 1950-60</span>
+                            <h3 class="font-bold text-brand-dark text-base">Esplendor en el Muelle Pesquero</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-1">Etapa de intensa actividad como estibador y cargador manual de pescado.</p>
+                            <div id="timeline-detail-2" class="hidden mt-3 pt-3 border-t border-gray-200 text-xs text-gray-700 space-y-1">
+                                <p>Rememoraba años más tarde que en esta época «se ganaba mucho dinero cuando había trabajo en el muelle pesquero, cargando pescado». El muelle representaba el corazón económico del pueblo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 3 -->
+                    <div class="relative group cursor-pointer" onclick="toggleTimelineDetail(3)">
+                        <div class="absolute -left-[25px] top-1.5 w-4 h-4 rounded-full bg-brand-accent border-4 border-white shadow"></div>
+                        <div class="hidden sm:block absolute -left-32 top-1 text-xs font-bold text-gray-400 text-right w-24">Década 1970-80</div>
+                        <div class="bg-gray-50 hover:bg-amber-50/50 p-4 rounded-lg border border-gray-100 transition-all">
+                            <span class="sm:hidden inline-block text-xs font-bold text-brand-accent mb-1">Década 1970-80</span>
+                            <h3 class="font-bold text-brand-dark text-base">El Carro de Serrín y los Comercios Locales</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-1">Declive del muelle y transición al reparto artesanal de serrín en carro manual.</p>
+                            <div id="timeline-detail-3" class="hidden mt-3 pt-3 border-t border-gray-200 text-xs text-gray-700 space-y-1">
+                                <p>Al decaer la actividad pesquera («cuando se perdió el muelle, se perdió el trabajo»), pasó a abastecer de serrín a tabernas, bares y comercios para mantener secas y limpias las solerías. Un oficio indispensable de la España tradicional.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 4 -->
+                    <div class="relative group cursor-pointer" onclick="toggleTimelineDetail(4)">
+                        <div class="absolute -left-[25px] top-1.5 w-4 h-4 rounded-full bg-brand-primary border-4 border-white shadow"></div>
+                        <div class="hidden sm:block absolute -left-32 top-1 text-xs font-bold text-gray-400 text-right w-24">1970 - 2010s</div>
+                        <div class="bg-gray-50 hover:bg-red-50/50 p-4 rounded-lg border border-gray-100 transition-all">
+                            <span class="sm:hidden inline-block text-xs font-bold text-brand-primary mb-1">1970 - 2010s</span>
+                            <h3 class="font-bold text-brand-dark text-base">Consolidación de la Leyenda Racinguista</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-1">Colaboración viva con el Rácing Club Portuense en el Estadio José del Cuvillo.</p>
+                            <div id="timeline-detail-4" class="hidden mt-3 pt-3 border-t border-gray-200 text-xs text-gray-700 space-y-1">
+                                <p>Junto a Manuel Jarque «Chicharito», preparaba la utilería, pegaba la cartelería por las calles portuenses cuando se jugaba como local y animaba infatigablemente con su boina característica.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 5 -->
+                    <div class="relative group cursor-pointer" onclick="toggleTimelineDetail(5)">
+                        <div class="absolute -left-[25px] top-1.5 w-4 h-4 rounded-full bg-green-600 border-4 border-white shadow"></div>
+                        <div class="hidden sm:block absolute -left-32 top-1 text-xs font-bold text-gray-400 text-right w-24">Mayo 2019</div>
+                        <div class="bg-gray-50 hover:bg-green-50/50 p-4 rounded-lg border border-gray-100 transition-all">
+                            <span class="sm:hidden inline-block text-xs font-bold text-green-600 mb-1">Mayo 2019</span>
+                            <h3 class="font-bold text-brand-dark text-base">Homenaje Público en el Césped</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-1">Reconocimiento oficial por parte de los veteranos del Rácing Club Portuense.</p>
+                            <div id="timeline-detail-5" class="hidden mt-3 pt-3 border-t border-gray-200 text-xs text-gray-700 space-y-1">
+                                <p>A sus 82 años, recibió una cálida ovación de toda la afición y exfutbolistas en homenaje a una vida entera entregada a los colores rojiblancos.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 6 -->
+                    <div class="relative group cursor-pointer" onclick="toggleTimelineDetail(6)">
+                        <div class="absolute -left-[25px] top-1.5 w-4 h-4 rounded-full bg-gray-800 border-4 border-white shadow"></div>
+                        <div class="hidden sm:block absolute -left-32 top-1 text-xs font-bold text-gray-400 text-right w-24">Octubre 2019</div>
+                        <div class="bg-gray-50 hover:bg-gray-100 p-4 rounded-lg border border-gray-100 transition-all">
+                            <span class="sm:hidden inline-block text-xs font-bold text-gray-800 mb-1">Octubre 2019</span>
+                            <h3 class="font-bold text-brand-dark text-base">Fallecimiento de Manuel Pinto</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-1">Fallece a los 82 años en El Puerto de Santa María, dejando una profunda huella amigable.</p>
+                            <div id="timeline-detail-6" class="hidden mt-3 pt-3 border-t border-gray-200 text-xs text-gray-700 space-y-1">
+                                <p>Su pérdida fue lamenada por toda la afición racinguista y el vecindario portuense, perpetuándose su recuerdo como símbolo del trabajo popular y la simpatía urbana.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: OFICIOS Y MEMORIA URBANA -->
+        <section id="sec-oficios" class="tab-content hidden space-y-8">
+            <!-- Introducción explicativa -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-brand-border">
+                <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-brand-accentLight text-brand-accent rounded-full mb-3">Sociología e Historia Urbana</span>
+                <h2 class="text-2xl font-bold text-brand-dark mb-2">Los Oficios Perdidos y la Metáfora del Serrín</h2>
+                <p class="text-gray-600 leading-relaxed text-sm sm:text-base">
+                    Analizamos la transformación socioeconómica vivida por El Puerto a través de las experiencias de Manuel Pinto. Desde el apogeo y desaparición del trabajo en el muelle pesquero hasta el curioso reparto de serrín por las tascas de barriada.
+                </p>
+            </div>
+
+            <!-- Dynamic Interactive Visual: Chart of Trades Transformation -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Chart Box -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-brand-border shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-brand-dark">Evolución Comparativa del Empleo Popular (Estimación Histórica)</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-4">
+                            Visualización analítica del declive de la actividad de estiba pesquera artesanal y la posterior desaparición de los aserraderos tradicionales en El Puerto de Santa María.
+                        </p>
+                    </div>
+                    
+                    <!-- Responsive Chart Container strictly constrained -->
+                    <div class="chart-container">
+                        <canvas id="tradesChart"></canvas>
+                    </div>
+                    <p class="text-[11px] text-gray-400 text-center mt-2">Gráfico dinámico renderizado sobre Canvas (Chart.js).</p>
+                </div>
+
+                <!-- Right Narrative & Quotes Box -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- Text Card 1: El Muelle Pesquero -->
+                    <div class="bg-white p-5 rounded-xl border border-brand-border shadow-sm space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-brand-primary inline-block"></span>
+                            <h4 class="font-bold text-brand-dark text-sm sm:text-base">La Estiba en el Muelle Pesquero</h4>
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            En los años central del siglo XX, el muelle pesquero generaba un intenso tráfico económico. Manuel Pinto cargaba cajas de pescado a hombro. Su testimonio condensa la fragilidad de este sector:
+                        </p>
+                        <blockquote class="border-l-4 border-brand-primary pl-3 py-1 bg-red-50 text-xs italic font-semibold text-brand-primary">
+                            «Cuando se perdió el muelle, se perdió el trabajo.»
+                        </blockquote>
+                    </div>
+
+                    <!-- Text Card 2: El Reparto de Serrín -->
+                    <div class="bg-white p-5 rounded-xl border border-brand-border shadow-sm space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-brand-accent inline-block"></span>
+                            <h4 class="font-bold text-brand-dark text-sm sm:text-base">El Carro de Serrín y los Bares</h4>
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            Con su carro de tracción manual, distribuía serrín para absorber grasas y humedad en solerías de comercios y tabernas. Al ir cerrando los aserraderos locales, conseguir serrín exigía recurrir a las escasas carpinterías supervivientes.
+                        </p>
+                    </div>
+
+                    <!-- Text Card 3: Reflexión Sic Transit Gloria Mundi -->
+                    <div class="bg-amber-50 p-5 rounded-xl border border-amber-200 shadow-sm text-amber-900 space-y-2">
+                        <h4 class="font-bold text-sm sm:text-base flex items-center justify-between">
+                            <span>'Sic Transit Gloria Mundi'</span>
+                            <span class="text-xs text-amber-700 bg-amber-200/60 px-2 py-0.5 rounded">Locución Latina</span>
+                        </h4>
+                        <p class="text-xs sm:text-sm leading-relaxed text-amber-800">
+                            Así pasa la gloria del mundo. El serrín, como las viejas glorias y las profesiones de antaño, termina escapándose entre los dedos de las manos, dejando únicamente el recuerdo en la memoria de la ciudad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: VÍNCULO RACINGUISTA -->
+        <section id="sec-racing" class="tab-content hidden space-y-8">
+            <!-- Introducción explicativa -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-brand-border">
+                <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-red-100 text-brand-primary rounded-full mb-3">Identidad Deportiva</span>
+                <h2 class="text-2xl font-bold text-brand-dark mb-2">Devoción por el Rácing Club Portuense</h2>
+                <p class="text-gray-600 leading-relaxed text-sm sm:text-base">
+                    El Rácing Club Portuense (fundado en 1928) fue el gran motor pasional de Manuel Pinto Muñoz. Aquí exploramos sus tareas como auxiliar de utilería, cartelista oficial de partidos y figura representativa en el Estadio José del Cuvillo.
+                </p>
+            </div>
+
+            <!-- Content Grid for Racing Features -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Feature Card 1 -->
+                <div class="bg-white rounded-xl p-6 border border-brand-border shadow-sm flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-brand-primaryLight flex items-center justify-center text-brand-primary font-bold text-xl">
+                            🧢
+                        </div>
+                        <h3 class="text-lg font-bold text-brand-dark">La Boina e Iconografía</h3>
+                        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            Siempre ataviado con su inconfundible boina, Manuel Pinto era una presencia fija en la zona de Tribuna del José del Cuvillo. Su entusiasmo era contagioso para múltiples generaciones de aficionados rojiblancos.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+                        <span class="text-xs font-semibold text-brand-primary">Estadio José del Cuvillo</span>
+                    </div>
+                </div>
+
+                <!-- Feature Card 2 -->
+                <div class="bg-white rounded-xl p-6 border border-brand-border shadow-sm flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-brand-accentLight flex items-center justify-center text-brand-accent font-bold text-xl">
+                            📌
+                        </div>
+                        <h3 class="text-lg font-bold text-brand-dark">Pegador de Cartelería</h3>
+                        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            Cuando el club jugaba en casa, asumía voluntariamente el recorrido por las calles de El Puerto para fijar los anuncios en esquinas y escaparates, convocando a la ciudad al encuentro dominical.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+                        <span class="text-xs font-semibold text-brand-accent">Difusión Popular</span>
+                    </div>
+                </div>
+
+                <!-- Feature Card 3 -->
+                <div class="bg-white rounded-xl p-6 border border-brand-border shadow-sm flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-brand-primary font-bold text-xl">
+                            📰
+                        </div>
+                        <h3 class="text-lg font-bold text-brand-dark">La 'Gacetilla Deportiva'</h3>
+                        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            La publicación editada en la Imprenta Bollullo le dedicó viñetas humorísticas e historietas biográficas, consagrándolo como un personaje entrañable del folclore deportivo local.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+                        <span class="text-xs font-semibold text-brand-primary">Imprenta Bollullo</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Quote Showcase Banner -->
+            <div class="bg-gradient-to-r from-brand-primary to-red-900 rounded-xl p-6 sm:p-8 text-white shadow-md">
+                <div class="max-w-3xl mx-auto text-center space-y-3">
+                    <span class="uppercase tracking-widest text-xs font-semibold opacity-80">Sentimiento Racinguista</span>
+                    <blockquote class="text-lg sm:text-2xl font-serif italic leading-snug">
+                        «Aunque no valga nada, pero para mí vale mucho.»
+                    </blockquote>
+                    <p class="text-xs sm:text-sm opacity-90 font-light">
+                        — Declaración de Manuel Pinto Muñoz reflejando su lealtad incondicional al club de sus amores, al margen de la categoría deportiva.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: RED DE RELACIONES -->
+        <section id="sec-red" class="tab-content hidden space-y-8">
+            <!-- Introducción explicativa -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-brand-border">
+                <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-gray-100 text-gray-700 rounded-full mb-3">Entorno Humano</span>
+                <h2 class="text-2xl font-bold text-brand-dark mb-2">Relación de Personas Vinculadas a su Vida</h2>
+                <p class="text-gray-600 leading-relaxed text-sm sm:text-base">
+                    Directorio de las figuras históricas, mentores, cronistas y colectivos que interactuaron estrechamente con Manuel Pinto Muñoz a lo largo de su trayectoria. Utiliza los filtros para explorar cada ámbito.
+                </p>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="flex flex-wrap gap-2 items-center bg-white p-3 rounded-lg border border-brand-border shadow-sm">
+                <span class="text-xs font-bold text-gray-500 mr-2 uppercase">Filtrar por ámbito:</span>
+                <button onclick="filterPeople('all')" class="person-filter-btn active bg-brand-primary text-white px-3 py-1 rounded-full text-xs font-semibold transition-colors">Todos</button>
+                <button onclick="filterPeople('deporte')" class="person-filter-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-3 py-1 rounded-full text-xs font-semibold transition-colors">Deporte & Utilería</button>
+                <button onclick="filterPeople('prensa')" class="person-filter-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-3 py-1 rounded-full text-xs font-semibold transition-colors">Prensa & Crónica</button>
+                <button onclick="filterPeople('historia')" class="person-filter-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-3 py-1 rounded-full text-xs font-semibold transition-colors">Historia & Fundadores</button>
+            </div>
+
+            <!-- People Grid Dynamic Container -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="people-grid">
+                
+                <!-- Person 1 -->
+                <div class="person-card bg-white rounded-xl p-5 border border-brand-border shadow-sm space-y-3" data-category="deporte">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-brand-dark text-base">Manuel Jarque «Chicharito»</h3>
+                            <span class="inline-block text-[11px] font-semibold text-brand-primary bg-red-50 px-2 py-0.5 rounded mt-1">Utillero y Mentor</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Figura legendaria de la utilería del Rácing Club Portuense. Fue la persona que introdujo e instruyó a Manuel Pinto en las labores de asistencia logística en vestuarios.
+                    </p>
+                </div>
+
+                <!-- Person 2 -->
+                <div class="person-card bg-white rounded-xl p-5 border border-brand-border shadow-sm space-y-3" data-category="prensa">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-brand-dark text-base">José María Morillo</h3>
+                            <span class="inline-block text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded mt-1">Biógrafo y Cronista</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Investigador y gestor del portal de historia local <em>Gente del Puerto</em>. Su labor de recopilación ha sido fundamental para preservar la memoria de «El Tagarnina».
+                    </p>
+                </div>
+
+                <!-- Person 3 -->
+                <div class="person-card bg-white rounded-xl p-5 border border-brand-border shadow-sm space-y-3" data-category="deporte">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-brand-dark text-base">Veteranos R.C. Portuense</h3>
+                            <span class="inline-block text-[11px] font-semibold text-green-700 bg-green-50 px-2 py-0.5 rounded mt-1">Colectivo Deportivo</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Exjugadores que promovieron y organizaron el emotivo homenaje en vida brindado a Manuel Pinto en mayo de 2019 sobre el césped del estadio.
+                    </p>
+                </div>
+
+                <!-- Person 4 -->
+                <div class="person-card bg-white rounded-xl p-5 border border-brand-border shadow-sm space-y-3" data-category="prensa">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-brand-dark text-base">Redacción Imprenta Bollullo</h3>
+                            <span class="inline-block text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded mt-1">Divulgación Local</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Responsables de la edición de la clásica <em>Gacetilla Deportiva</em> repartida en los encuentros del Racing, donde popularizaron viñetas dedicadas a su figura.
+                    </p>
+                </div>
+
+                <!-- Person 5 -->
+                <div class="person-card bg-white rounded-xl p-5 border border-brand-border shadow-sm space-y-3" data-category="historia">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-brand-dark text-base">Elías Ahuja y Andría</h3>
+                            <span class="inline-block text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded mt-1">Mecenas del Club</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Filántropo e Hijo Adoptivo de El Puerto (1928), donante de la primera equipación rojiblanca oficial del Rácing, germen del sentimiento que adoptaría Pinto.
+                    </p>
+                </div>
+
+                <!-- Person 6 -->
+                <div class="person-card bg-white rounded-xl p-5 border border-brand-border shadow-sm space-y-3" data-category="historia">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-brand-dark text-base">M. López / G. González Noval</h3>
+                            <span class="inline-block text-[11px] font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded mt-1">Fundadores (1928)</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Fundador y primer presidente de la entidad racinguista, erigiendo la institución que vertebraría afectivamente la vida de Manuel Pinto.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-brand-border mt-12 py-6">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-gray-500 space-y-2">
+            <p>Monográfico de Investigación Histórica y Memoria Popular • El Puerto de Santa María</p>
+            <p class="italic">«Sic transit gloria mundi» — Basado en las fuentes orales y crónicas locales de Gente del Puerto.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Hide all tab content sections
+            const sections = document.querySelectorAll('.tab-content');
+            sections.forEach(sec => sec.classList.add('hidden'));
+
+            // Show selected section
+            const target = document.getElementById('sec-' + tabId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Update Desktop Tab Buttons
+            const buttons = document.querySelectorAll('#desktop-nav .tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Find clicked button matching tabId
+            const activeBtn = Array.from(buttons).find(btn => btn.getAttribute('onclick').includes(tabId));
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+
+            // Update Mobile Buttons
+            const mobileBtns = document.querySelectorAll('.tab-btn-mobile');
+            mobileBtns.forEach(mBtn => {
+                if (mBtn.getAttribute('onclick').includes(tabId)) {
+                    mBtn.className = 'tab-btn-mobile px-3 py-1.5 rounded-full bg-brand-primaryLight text-brand-primary font-bold whitespace-nowrap';
+                } else {
+                    mBtn.className = 'tab-btn-mobile px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 whitespace-nowrap';
+                }
+            });
+
+            // Resize Chart if switching to trades tab
+            if (tabId === 'oficios' && window.tradesChartInstance) {
+                setTimeout(() => {
+                    window.tradesChartInstance.resize();
+                }, 100);
+            }
+        }
+
+        // Timeline Detail Toggle
+        function toggleTimelineDetail(id) {
+            const el = document.getElementById('timeline-detail-' + id);
+            if (el) {
+                el.classList.toggle('hidden');
+            }
+        }
+
+        // People Directory Filter
+        function filterPeople(category) {
+            const cards = document.querySelectorAll('.person-card');
+            const btns = document.querySelectorAll('.person-filter-btn');
+
+            btns.forEach(btn => {
+                if (btn.getAttribute('onclick').includes(category)) {
+                    btn.className = 'person-filter-btn active bg-brand-primary text-white px-3 py-1 rounded-full text-xs font-semibold transition-colors';
+                } else {
+                    btn.className = 'person-filter-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-3 py-1 rounded-full text-xs font-semibold transition-colors';
+                }
+            });
+
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Initialize Chart.js Chart
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('tradesChart');
+            if (ctx) {
+                window.tradesChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['1950s', '1960s', '1970s', '1980s', '1990s', '2000s'],
+                        datasets: [
+                            {
+                                label: 'Trabajo Pesquero en Muelle (%)',
+                                data: [95, 85, 50, 20, 10, 5],
+                                backgroundColor: '#991B1B',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Reparto de Serrín en Carro (%)',
+                                data: [40, 70, 90, 45, 15, 2],
+                                backgroundColor: '#D97706',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 12,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    title: function(context) {
+                                        return 'Década: ' + context[0].label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    },
+                                    font: {
+                                        size: 10
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Nivel Estimado de Presencia Urbana',
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 10
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

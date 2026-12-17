@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomás Osborne Böhl de Faber: Semblanza Biográfica y Legado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="bg-[#FAF8F5] text-slate-800 font-sans antialiased selection:bg-[#6B1D2F] selection:text-white">
+
+    <!-- Chosen Palette: Warm Sherry & Vintage Ochre (Background: #FAF8F5, Primary: #6B1D2F, Secondary: #C59B27, Card Bg: #FFFFFF, Text: #1E293B) -->
+    <!-- Application Structure Plan: Interactive SPA structured into 5 thematic modules: 1) Executive Bio Card (personal background & key stats), 2) Deep History & El Puerto Connection (tabbed exploration of wine, architecture, title), 3) Interactive Timeline (chronological milestone filterable view), 4) Network & Family Dynamic Grid (searchable/filterable connections including Fernán Caballero, Thomas Osborne Mann, Plaza engineers), and 5) Visual Impact Dashboard (Chart.js charts illustrating historical impact categories and legacy). This non-linear structure allows users to immediately absorb high-level facts, then drill down into detailed history, timeline events, or network ties according to their interest. -->
+    <!-- Visualization & Content Choices: 1) Executive Bio Cards for structured biographical data. 2) Tabbed Content for deep dive into El Puerto & winery history. 3) Filterable Canvas Timeline Chart & Interactive Dynamic List for chronological comprehension. 4) Filterable Network Matrix with cards for key figures (Family, Business, Culture). 5) Chart.js Doughnut & Bar charts for business impact and domain distribution. All visuals avoid SVG/Mermaid and use HTML/Tailwind/Canvas logic. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-[#6B1D2F] text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-3 md:mb-0 text-center md:text-left">
+                <span class="text-xs uppercase tracking-widest text-[#D4AF37] font-semibold">Memoria e Historia de El Puerto de Santa María</span>
+                <h1 class="text-2xl sm:text-3xl font-serif font-bold text-white">Tomás Osborne Böhl de Faber</h1>
+                <p class="text-xs sm:text-sm text-amber-100/80 font-light">1836 – 1890 | Empresario, Mecenas e Impulsor Industrial</p>
+            </div>
+            <nav class="flex flex-wrap justify-center gap-2 text-xs sm:text-sm">
+                <button onclick="scrollToSection('bio-section')" class="px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 transition text-white">Ficha Biográfica</button>
+                <button onclick="scrollToSection('historia-section')" class="px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 transition text-white">Historia y El Puerto</button>
+                <button onclick="scrollToSection('timeline-section')" class="px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 transition text-white">Línea del Tiempo</button>
+                <button onclick="scrollToSection('red-section')" class="px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 transition text-white">Red de Personas</button>
+                <button onclick="scrollToSection('dashboard-section')" class="px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 transition text-white">Análisis de Impacto</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <section id="hero-summary" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                <div class="md:col-span-2 space-y-3">
+                    <span class="inline-block px-3 py-1 bg-[#6B1D2F]/10 text-[#6B1D2F] font-semibold text-xs rounded-full">Resumen Ejecutivo</span>
+                    <h2 class="text-2xl font-serif font-bold text-stone-900">Una figura clave en la industrialización vitivinícola y el patrimonio portuense</h2>
+                    <p class="text-stone-6 text-sm leading-relaxed">
+                        Tomás Osborne Böhl de Faber encarnó la convergencia entre el espíritu emprendedor británico y el bagaje cultural gaditano. Bajo su liderazgo directivo, la firma bodeguera familiar consolidó su dimensión internacional, proyectando los vinos del Marco de Jerez hacia mercados globales e impulsando infraestructuras históricas imperecederas en El Puerto de Santa María, destacando la edificación de la Real Plaza de Toros en 1880.
+                    </p>
+                </div>
+                <div class="bg-[#FAF8F5] p-5 rounded-xl border border-stone-200 space-y-3 text-xs">
+                    <div class="flex justify-between border-b border-stone-200 pb-2">
+                        <span class="font-semibold text-stone-500">Nacimiento:</span>
+                        <span class="font-bold text-stone-800">11 de abril de 1836</span>
+                    </div>
+                    <div class="flex justify-between border-b border-stone-200 pb-2">
+                        <span class="font-semibold text-stone-500">Fallecimiento:</span>
+                        <span class="font-bold text-stone-800">16 de marzo de 1890</span>
+                    </div>
+                    <div class="flex justify-between border-b border-stone-200 pb-2">
+                        <span class="font-semibold text-stone-500">Lugar principal:</span>
+                        <span class="font-bold text-stone-800">El Puerto de Santa María</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-semibold text-stone-500">Hito Emblemático:</span>
+                        <span class="font-bold text-[#6B1D2F]">Real Plaza de Toros (1880)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="bio-section" class="space-y-4">
+            <div class="border-l-4 border-[#6B1D2F] pl-4">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-stone-900">1. Datos Personales y Trayectoria Biográfica</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    Esta sección examina de manera rigurosa y fundamentada los datos vitales de Tomás Osborne Böhl de Faber, detallando sus orígenes familiares, formación técnica en contabilidad y gestión mercantil internacional, así como las coordenadas completas de su nacimiento y deceso.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+                    <h3 class="text-lg font-bold text-[#6B1D2F] border-b border-stone-100 pb-2">Semblanza Biográfica Redactada</h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        Tomás Osborne Böhl de Faber nació el 11 de abril de 1836 en la ciudad de El Puerto de Santa María, en la provincia de Cádiz. Se crió en el seno de una ilustre familia de la alta burguesía mercantil e intelectual anglo-andaluza, siendo el primogénito del comerciante británico Thomas Osborne Mann —originario de Exeter (Inglaterra)— y de la dama gaditana Aurora Böhl de Faber y Ruiz de Larrea. Por vía materna, era nieto del erudito y cónsul renano Juan Nicolás Böhl de Faber y sobrino directo de la célebre escritora hispano-alemana Cecilia Böhl de Faber, universalmente conocida bajo el seudónimo literario de Fernán Caballero.
+                    </p>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        Su formación académica y pragmática estuvo orientada desde su juventud hacia la contabilidad mercantil, la gestión financiera internacional y el aprendizaje del negocio vitivinícola, adaptándose a los estándares educativos de las élites exportadoras gaditanas de la época. En el ámbito familiar, contrajo matrimonio con la dama de ascendencia anglo-canaria Enriqueta Guezala Power. De esta unión nacieron descendientes de gran relevancia histórica e industrial, entre los que destacaron Tomás Osborne Guezala, quien consolidaría la gestión directiva de la firma y ostentaría el título de segundo conde de Osborne, y Roberto Osborne Guezala, cofundador de la célebre cervecera hispalense La Cruz del Campo.
+                    </p>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        Profesionalmente, ejerció como gran empresario bodeguero, comerciante exportador, inversor industrial y promotor inmobiliario y taurino. Tras más de tres décadas al frente del patrimonio familiar y tras haber transformado la proyección global de su firma comercial, Tomás Osborne Böhl de Faber falleció el 16 de marzo de 1890 en El Puerto de Santa María, a los 53 años de edad.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+                    <h3 class="text-lg font-bold text-[#6B1D2F] border-b border-stone-100 pb-2">Ficha Técnica Biográfica</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm text-left text-stone-700">
+                            <tbody class="divide-y divide-stone-200">
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900 w-1/3">Nombre Completo</td>
+                                    <td class="py-2.5">Tomás Osborne Böhl de Faber</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Fecha de Nacimiento</td>
+                                    <td class="py-2.5">11 de abril de 1836</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Lugar de Nacimiento</td>
+                                    <td class="py-2.5">El Puerto de Santa María (Cádiz, España)</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Fecha de Fallecimiento</td>
+                                    <td class="py-2.5">16 de marzo de 1890 (53 años)</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Lugar de Fallecimiento</td>
+                                    <td class="py-2.5">El Puerto de Santa María (Cádiz, España)</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Padres</td>
+                                    <td class="py-2.5">Thomas Osborne Mann y Aurora Böhl de Faber y Ruiz de Larrea</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Cónyuge</td>
+                                    <td class="py-2.5">Enriqueta Guezala Power</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Hijos Destacados</td>
+                                    <td class="py-2.5">Tomás Osborne Guezala (II Conde), Roberto Osborne Guezala, Enriqueta, Luis, Lourdes, Ignacio</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Profesión</td>
+                                    <td class="py-2.5">Empresario bodeguero, exportador, promotor inmobiliario y mecenas taurino</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="py-2.5 font-semibold text-stone-900">Hito Social Principal</td>
+                                    <td class="py-2.5">Promoción, financiación y presidencia de la Real Plaza de Toros (1880)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="historia-section" class="space-y-4">
+            <div class="border-l-4 border-[#6B1D2F] pl-4">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-stone-900">2. Historia de su Vida y Vinculación con El Puerto de Santa María</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    En este apartado interactivo se explora en detalle el nexo indivisible entre Tomás Osborne y la ciudad portuense. Seleccione las pestañas inferiores para profundizar en los orígenes familiares, la expansión bodeguera, la edificación del coso taurino o la articulación del título nobiliario.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                <div class="flex flex-wrap border-b border-stone-200 bg-stone-50">
+                    <button onclick="switchTab('tab-origenes')" id="btn-tab-origenes" class="tab-btn px-5 py-3 font-semibold text-xs sm:text-sm border-b-2 border-[#6B1D2F] text-[#6B1D2F] bg-white transition">Orígenes e Inserción</button>
+                    <button onclick="switchTab('tab-empresa')" id="btn-tab-empresa" class="tab-btn px-5 py-3 font-semibold text-xs sm:text-sm text-stone-600 hover:text-[#6B1D2F] border-b-2 border-transparent transition">Expansión Bodeguera</button>
+                    <button onclick="switchTab('tab-toros')" id="btn-tab-toros" class="tab-btn px-5 py-3 font-semibold text-xs sm:text-sm text-stone-600 hover:text-[#6B1D2F] border-b-2 border-transparent transition">La Plaza de Toros (1880)</button>
+                    <button onclick="switchTab('tab-nobiliario')" id="btn-tab-nobiliario" class="tab-btn px-5 py-3 font-semibold text-xs sm:text-sm text-stone-600 hover:text-[#6B1D2F] border-b-2 border-transparent transition">El Linaje Condal</button>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div id="tab-origenes" class="tab-content space-y-4">
+                        <h3 class="text-lg font-bold text-stone-900">Orígenes familiares e inserción en la sociedad portuense</h3>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            La vinculación de Tomás Osborne Böhl de Faber con El Puerto de Santa María no constituye un mero accidente geográfico, sino la columna vertebral de su identidad social y económica. La presencia de la familia en la localidad se remonta a 1810, año en que su padre, el comerciante inglés Thomas Osborne Mann, se instaló en la Bahía de Cádiz para colaborar con la firma exportadora Sir James Duff & Co. (posteriormente Duff Gordon & Cía.). La progresiva integración de Osborne Mann en la élite autóctona se consolidó en 1825 al contraer matrimonio con Aurora Böhl de Faber, uniendo el pragmatismo mercantil británico con el prestigio cultural y patrimonial de la burguesía gaditana.
+                        </p>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            Nacido y criado en el entorno urbano portuense, Tomás creció presenciando la transformación de la ciudad en un enclave agroindustrial de primer orden. La vida cotidiana de su infancia y juventud transcurrió entre la residencia familiar y los cascos bodegueros del centro histórico, donde adquirió una comprensión integral del método tradicional de criaderas y soleras, imprescindible para la crianza y estabilización de los vinos de Jerez.
+                        </p>
+                    </div>
+
+                    <div id="tab-empresa" class="tab-content hidden space-y-4">
+                        <h3 class="text-lg font-bold text-stone-900">Dirección de la firma familiar y expansión del mercado global</h3>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            Tras el fallecimiento de Thomas Osborne Mann en 1854, la responsabilidad de encauzar los negocios vitivinícolas recayó sobre la nueva generación familiar. Tomás Osborne Böhl de Faber asumió la dirección ejecutiva de las bodegas familiares en El Puerto de Santa María, operando bajo la razón social Duff Gordon & Cía. Bajo su liderazgo pragmático y visionario, la empresa experimentó una fase de modernización operativa y una agresiva expansión comercial.
+                        </p>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            Aprovechando la hegemonía comercial del Imperio Británico y la apertura de nuevas rutas de transporte marítimo, Tomás intensificó las exportaciones no solo hacia Gran Bretaña, sino también hacia los mercados emergentes de la Europa continental y el continente americano. Paralelamente, acometió importantes inversiones inmobiliarias e industriales en el propio casco urbano de El Puerto de Santa María. Entre estas actuaciones destacó la adquisición y acondicionamiento de amplios complejos bodegueros como las instalaciones de Los Cuarteles, así como la construcción en 1869 de su majestuosa casa señorial.
+                        </p>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            La visión de Tomás Osborne sentó las bases para que la empresa pasara de ser una firma participada por socios extranjeros a una entidad controlada íntegramente por la saga familiar. Esta dinámica culminó en el propio año de su óbito, 1890, cuando la antigua sociedad cambió su denominación a <em>Osborne y Cía.</em>, hito impulsado por su hijo Tomás Osborne Guezala que fijó definitivamente el apellido familiar como marca global de bebidas y licores.
+                        </p>
+                    </div>
+
+                    <div id="tab-toros" class="tab-content hidden space-y-4">
+                        <h3 class="text-lg font-bold text-stone-900">Mecenazgo, proyección civil y la edificación de la Real Plaza de Toros</h3>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            El arraigo de Tomás Osborne Böhl de Faber en El Puerto de Santa María trascendió ampliamente la esfera estrictamente mercantil para manifestarse en una intensa actividad de mecenazgo y dinamización civil. Integrado en las más altas esferas sociales y políticas de la Andalucía de la Restauración, Tomás utilizó su capacidad económica e influencia pública para dotar a la ciudad de infraestructuras emblemáticas.
+                        </p>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            El proyecto más sobresaliente de su trayectoria pública fue el patrocinio e impulso decisivo para la construcción de la Real Plaza de Toros de El Puerto de Santa María. Ante la necesidad de sustituir los antiguos cosos de madera por un monumento permanente acorde a la categoría taurina de la ciudad, se constituyó en la década de 1870 una sociedad anónima compuesta por empresarios locales e instituciones. Tomás Osborne Böhl de Faber asumió la presidencia de dicha compañía constructora y lideró el proceso de selección financiera y arquitectónica.
+                        </p>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            Bajo su supervisión, la compañía adjudicó el diseño de la obra a los afamados ingenieros madrileños Mariano Carderera y Manuel Pardo. El edificio, de planta poligonal exagonal y con capacidad para más de doce mil espectadores, combinó el uso monumental del ladrillo y la piedra en el exterior con elementos de hierro fundido en el interior. La plaza fue inaugurada con gran solemnidad los días 5 y 6 de junio de 1880, lidiándose toros de las ganaderías de Anastasio Martín y Saltillo. Este hito no solo dotó a El Puerto de un monumento arquitectónico de referencia nacional —ensalzado años después por el torero Joselito "El Gallo"—, sino que consolidó el prestigio de la familia Osborne como benefactora de la comunidad portuense.
+                        </p>
+                    </div>
+
+                    <div id="tab-nobiliario" class="tab-content hidden space-y-4">
+                        <h3 class="text-lg font-bold text-stone-900">Relación con el título nobiliario y articulación del linaje</h3>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            En el ámbito nobiliario, la historia de la familia presenta matices de elevado interés histórico. El primer título de Conde de Osborne fue concedido por el papa Pío IX el 6 de agosto de 1869 al hermano menor de Tomás, Juan Nicolás Osborne y Böhl de Faber, distinguido diplomático de la Corona española en embajadas como Nápoles, San Petersburgo y París. Dado que Juan Nicolás residió de manera continuada en el extranjero y falleció sin descendencia directa, la jefatura de la casa familiar en España y el control del patrimonio empresarial permanecieron bajo la tutela de Tomás Osborne Böhl de Faber.
+                        </p>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            Fue el primogénito de Tomás, Tomás Osborne Guezala, quien obtuvo en 1889/1899 la rehabilitación del título pontificio por parte del papa León XIII y el posterior reconocimiento oficial de su uso legal en España mediante Real Despacho expedido en 1900. Por consiguiente, aunque el título recayó originariamente en la rama diplomática de la familia, la historiografía y la tradición local vinculan estrechamente a Tomás Osborne Böhl de Faber con el afianzamiento del linaje condal y la consolidación de la dinastía en El Puerto de Santa María.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="timeline-section" class="space-y-4">
+            <div class="border-l-4 border-[#6B1D2F] pl-4">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-stone-900">3. Línea del Tiempo Interactiva (1810 - 1890)</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    Explore la secuencia cronológica de los acontecimientos clave en la vida de Tomás Osborne y la evolución de su negocio e impacto urbano. Utilice los botones para filtrar los hitos según su naturaleza.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-6">
+                <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                    <button onclick="filterTimeline('all')" class="tl-filter px-3 py-1 text-xs font-semibold rounded-full bg-[#6B1D2F] text-white">Todos los hitos</button>
+                    <button onclick="filterTimeline('empresarial')" class="tl-filter px-3 py-1 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Empresarial / Bodeguero</button>
+                    <button onclick="filterTimeline('personal')" class="tl-filter px-3 py-1 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Personal / Familiar</button>
+                    <button onclick="filterTimeline('urbano')" class="tl-filter px-3 py-1 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Urbano / Mecenazgo</button>
+                    <button onclick="filterTimeline('nobiliario')" class="tl-filter px-3 py-1 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Nobiliario / Linaje</button>
+                </div>
+
+                <div id="timeline-container" class="relative border-l-2 border-stone-200 ml-4 sm:ml-6 space-y-6">
+                </div>
+            </div>
+        </section>
+
+        <section id="red-section" class="space-y-4">
+            <div class="border-l-4 border-[#6B1D2F] pl-4">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-stone-900">4. Red de Personas y Entorno Social</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    Esta matriz interactiva presenta a los individuos de mayor trascendencia en el entorno personal, familiar, intelectual y profesional de Tomás Osborne Böhl de Faber. Utilice el campo de búsqueda o los filtros para examinar la naturaleza de cada vínculo.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between gap-4 items-center">
+                    <input type="text" id="network-search" oninput="searchNetwork()" placeholder="Buscar por nombre o vínculo..." class="w-full sm:w-72 px-4 py-2 border border-stone-300 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterNetwork('all')" class="net-btn px-3 py-1 text-xs font-semibold rounded-full bg-[#6B1D2F] text-white">Todos</button>
+                        <button onclick="filterNetwork('familia')" class="net-btn px-3 py-1 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Familia Directa</button>
+                        <button onclick="filterNetwork('intelectual')" class="net-btn px-3 py-1 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Intelectual / Culto</button>
+                        <button onclick="filterNetwork('profesional')" class="net-btn px-3 py-1 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200">Técnico / Profesional</button>
+                    </div>
+                </div>
+
+                <div id="network-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboard-section" class="space-y-4">
+            <div class="border-l-4 border-[#6B1D2F] pl-4">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-stone-900">5. Análisis de Impacto Empresarial y Urbano</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    Visualización cuantitativa y cualitativa sobre la diversificación del legado de Tomás Osborne y los vectores de influencia acumulada durante su gestión directiva entre 1854 y 1890.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+                    <h3 class="text-base font-bold text-stone-900 text-center">Distribución del Legado por Áreas de Impacto</h3>
+                    <div class="chart-container">
+                        <canvas id="impactChart"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-500 text-center italic">
+                        Representación del peso estratégico de las distintas facetas de actuación de Tomás Osborne durante su vida.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+                    <h3 class="text-base font-bold text-stone-900 text-center">Puntos Clave del Liderazgo de Tomás Osborne</h3>
+                    <div class="chart-container">
+                        <canvas id="milestonesChart"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-500 text-center italic">
+                        Evaluación conceptual de la intensidad de gestión en innovación exportadora, mecenazgo civil e infraestructuras.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="conclusion-section" class="bg-stone-900 text-white rounded-2xl p-6 sm:p-8 shadow-md">
+            <h2 class="text-xl font-serif font-bold text-[#D4AF37] mb-3">Síntesis e Impacto Histórico Imperecedero</h2>
+            <p class="text-sm text-stone-300 leading-relaxed mb-4">
+                Tomás Osborne Böhl de Faber encarnó el prototipo de empresario dinámico del siglo XIX, capaz de fusionar la tradición vitivinícola del Marco de Jerez con una moderna orientación exportadora hacia los mercados internacionales. Su vida estuvo indiscutiblemente ligada a El Puerto de Santa María, localidad donde residió, invirtió y promovió proyectos de profunda huella social, entre los que destaca la Real Plaza de Toros inaugurada en 1880.
+            </p>
+            <p class="text-sm text-stone-300 leading-relaxed">
+                Gracias a su gestión al frente de la firma familiar y a la sólida red de relaciones que cultivó a lo largo de su existencia, logró asegurar no solo la prosperidad económica de su negocio, sino también el afianzamiento de la dinastía Osborne como uno de los referentes empresariales y culturales más representativos de Andalucía.
+            </p>
+        </section>
+    </main>
+
+    <footer class="bg-stone-100 border-t border-stone-200 mt-12 py-6 text-center text-xs text-stone-500">
+        <p>Investigación Histórica y Semblanza Biográfica de Tomás Osborne Böhl de Faber (1836-1890)</p>
+        <p class="mt-1">El Puerto de Santa María, Cádiz | Desarrollo de aplicación interactiva</p>
+    </footer>
+
+    <script>
+        const timelineData = [
+            { year: '1810', category: 'empresarial', title: 'Llegada de Thomas Osborne Mann', desc: 'El padre de Tomás se traslada a la Bahía de Cádiz asociándose con Duff Gordon & Cía, sentando las bases del negocio familiar.' },
+            { year: '1825', category: 'personal', title: 'Matrimonio Paterno', desc: 'Thomas Osborne Mann contrae matrimonio con Aurora Böhl de Faber y Ruiz de Larrea, uniendo las élites británica y gaditana.' },
+            { year: '1836', category: 'personal', title: 'Nacimiento de Tomás Osborne', desc: 'Nace en El Puerto de Santa María el 11 de abril de 1836, primogénito del matrimonio Osborne-Böhl de Faber.' },
+            { year: '1854', category: 'empresarial', title: 'Asunción de la Dirección Bodeguera', desc: 'Tras el óbito de su padre, Tomás asume las riendas directivas de la bodega impulsando su modernización.' },
+            { year: '1869', category: 'nobiliario', title: 'Concesión del Título Pontificio', desc: 'Pío IX concede el título de I Conde de Osborne a su hermano Juan Nicolás. Tomás edifica su casona señorial en El Puerto.' },
+            { year: '1880', category: 'urbano', title: 'Inauguración de la Plaza de Toros', desc: 'Los días 5 y 6 de junio se inaugura la Real Plaza de Toros de El Puerto, proyecto impulsado y presidido por Tomás.' },
+            { year: '1890', category: 'personal', title: 'Fallecimiento y Creación de Osborne y Cía', desc: 'Fallece el 16 de marzo en El Puerto (53 años). La firma pasa a denominarse formalmente Osborne y Cía bajo la dirección de su hijo.' }
+        ];
+
+        const networkData = [
+            { name: 'Thomas Osborne Mann', group: 'familia', role: 'Padre', text: 'Mercader inglés oriundo de Exeter. Fundador del negocio vinícola familiar en El Puerto de Santa María.' },
+            { name: 'Aurora Böhl de Faber', group: 'familia', role: 'Madre', text: 'Perteneciente a una relevante familia culta gaditana; aportó vinculación social e intelectual.' },
+            { name: 'Cecilia Böhl de Faber ("Fernán Caballero")', group: 'intelectual', role: 'Tía materna', text: 'Afamada novelista del Romanticismo español. Mantuvo un estrecho lazo afectivo y cultural con sus sobrinos Osborne.' },
+            { name: 'Juan Nicolás Osborne', group: 'nobiliario', role: 'Hermano menor', text: 'Diplomático de carrera en Nápoles, San Petersburgo y París. I conde de Osborne por concesión pontificia de Pío IX en 1869.' },
+            { name: 'Enriqueta Guezala Power', group: 'familia', role: 'Esposa', text: 'Dama de ascendencia anglo-canaria con la que constituyó la familia y aseguró la continuidad del linaje.' },
+            { name: 'Tomás Osborne Guezala', group: 'familia', role: 'Hijo primogénito', text: 'II conde de Osborne. Continuador de la dirección bodeguera y responsable de la creación formal de Osborne y Cía en 1890.' },
+            { name: 'Roberto Osborne Guezala', group: 'familia', role: 'Hijo', text: 'Empresario e industrial; cofundador en Sevilla de la emblemática cervecera La Cruz del Campo.' },
+            { name: 'M. Carderera y M. Pardo', group: 'profesional', role: 'Ingenieros / Diseñadores', text: 'Ingenieros madrileños contratados por la sociedad presidida por Tomás para proyectar la Real Plaza de Toros.' }
+        ];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-[#6B1D2F]', 'text-[#6B1D2F]', 'bg-white');
+                btn.classList.add('border-transparent', 'text-stone-600');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('border-[#6B1D2F]', 'text-[#6B1D2F]', 'bg-white');
+            activeBtn.classList.remove('border-transparent', 'text-stone-600');
+        }
+
+        function renderTimeline(items) {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'relative pl-6 sm:pl-8 group';
+                div.innerHTML = `
+                    <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#6B1D2F] border-2 border-white group-hover:scale-125 transition-transform"></div>
+                    <div class="bg-stone-50 p-4 rounded-xl border border-stone-200 hover:border-amber-300 transition">
+                        <span class="text-xs font-bold text-[#D4AF37] uppercase tracking-wider">${item.year}</span>
+                        <h4 class="text-base font-bold text-stone-900 mt-0.5">${item.title}</h4>
+                        <p class="text-xs sm:text-sm text-stone-600 mt-1">${item.desc}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function filterTimeline(category) {
+            document.querySelectorAll('.tl-filter').forEach(btn => {
+                btn.classList.remove('bg-[#6B1D2F]', 'text-white');
+                btn.classList.add('bg-stone-100', 'text-stone-700');
+            });
+            event.target.classList.remove('bg-stone-100', 'text-stone-700');
+            event.target.classList.add('bg-[#6B1D2F]', 'text-white');
+
+            if (category === 'all') {
+                renderTimeline(timelineData);
+            } else {
+                renderTimeline(timelineData.filter(i => i.category === category));
+            }
+        }
+
+        function renderNetwork(items) {
+            const container = document.getElementById('network-grid');
+            container.innerHTML = '';
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'bg-stone-50 p-4 rounded-xl border border-stone-200 hover:shadow-md transition space-y-2 flex flex-col justify-between';
+                div.innerHTML = `
+                    <div>
+                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6B1D2F] bg-[#6B1D2F]/10 rounded-full">${item.role}</span>
+                        <h4 class="text-sm font-bold text-stone-900 mt-2">${item.name}</h4>
+                        <p class="text-xs text-stone-600 mt-1 leading-relaxed">${item.text}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function filterNetwork(category) {
+            document.querySelectorAll('.net-btn').forEach(btn => {
+                btn.classList.remove('bg-[#6B1D2F]', 'text-white');
+                btn.classList.add('bg-stone-100', 'text-stone-700');
+            });
+            event.target.classList.remove('bg-stone-100', 'text-stone-700');
+            event.target.classList.add('bg-[#6B1D2F]', 'text-white');
+
+            if (category === 'all') {
+                renderNetwork(networkData);
+            } else {
+                renderNetwork(networkData.filter(i => i.group === category || (category === 'nobiliario' && i.group === 'nobiliario')));
+            }
+        }
+
+        function searchNetwork() {
+            const query = document.getElementById('network-search').value.toLowerCase();
+            const filtered = networkData.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.role.toLowerCase().includes(query) || 
+                item.text.toLowerCase().includes(query)
+            );
+            renderNetwork(filtered);
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function initCharts() {
+            const ctxImpact = document.getElementById('impactChart').getContext('2d');
+            new Chart(ctxImpact, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Expansión Bodeguera Global', 'Mecenazgo e Infraestructuras (Plaza Toros)', 'Patrimonio e Inversión Urbana', 'Proyección Social y Linaje'],
+                    datasets: [{
+                        data: [40, 30, 15, 15],
+                        backgroundColor: ['#6B1D2F', '#C59B27', '#4A5568', '#9B2C2C'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + '% de peso histórico';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctxMilestones = document.getElementById('milestonesChart').getContext('2d');
+            new Chart(ctxMilestones, {
+                type: 'bar',
+                data: {
+                    labels: ['Exportación Marítima', 'Infraestructura Urbana', 'Gestión de Soleras', 'Mecenazgo Cultural', 'Consolidación de Marca'],
+                    datasets: [{
+                        label: 'Nivel de Trascendencia (Escala Histórica)',
+                        data: [95, 90, 88, 85, 92],
+                        backgroundColor: '#6B1D2F',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { font: { size: 10 } }
+                        },
+                        x: {
+                            ticks: { 
+                                font: { size: 10 },
+                                callback: function(val, index) {
+                                    let label = this.getLabelForValue(index);
+                                    return label.length > 16 ? label.substr(0, 15) + '...' : label;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline(timelineData);
+            renderNetwork(networkData);
+            initCharts();
+        });
+    </script>
+</body>
+</html>

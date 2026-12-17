@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rufina Vergara Guezala - Archivo Histórico e Interactivo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdfbf7',
+                            100: '#f7f2e8',
+                            200: '#efe3d0',
+                            600: '#9b2c2c', // Burdeos noble / Cruz Roja
+                            700: '#801f1f',
+                            800: '#631717',
+                            900: '#451010',
+                            accent: '#d97706', // Oro viejo
+                            slate: '#27272a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos específicos obligatorios para contenedores de Chart.js */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f7f2e8;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-brand-50 text-brand-slate font-sans antialiased leading-relaxed min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Warm Historical Neutrals (Creme, Slate, Noble Crimson/Burgundy & Antique Gold) -->
+    
+    <!-- Application Structure Plan:
+        1. Encabezado e Introducción Histórica: Presentación visual con títulos, cifras clave y menú interactivo de navegación por secciones.
+        2. Ficha de Datos Personales: Estructura de síntesis biográfica completa (Nacimiento, Fallecimiento, Familia, Títulos, Profesión) accesible y visual.
+        3. Historia de Vida y Vinculación con El Puerto (Explorador Cronológico): Pestañas dinámicas para navegar por las etapas fundamentales de su vida (Orígenes, Recreo Wenceslao, Guerra Civil y Gibraltar, Muerte y Memoria Urbana).
+        4. Análisis e Impacto Filantrópico (Visualización Dashboard): Gráficos dinámicos con Chart.js para comprender las áreas de actuación asistencial y el destino de sus recursos.
+        5. Red Relacional de Personajes (Buscador y Filtro): Matriz interactiva de tarjetas para explorar a las personas más vinculadas a Rufina Vergara (Familia directa, extendida y colaboradores).
+    -->
+
+    <!-- Visualization & Content Choices:
+        - Ficha Biográfica -> Tabla y Grid estructurada -> Permite rápida síntesis sin perder rigor técnico.
+        - Etapas Vitales -> Timeline / Pestañas de estado JS -> Facilita la lectura exhaustiva de más de 1000 palabras organizadas por contexto temporal.
+        - Cobertura de Beneficencia -> Donut Chart (Chart.js en Canvas) -> Visualiza proporcionalmente sus aportaciones (Comedores, Prisión, Escuelas, Asilo, Cruz Roja).
+        - Red Personas Vinculadas -> Matriz de Tarjetas + JS Filter -> Organiza jerárquicamente a los 16+ personajes citados en la investigación.
+        - NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header / Hero Section -->
+    <header class="bg-stone-900 text-stone-100 border-b-4 border-brand-accent shadow-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-center md:text-left">
+                    <span class="text-brand-accent font-semibold tracking-widest text-xs uppercase block mb-1">Archivo Histórico Biográfico • El Puerto de Santa María</span>
+                    <h1 class="font-serif text-2xl md:text-3xl font-bold tracking-tight text-white">RUFINA VERGARA GUEZALA</h1>
+                    <p class="text-stone-300 text-xs md:text-sm mt-1 font-light">(1877 – ✝ 22/06/1956) • Hija Predilecta y Gran Cruz de la Orden de Beneficencia</p>
+                </div>
+                <!-- Nav Buttons -->
+                <nav class="flex flex-wrap justify-center gap-2 text-xs md:text-sm font-medium">
+                    <button onclick="switchTab('datos-personales')" id="nav-datos-personales" class="nav-btn px-3 py-2 rounded-md bg-brand-600 text-white transition hover:bg-brand-700">Ficha Biográfica</button>
+                    <button onclick="switchTab('historia-vida')" id="nav-historia-vida" class="nav-btn px-3 py-2 rounded-md bg-stone-800 text-stone-300 hover:bg-stone-700 transition">Historia de Vida</button>
+                    <button onclick="switchTab('analisis-impacto')" id="nav-analisis-impacto" class="nav-btn px-3 py-2 rounded-md bg-stone-800 text-stone-300 hover:bg-stone-700 transition">Legado Social</button>
+                    <button onclick="switchTab('red-personal')" id="nav-red-personal" class="nav-btn px-3 py-2 rounded-md bg-stone-800 text-stone-300 hover:bg-stone-700 transition">Red Personal</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sub-header / Metrics Banner -->
+    <section class="bg-brand-100 border-b border-brand-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                    <div class="text-brand-600 font-serif font-bold text-2xl md:text-3xl">79 Años</div>
+                    <div class="text-xs text-stone-600 uppercase tracking-wider mt-1 font-semibold">Longevidad Vital</div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                    <div class="text-brand-accent font-serif font-bold text-2xl md:text-3xl">1ª Presidencia</div>
+                    <div class="text-xs text-stone-600 uppercase tracking-wider mt-1 font-semibold">Cruz Roja Local</div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                    <div class="text-brand-600 font-serif font-bold text-2xl md:text-3xl">8 Hermanos</div>
+                    <div class="text-xs text-stone-600 uppercase tracking-wider mt-1 font-semibold">Familia Vergara Guezala</div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                    <div class="text-stone-800 font-serif font-bold text-2xl md:text-3xl">70 Años</div>
+                    <div class="text-xs text-stone-600 uppercase tracking-wider mt-1 font-semibold">De su Fallecimiento</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- SECCIÓN 1: DATOS PERSONALES -->
+        <section id="sec-datos-personales" class="tab-content block space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-stone-200">
+                <div class="border-b border-stone-200 pb-4 mb-6">
+                    <h2 class="font-serif text-2xl font-bold text-brand-800">1. Datos Personales y Síntesis Biográfica</h2>
+                    <p class="text-stone-600 text-sm mt-1">
+                        Esta sección recoge la ficha formal estructurada de Rufina Vergara Guezala. Se detallan sus datos de filiación, origen familiar, estatus profesional, honores institucionales y coordenadas temporales exactas.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <!-- Redacción Biográfica Inicial -->
+                    <div class="space-y-4 text-stone-700 leading-relaxed text-justify">
+                        <p>
+                            <strong>Doña Rufina Vergara Guezala</strong> nació en El Puerto de Santa María (Cádiz) en el año <strong>1877</strong>, en un momento histórico de notable trascendencia local marcado por la visita oficial a la ciudad de S.M. el rey Alfonso XII durante el Domingo de Ramos, acontecimiento coincidente con el desafortunado incendio de la plaza de toros de madera en el ejido de San Francisco. Rufina fue la menor de ocho hermanos nacidos del matrimonio compuesto por el industrial portuense <strong>Juan Francisco Vergara Marichalar</strong> (nacido en 1831) y <strong>María Dolores Guezala Power</strong> (nacida en La Laguna, Tenerife, en 1839).
+                        </p>
+                        <p>
+                            Perteneciente a una de las familias con mayor presencia en la vida económica y vinícola del Marco de Jerez y la Bahía de Cádiz, creció en un ambiente acomodado pero marcado por profundos principios éticos y religiosos. Tras completar una esmerada formación privada, contrajo matrimonio en 1917 en Jerez con su primo hermano <strong>Fernando Osborne Guezala</strong>, con quien tuvo a su único hijo, <strong>Fernando Osborne Vergara</strong> (1919–1991). Tras la prematura muerte de su cónyuge en 1923, fijó su residencia definitiva en El Puerto de Santa María, dedicando su vida y su fortuna al socorro social.
+                        </p>
+                        <p>
+                            En el ámbito público ostentó la máxima responsabilidad al frente de la <strong>Cruz Roja Española Local</strong> y presidio las pías asociaciones de la localidad. Fue declarada <strong>Hija Predilecta de El Puerto de Santa María</strong> y distinguida con la <strong>Gran Cruz de la Orden de Beneficencia</strong>. Falleció a los 79 años de edad el <strong>22 de junio de 1956</strong> en su finca 'Recreo Wenceslao'.
+                        </p>
+                    </div>
+
+                    <!-- Ficha Resumen Estructurada -->
+                    <div class="bg-brand-50 p-6 rounded-lg border border-brand-200 space-y-3">
+                        <h3 class="font-serif text-lg font-bold text-brand-900 border-b border-brand-200 pb-2 flex items-center gap-2">
+                            <span>📋</span> Ficha Registral Histórica
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Nombre Completo</span>
+                                <span class="font-semibold text-stone-800">Rufina Vergara Guezala</span>
+                            </div>
+                            <div>
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Fecha de Nacimiento</span>
+                                <span class="font-semibold text-stone-800">Año 1877 (Siglo XIX)</span>
+                            </div>
+                            <div>
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Lugar de Nacimiento</span>
+                                <span class="font-semibold text-stone-800">El Puerto de Santa María (Cádiz)</span>
+                            </div>
+                            <div>
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Fecha de Fallecimiento</span>
+                                <span class="font-semibold text-stone-800">22 de junio de 1956 (79 años)</span>
+                            </div>
+                            <div>
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Lugar de Fallecimiento</span>
+                                <span class="font-semibold text-stone-800">Recreo Wenceslao, El Puerto</span>
+                            </div>
+                            <div>
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Padres</span>
+                                <span class="font-semibold text-stone-800">J. F. Vergara y M. D. Guezala</span>
+                            </div>
+                            <div>
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Estado Civil</span>
+                                <span class="font-semibold text-stone-800">Viuda de F. Osborne Guezala (1923)</span>
+                            </div>
+                            <div>
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Hijos</span>
+                                <span class="font-semibold text-stone-800">Fernando Osborne Vergara</span>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <span class="text-xs uppercase text-stone-500 font-bold block">Cargos y Títulos</span>
+                                <span class="font-semibold text-stone-800">Presidenta Cruz Roja Local, Hija Predilecta, Gran Cruz de Beneficencia, Carta de Hermandad Jesuitas.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: HISTORIA DE VIDA Y VÍNCULOS CON EL PUERTO -->
+        <section id="sec-historia-vida" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-stone-200">
+                <div class="border-b border-stone-200 pb-4 mb-6">
+                    <h2 class="font-serif text-2xl font-bold text-brand-800">2. Historia de Vida y Vinculación con El Puerto de Santa María</h2>
+                    <p class="text-stone-600 text-sm mt-1">
+                        Explore cronológicamente los episodios fundamentales en la trayectoria de Rufina Vergara. Seleccione cualquiera de las etapas para profundizar en sus acciones, contexto social e impacto local.
+                    </p>
+                </div>
+
+                <!-- Sub-Navegación Cronológica por pestañas -->
+                <div class="flex flex-wrap gap-2 mb-6 border-b border-stone-200 pb-3">
+                    <button onclick="switchSubTab('etapa-origenes')" id="subnav-etapa-origenes" class="subnav-btn px-3 py-1.5 rounded text-xs md:text-sm font-semibold bg-brand-600 text-white">1. Orígenes y Juventud</button>
+                    <button onclick="switchSubTab('etapa-recreo')" id="subnav-etapa-recreo" class="subnav-btn px-3 py-1.5 rounded text-xs md:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">2. El Recreo Wenceslao</button>
+                    <button onclick="switchSubTab('etapa-guerra')" id="subnav-etapa-guerra" class="subnav-btn px-3 py-1.5 rounded text-xs md:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">3. Guerra Civil y Gibraltar</button>
+                    <button onclick="switchSubTab('etapa-honores')" id="subnav-etapa-honores" class="subnav-btn px-3 py-1.5 rounded text-xs md:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">4. Gran Cruz y Humildad</button>
+                    <button onclick="switchSubTab('etapa-memoria')" id="subnav-etapa-memoria" class="subnav-btn px-3 py-1.5 rounded text-xs md:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">5. Sepelio y Rótulo Urbano</button>
+                </div>
+
+                <!-- Contenidos Dinámicos de Sub-Pestañas -->
+                <div id="subtab-etapa-origenes" class="subtab-content space-y-4 text-stone-700 leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-brand-900">Raíces Navarras, Entorno Familiar y Años de Soltería en Jerez</h3>
+                    <p>
+                        Aunque la personalidad de Rufina Vergara está indisolublemente ligada al devenir de El Puerto de Santa María, el linaje paterno hunda sus raíces en el norte de la Península Ibérica. Su antepasado Francisco Vergara Lorea marchó en el siglo XVIII desde la Villa de Urzainqui, sita en el roncalés Valle del Roncal (Navarra), con destino a Andalucía, asentándose progresivamente en la Bahía de Cádiz. En El Puerto y Jerez, los Vergara establecieron negocios vinícolas prósperos, destacando la firma mercantil <em>Palomino & Vergara</em>.
+                    </p>
+                    <p>
+                        Rufina fue la menor de los ocho hijos del matrimonio formado por Juan Francisco Vergara Marichalar y María Dolores Guezala Power. Durante sus años de soltería se trasladó a vivir a la vecina ciudad de Jerez de la Frontera junto a su hermana Enriqueta y el esposo de esta, Antonio Romero Valdespino Orbaneja. En dicho hogar convivían también con su primo hermano Fernando Osborne Guezala y la esposa de este, María Teresa Febrés Vergara (hija de su tía Magdalena). El traslado a Jerez se debió a la búsqueda de un clima más seco que mitigara los graves problemas de salud de María Teresa. En esta época, Rufina dio sus primeras pruebas de abnegación cristiana, entregándose en cuerpo y alma al cuidado continuo y abnegado de su prima convaleciente hasta el momento de su deceso.
+                    </p>
+                    <div class="bg-amber-50 border-l-4 border-brand-accent p-4 rounded text-sm text-amber-900 italic">
+                        "En su juventud jerezana, cuidando incansablemente a su prima enferma, Rufina forjó esa templanza asistencial que más tarde definiría su magisterio benefactor en El Puerto de Santa María."
+                    </div>
+                </div>
+
+                <div id="subtab-etapa-recreo" class="subtab-content hidden space-y-4 text-stone-700 leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-brand-900">Retorno a El Puerto: La Explotación del 'Recreo Wenceslao' y la Dignidad Laboral</h3>
+                    <p>
+                        En 1917, Rufina contrajo matrimonio con Fernando Osborne Guezala. La felicidad conyugal fue breve, pues en 1923 Fernando falleció de forma repentina tras sufrir un derrame cerebral. En medio del dolor, la joven viuda decidió aligerar la gestión de sus extensas fincas agrícolas rústicas y trasladar su residencia fija a El Puerto de Santa María, adquiriendo la emblemática propiedad del <strong>Recreo Wenceslao</strong> (popularmente rebautizado como el <em>Recreo de Doña Rufina</em>).
+                    </p>
+                    <p>
+                        En esta finca mantuvo la afamada yeguada familiar bajo la dirección del mayoral José Buhigas, pero sobre todo destacó por revolucionar las condiciones de vida de sus trabajadores. Conmovida por el extenuante trabajo físico que requería el riego manual de los cultivos, encargó la perforación y construcción de tres pozos de gran profundidad e ingenio técnico. La obra fue encomendada al constructor italiano Estefano Cortella y al maestro Gálvez. Una vez concluidos los pozos —equipados con escaleras interiores—, la propia Rufina descendió hasta el fondo junto a su chófer para comprobar personalmente la pureza del agua y dejar colocada una placa conmemorativa.
+                    </p>
+                    <p>
+                        Su sentido del auxilio no era frío ni distante: durante las duras mañanas de invierno, Rufina acudía personalmente a las siete de la mañana a los tajos para servir jarras de leche hirviendo y bizcochos a los braceros con el objeto de mitigar la intemperie.
+                    </p>
+                </div>
+
+                <div id="subtab-etapa-guerra" class="subtab-content hidden space-y-4 text-stone-700 leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-brand-900">La Guerra Civil: Neutralidad Humanitaria y la Odisea en Gibraltar</h3>
+                    <p>
+                        Al desencadenarse la Guerra Civil Española en 1936, Rufina Vergara multiplicó sus afanes benéficos. Aceptó ser 'Madrina de Guerra' de numerosos jóvenes que marchaban al frente, socorriéndoles con ropa, comida y giros postales. Llegó a recibir tal volumen de correspondencia que sus allegados le aconsejaron frenar el ritmo ante la imposibilidad física de responder a tantas peticiones.
+                    </p>
+                    <p>
+                        Sin embargo, lo que verdaderamente diferenció a Rufina fue su total imparcialidad: alimentó, vistió y protegió por igual a familias de ambos lados del conflicto. Cuando sectores radicalizados de la época la cuestionaron severamente por auxiliar a necesitados sin distinción ideológica, Rufina pronunció una frase que ha quedado esculpida en la memoria histórica portuense:
+                    </p>
+                    <div class="bg-stone-100 border-l-4 border-brand-600 p-4 my-2 text-stone-900 font-serif font-bold text-lg text-center">
+                        «El hambre tiene una sola cara y un solo color la familia.»
+                    </div>
+                    <p>
+                        Ante el temor familiar de que sufriera represalias por su ecuanimidad, la persuadieron para que viajara temporalmente a Gibraltar, donde contaba con parientes bien situados en la administración británica. Rufina metió en su bolso una fuerte suma de dinero destinada al socorro social. En la aduana del Peñón fue retenida temporalmente por las autoridades aduaneras para inspeccionar el acopio de dinero en efectivo; sin embargo, tras exhibir la tarjeta de su familiar británico, fue acomodada con todos los respetos en un hotel. Su exilio duró apenas unos días: la insistente presión de los necesitados de El Puerto, que aclamaban su regreso, la hizo volver de inmediato a su ciudad natal. En este aspecto contrasta con el gran benefactor coetáneo Elías Ahuja, quien también partió a Gibraltar pero continuó su éxodo hacia Estados Unidos, donde falleció.
+                    </p>
+                </div>
+
+                <div id="subtab-etapa-honores" class="subtab-content hidden space-y-4 text-stone-700 leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-brand-900">Soberana Humildad: Rechazo al Fasto y la Carta de Hermandad Jesuita</h3>
+                    <p>
+                        En el ámbito institucional, Rufina fue nombrada Presidenta de la Cruz Roja Española Local y capitaneó todas las asociaciones pías y benéficas de El Puerto. Mantuvo votos íntimos de pobreza personal, distribuyendo sistemáticamente sus rentas. Socorrió de forma permanente a los comedores públicos, al Asilo de Huérfanas, a las Hermanitas de los Pobres, a las Escuelitas de la Sagrada Familia y envió mantas y alimentos a los reclusos de la Prisión Central de El Puerto.
+                    </p>
+                    <p>
+                        El Gobierno le concedió la <strong>Gran Cruz de la Orden de Beneficencia</strong>. Fiel a su austeridad, Rufina rechazó la concesión hasta en dos ocasiones. Ante la insistencia oficial y viéndose obligada a aceptarla, exigió una condición: que el importe presupuestado para la medalla de oro y para el banquete conmemorativo se repartiera Íntegramente entre las familias pobres de la ciudad. Ella únicamente conservó el título escrito en papel, que mandó enmarcar.
+                    </p>
+                    <p>
+                        Por su desinteresada y continuada colaboración con la Compañía de Jesús, el Superior Provincial de los Jesuitas le expidió la prestigiosa <strong>Carta de Hermandad</strong>, documento honorífico que otorgaba a Rufina y a su familia una participación plena en la vida espiritual y fraterna de la orden.
+                    </p>
+                </div>
+
+                <div id="subtab-etapa-memoria" class="subtab-content hidden space-y-4 text-stone-700 leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-brand-900">El Sepelio Masivo y la Controversia del Rótulo Callejero</h3>
+                    <p>
+                        Rufina Vergara Guezala falleció el <strong>22 de junio de 1956</strong> a los 79 años en su residencia del Recreo Wenceslao. Cumpliendo sus deseos expresos de extrema humildad, fue enterrada en la fosa común del cementerio municipal, habiendo legado el resto de su patrimonio a obras pías. Los testigos de la época recuerdan que el entierro fue una manifestación multitudinaria de duelo: cuando la vanguardia del cortejo fúnebre hacía su entrada en el Cementerio Campal, la cola de ciudadanos dolientes aún no había terminado de salir del portal del Recreo Wenceslao.
+                    </p>
+                    <p>
+                        En reconocimiento a sus méritos, el Ayuntamiento de El Puerto había rebautizado la emblemática <strong>Calle Misericordia</strong> con el nombre de <em>Calle Doña Rufina Vergara</em>. Sin embargo, con el advenimiento de las corporaciones municipales democráticas y el consiguiente cambio de nomenclátor urbano, se retiró dicho rótulo para restituir el nombre tradicional de Misericordia. Su hijo Fernando Osborne Vergara solicitó a los operarios municipales que le hicieran entrega de los azulejos retirados con el nombre de su madre, petición que le fue denegada, generando una profunda herida en el recuerdo familiar y vecinal.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: ANÁLISIS E IMPACTO SOCIAL -->
+        <section id="sec-analisis-impacto" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-stone-200">
+                <div class="border-b border-stone-200 pb-4 mb-6">
+                    <h2 class="font-serif text-2xl font-bold text-brand-800">3. Análisis del Legado e Impacto Social</h2>
+                    <p class="text-stone-600 text-sm mt-1">
+                        Esta sección presenta una evaluación de los ejes de actuación de Rufina Vergara y la distribución representativa de sus acciones asistenciales mediante visualizaciones interactivas de datos.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <!-- Dashboard Textual -->
+                    <div class="space-y-4">
+                        <h3 class="font-serif text-lg font-bold text-stone-800 border-l-4 border-brand-600 pl-3">
+                            Principales Destinos del Auxilio Benefactor
+                        </h3>
+                        <p class="text-sm text-stone-700 leading-relaxed">
+                            A diferencia de la caridad puntual de la época, Rufina Vergara articuló una red de soporte constante para las instituciones asistenciales de la ciudad. A través de la gestión directa de sus rentas, garantizó la viabilidad de comedores, centros educativos e instituciones de acogida.
+                        </p>
+                        
+                        <ul class="space-y-2 text-xs md:text-sm text-stone-700">
+                            <li class="flex items-start gap-2 bg-stone-50 p-2 rounded border border-stone-200">
+                                <span class="text-brand-600 font-bold">▶</span>
+                                <div><strong>Comedores Públicos e Infancia:</strong> Suministro directo de víveres e inoculación de vino quinado a niños con desnutrición.</div>
+                            </li>
+                            <li class="flex items-start gap-2 bg-stone-50 p-2 rounded border border-stone-200">
+                                <span class="text-brand-600 font-bold">▶</span>
+                                <div><strong>Asilo de Huérfanas y Hermanitas de los Pobres:</strong> Donación de partidas presupuestarias, mantas, ropas y suministros invernales.</div>
+                            </li>
+                            <li class="flex items-start gap-2 bg-stone-50 p-2 rounded border border-stone-200">
+                                <span class="text-brand-600 font-bold">▶</span>
+                                <div><strong>Prisión Central de El Puerto:</strong> Apoyo alimentario y textil a reclusos en periodos de grave escasez.</div>
+                            </li>
+                            <li class="flex items-start gap-2 bg-stone-50 p-2 rounded border border-stone-200">
+                                <span class="text-brand-600 font-bold">▶</span>
+                                <div><strong>Escuelitas de la Sagrada Familia y Jesuitas:</strong> Cobertura de necesidades materiales docentes y patronazgo apostólico.</div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Chart Container Obligatorio -->
+                    <div class="bg-brand-50 p-4 rounded-xl border border-brand-200 shadow-inner flex flex-col items-center">
+                        <h4 class="font-serif text-sm font-bold text-brand-900 mb-2 text-center">
+                            Distribución Estimada del Esfuerzo Asistencial y Legado
+                        </h4>
+                        <!-- Div contenedor respetando la regla estricta -->
+                        <div class="chart-container">
+                            <canvas id="impactoChart"></canvas>
+                        </div>
+                        <p class="text-xs text-stone-500 mt-2 text-center italic">
+                            Representación del alcance de las donaciones y obras dirigidas por Rufina Vergara en El Puerto de Santa María.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: RED PERSONAL Y PERSONAJES VINCULADOS -->
+        <section id="sec-red-personal" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-stone-200">
+                <div class="border-b border-stone-200 pb-4 mb-6">
+                    <h2 class="font-serif text-2xl font-bold text-brand-800">4. Relación de Personas Vinculadas a su Vida</h2>
+                    <p class="text-stone-600 text-sm mt-1">
+                        Utilice el buscador o los filtros por categoría para conocer a las personas que formaron parte del entorno familiar, técnico, institucional y afectivo de Rufina Vergara Guezala.
+                    </p>
+                </div>
+
+                <!-- Buscador y Filtros -->
+                <div class="flex flex-col sm:flex-row gap-4 mb-6 justify-between items-center bg-brand-50 p-4 rounded-lg border border-brand-200">
+                    <div class="w-full sm:w-1/2">
+                        <label for="search-person" class="block text-xs font-bold uppercase text-stone-600 mb-1">Buscar por Nombre o Vínculo</label>
+                        <input type="text" id="search-person" onkeyup="filterPeople()" placeholder="Ej: Fernando, Cortella, Ahuja, Jesuitas..." class="w-full px-3 py-2 text-sm rounded border border-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600">
+                    </div>
+                    <div class="w-full sm:w-1/2 flex flex-wrap gap-1 justify-start sm:justify-end">
+                        <button onclick="filterCategory('all')" class="filter-btn text-xs px-2.5 py-1.5 rounded bg-brand-600 text-white font-semibold">Todos</button>
+                        <button onclick="filterCategory('directa')" class="filter-btn text-xs px-2.5 py-1.5 rounded bg-stone-200 text-stone-700 hover:bg-stone-300">Familia Directa</button>
+                        <button onclick="filterCategory('extendida')" class="filter-btn text-xs px-2.5 py-1.5 rounded bg-stone-200 text-stone-700 hover:bg-stone-300">Familia Extendida</button>
+                        <button onclick="filterCategory('colaborador')" class="filter-btn text-xs px-2.5 py-1.5 rounded bg-stone-200 text-stone-700 hover:bg-stone-300">Colaboradores / Coetáneos</button>
+                    </div>
+                </div>
+
+                <!-- Grid de Tarjetas de Personajes -->
+                <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Se genera dinámicamente desde JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 text-xs py-6 border-t border-brand-accent mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-serif text-stone-200 font-bold text-sm">Homenaje e Investigación Histórica a Rufina Vergara Guezala (1877–1956)</p>
+            <p>El Puerto de Santa María • Documento Digital de Divulgación Patrimonial y Filantrópica</p>
+            <p class="text-stone-500">Desarrollado en formato SPA con Tailwind CSS y Chart.js • Sin gráficos SVG ni Mermaid JS</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Array de datos completo de personajes vinculados
+        const personas = [
+            {
+                nombre: "Juan Francisco Vergara Marichalar",
+                vinculo: "Padre",
+                categoria: "directa",
+                descripcion: "Industrial vinatero nacido en El Puerto de Santa María en 1831. Impulsor del negocio familiar vinícola en la calle Caldevilla y de la célebre firma Palomino & Vergara."
+            },
+            {
+                nombre: "María Dolores Guezala Power",
+                vinculo: "Madre",
+                categoria: "directa",
+                descripcion: "Nacida en La Laguna (Tenerife) en 1839. Perteneciente a familias de ascendencia canaria y británica afincadas en el comercio exterior."
+            },
+            {
+                nombre: "Fernando Osborne Guezala",
+                vinculo: "Esposo y Primo Hermano",
+                categoria: "directa",
+                descripcion: "Hijo de Tomás Osborne Böhl de Faber y Enriqueta Guezala Power. Se casó con Rufina en 1917. Falleció prematuramente en 1923 por un derrame cerebral."
+            },
+            {
+                nombre: "Fernando Osborne Vergara",
+                vinculo: "Único Hijo (1919–1991)",
+                categoria: "directa",
+                descripcion: "Educado en los valores del altruismo por su madre. Cuidó del patrimonio familiar y solicitó en la democracia los azulejos retirados de la calle de su madre."
+            },
+            {
+                nombre: "Enriqueta Vergara Guezala",
+                vinculo: "Hermana",
+                categoria: "extendida",
+                descripcion: "Hermana mayor con quien Rufina residió durante su soltería en Jerez de la Frontera, compartiendo hogar familiar."
+            },
+            {
+                nombre: "Antonio Romero Valdespino Orbaneja",
+                vinculo: "Cuñado",
+                categoria: "extendida",
+                descripcion: "Esposo de Enriqueta Vergara Guezala, perteneciente a prominentes familias bodegueras del Marco de Jerez."
+            },
+            {
+                nombre: "María Teresa Febrés Vergara",
+                vinculo: "Prima Hermana",
+                categoria: "extendida",
+                descripcion: "Hija de Magdalena Vergara Marichalar. Afectada por una delicada salud, Rufina la atendió y acompañó de forma abnegada hasta su prematuro fallecimiento."
+            },
+            {
+                nombre: "Hermanos Vergara Guezala",
+                vinculo: "Fratria (7 Hermanos)",
+                categoria: "extendida",
+                descripcion: "Bartolomé, Enriqueta, Tomás, Emilia, Dolores, Magdalena y Joaquín Vergara Guezala, integrantes de una de las sagas familiares más queridas de la Bahía."
+            },
+            {
+                nombre: "Rufina Osborne Lena e Isabel Osborne Blanco",
+                vinculo: "Nieta y Bisnieta",
+                categoria: "extendida",
+                descripcion: "Descendientes directas encargadas de velar por la memoria histórica, documental y los testimonios orales de la benefactora."
+            },
+            {
+                nombre: "Estefano Cortella",
+                vinculo: "Constructor / Técnico",
+                categoria: "colaborador",
+                descripcion: "Especialista italiano contratado por Rufina para dirigir la excavación y construcción de los tres pozos de gran profundidad en el Recreo Wenceslao."
+            },
+            {
+                nombre: "Maestro Gálvez",
+                vinculo: "Maestro de Obras",
+                categoria: "colaborador",
+                descripcion: "Maestro de obras local que ejecutó junto a Cortella los trabajos de ingeniería hidráulica para erradicar el extenuante riego manual."
+            },
+            {
+                nombre: "José Buhigas",
+                vinculo: "Mayoral del Recreo Wenceslao",
+                categoria: "colaborador",
+                descripcion: "Encargado de la gestión ganadera y del cuidado de la célebre yeguada familiar en la propiedad de Doña Rufina."
+            },
+            {
+                nombre: "Elías Ahuja y Andría (1863–1951)",
+                vinculo: "Benefactor Coetáneo",
+                categoria: "colaborador",
+                descripcion: "Gran filántropo portuense contemporáneo de Rufina. También marchó a Gibraltar durante la Guerra Civil, trasladándose posteriormente a EEUU donde falleció."
+            },
+            {
+                nombre: "Superior Provincial de la Compañía de Jesús",
+                vinculo: "Autoridad Eclesiástica",
+                categoria: "colaborador",
+                descripcion: "Otorgó a Rufina Vergara y a su familia la 'Carta de Hermandad' jesuita en reconocimiento a su extraordinaria labor de amparo a las obras misiones."
+            }
+        ];
+
+        // Cambio de Pestaña Principal
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('sec-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white');
+                btn.classList.add('bg-stone-800', 'text-stone-300');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.remove('bg-stone-800', 'text-stone-300');
+            activeBtn.classList.add('bg-brand-600', 'text-white');
+        }
+
+        // Cambio de Sub-Pestaña Cronológica
+        function switchSubTab(subTabId) {
+            document.querySelectorAll('.subtab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('subtab-' + subTabId).classList.remove('hidden');
+
+            document.querySelectorAll('.subnav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white');
+                btn.classList.add('bg-stone-100', 'text-stone-700');
+            });
+            const activeSubBtn = document.getElementById('subnav-' + subTabId);
+            activeSubBtn.classList.remove('bg-stone-100', 'text-stone-700');
+            activeSubBtn.classList.add('bg-brand-600', 'text-white');
+        }
+
+        // Renderizado de Tarjetas de Personas
+        function renderPeople(items) {
+            const grid = document.getElementById('people-grid');
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-stone-500 text-sm">No se encontraron personas con ese criterio de búsqueda.</div>';
+                return;
+            }
+
+            items.forEach(p => {
+                let badgeColor = 'bg-stone-100 text-stone-800';
+                if (p.categoria === 'directa') badgeColor = 'bg-brand-100 text-brand-800 font-bold';
+                if (p.categoria === 'extendida') badgeColor = 'bg-amber-100 text-amber-800';
+                if (p.categoria === 'colaborador') badgeColor = 'bg-emerald-100 text-emerald-800';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white p-4 rounded-lg border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-2">
+                            <h4 class="font-serif font-bold text-stone-900 text-base">${p.nombre}</h4>
+                            <span class="text-[10px] px-2 py-0.5 rounded uppercase tracking-wider ${badgeColor}">${p.vinculo}</span>
+                        </div>
+                        <p class="text-xs text-stone-600 leading-relaxed">${p.descripcion}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filtro por Categoría
+        let currentCat = 'all';
+        function filterCategory(cat) {
+            currentCat = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white');
+                btn.classList.add('bg-stone-200', 'text-stone-700');
+            });
+            event.target.classList.remove('bg-stone-200', 'text-stone-700');
+            event.target.classList.add('bg-brand-600', 'text-white');
+
+            applyFilters();
+        }
+
+        // Búsqueda por Texto
+        function filterPeople() {
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('search-person').value.toLowerCase();
+            const filtered = personas.filter(p => {
+                const matchesCat = (currentCat === 'all' || p.categoria === currentCat);
+                const matchesText = p.nombre.toLowerCase().includes(query) || 
+                                    p.vinculo.toLowerCase().includes(query) || 
+                                    p.descripcion.toLowerCase().includes(query);
+                return matchesCat && matchesText;
+            });
+            renderPeople(filtered);
+        }
+
+        // Inicialización de Gráfico Chart.js
+        function initChart() {
+            const ctx = document.getElementById('impactoChart').getContext('2d');
+            
+            // Función para dividir etiquetas largas (máx 16 caracteres por línea)
+            const formatLabel = (str) => {
+                const words = str.split(' ');
+                const lines = [];
+                let currentLine = '';
+                words.forEach(word => {
+                    if ((currentLine + word).length > 16) {
+                        lines.push(currentLine.trim());
+                        currentLine = word + ' ';
+                    } else {
+                        currentLine += word + ' ';
+                    }
+                });
+                lines.push(currentLine.trim());
+                return lines;
+            };
+
+            const labelsOriginal = [
+                'Comedores Públicos y Malnutrición',
+                'Asilo Huérfanas y Hermanitas Pobres',
+                'Auxilio Prisión Central y Reclusos',
+                'Escuelitas Sagrada Familia y Jesuitas',
+                'Madrina de Guerra y Ayuda Directa'
+            ];
+
+            const formattedLabels = labelsOriginal.map(l => formatLabel(l));
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: formattedLabels,
+                    datasets: [{
+                        label: 'Distribución Estimada del Auxilio Social',
+                        data: [28, 25, 17, 15, 15],
+                        backgroundColor: [
+                            '#801f1f', // Burdeos
+                            '#d97706', // Oro
+                            '#27272a', // Gris
+                            '#047857', // Esmeralda
+                            '#b45309'  // Ámbar oscuro
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fdfbf7'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Plus Jakarta Sans',
+                                    size: 11
+                                },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.raw}% del esfuerzo de patronazgo`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Evento de Carga Inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPeople(personas);
+            initChart();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomás Cólogan Osborne: Historia, Linaje y Memoria en El Puerto</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        amber: {
+                            700: '#b45309',
+                            800: '#92400e',
+                        },
+                        cream: '#fdfbf7',
+                        cardbg: '#f8f6f0'
+                    },
+                    fontFamily: {
+                        serif: ['Merriweather', 'serif'],
+                        display: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Chosen Palette: Warm Aristocratic Heritage */
+        /* Application Structure Plan: La SPA se organiza en un portal interactivo multisección compuesto por: 1) Resumen biográfico y métricas clave; 2) El linaje Cólogan-Osborne y la Casa de la Calle Pagador (actual Museo Municipal); 3) Reconstrucción interactiva de la Batalla del Cabo de Palos y la cronología del hundimiento del crucero Baleares con gráficos comparativos; 4) Directorio filtrable de la Red de Relaciones Personales; y 5) Mapa del Legado y Callejero Histórico en El Puerto de Santa María. Se eligió esta estructura temática y no lineal para facilitar una comprensión analítica profunda tanto de la vertiente humana y social como del contexto militar e histórico. */
+        /* Visualization & Content Choices: 1. Balanza de fuerzas navales (Cabo de Palos) -> Gráfico de barras horizontal en Chart.js -> Comparación táctica entre la escuadra sublevada y la republicana. 2. Balance de bajas del Crucero Baleares y marineros portuenses -> Gráfico de rosca/donut en Chart.js -> Visualización del impacto humano y desglose de los 4 marineros de El Puerto. 3. Cronología del combate -> Lista interactiva por horas con estados de highlight -> Seguimiento intuitivo de los sucesos de la noche del 5-6 de marzo de 1938. 4. Red de personajes -> Tarjetas filtrables dinámicamente con JS -> Exploración según el grado de relación (Familia, Armada, Ciudad). CONFIRMADO: Cero gráficos SVG y cero diagramas Mermaid JS. */
+        /* CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. */
+
+        body {
+            background-color: #fdfbf7;
+            color: #1e293b;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased leading-relaxed custom-scrollbar">
+
+    <!-- Header & Hero Section -->
+    <header class="bg-navy-900 text-stone-100 border-b-4 border-amber-700 pt-10 pb-14 px-4 sm:px-8">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="inline-block px-3 py-1 bg-amber-800/40 border border-amber-600/50 rounded-full text-xs font-semibold tracking-widest uppercase text-amber-300 mb-4">
+                Investigación Histórica y Documental • El Puerto de Santa María
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white mb-3">
+                TOMÁS CÓLOGAN OSBORNE
+            </h1>
+            <p class="font-serif italic text-lg sm:text-xl text-stone-300 max-w-3xl mx-auto">
+                (1920 – 1938) • IV Marqués de Candia • Marinero de la Armada de Guerra
+            </p>
+            <p class="mt-4 text-sm text-stone-400 max-w-2xl mx-auto">
+                Estudio riguroso sobre su trayectoria biográfica, el entorno aristocrático de la calle Pagador, su papel en la Batalla del Cabo de Palos y la huella indeleble de su memoria en la ciudad de El Puerto.
+            </p>
+        </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="sticky top-0 z-50 bg-stone-900 text-stone-200 shadow-lg border-b border-stone-800">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-center sm:justify-between items-center px-4 py-3">
+            <span class="font-display text-amber-500 font-bold hidden sm:inline text-sm">T. CÓLOGAN OSBORNE</span>
+            <div class="flex flex-wrap gap-1 sm:gap-4 text-xs sm:text-sm font-medium">
+                <button onclick="scrollToSection('sec-biografia')" class="px-3 py-1.5 rounded hover:bg-stone-800 hover:text-amber-400 transition">Biografía</button>
+                <button onclick="scrollToSection('sec-linaje')" class="px-3 py-1.5 rounded hover:bg-stone-800 hover:text-amber-400 transition">Linaje & Calle Pagador</button>
+                <button onclick="scrollToSection('sec-batalla')" class="px-3 py-1.5 rounded hover:bg-stone-800 hover:text-amber-400 transition">Batalla Cabo de Palos</button>
+                <button onclick="scrollToSection('sec-red')" class="px-3 py-1.5 rounded hover:bg-stone-800 hover:text-amber-400 transition">Red Personajes</button>
+                <button onclick="scrollToSection('sec-memoria')" class="px-3 py-1.5 rounded hover:bg-stone-800 hover:text-amber-400 transition">Memoria Urbana</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-16">
+
+        <!-- SECTION 1: BIOGRAFÍA Y REGISTRO PERSONAL -->
+        <section id="sec-biografia" class="scroll-mt-20">
+            <div class="border-l-4 border-amber-700 pl-4 mb-6">
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">1. Datos Personales y Registro Biográfico</h2>
+                <p class="text-stone-600 text-sm mt-1">Síntesis documental y cuadro filiativo de Tomás Cólogan Osborne.</p>
+            </div>
+
+            <div class="bg-cardbg rounded-xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+                <div class="prose max-w-none text-stone-800 font-serif leading-relaxed space-y-4">
+                    <p>
+                        <strong>Tomás Cólogan Osborne</strong> nació en el municipio gaditano de <strong>El Puerto de Santa María el 4 de mayo de 1920</strong>. Creció en el seno de una de las familias de mayor arraigo, prestigio e influencia de la aristocracia y la alta burguesía mercantil andaluza y canaria. Fue el primogénito del matrimonio formado por <strong>Antonio Cólogan Zulueta</strong> (V Marqués de Candia) y <strong>Elisa Osborne Vázquez</strong> (Marquesa consorte de Candia), siendo el mayor de un total de siete hermanos y el heredero directo de dos estirpes con destacada proyección socioeconómica e histórica en España.
+                    </p>
+                    <p>
+                        Su formación académica e instrucción transcurrieron en el entorno privado de las élites locales, caracterizado por una profunda impronta católica, humanística y castrense, orientándose tempranamente hacia el servicio en las armas dentro de la Armada de Guerra. Aunque en el ámbito de la nobleza se le vinculó directamente con la sucesión del título del Marquesado de Candia —como legítimo primogénito—, su ejercicio profesional efectivo estuvo marcado por su incorporación a la dotación del crucero pesado <em>Baleares</em> durante la Guerra Civil Española.
+                    </p>
+                    <p>
+                        Su trágico e intempestivo fallecimiento ocurrió a la edad de <strong>17 años</strong> (apenas dos meses antes de cumplir la mayoría de edad), en la madrugada del <strong>6 de marzo de 1938</strong>, en aguas del mar Mediterráneo, a unas 75 millas al este del Cabo de Palos (Región de Murcia). Tomás pereció tras el torpedeamiento y posterior hundimiento de su navío durante el combate librado contra la escuadra republicana. Falleció soltero, sin descendencia directa y dejando una profunda consternación en la sociedad portuense de la época.
+                    </p>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-stone-300">
+                    <div class="bg-white p-4 rounded-lg border border-stone-200 text-center shadow-sm">
+                        <span class="block text-xs uppercase font-semibold text-stone-500 tracking-wider">Fecha Nacimiento</span>
+                        <span class="block text-base font-bold text-navy-900 mt-1">04 / 05 / 1920</span>
+                        <span class="text-xs text-stone-500">El Puerto de Santa María</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border border-stone-200 text-center shadow-sm">
+                        <span class="block text-xs uppercase font-semibold text-stone-500 tracking-wider">Fecha Fallecimiento</span>
+                        <span class="block text-base font-bold text-amber-800 mt-1">06 / 03 / 1938</span>
+                        <span class="text-xs text-stone-500">Mar Mediterráneo (17 años)</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border border-stone-200 text-center shadow-sm">
+                        <span class="block text-xs uppercase font-semibold text-stone-500 tracking-wider">Título Nobiliario</span>
+                        <span class="block text-base font-bold text-navy-900 mt-1">IV Marqués de Candia</span>
+                        <span class="text-xs text-stone-500">(Sucesión en línea directa)</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border border-stone-200 text-center shadow-sm">
+                        <span class="block text-xs uppercase font-semibold text-stone-500 tracking-wider">Profesión / Rango</span>
+                        <span class="block text-base font-bold text-navy-900 mt-1">Militar / Dotación</span>
+                        <span class="text-xs text-stone-500">Crucero Pesado Baleares</span>
+                    </div>
+                </div>
+
+                <!-- Detailed Table -->
+                <div class="overflow-x-auto mt-6">
+                    <table class="w-full text-sm text-left text-stone-700 border-collapse">
+                        <thead class="text-xs uppercase bg-stone-200 text-navy-900 font-bold">
+                            <tr>
+                                <th class="py-3 px-4 rounded-l">Parámetro Biográfico</th>
+                                <th class="py-3 px-4 rounded-r">Detalle Registrado</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200 font-sans">
+                            <tr><td class="py-2.5 px-4 font-semibold text-navy-900">Nombre Completo</td><td class="py-2.5 px-4">Tomás Cólogan Osborne</td></tr>
+                            <tr class="bg-stone-50/50"><td class="py-2.5 px-4 font-semibold text-navy-900">Padre</td><td class="py-2.5 px-4">Antonio Cólogan Zulueta (V Marqués de Candia)</td></tr>
+                            <tr><td class="py-2.5 px-4 font-semibold text-navy-900">Madre</td><td class="py-2.5 px-4">Elisa Osborne Vázquez (Marquesa consorte de Candia)</td></tr>
+                            <tr class="bg-stone-50/50"><td class="py-2.5 px-4 font-semibold text-navy-900">Posición en la Fratría</td><td class="py-2.5 px-4">Primogénito (Hermano mayor de 7 hijos)</td></tr>
+                            <tr><td class="py-2.5 px-4 font-semibold text-navy-900">Residencia Infantil</td><td class="py-2.5 px-4">Casa de la Calle Pagador nº 1 (Frente a la Iglesia Mayor Prioral)</td></tr>
+                            <tr class="bg-stone-50/50"><td class="py-2.5 px-4 font-semibold text-navy-900">Causa de la Muerte</td><td class="py-2.5 px-4">Acción de guerra / Hundimiento por torpedeamiento del Crucero Baleares</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: LINAJE Y LA CASA DE LA CALLE PAGADOR -->
+        <section id="sec-linaje" class="scroll-mt-20">
+            <div class="border-l-4 border-amber-700 pl-4 mb-6">
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">2. Entorno Familiar, Linaje y la Casa Palacio</h2>
+                <p class="text-stone-600 text-sm mt-1">Confluencia social de los Cólogan y los Osborne y el destino de la Casa Palacio familiar.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Textual Content -->
+                <div class="bg-cardbg rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+                    <div class="space-y-4 font-serif text-stone-800">
+                        <h3 class="font-display text-xl font-bold text-navy-900 font-sans border-b border-stone-300 pb-2">
+                            Confluencia Aristocrática y Comercial
+                        </h3>
+                        <p class="text-sm leading-relaxed">
+                            El hogar de Tomás Cólogan representa la alianza estratégica entre dos dinastías de inmenso relieve:
+                        </p>
+                        <ul class="list-disc pl-5 text-sm space-y-2 font-sans text-stone-700">
+                            <li>
+                                <strong>La Casa Cólogan:</strong> De raíces hispano-irlandesas instaladas originariamente en Tenerife (Canarias), ostentaban la titularidad del Marquesado de Candia otorgado en el siglo XVIII.
+                            </li>
+                            <li>
+                                <strong>La Familia Osborne:</strong> Linaje vinícola y mercantil de primera magnitud en El Puerto de Santa María desde que Tomás Osborne Böhl fundase a comienzos del siglo XIX la firma bodeguera que transformó la economía local.
+                            </li>
+                        </ul>
+                        <p class="text-sm leading-relaxed">
+                            Como hermano mayor, Tomás ejerció un papel tutelar sobre sus seis hermanos más pequeños. Su fallecimiento a los 17 años supuso un quiebre emocional irreparable para la familia Cólogan-Osborne, destruyendo las aspiraciones depositadas en el joven heredero del título.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 bg-amber-50 border border-amber-200 p-4 rounded-lg">
+                        <span class="block font-bold text-amber-900 text-sm">El Papel de la Marquesa Elisa Osborne:</span>
+                        <p class="text-xs text-amber-800 mt-1">
+                            Elisa Osborne Vázquez fue la propietaria y gran vertebradora de la casona señorial. Tras la tragedia de 1938, mantuvo el inmueble familiar, el cual pasaría a formar parte fundamental del patrimonio histórico público de El Puerto.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- House & Museum Transformation Interactive Card -->
+                <div class="bg-stone-900 text-stone-100 rounded-xl p-6 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-stone-700 pb-3 mb-4">
+                            <h3 class="font-display text-lg font-bold text-amber-400">De Palacio Familiar a Museo Municipal</h3>
+                            <span class="text-xs px-2 py-1 bg-stone-800 border border-stone-600 rounded text-stone-300">Calle Pagador nº 1</span>
+                        </div>
+                        <p class="text-sm text-stone-300 font-serif leading-relaxed mb-4">
+                            La infancia de Tomás transcurrió íntegramente en la majestuosa finca situada en la esquina de la Calle Pagador, justo enfrente de la fachada renacentista de la Iglesia Mayor Prioral de El Puerto de Santa María.
+                        </p>
+
+                        <!-- Interactive Toggle Details -->
+                        <div id="house-details" class="bg-stone-800/80 p-4 rounded-lg border border-stone-700 text-xs space-y-3">
+                            <div class="flex items-start gap-2">
+                                <span class="text-amber-500 font-bold">▪</span>
+                                <div>
+                                    <strong class="text-white">Ubicación Emblemática:</strong> Frente al templo principal de la ciudad, epicentro de la vida social y religiosa portuense.
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="text-amber-500 font-bold">▪</span>
+                                <div>
+                                    <strong class="text-white">Denominaciones Históricas:</strong> Conocida históricamente como <em>Palacio de Candia</em> o <em>Casa de la Marquesa</em>.
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="text-amber-500 font-bold">▪</span>
+                                <div>
+                                    <strong class="text-white">Uso Actual:</strong> Sede principal del <strong>Museo Municipal de El Puerto de Santa María</strong>, custodiando las colecciones arqueológicas e históricas de la ciudad.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-stone-800 text-center">
+                        <button onclick="toggleMuseumNote()" class="text-xs text-amber-400 hover:text-amber-300 underline focus:outline-none">
+                            🔍 Presiona para ver el contraste histórico (1920vs Actualidad)
+                        </button>
+                        <p id="museum-note" class="hidden text-xs text-stone-400 italic mt-2 bg-stone-950 p-3 rounded">
+                            Donde antes jugaban Tomás y sus seis hermanos bajo la tutela de los Marqueses de Candia, hoy los ciudadanos y visitantes recorren salas de exposición arqueológica y artística.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: LA BATALLA DEL CABO DE PALOS Y EL HUNDIMIENTO DEL BALEARES -->
+        <section id="sec-batalla" class="scroll-mt-20">
+            <div class="border-l-4 border-amber-700 pl-4 mb-6">
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">3. Trayectoria Militar y Batalla del Cabo de Palos</h2>
+                <p class="text-stone-600 text-sm mt-1">Análisis táctico, fuerza naval enfrentada y la trágica noche del 5 al 6 de marzo de 1938.</p>
+            </div>
+
+            <!-- Introductory Context -->
+            <div class="bg-cardbg rounded-xl border border-stone-200 p-6 mb-8 font-serif text-stone-800 text-sm leading-relaxed">
+                <p class="mb-3">
+                    Con el estallido de la Guerra Civil en 1936, Tomás Cólogan ingresó voluntariamente en filas de la Marina de Guerra sublevada. Tras una etapa de instrucción en la base naval de Ferrol a finales de 1937, fue destinado al crucero pesado <em>Baleares</em>.
+                </p>
+                <p>
+                    Desde Ferrol se conserva una valiosa carta autógrafa fechada el <strong>5 de octubre de 1937</strong>, dirigida a su amigo intimísimo <strong>Juan Lamamié de Clairac</strong>, donde el joven expresaba con ilusión su orgullo por estar asignado al <em>Baleares</em> y sus preparativos para obtener un permiso de viaje de regreso a El Puerto de Santa María acompañado por otros jóvenes marineros portuenses.
+                </p>
+            </div>
+
+            <!-- Timeline & Fleet Comparison Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Timeline Interactive (5 cols) -->
+                <div class="lg:col-span-5 bg-navy-950 text-stone-200 rounded-xl p-6 shadow-md border border-navy-800">
+                    <h3 class="font-display text-lg font-bold text-amber-400 mb-4 border-b border-navy-800 pb-2">
+                        ⏱ Cronología del Hundimiento
+                    </h3>
+                    
+                    <div class="space-y-4 text-xs font-sans">
+                        <div class="p-3 rounded bg-navy-900 border-l-2 border-amber-600 hover:bg-navy-800 transition">
+                            <span class="font-bold text-amber-400">5 Mar - 21:00 h</span>
+                            <p class="text-stone-300 mt-1">Zarpada de Palma de Mallorca. La escuadra nacional (*Baleares*, *Canarias*, *Almirante Cervera*) da escolta a un convoy.</p>
+                        </div>
+
+                        <div class="p-3 rounded bg-navy-900 border-l-2 border-amber-600 hover:bg-navy-800 transition">
+                            <span class="font-bold text-amber-400">6 Mar - 00:45 h</span>
+                            <p class="text-stone-300 mt-1">Primer contacto fortuito cerca del Cabo de Palos con la escuadra republicana (*Libertad*, *Méndez Núñez* y 5 destructores).</p>
+                        </div>
+
+                        <div class="p-3 rounded bg-navy-900 border-l-2 border-red-500 hover:bg-navy-800 transition">
+                            <span class="font-bold text-red-400">6 Mar - 02:00 h (El Impacto)</span>
+                            <p class="text-stone-300 mt-1">El *Baleares* ilumina con bengalas. Los destructores republicanos *Sánchez Barcaíztegui*, *Antequera* y *Lepanto* lanzan torpedos. Dos torpedos alcanzan el pañol de municiones.</p>
+                        </div>
+
+                        <div class="p-3 rounded bg-navy-900 border-l-2 border-red-600 hover:bg-navy-800 transition">
+                            <span class="font-bold text-red-400">6 Mar - 03:50 h (Hundimiento)</span>
+                            <p class="text-stone-300 mt-1">Tras una colosal deflagración y una columna de humo de 1.200 metros, el crucero se hunde. Perecen 788 marinos, incluyendo a Tomás Cólogan.</p>
+                        </div>
+
+                        <div class="p-3 rounded bg-navy-900 border-l-2 border-blue-400 hover:bg-navy-800 transition">
+                            <span class="font-bold text-blue-300">6 Mar - 08:58 h (Rescate y Ataque)</span>
+                            <p class="text-stone-300 mt-1">Destructores británicos (*Boreas* y *Kempenfelt*) rescatan a 460 supervivientes mientras son bombardeados por la aviación republicana.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section (7 cols) -->
+                <div class="lg:col-span-7 space-y-8">
+                    
+                    <!-- Chart 1: Naval Forces -->
+                    <div class="bg-cardbg rounded-xl border border-stone-200 p-5 shadow-sm">
+                        <div class="mb-3">
+                            <h4 class="font-display text-base font-bold text-navy-900">Balanza de Fuerzas Navales (Cabo de Palos)</h4>
+                            <p class="text-xs text-stone-500">Comparativa del número de buques de guerra por escuadra.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chartFleets"></canvas>
+                        </div>
+                        <p class="text-xs text-stone-600 italic text-center mt-2">
+                            La escuadra republicana mantenía una superioridad táctica determinante en destructores e iniciaba la acción bajo el mando del almirante González Ubieta.
+                        </p>
+                    </div>
+
+                    <!-- Chart 2: Human Toll & El Puerto Sailors -->
+                    <div class="bg-cardbg rounded-xl border border-stone-200 p-5 shadow-sm">
+                        <div class="mb-3">
+                            <h4 class="font-display text-base font-bold text-navy-900">Impacto Humano del Baleares y Marinos Portuenses</h4>
+                            <p class="text-xs text-stone-500">Desglose sobre el total de 1.248 tripulantes y los 4 jóvenes de El Puerto.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="chartCasualties"></canvas>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg border border-stone-200 text-xs space-y-2">
+                                <strong class="block text-navy-900 font-bold border-b pb-1">Los 4 Marineros Portuenses:</strong>
+                                <div class="flex justify-between text-red-700">
+                                    <span>✝️ Tomás Cólogan Osborne</span>
+                                    <span class="font-bold">Fallecido</span>
+                                </div>
+                                <div class="flex justify-between text-red-700">
+                                    <span>✝️ Manuel Arjona Cía</span>
+                                    <span class="font-bold">Fallecido</span>
+                                </div>
+                                <div class="flex justify-between text-emerald-700">
+                                    <span>✓ Diego Utrera Sánchez</span>
+                                    <span class="font-bold">Superviviente</span>
+                                </div>
+                                <div class="flex justify-between text-emerald-700">
+                                    <span>✓ José Domínguez Nieto</span>
+                                    <span class="font-bold">Superviviente</span>
+                                </div>
+                                <p class="text-[11px] text-stone-500 pt-2 border-t mt-2">
+                                    Los dos supervivientes fueron rescatados de las aguas heladas por el destructor británico HMS *Boreas*.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RED DE PERSONAJES CLAVE -->
+        <section id="sec-red" class="scroll-mt-20">
+            <div class="border-l-4 border-amber-700 pl-4 mb-6">
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">4. Red de Relaciones Personales e Históricas</h2>
+                <p class="text-stone-600 text-sm mt-1">Directorio interactivo de las figuras clave en la vida y el contexto de Tomás Cólogan Osborne.</p>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap gap-2 mb-6 text-xs sm:text-sm font-medium">
+                <button onclick="filterPeople('all')" class="person-btn active px-4 py-2 rounded-full bg-navy-900 text-white shadow-sm hover:bg-navy-800 transition">Todos (8)</button>
+                <button onclick="filterPeople('familia')" class="person-btn px-4 py-2 rounded-full bg-stone-200 text-stone-800 hover:bg-stone-300 transition">Familia Directa</button>
+                <button onclick="filterPeople('portuenses')" class="person-btn px-4 py-2 rounded-full bg-stone-200 text-stone-800 hover:bg-stone-300 transition">Paisanos Portuenses</button>
+                <button onclick="filterPeople('militares')" class="person-btn px-4 py-2 rounded-full bg-stone-200 text-stone-800 hover:bg-stone-300 transition">Mandos y Militares</button>
+            </div>
+
+            <!-- People Cards Grid -->
+            <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Person 1 -->
+                <div class="person-card bg-cardbg rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between" data-category="familia">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-navy-900 font-sans text-base">Antonio Cólogan Zulueta</h3>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-amber-100 text-amber-900 rounded">Familia</span>
+                        </div>
+                        <span class="block text-xs font-semibold text-stone-500 mb-3">V Marqués de Candia • Padre</span>
+                        <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                            Aristócrata de ascendencia canario-irlandesa. Transmitió a Tomás, su hijo primogénito, la titularidad del prestigio nobiliario del Marquesado de Candia y los valores de la nobleza tradicional.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Person 2 -->
+                <div class="person-card bg-cardbg rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between" data-category="familia">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-navy-900 font-sans text-base">Elisa Osborne Vázquez</h3>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-amber-100 text-amber-900 rounded">Familia</span>
+                        </div>
+                        <span class="block text-xs font-semibold text-stone-500 mb-3">Marquesa consorte de Candia • Madre</span>
+                        <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                            Perteneciente a la célebre dinastía bodeguera Osborne. Propietaria de la casa palacio de la Calle Pagador nº 1, centro neurálgico de la crianza de Tomás y sus seis hermanos.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Person 3 -->
+                <div class="person-card bg-cardbg rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between" data-category="familia">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-navy-900 font-sans text-base">Juan Lamamié de Clairac</h3>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-blue-100 text-blue-900 rounded">Amigo Íntimo</span>
+                        </div>
+                        <span class="block text-xs font-semibold text-stone-500 mb-3">Confidente y Destinatario Epistolar</span>
+                        <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                            Compañero cercano de juventud a quien Tomás dirigió su célebre carta desde la base de Ferrol en octubre de 1937, testimonio clave de sus últimos meses de vida.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Person 4 -->
+                <div class="person-card bg-cardbg rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between" data-category="portuenses">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-navy-900 font-sans text-base">Manuel Arjona Cía</h3>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-rose-100 text-rose-900 rounded">Paisano Portuense</span>
+                        </div>
+                        <span class="block text-xs font-semibold text-stone-500 mb-3">Marinero de la Armada (✝️ 1938)</span>
+                        <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                            Joven marino natural de El Puerto de Santa María embarcado en el *Baleares*. Falleció junto a Tomás Cólogan en el torpedeamiento de la madrugada del 6 de marzo.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Person 5 -->
+                <div class="person-card bg-cardbg rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between" data-category="portuenses">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-navy-900 font-sans text-base">Diego Utrera y José Domínguez</h3>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded">Paisanos Portuenses</span>
+                        </div>
+                        <span class="block text-xs font-semibold text-stone-500 mb-3">Supervivientes del Baleares</span>
+                        <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                            Los otros dos marineros portuenses a bordo del crucero que lograron sobrevivir tras ser rescatados del mar por los destructores de la Armada Británica.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Person 6 -->
+                <div class="person-card bg-cardbg rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between" data-category="militares">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-navy-900 font-sans text-base">Contralmirante Manuel de Vierna</h3>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-purple-100 text-purple-900 rounded">Mando Militar</span>
+                        </div>
+                        <span class="block text-xs font-semibold text-stone-500 mb-3">Comandante de la División de Cruceros</span>
+                        <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                            Mando supremo a bordo del *Baleares* durante el combate de Cabo de Palos. Pereció en el puente tras la explosión directa de los torpedos.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Person 7 -->
+                <div class="person-card bg-cardbg rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between" data-category="militares">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-navy-900 font-sans text-base">Almirante Luis González Ubieta</h3>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-purple-100 text-purple-900 rounded">Mando Militar</span>
+                        </div>
+                        <span class="block text-xs font-semibold text-stone-500 mb-3">Comandante de la Flota Republicana</span>
+                        <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                            Estratega al mando de la flota de Cartagena que ordenó el ataque nocturno de destructores resolviendo con éxito el mayor combate naval de la Guerra Civil.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Person 8 -->
+                <div class="person-card bg-cardbg rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between" data-category="familia">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-navy-900 font-sans text-base">Los Seis Hermanos Menores</h3>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-amber-100 text-amber-900 rounded">Familia</span>
+                        </div>
+                        <span class="block text-xs font-semibold text-stone-500 mb-3">Fratría Cólogan-Osborne</span>
+                        <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                            Grupo de seis hermanos para los cuales Tomás era la figura tutelar y el referente del hogar en la casona de la calle Pagador.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: MEMORIA URBANA EN EL PUERTO DE SANTA MARÍA -->
+        <section id="sec-memoria" class="scroll-mt-20">
+            <div class="border-l-4 border-amber-700 pl-4 mb-6">
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">5. Memoria e Impacto Urbano en El Puerto de Santa María</h2>
+                <p class="text-stone-600 text-sm mt-1">Cómo la ciudad ha inmortalizado el recuerdo de Tomás Cólogan y el hundimiento del Baleares.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Callejero -->
+                <div class="bg-cardbg rounded-xl p-6 border border-stone-200 shadow-sm space-y-3">
+                    <div class="w-10 h-10 rounded-full bg-amber-800 text-white flex items-center justify-center font-bold text-lg mb-2">
+                        📍
+                    </div>
+                    <h3 class="font-bold text-navy-900 text-base font-sans">Calle Tomás Cólogan Osborne</h3>
+                    <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                        El Ayuntamiento de El Puerto de Santa María dedicó oficialmente una vía en el nomenclátor urbano con su nombre completo, perennizando la memoria del joven aristócrata fallecido en combate.
+                    </p>
+                </div>
+
+                <!-- Card 2: Callejero Baleares -->
+                <div class="bg-cardbg rounded-xl p-6 border border-stone-200 shadow-sm space-y-3">
+                    <div class="w-10 h-10 rounded-full bg-navy-900 text-white flex items-center justify-center font-bold text-lg mb-2">
+                        🚢
+                    </div>
+                    <h3 class="font-bold text-navy-900 text-base font-sans">Calle Crucero Baleares & Arjona Cía</h3>
+                    <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                        Junto a la calle de Tomás, la trama urbana de la ciudad rindió homenaje colectivo rotulando también calles para su compañero marinero <strong>Manuel Arjona Cía</strong> y para el propio <strong>Crucero Baleares</strong>.
+                    </p>
+                </div>
+
+                <!-- Card 3: Museo Municipal -->
+                <div class="bg-cardbg rounded-xl p-6 border border-stone-200 shadow-sm space-y-3">
+                    <div class="w-10 h-10 rounded-full bg-amber-700 text-white flex items-center justify-center font-bold text-lg mb-2">
+                        🏛
+                    </div>
+                    <h3 class="font-bold text-navy-900 text-base font-sans">El Museo Municipal (Calle Pagador)</h3>
+                    <p class="text-xs text-stone-700 font-serif leading-relaxed">
+                        La transformación de la casona palaciega de los Cólogan-Osborne en el Museo Municipal convierte la morada donde creció Tomás en el principal contenedor cultural de la historia portuense.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-950 text-stone-400 text-xs py-8 px-4 border-t border-navy-800 mt-16 text-center">
+        <div class="max-w-4xl mx-auto space-y-2">
+            <p class="font-display text-amber-500 font-semibold text-sm">MEMORIA Y DOCUMENTACIÓN HISTÓRICA DE EL PUERTO DE SANTA MARÍA</p>
+            <p>Investigación sintética sobre Tomás Cólogan Osborne (1920-1938), IV Marqués de Candia.</p>
+            <p class="text-stone-600">Basado en registros biográficos localizados y fuentes del patrimonio urbano portuense.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Smooth Scrolling Function
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Toggle Museum Note
+        function toggleMuseumNote() {
+            const note = document.getElementById('museum-note');
+            note.classList.toggle('hidden');
+        }
+
+        // Filter People Directory
+        function filterPeople(category) {
+            const cards = document.querySelectorAll('.person-card');
+            const buttons = document.querySelectorAll('.person-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-navy-900', 'text-white');
+                btn.classList.add('bg-stone-200', 'text-stone-800');
+            });
+
+            event.target.classList.remove('bg-stone-200', 'text-stone-800');
+            event.target.classList.add('bg-navy-900', 'text-white');
+
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Initialize Chart.js Graphs
+        window.addEventListener('DOMContentLoaded', () => {
+            
+            // Chart 1: Fleets Comparison
+            const ctxFleets = document.getElementById('chartFleets').getContext('2d');
+            new Chart(ctxFleets, {
+                type: 'bar',
+                data: {
+                    labels: ['Cruceros Pesados', 'Cruceros Ligeros', 'Destructores'],
+                    datasets: [
+                        {
+                            label: 'Escuadra Sublevada (Vierna)',
+                            data: [2, 1, 0],
+                            backgroundColor: '#b45309',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Escuadra Republicana (Ubieta)',
+                            data: [0, 2, 5],
+                            backgroundColor: '#1e293b',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + ' buque(s)';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Human Losses in Baleares
+            const ctxCasualties = document.getElementById('chartCasualties').getContext('2d');
+            new Chart(ctxCasualties, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Fallecidos / Desaparecidos', 'Supervivientes Rescatados'],
+                    datasets: [{
+                        data: [788, 460],
+                        backgroundColor: ['#991b1b', '#059669'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = 1248;
+                                    const val = context.raw;
+                                    const pct = ((val / total) * 100).toFixed(1);
+                                    return context.label + ': ' + val + ' (' + pct + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>

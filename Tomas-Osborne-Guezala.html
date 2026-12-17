@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomás Osborne Guezala: II Conde de Osborne e Historia de El Puerto de Santa María</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sherry: {
+                            50: '#fdfbf7',
+                            100: '#f7f2e7',
+                            200: '#eadeca',
+                            500: '#c28e38',
+                            700: '#8c591a',
+                            800: '#5c380e',
+                            900: '#381f06',
+                        },
+                        mahogany: {
+                            800: '#421d18',
+                            900: '#2b100c',
+                        },
+                        cream: '#fcfaf7'
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f7f2e7;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c28e38;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-sherry-50 text-slate-800 font-sans antialiased selection:bg-sherry-500 selection:text-white">
+
+<!-- Chosen Palette: Warm Sherry Amber & Mahogany Heritage (Fondo Crema Cálido #fdfbf7, Acentos Ámbar #c28e38, Caoba Oscuro #381f06) -->
+
+<!-- Application Structure Plan:
+    1. Hero Header: Título principal, insignias nobiliarias y resumen cuantitativo clave del personaje histórico.
+    2. Resumen Biográfico y Datos Personales: Tarjetas estructuradas con la ficha técnica completa exigida (nacimiento, fallecimiento, títulos, estudios, descendencia).
+    3. Historia Completa y Análisis Riguroso (Secciones Temáticas):
+       - Refundación de 1890 y cierre de Duff Gordon.
+       - La crisis de exportación del Jerez y diversificación cervecera con Cruzcampo.
+       - El II Condado de Osborne y el mecenazgo en El Puerto de Santa María.
+       - Estrategia sucesoria, brandies (Tres Ceros y Veterano) y el hito del Toro de Osborne.
+    4. Módulo de Visualización Interactiva (Chart.js):
+       - Evolución de Mercados (Gran Bretaña vs España / EE.UU. / Alemania).
+       - Reparto de Estrategia Familiar: Osborne (El Puerto) vs Cruzcampo (Sevilla).
+    5. Red de Personas Vinculadas (Directorio Interactivo): Tarjetas filtrables con la matriz de relaciones de Tomás Osborne Guezala (Familia, Socios, Sucesor, Diseñador póstumo).
+-->
+
+<!-- Visualization & Content Choices:
+    - Ficha Biográfica: Formato Grid de Tailwind con iconos Unicode para lectura limpia y contextual.
+    - Gráfico 1 (Chart.js Bar/Line): Reorientación de Mercado (Exportación vs Mercado Nacional). Muestra la decisión pionera de Tomás frente al declive británico.
+    - Gráfico 2 (Chart.js Doughnut): Modelo de Negocio Familiar (Diversificación Bodega vs Cervecera).
+    - Cronología Histórica Interactiva: Lista interactiva en HTML/JS que filtra los hitos clave por época.
+    - Directorio de Red Social/Familiar: Filtros por categoría (Padres/Socios, Esposa/Hijos, Hermanos) sin librerías externas ni SVG.
+    - CONFIRMACIÓN: No se emplean gráficos SVG ni diagramas Mermaid.js.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<div class="min-h-screen flex flex-col">
+    <!-- Navigation / Header Bar -->
+    <header class="bg-mahogany-900 text-amber-100 sticky top-0 z-50 border-b border-sherry-500/30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🍷</span>
+                <div>
+                    <h1 class="font-serif text-lg md:text-xl font-bold tracking-wide text-amber-200">Tomás Osborne Guezala</h1>
+                    <p class="text-xs text-amber-400/80">II Conde de Osborne • El Puerto de Santa María (1861 - 1935)</p>
+                </div>
+            </div>
+            <nav class="mt-2 sm:mt-0 flex space-x-2 md:space-x-4 text-xs md:text-sm font-medium">
+                <a href="#datos-personales" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition">Datos Personales</a>
+                <a href="#historia" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition">Historia de Vida</a>
+                <a href="#estrategia" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition">Análisis Estratégico</a>
+                <a href="#vinculos" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition">Red de Personas</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero & Context Overview -->
+        <section class="bg-gradient-to-r from-mahogany-900 via-sherry-900 to-mahogany-800 text-white rounded-2xl p-6 sm:p-10 shadow-xl border border-sherry-500/20 relative overflow-hidden">
+            <div class="relative z-10 max-w-3xl">
+                <span class="inline-block px-3 py-1 text-xs uppercase tracking-widest font-bold bg-sherry-500 text-mahogany-900 rounded-full mb-3">Investigación Histórica y Biográfica</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-amber-100 mb-4 leading-tight">Arquitecto Moderno de la Firma Osborne</h2>
+                <p class="text-amber-100/90 text-sm sm:text-base leading-relaxed mb-6">
+                    Estudio exhaustivo sobre la figura de **Tomás Osborne Guezala**, visionario patriarca empresarial que reorganizó la mítica bodeguera en 1890, capeó la gran crisis de exportación del vino jerezano reorientando el mercado hacia el ámbito nacional e internacional diversificado, e impulsó la expansión industrial y cultural de El Puerto de Santa María.
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-sherry-700/50 text-center">
+                    <div class="bg-sherry-900/60 p-3 rounded-lg border border-sherry-500/20">
+                        <div class="text-xs text-amber-300 uppercase">Nacimiento</div>
+                        <div class="font-serif font-bold text-lg text-amber-100">02/03/1861</div>
+                    </div>
+                    <div class="bg-sherry-900/60 p-3 rounded-lg border border-sherry-500/20">
+                        <div class="text-xs text-amber-300 uppercase">Fallecimiento</div>
+                        <div class="font-serif font-bold text-lg text-amber-100">09/01/1935</div>
+                    </div>
+                    <div class="bg-sherry-900/60 p-3 rounded-lg border border-sherry-500/20">
+                        <div class="text-xs text-amber-300 uppercase">Hito Clave</div>
+                        <div class="font-serif font-bold text-lg text-amber-100">1890 (Osborne y Cía)</div>
+                    </div>
+                    <div class="bg-sherry-900/60 p-3 rounded-lg border border-sherry-500/20">
+                        <div class="text-xs text-amber-300 uppercase">Título Nobiliario</div>
+                        <div class="font-serif font-bold text-lg text-amber-100">II Conde de Osborne</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: DATOS PERSONALES Y BIOGRÁFICOS -->
+        <section id="datos-personales" class="scroll-mt-20">
+            <div class="mb-6">
+                <div class="flex items-center space-x-2">
+                    <span class="text-sherry-700 text-xl">📜</span>
+                    <h2 class="font-serif text-2xl md:text-3xl font-bold text-mahogany-900">1. Datos Personales y Biográficos</h2>
+                </div>
+                <p class="text-slate-600 text-sm mt-1">Ficha rigurosa y redactada detalladamente sobre las señas de identidad, linaje, formación y óbito de Tomás Osborne Guezala.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Redacción Biográfica Principal -->
+                <div class="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm border border-sherry-200/80 leading-relaxed space-y-4 text-slate-700 text-sm md:text-base">
+                    <p class="first-letter:text-4xl first-letter:font-serif first-letter:font-bold first-letter:text-sherry-700 first-letter:mr-2 first-letter:float-left">
+                        <strong>Tomás Osborne Guezala</strong> nació el **2 de marzo de 1861** en la histórica ciudad bodeguera de **El Puerto de Santa María** (Cádiz), enclave neurálgico del Marco de Jerez en el siglo XIX. Creció en el seno de una relevante estirpe anglo-española de comerciantes y diplomáticos, siendo hijo legítimo de **Tomás Osborne Böhl de Faber** (continuador de las soleras familiares) y de doña **Enriqueta Guezala Power de Strickland**, dama de alta alcurnia de raigambre hispano-británica.
+                    </p>
+                    <p>
+                        Su formación intelectual y humanística se llevó a cabo en el célebre **Colegio de San Luis Gonzaga** de El Puerto de Santa María, institución regida por la Compañía de Jesús donde se educaron las élites empresariales y culturales de la España de la época (incluidos autores contemporáneos como Juan Ramón Jiménez o Rafael Alberti). En dicho centro adquirió una profunda disciplina, dominio de lenguas extranjeras y conocimientos mercantiles orientados a la gestión de negocios de envergadura.
+                    </p>
+                    <p>
+                        En el ámbito profesional, se consagró como **Empresario Bodeguero, Industrial y II Conde de Osborne**, dignidad nobiliaria de carácter pontificio concedida originalmente a su tío Juan Nicolás Osborne en 1869 por Pío IX, y que Tomás heredó formalmente el **1 de diciembre de 1899** tras el fallecimiento sin descendencia de este. En la esfera personal, contrajo matrimonio en la ciudad de **Sevilla** con **Elisa Vázquez y García de la Serna**, con quien formó una prolífica familia de siete hijos: Tomás, Ignacio, José Luis, Antonio, Elisa, Enriqueta y María Lourdes.
+                    </p>
+                    <p>
+                        Tras una vida dedicada por completo a la consolidación del grupo empresarial y al desarrollo social de su ciudad natal, Tomás Osborne Guezala **falleció a los 73 años de edad el 9 de enero de 1935** en su residencia de **El Puerto de Santa María**. Actualmente se cumplen 91 años de su fallecimiento, perdurando su legado institucional y mercantil.
+                    </p>
+                </div>
+
+                <!-- Resumen Estructurado (Card Lateral) -->
+                <div class="bg-sherry-100/50 rounded-xl p-6 border border-sherry-200 flex flex-col justify-between space-y-4">
+                    <h3 class="font-serif font-bold text-sherry-900 text-lg border-b border-sherry-300 pb-2 flex items-center justify-between">
+                        <span>Ficha Técnica</span>
+                        <span class="text-xs bg-sherry-700 text-white px-2 py-0.5 rounded">S. XIX - XX</span>
+                    </h3>
+                    <ul class="space-y-3 text-xs md:text-sm text-slate-700">
+                        <li class="flex items-start">
+                            <span class="font-bold w-32 shrink-0 text-sherry-800">Fecha Nacimiento:</span>
+                            <span>2 de marzo de 1861</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="font-bold w-32 shrink-0 text-sherry-800">Lugar Nacimiento:</span>
+                            <span>El Puerto de Santa María (Cádiz)</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="font-bold w-32 shrink-0 text-sherry-800">Padres:</span>
+                            <span>Tomás Osborne Böhl de Faber y Enriqueta Guezala Power de Strickland</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="font-bold w-32 shrink-0 text-sherry-800">Estudios:</span>
+                            <span>Colegio San Luis Gonzaga (Jesuitas, El Puerto)</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="font-bold w-32 shrink-0 text-sherry-800">Profesión y Título:</span>
+                            <span>Empresario Bodeguero y II Conde de Osborne (Pontificio, 1899)</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="font-bold w-32 shrink-0 text-sherry-800">Cónyuge:</span>
+                            <span>Elisa Vázquez y García de la Serna (Sevilla)</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="font-bold w-32 shrink-0 text-sherry-800">Descendencia:</span>
+                            <span>7 hijos (Tomás, Ignacio, José Luis, Antonio, Elisa, Enriqueta, Mª Lourdes)</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="font-bold w-32 shrink-0 text-sherry-800">Fallecimiento:</span>
+                            <span>9 de enero de 1935 (73 años) en El Puerto de Santa María</span>
+                        </li>
+                    </ul>
+                    <div class="bg-white p-3 rounded-lg border border-sherry-300/60 text-xs text-sherry-800 italic">
+                        "Fundador de Osborne y Cía en 1890 y responsable de afianzar la marca en el mercado nacional español."
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HISTORIA DE SU VIDA Y VÍNCULOS CON EL PUERTO DE SANTA MARÍA -->
+        <section id="historia" class="scroll-mt-20 space-y-6">
+            <div class="mb-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-sherry-700 text-xl">🏛️</span>
+                    <h2 class="font-serif text-2xl md:text-3xl font-bold text-mahogany-900">2. Historia de su Vida y Legado en El Puerto</h2>
+                </div>
+                <p class="text-slate-600 text-sm mt-1">Análisis detallado de su estrategia empresarial, superación de crisis de exportación, mecenazgo e impacto urbano y económico.</p>
+            </div>
+
+            <!-- Grid de Artículos Temáticos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Bloque 1: Refundación 1890 -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-sherry-200 space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2.5 py-1 bg-sherry-100 text-sherry-800 text-xs font-bold rounded">1890</span>
+                        <h3 class="font-serif font-bold text-lg text-mahogany-900">Refundación Mercantil: Nace "Osborne y Cía."</h3>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        Tras el fallecimiento de su padre, Tomás Osborne Guezala asumió la responsabilidad directiva de las soleras de vino jerezano. En un movimiento estratégico decisivo, el **29 de noviembre de 1890** liquidó la antigua sociedad anglo-española *Duff Gordon*, comercializadora histórica de la familia.
+                    </p>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        Pocos días después, el **24 de diciembre de 1890**, constituyó la firma **OSBORNE y Cía.** junto a su madre Enriqueta Guezala y su tío Juan Nicolás. Esta medida unificó el patrimonio bajo una firma puramente familiar radicada en El Puerto de Santa María, fortaleciendo el empleo local y el arraigo de las bodegas.
+                    </p>
+                </div>
+
+                <!-- Bloque 2: Crisis de Exportación y Reorientación -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-sherry-200 space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2.5 py-1 bg-sherry-100 text-sherry-800 text-xs font-bold rounded">1890 - 1905</span>
+                        <h3 class="font-serif font-bold text-lg text-mahogany-900">Superación de la Crisis del Vino de Jerez</h3>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        El nacimiento de Osborne y Cía coincidiendo con una severa recesión del comercio exterior del Jerez, originada por la caída abrupta de la demanda en Gran Bretaña. Tomás buscó aceleradamente nuevos nichos en Alemania y Estados Unidos.
+                    </p>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        Sin embargo, su mayor acierto estratégico fue comprender tempranamente que **el futuro de la casa Osborne pasaba por conquistar el mercado nacional español**, consolidando una red comercial capilar en toda la península que salvó a la compañía de la quiebra.
+                    </p>
+                </div>
+
+                <!-- Bloque 3: Diversificación Cerveza Cruzcampo -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-sherry-200 space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded">1904</span>
+                        <h3 class="font-serif font-bold text-lg text-mahogany-900">La Aventura Cervecera: Cruzcampo</h3>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        Para diversificar riesgos frente a la inestabilidad del vino, Tomás acompañó a su hermano **Roberto Osborne Guezala** en viajes por Alemania para dominar la fabricación de la cerveza tipo *lager*.
+                    </p>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        Establecieron un eficaz repartimiento de funciones: Tomás permaneció firme en El Puerto dirigiendo las bodegas de vino, mientras que Roberto se volcó a partir de 1904 en la fundación de la cervecera sevillana **La Cruz del Campo (Cruzcampo)**, creando una sinergia familiar sin precedentes.
+                    </p>
+                </div>
+
+                <!-- Bloque 4: Sucesión, Brandies y Toro de Osborne -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-sherry-200 space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2.5 py-1 bg-sherry-100 text-sherry-800 text-xs font-bold rounded">1909 - Legado</span>
+                        <h3 class="font-serif font-bold text-lg text-mahogany-900">Sucesión, Brandies y la Silueta del Toro</h3>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        Tras el trágico fallecimiento prematuro de su primogénito Tomás en 1909, fue su segundo hijo, **Ignacio Osborne Vázquez** (III Conde), quien asumió la dirección. Ignacio impulsó el brandy *Tres Ceros* y posteriormente *Veterano*, rivalizando con la casa Domecq.
+                    </p>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        Con el apoyo del Banco Hispano Americano y el célebre diseño en 1957 de **Manuel Prieto Benítez**, la valla publicitaria del **Toro de Osborne** se convirtió en el icono cultural y comercial más importante de España, originado en las cimientos fijados por Tomás.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ANÁLISIS ESTRATÉGICO Y DASHBOARD DE DATOS -->
+        <section id="estrategia" class="scroll-mt-20 space-y-6">
+            <div class="mb-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-sherry-700 text-xl">📊</span>
+                    <h2 class="font-serif text-2xl md:text-3xl font-bold text-mahogany-900">3. Análisis Estratégico y Datos Históricos</h2>
+                </div>
+                <p class="text-slate-600 text-sm mt-1">Visualización gráfica de la reorientación comercial e hitos cuantitativos impulsados por Tomás Osborne Guezala.</p>
+            </div>
+
+            <!-- Contenedores de Gráficos (Chart.js) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Chart 1: Reorientación de Mercados -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-sherry-200">
+                    <div class="mb-4">
+                        <h3 class="font-serif font-bold text-slate-800 text-base">Cambio de Estrategia Comercial (1885 vs 1910)</h3>
+                        <p class="text-xs text-slate-500">Porcentaje estimado de distribución de ventas ante la crisis británica.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartMercados"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-4 italic bg-sherry-50 p-2.5 rounded border border-sherry-200">
+                        <strong>Clave:</strong> Tomás rompió la dependencia absoluta del mercado británico orientando los caldos de El Puerto hacia el consumo nacional español y nuevos socios continentales.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Diversificación Familiar Bodega vs Cerveza -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-sherry-200">
+                    <div class="mb-4">
+                        <h3 class="font-serif font-bold text-slate-800 text-base">Estructura Empresarial de los Hermanos Osborne</h3>
+                        <p class="text-xs text-slate-500">Distribución de liderazgo e inversiones familiares (1904).</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartDiversificacion"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-4 italic bg-sherry-50 p-2.5 rounded border border-sherry-200">
+                        <strong>Reparto de Roles:</strong> Tomás Osborne mantuvo el núcleo vinícola en El Puerto de Santa María mientras Roberto expandía Cruzcampo en Sevilla.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Línea de Tiempo Interactiva -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-sherry-200">
+                <h3 class="font-serif font-bold text-lg text-mahogany-900 mb-4 flex items-center space-x-2">
+                    <span>📅</span>
+                    <span>Cronología Interactiva de Hitos (1861 - 1957)</span>
+                </h3>
+                <div class="flex space-x-2 overflow-x-auto pb-3 mb-4 custom-scrollbar text-xs font-semibold">
+                    <button onclick="filterTimeline('all')" class="tl-btn active px-3 py-1.5 bg-sherry-700 text-white rounded-full transition">Todos los Hitos</button>
+                    <button onclick="filterTimeline('origenes')" class="tl-btn px-3 py-1.5 bg-sherry-100 text-sherry-800 hover:bg-sherry-200 rounded-full transition">Orígenes y Título</button>
+                    <button onclick="filterTimeline('negocio')" class="tl-btn px-3 py-1.5 bg-sherry-100 text-sherry-800 hover:bg-sherry-200 rounded-full transition">Negocio y Expansión</button>
+                    <button onclick="filterTimeline('legado')" class="tl-btn px-3 py-1.5 bg-sherry-100 text-sherry-800 hover:bg-sherry-200 rounded-full transition">Sucesión y Legado</button>
+                </div>
+
+                <div id="timeline-list" class="space-y-3">
+                    <!-- Javascript insertará la lista dinámica -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RED DE PERSONAS MÁS RELACIONADAS -->
+        <section id="vinculos" class="scroll-mt-20 space-y-6">
+            <div class="mb-4">
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sherry-700 text-xl">👥</span>
+                            <h2 class="font-serif text-2xl md:text-3xl font-bold text-mahogany-900">4. Red de Personas Vinculadas en su Vida</h2>
+                        </div>
+                        <p class="text-slate-600 text-sm mt-1">Directorio exhaustivo y filtrable de familiares, socios y continuadores del legado de Tomás Osborne Guezala.</p>
+                    </div>
+                    <!-- Buscador / Filtros -->
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="person-search" oninput="filterPeople()" placeholder="Buscar personaje..." class="px-3 py-1.5 border border-sherry-300 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-sherry-500 bg-white">
+                        <select id="person-category" onchange="filterPeople()" class="px-3 py-1.5 border border-sherry-300 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-sherry-500 bg-white text-slate-700">
+                            <option value="all">Todas las relaciones</option>
+                            <option value="Ascendientes">Ascendientes y Socios</option>
+                            <option value="Hermanos">Hermanos</option>
+                            <option value="Familia Directa">Esposa e Hijos</option>
+                            <option value="Legado">Legado e Iconografía</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de Tarjetas de Personajes -->
+            <div id="people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Javascript cargará las tarjetas aquí -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-mahogany-900 text-amber-200/80 border-t border-sherry-800 mt-12 py-8 text-xs text-center">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-serif text-sm font-semibold text-amber-100">Investigación Histórica: Tomás Osborne Guezala (1861 - 1935)</p>
+            <p>El Puerto de Santa María • Bodegas Osborne y Cía • II Conde de Osborne</p>
+            <p class="text-sherry-500 text-[11px] pt-2">Basado en fuentes documentales y archivísticas del Marco de Jerez y la Casa Osborne.</p>
+        </div>
+    </footer>
+</div>
+
+<!-- JavaScript Logic -->
+<script>
+    // Base de Datos de Personajes Relacionados
+    const peopleData = [
+        {
+            name: "Tomás Osborne Böhl de Faber",
+            relation: "Padre",
+            category: "Ascendientes",
+            desc: "Empresario bodeguero y diplomático. Continuó las soleras pioneras en El Puerto de Santa María y transmitió a Tomás la gestión patrimonial.",
+            icon: "👤"
+        },
+        {
+            name: "Enriqueta Guezala Power de Strickland",
+            relation: "Madre y Socia Fundadora",
+            category: "Ascendientes",
+            desc: "Co-fundadora de Osborne y Cía el 24 de diciembre de 1890 junto a su hijo Tomás y su hermano político Juan Nicolás.",
+            icon: "👩"
+        },
+        {
+            name: "Juan Nicolás Osborne Böhl de Faber",
+            relation: "Tío Paterno y Socio",
+            category: "Ascendientes",
+            desc: "I Conde de Osborne (título otorgado por la Santa Sede en 1869). Co-fundador de Osborne y Cía en 1890. Al morir sin hijos en 1899, le sucedió su sobrino Tomás.",
+            icon: "👑"
+        },
+        {
+            name: "Roberto Osborne Guezala",
+            relation: "Hermano",
+            category: "Hermanos",
+            desc: "Compañero de viajes a Alemania para estudiar la cerveza lager. En 1904 volcó sus esfuerzos en la fundación de La Cruz del Campo (Cruzcampo) en Sevilla.",
+            icon: "🍺"
+        },
+        {
+            name: "Elisa Vázquez y García de la Serna",
+            relation: "Esposa (Condesa Consorte)",
+            category: "Familia Directa",
+            desc: "Matrimonio celebrado en Sevilla. Madre de sus 7 hijos (Tomás, Ignacio, José Luis, Antonio, Elisa, Enriqueta y María Lourdes).",
+            icon: "💍"
+        },
+        {
+            name: "Tomás Osborne Vázquez",
+            relation: "Hijo Primogénito",
+            category: "Familia Directa",
+            desc: "Destinado inicialmente a suceder a su padre en la gestión bodeguera, su prematuro fallecimiento en 1909 reconfiguró la sucesión familiar.",
+            icon: "🕊️"
+        },
+        {
+            name: "Ignacio Osborne Vázquez",
+            relation: "Hijo y Sucesor (III Conde)",
+            category: "Familia Directa",
+            desc: "Asumió la dirección de la firma y el título condal. Consolidó el mercado de brandies (Tres Ceros y Veterano) y fue consejero del Banco Hispano Americano.",
+            icon: "🍷"
+        },
+        {
+            name: "Manuel Prieto Benítez",
+            relation: "Diseñador (Vínculo Póstumo)",
+            category: "Legado",
+            desc: "Diseñador gráfico que en 1957 creó la célebre silueta del Toro de Osborne para anunciar el brandy Veterano, convirtiéndose en el símbolo global de la marca.",
+            icon: "🎨"
+        }
+    ];
+
+    // Base de Datos de la Cronología
+    const timelineData = [
+        { year: "1861", category: "origenes", title: "Nacimiento en El Puerto", desc: "Nace el 2 de marzo en El Puerto de Santa María, hijo de Tomás Osborne Böhl de Faber y Enriqueta Guezala." },
+        { year: "1890 (Nov)", category: "negocio", title: "Liquidación de Duff Gordon", desc: "El 29 de noviembre liquida la sociedad histórica Duff Gordon para centralizar la gestión de las bodegas." },
+        { year: "1890 (Dic)", category: "negocio", title: "Fundación de OSBORNE y Cía.", desc: "El 24 de diciembre constituye formalmente OSBORNE y Cía. con su madre y su tío Juan Nicolás." },
+        { year: "1899", category: "origenes", title: "II Conde de Osborne", desc: "El 1 de diciembre sucede a su tío Juan Nicolás como II conde de Osborne tras fallecer este sin descendencia." },
+        { year: "1904", category: "negocio", title: "Diversificación con Cruzcampo", desc: "Apoya a su hermano Roberto en la creación de la cervecera La Cruz del Campo tras estudiar la cerveza lager en Alemania." },
+        { year: "1909", category: "legado", title: "Trágica pérdida del Primogénito", desc: "Fallece prematuramente su primogénito Tomás. Su segundo hijo, Ignacio, se prepara para asumir la dirección." },
+        { year: "1912", category: "origenes", title: "Gran Cruz del Mérito Agrícola", desc: "Concesión de la Gran Cruz de la Orden Civil del Mérito Agrícola por sus aportaciones al sector vitivinícola." },
+        { year: "1935", category: "legado", title: "Fallecimiento de Tomás Osborne", desc: "Fallece el 9 de enero a los 73 años en El Puerto de Santa María, dejando una firma consolidada en toda España." },
+        { year: "1957", category: "legado", title: "Nacimiento del Toro de Osborne", desc: "Diseño del Toro de Osborne por Manuel Prieto para el brandy Veterano, culminando la expansión iniciada por Tomás e Ignacio." }
+    ];
+
+    // Cargar Gráficos Chart.js al cargar la página
+    document.addEventListener("DOMContentLoaded", () => {
+        renderCharts();
+        renderTimeline('all');
+        renderPeople();
+    });
+
+    // Renderizado de Gráficos
+    function renderCharts() {
+        // Chart 1: Mercados
+        const ctx1 = document.getElementById('chartMercados').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: ['Reino Unido (Export)', 'Mercado Nacional (España)', 'EE.UU. y Alemania'],
+                datasets: [
+                    {
+                        label: 'Era Pre-Tomás (1885)',
+                        data: [75, 15, 10],
+                        backgroundColor: '#eadeca'
+                    },
+                    {
+                        label: 'Reorientación Tomás (1910)',
+                        data: [30, 55, 15],
+                        backgroundColor: '#c28e38'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.raw + '% de cuota';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 100, title: { display: true, text: 'Porcentaje Ventas (%)' } }
+                }
+            }
+        });
+
+        // Chart 2: Diversificación
+        const ctx2 = document.getElementById('chartDiversificacion').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Bodegas Osborne (Vinos y Brandies - El Puerto)', 'La Cruz del Campo - Cruzcampo (Cervezas - Sevilla)'],
+                datasets: [{
+                    data: [65, 35],
+                    backgroundColor: ['#8c591a', '#d97706'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ~' + context.raw + '% del esfuerzo patrimonial';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Timeline Rendering
+    function renderTimeline(filter) {
+        const container = document.getElementById('timeline-list');
+        container.innerHTML = '';
+
+        const filtered = filter === 'all' ? timelineData : timelineData.filter(item => item.category === filter);
+
+        filtered.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'flex items-start space-x-4 p-3 rounded-lg hover:bg-sherry-50 transition border border-transparent hover:border-sherry-200';
+            row.innerHTML = `
+                <div class="px-2.5 py-1 bg-sherry-800 text-amber-100 font-serif font-bold text-xs rounded shrink-0 w-24 text-center">
+                    ${item.year}
+                </div>
+                <div>
+                    <h4 class="font-serif font-bold text-sm text-mahogany-900">${item.title}</h4>
+                    <p class="text-xs text-slate-600 mt-0.5">${item.desc}</p>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+
+        // Actualizar estados de botones
+        document.querySelectorAll('.tl-btn').forEach(btn => {
+            btn.classList.remove('bg-sherry-700', 'text-white');
+            btn.classList.add('bg-sherry-100', 'text-sherry-800');
+        });
+        event?.target?.classList?.remove('bg-sherry-100', 'text-sherry-800');
+        event?.target?.classList?.add('bg-sherry-700', 'text-white');
+    }
+
+    function filterTimeline(cat) {
+        renderTimeline(cat);
+    }
+
+    // People Grid Rendering & Search
+    function renderPeople() {
+        const grid = document.getElementById('people-grid');
+        const search = document.getElementById('person-search').value.toLowerCase();
+        const category = document.getElementById('person-category').value;
+
+        grid.innerHTML = '';
+
+        const filtered = peopleData.filter(p => {
+            const matchesSearch = p.name.toLowerCase().includes(search) || p.desc.toLowerCase().includes(search) || p.relation.toLowerCase().includes(search);
+            const matchesCategory = category === 'all' || p.category === category;
+            return matchesSearch && matchesCategory;
+        });
+
+        if(filtered.length === 0) {
+            grid.innerHTML = '<div class="col-span-full text-center py-8 text-slate-500 text-sm">No se encontraron personajes relacionados con esos criterios.</div>';
+            return;
+        }
+
+        filtered.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-xl p-4 shadow-sm border border-sherry-200 hover:shadow-md transition flex flex-col justify-between';
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl">${p.icon}</span>
+                        <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-sherry-100 text-sherry-800 rounded-full">${p.relation}</span>
+                    </div>
+                    <h4 class="font-serif font-bold text-sm text-mahogany-900 mb-1">${p.name}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-3">${p.desc}</p>
+                </div>
+                <div class="text-[11px] text-sherry-700 font-semibold border-t border-sherry-100 pt-2 flex items-center justify-between">
+                    <span>Categoría: ${p.category}</span>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function filterPeople() {
+        renderPeople();
+    }
+</script>
+</body>
+</html>

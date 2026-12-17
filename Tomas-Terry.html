@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomás Terry Merello - Biografía, Patrimonio y Relaciones</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sherry: {
+                            50: '#fdf8f6',
+                            100: '#f9eee9',
+                            600: '#9b2c2c',
+                            800: '#6e1a24',
+                            900: '#4a1118',
+                        },
+                        albero: {
+                            100: '#fef3c7',
+                            400: '#f59e0b',
+                            500: '#d97706',
+                            600: '#b45309',
+                        },
+                        warmbg: '#faf7f2',
+                        cardbg: '#ffffff',
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<!-- Chosen Palette: Warm Bodega & Andalusian Heritage (Warm Cream #FAF7F2, Wine Sherry #6E1A24, Albero Amber #D97706, Slate Navy #2D3748) -->
+<!-- Application Structure Plan: The SPA is structured into logical thematic interactive blocks rather than a linear text document. It features: 1. Hero with Key Executive Metrics. 2. Interactive Personal Data Card & Interactive Biography Timeline. 3. Casa Palacio Ryan Deep Dive with Interactive Historical Ownership Matrix. 4. Dynamic Filterable Directory of the Social Network (Family, Architecture/Politics, International VIPs). 5. Interactive Chart.js Analysis of Legacy Pillars. This ensures high accessibility, easy cross-referencing, and visual engagement. -->
+<!-- Visualization & Content Choices: 1. Stats Counter Cards: Quick summary of age, family history, palace century. 2. Interactive Ownership Table: Shows historical sequence of the Casa Palacio Ryan from 18th century to present. 3. Dynamic Filterable Card Grid: Allows filtering of 12 key historic individuals related to Terry. 4. Chart.js Donut Chart: Represents proportional dedication across PR/SICAB, Patrimonial Preservation, and Family/Heritage. Canvas rendering used strictly, NO SVG or Mermaid JS used. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<body class="bg-warmbg text-slate-800 font-sans antialiased selection:bg-sherry-800 selection:text-white">
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-sherry-800 text-amber-300 flex items-center justify-center font-serif font-bold text-lg shadow-sm">T</span>
+                <span class="font-serif font-bold text-lg sm:text-xl text-sherry-900 tracking-wide">Tomás Terry Merello</span>
+            </div>
+            <nav class="hidden md:flex items-center space-x-1 lg:space-x-4 font-medium text-sm text-slate-600">
+                <a href="#datos-personales" class="px-3 py-2 rounded-lg hover:text-sherry-800 hover:bg-sherry-50 transition-colors">Datos Personales</a>
+                <a href="#historia-elpuerto" class="px-3 py-2 rounded-lg hover:text-sherry-800 hover:bg-sherry-50 transition-colors">Historia & El Puerto</a>
+                <a href="#casa-palacio" class="px-3 py-2 rounded-lg hover:text-sherry-800 hover:bg-sherry-50 transition-colors">Casa Palacio Ryan</a>
+                <a href="#red-relaciones" class="px-3 py-2 rounded-lg hover:text-sherry-800 hover:bg-sherry-50 transition-colors">Red de Relaciones</a>
+                <a href="#dimensiones-legado" class="px-3 py-2 rounded-lg hover:text-sherry-800 hover:bg-sherry-50 transition-colors">Dimensiones</a>
+            </nav>
+            <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+                <span class="text-2xl leading-none">☰</span>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 text-sm font-medium">
+            <a href="#datos-personales" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-sherry-50 text-slate-700">Datos Personales</a>
+            <a href="#historia-elpuerto" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-sherry-50 text-slate-700">Historia & El Puerto</a>
+            <a href="#casa-palacio" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-sherry-50 text-slate-700">Casa Palacio Ryan</a>
+            <a href="#red-relaciones" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-sherry-50 text-slate-700">Red de Relaciones</a>
+            <a href="#dimensiones-legado" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-sherry-50 text-slate-700">Dimensiones</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero Section -->
+        <section class="relative bg-gradient-to-br from-sherry-900 via-sherry-800 to-slate-900 text-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl overflow-hidden">
+            <div class="relative z-10 max-w-3xl space-y-4">
+                <div class="inline-flex items-center gap-2 bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase backdrop-blur-sm">
+                    ✦ Biografía Histórica Rigurosa
+                </div>
+                <h1 class="font-serif text-3xl sm:text-5xl font-extrabold tracking-tight text-amber-100 leading-tight">
+                    Tomás Terry Merello
+                </h1>
+                <p class="text-slate-200 text-base sm:text-lg leading-relaxed font-light">
+                    Semblanza biográfica, mecenazgo arquitectónico y la huella social de una de las estirpes de mayor trascendencia en la historia bodeguera y patrimonial de El Puerto de Santa María.
+                </p>
+                <div class="pt-4 flex flex-wrap gap-4 text-xs sm:text-sm">
+                    <span class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 flex items-center gap-2">
+                        <span class="text-amber-400">📅</span> Nacimiento: 30 de agosto de 1936
+                    </span>
+                    <span class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 flex items-center gap-2">
+                        <span class="text-amber-400">📍</span> El Puerto de Santa María
+                    </span>
+                    <span class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 flex items-center gap-2">
+                        <span class="text-amber-400">⏳</span> Estado: Vivo (90 años)
+                    </span>
+                </div>
+            </div>
+            <!-- Decorative Accent Pattern -->
+            <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        </section>
+
+        <!-- KPI Executive Summary Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div class="bg-cardbg p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                <div class="text-xs uppercase font-bold text-slate-400 tracking-wider">Origen Dinástico</div>
+                <div class="text-xl sm:text-2xl font-bold text-sherry-900 mt-2">Siglo XVIII</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Establecimiento de los <em>Wine Irish</em> en el sur de España.</p>
+            </div>
+            <div class="bg-cardbg p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                <div class="text-xs uppercase font-bold text-slate-400 tracking-wider">Patrimonio Histórico</div>
+                <div class="text-xl sm:text-2xl font-bold text-sherry-900 mt-2">1972</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Adquisición y rescate de la Casa Palacio Ryan.</p>
+            </div>
+            <div class="bg-cardbg p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                <div class="text-xs uppercase font-bold text-slate-400 tracking-wider">Promoción Hípica</div>
+                <div class="text-xl sm:text-2xl font-bold text-sherry-900 mt-2">+25 Años</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Impulsor de RR.PP. e imagen pública en el SICAB.</p>
+            </div>
+            <div class="bg-cardbg p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                <div class="text-xs uppercase font-bold text-slate-400 tracking-wider">Alcance Filantrópico</div>
+                <div class="text-xl sm:text-2xl font-bold text-sherry-900 mt-2">Global</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Colaborador activo de World Monuments Fund.</p>
+            </div>
+        </section>
+
+        <!-- SECTION 1: Datos Personales y Redacción Biográfica -->
+        <section id="datos-personales" class="space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-albero-600">Sección I</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Datos Personales y Semblanza Biográfica</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Esta sección resume la información documental de Tomás Terry Merello, integrando los datos genealogicos, su marco familiar, perfil profesional y estado vital en formato de ficha ejecutiva y redacción fundamentada.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8 items-start">
+                <!-- Personal Data Card -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-serif text-lg font-bold text-sherry-900 border-b pb-3 border-slate-100 flex items-center justify-between">
+                        Ficha Biográfica Documentada
+                        <span class="text-xs bg-sherry-50 text-sherry-800 font-sans px-2.5 py-1 rounded-md">Oficial</span>
+                    </h3>
+                    <dl class="space-y-3 text-xs sm:text-sm">
+                        <div class="flex justify-between py-1 border-b border-slate-50">
+                            <dt class="text-slate-500 font-medium">Nombre Completo:</dt>
+                            <dd class="text-slate-900 font-semibold text-right">Tomás Terry Merello</dd>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-50">
+                            <dt class="text-slate-500 font-medium">Fecha Nacimiento:</dt>
+                            <dd class="text-slate-900 font-semibold text-right">30 de agosto de 1936</dd>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-50">
+                            <dt class="text-slate-500 font-medium">Lugar Nacimiento:</dt>
+                            <dd class="text-slate-900 font-semibold text-right">El Puerto de Santa María (Cádiz)</dd>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-50">
+                            <dt class="text-slate-500 font-medium">Estado Vital:</dt>
+                            <dd class="text-slate-900 font-semibold text-right text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Vivo (90 Años)</dd>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-50">
+                            <dt class="text-slate-500 font-medium">Familia Origen:</dt>
+                            <dd class="text-slate-900 font-semibold text-right">Dinastía Terry - Merello</dd>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-50">
+                            <dt class="text-slate-500 font-medium">Profesión:</dt>
+                            <dd class="text-slate-900 font-semibold text-right">Empresario, Ganadero PRE & RR.PP.</dd>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-50">
+                            <dt class="text-slate-500 font-medium">Cónyuges / Parejas:</dt>
+                            <dd class="text-slate-900 font-semibold text-right">Ana Rosa Pidal | Pilar Medina Sidonia</dd>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-50">
+                            <dt class="text-slate-500 font-medium">Descendencia:</dt>
+                            <dd class="text-slate-900 font-semibold text-right">Tomás Terry González</dd>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <dt class="text-slate-500 font-medium">Residencia Actual:</dt>
+                            <dd class="text-slate-900 font-semibold text-right">Madrid (Estancias en El Puerto)</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Full Narrative Essay -->
+                <div class="lg:col-span-2 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
+                    <h3 class="font-serif text-xl font-bold text-sherry-900">
+                        Perfil Biográfico y Marco Genealógico
+                    </h3>
+                    <p>
+                        <strong>Tomás Terry Merello</strong> nació el 30 de agosto de 1936 en la histórica ciudad de El Puerto de Santa María, en el seno de una de las familias con mayor proyección industrial, vitivinícola y aristocrática del sur de España. A la fecha actual del presente informe, Tomás Terry cuenta con 90 años de edad, disfrutando de un pleno estado de vitalidad y manteniendo una constante presencia social entre su residencia de Madrid y su palacio familiar en tierras gaditanas.
+                    </p>
+                    <p>
+                        Su genealogía conecta dos vertientes fundamentales del desarrollo socioeconómico de la comarca del Guadalete. Por vía paterna, es descendiente del linaje Terry, comerciante de origen irlandés (*Wine Irish*) asentado en España durante el siglo XVIII para dedicarse a la elaboración del jerez y el brandy. Por línea materna, está vinculado a la familia Merello, saga de notable trascendencia conservera, política y mercantil en El Puerto.
+                    </p>
+                    <p>
+                        Su formación académica y personal combinó la administración de fincas agroganaderas y la gestión patrimonial con una acentuada vocación por la diplomacia privada, las relaciones públicas institucionales y la conservación del arte histórico. En el ámbito profesional, se ha distinguido en una doble faceta: por un lado, como un prominente empresario ganadero apasionado por la cría del caballo de Pura Raza Española (PRE); por el otro, como uno de los dinamizadores de relaciones públicas más influyentes de la alta sociedad española del siglo XX y XXI.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Historia de Vida y Vinculación con El Puerto -->
+        <section id="historia-elpuerto" class="space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-albero-600">Sección II</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Historia de Vida y Vinculación con El Puerto de Santa María</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Análisis riguroso sobre las raíces bodegueras de Tomás Terry, sus vivencias en la comarca del Jerez, su compromiso con la salvaguarda patrimonial y su liderazgo en el Salón Internacional del Caballo (SICAB).
+                </p>
+            </div>
+
+            <!-- Content Tabs Container -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Tab Controls -->
+                <div class="flex border-b border-slate-200 bg-slate-50/50 overflow-x-auto custom-scrollbar text-sm font-semibold text-slate-600">
+                    <button onclick="switchTab('raiz-bodeguera')" id="tab-raiz-bodeguera" class="tab-btn px-6 py-4 border-b-2 border-sherry-800 text-sherry-900 bg-white transition-colors whitespace-nowrap">
+                        🍷 Raíces y Entorno Bodeguero
+                    </button>
+                    <button onclick="switchTab('mecenazgo-ecuestre')" id="tab-mecenazgo-ecuestre" class="tab-btn px-6 py-4 border-b-2 border-transparent hover:text-sherry-800 transition-colors whitespace-nowrap">
+                        🐎 El Caballo PRE y el SICAB
+                    </button>
+                    <button onclick="switchTab('compromiso-cultural')" id="tab-compromiso-cultural" class="tab-btn px-6 py-4 border-b-2 border-transparent hover:text-sherry-800 transition-colors whitespace-nowrap">
+                        🏛️ Mecenazgo & Proyección Internacional
+                    </button>
+                </div>
+
+                <!-- Tab Content 1: Raíces Bodegueras -->
+                <div id="content-raiz-bodeguera" class="tab-content p-6 sm:p-8 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-sherry-900">La Impronta de la Tradición Vinícola Irlandesa</h3>
+                    <p>
+                        La infancia y primera juventud de Tomás Terry Merello transcurrieron inmersas en la atmósfera productiva y cultural del marco de Jerez. La saga de los Terry integró aquel grupo de emprendedores católicos procedentes de Irlanda que transformaron la infraestructura industrial portuense desde la segunda mitad del siglo XVIII.
+                    </p>
+                    <div class="grid md:grid-cols-2 gap-6 my-4 bg-sherry-50/50 p-5 rounded-xl border border-sherry-100">
+                        <div>
+                            <h4 class="font-bold text-sherry-900 mb-2">Costumbres Tradicionales de la Familia</h4>
+                            <ul class="space-y-2 text-xs sm:text-sm">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-sherry-800 font-bold">•</span>
+                                    <span>Uso medicinal y estético del vinagre de Jerez para lociones cotidianas de higiene personal.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-sherry-800 font-bold">•</span>
+                                    <span>El hábito estival de tomar copa de vino dulce abocado al término de las jornadas de verano.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sherry-900 mb-2">Evolución Logística Recordada</h4>
+                            <ul class="space-y-2 text-xs sm:text-sm">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-sherry-800 font-bold">•</span>
+                                    <span>Evocación de los desplazamientos habituales entre El Puerto y Jerez en carruajes tirados por caballos.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-sherry-800 font-bold">•</span>
+                                    <span>Asociación permanente del aroma del roble y las soleras en la calle Cielos con la identidad local.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p>
+                        Esta vivencia directa modeló en Terry un arraigado sentido de pertenencia a El Puerto de Santa María, manifestado en su hábito inquebrantable de retornar al municipio durante la temporada de verano y en la celebración de las fiestas patronales en honor a la Virgen de los Milagros.
+                    </p>
+                </div>
+
+                <!-- Tab Content 2: SICAB -->
+                <div id="content-mecenazgo-ecuestre" class="tab-content hidden p-6 sm:p-8 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-sherry-900">Embajador del Caballo de Pura Raza Española (PRE)</h3>
+                    <p>
+                        Siguiendo la centenaria afición ecuestre de su linaje, Tomás Terry desempeñó un papel determinante en el reconocimiento internacional del caballo andaluz. Su mayor hito en este ámbito fue su posición como coimpulsor y director ejecutivo de relaciones públicas del **Salón Internacional del Caballo (SICAB)** de Sevilla, el evento sectorial más relevante a nivel mundial.
+                    </p>
+                    <p>
+                        Durante más de 25 años, Terry proyectó la imagen del caballo español atrayendo a líderes políticos, miembros de casas reales, magnates de la industria y célebres actores de Hollywood. Su gestión combinó el conocimiento zootécnico con el protocolo de alta diplomacia, posicionando los ejemplares ganaderos españoles en los principales mercados globales.
+                    </p>
+                </div>
+
+                <!-- Tab Content 3: Mecenazgo -->
+                <div id="content-compromiso-cultural" class="tab-content hidden p-6 sm:p-8 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-sherry-900">Mecenazgo Patrimonial y Difusión Cultural</h3>
+                    <p>
+                        La pasión de Tomás Terry por la conservación de la arquitectura histórica se encauzó activamente mediante su colaboración institucional con la célebre organización **World Monuments Fund (WMF)**, entidad global volcada en la salvaguarda de sitios de relevancia patrimonial mundial.
+                    </p>
+                    <p>
+                        Asimismo, actuó de forma continuada como embajador de honor no oficial de El Puerto de Santa María. Destacó de forma singular su participación en certámenes como la Feria Internacional de Turismo (FITUR) de 1995, donde acompañó al alcalde Hernán Díaz Cortés y a Cayetana Fitz-James Stuart, duquesa de Alba, en la presentación oficial de los atractivos turísticos e históricos portuenses.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: La Casa Palacio del Siglo XVIII (Familia Ryan) -->
+        <section id="casa-palacio" class="space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-albero-600">Sección III</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">La Casa Palacio de los Ryan en El Puerto</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Evolución histórica y secuencia de propiedad del edificio señorial del siglo XVIII, adquirido por Tomás Terry en 1972 y restaurado integralmente.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <!-- Textual Description & Architecture -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-serif text-xl font-bold text-sherry-900">
+                        Arquitectura y Recuperación
+                    </h3>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        Ubicada en el casco histórico de El Puerto de Santa María, la monumental finca fue mandada a edificar originalmente en la segunda mitad del siglo XVIII por los antepasados directos de Tomás Terry: **Thomas Patricio Ryan** y **Margarita Terry Macnamara**.
+                    </p>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        En 1972, al contraer matrimonio con Ana Rosa Pidal, Tomás Terry compró el palacio, recuperándolo para el patrimonio familiar. Para acometer su restauración encargó la obra al célebre arquitecto **Rafael Manzano Martos**, conservador exdirector de los Reales Alcázares de Sevilla, quien consolidó la fachada neoclásica de piedra de cantería, sus patios y salones señoriales. En 2018 la finca fue sometida a una profunda actualización integral.
+                    </p>
+                    <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 text-xs sm:text-sm text-amber-900">
+                        <strong>Uso Actual:</strong> Residencia privada familiar de descanso en periodos veraniegos y festividades locales como la Virgen de los Milagros.
+                    </div>
+                </div>
+
+                <!-- Historical Ownership Timeline Matrix -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-serif text-xl font-bold text-sherry-900 border-b pb-3 border-slate-100 flex items-center justify-between">
+                        Secuencia Histórica de Propietarios
+                        <span class="text-xs font-sans text-slate-400 font-normal">S. XVIII - Siglo XXI</span>
+                    </h3>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                                    <th class="py-3 px-3">Periodo</th>
+                                    <th class="py-3 px-3">Propietario / Titularidad</th>
+                                    <th class="py-3 px-3">Notas Históricas</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr class="hover:bg-sherry-50/30">
+                                    <td class="py-3 px-3 font-semibold text-sherry-900">S. XVIII – 1844</td>
+                                    <td class="py-3 px-3 font-medium">Familia Ryan (Thomas P. Ryan & Margarita Terry)</td>
+                                    <td class="py-3 px-3 text-slate-500">Construcción original como Casa-Palacio de cargadores a Indias.</td>
+                                </tr>
+                                <tr class="hover:bg-sherry-50/30">
+                                    <td class="py-3 px-3 font-semibold text-sherry-900">1844 – 1893</td>
+                                    <td class="py-3 px-3 font-medium">Benito Ricardo y Catalina Paul y Ymas</td>
+                                    <td class="py-3 px-3 text-slate-500">Adquisición tras la venta efectuada por los herederos de la familia Ryan.</td>
+                                </tr>
+                                <tr class="hover:bg-sherry-50/30">
+                                    <td class="py-3 px-3 font-semibold text-sherry-900">1895 – 1954</td>
+                                    <td class="py-3 px-3 font-medium">Familia Ramón Jiménez Varela</td>
+                                    <td class="py-3 px-3 text-slate-500">Comprada por 25.000 pesetas. Segregación del área bodeguera posterior.</td>
+                                </tr>
+                                <tr class="hover:bg-sherry-50/30">
+                                    <td class="py-3 px-3 font-semibold text-sherry-900">1954 – 1972</td>
+                                    <td class="py-3 px-3 font-medium">Familia Caballero Noguera</td>
+                                    <td class="py-3 px-3 text-slate-500">Tenencia por parte de la reconocida saga de industriales vinícolas.</td>
+                                </tr>
+                                <tr class="bg-amber-50/50 hover:bg-amber-100/50">
+                                    <td class="py-3 px-3 font-bold text-sherry-900">1972 – Presente</td>
+                                    <td class="py-3 px-3 font-bold text-slate-900">Tomás Terry Merello</td>
+                                    <td class="py-3 px-3 font-medium text-sherry-800">Recuperación familiar, rehabilitación por Rafael Manzano y reforma en 2018.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Relación de Personas Vinculadas (Filterable Grid) -->
+        <section id="red-relaciones" class="space-y-6">
+            <div class="border-b border-slate-200 pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-albero-600">Sección IV</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Círculo de Relaciones y Red Social</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-2">
+                        Relación exhaustiva de las personas más estrechamente vinculadas en la vida familiar, institucional y social de Tomás Terry.
+                    </p>
+                </div>
+                <!-- Filter Buttons -->
+                <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                    <button onclick="filterPeople('all')" id="btn-filter-all" class="filter-btn px-3.5 py-2 rounded-lg bg-sherry-800 text-white shadow-sm transition-all">Todos</button>
+                    <button onclick="filterPeople('familia')" id="btn-filter-familia" class="filter-btn px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-all">Familia</button>
+                    <button onclick="filterPeople('tecnico')" id="btn-filter-tecnico" class="filter-btn px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-all">Técnica & Política</button>
+                    <button onclick="filterPeople('internacional')" id="btn-filter-internacional" class="filter-btn px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-all">Aristocracia & VIP</button>
+                </div>
+            </div>
+
+            <!-- Dynamic People Cards Container -->
+            <div id="people-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Person 1 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="familia">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">Familia Directa</span>
+                        <span class="text-xl">💍</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Ana Rosa Pidal</h3>
+                    <p class="text-xs text-slate-500">Primera Esposa (Matrimonio en 1972)</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Hija de los marqueses de Villaviciosa de Asturias y Bermejillo del Rey. Su enlace impulsó la adquisición y restauración de la Casa Palacio Ryan en El Puerto.
+                    </p>
+                </div>
+
+                <!-- Person 2 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="familia">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">Familia Directa</span>
+                        <span class="text-xl">👑</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Pilar Medina Sidonia</h3>
+                    <p class="text-xs text-slate-500">Duquesa de Fernandina</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Aristócrata de la Casa de Medina Sidonia y madre de su único hijo, Tomás. Mantiene con Terry una estrecha relación personal y de representación.
+                    </p>
+                </div>
+
+                <!-- Person 3 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="familia">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">Familia Directa</span>
+                        <span class="text-xl">👨‍👦</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Tomás Terry González</h3>
+                    <p class="text-xs text-slate-500">Hijo Único</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Formado en Derecho y Ciencias Políticas en Madrid y París. Se encarga activamente de la gestión de los bienes patrimoniales e inversiones familiares.
+                    </p>
+                </div>
+
+                <!-- Person 4 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="familia">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">Familia Directa</span>
+                        <span class="text-xl">🏛️</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Isabel Merello</h3>
+                    <p class="text-xs text-slate-500">Viuda de Terry / Matriarca</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Figura benéfica de El Puerto, impulsora de la Cruz Roja. La ciudad honró su memoria dedicándole el Parque Isabel Merello en la Costa Oeste.
+                    </p>
+                </div>
+
+                <!-- Person 5 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="tecnico">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">Técnica / Arte</span>
+                        <span class="text-xl">📐</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Rafael Manzano Martos</h3>
+                    <p class="text-xs text-slate-500">Arquitecto y Conservador</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Premio Richard H. Driehaus y exdirector del Alcázar de Sevilla. Proyectó y dirigió la restauración monumental de la Casa Palacio Ryan en 1972.
+                    </p>
+                </div>
+
+                <!-- Person 6 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="tecnico">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">Institucional</span>
+                        <span class="text-xl">🏛️</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Hernán Díaz Cortés</h3>
+                    <p class="text-xs text-slate-500">Alcalde de El Puerto de Santa María</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Colaboró estrechamente con Tomás Terry en la promoción turística e institucional de la ciudad en ferias como FITUR 1995.
+                    </p>
+                </div>
+
+                <!-- Person 7 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="internacional">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">Aristocracia</span>
+                        <span class="text-xl">✨</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Cayetana de Alba</h3>
+                    <p class="text-xs text-slate-500">Duquesa de Alba</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Íntima amiga de Terry. Compartió numerosas iniciativas de promoción cultural andaluza y recepciones de figuras internacionales en Sevilla y El Puerto.
+                    </p>
+                </div>
+
+                <!-- Person 8 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="internacional">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">Internacional</span>
+                        <span class="text-xl">🌟</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Jackie Kennedy Onassis</h3>
+                    <p class="text-xs text-slate-500">Primera Dama de EE.UU.</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Durante su estancia en España, Terry actuó como anfitrión ecuestre cediéndole su caballo cartujano *«Descarado»* para sus paseos por Sevilla.
+                    </p>
+                </div>
+
+                <!-- Person 9 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="internacional">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">VIP / Cine</span>
+                        <span class="text-xl">🎬</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Bo Derek</h3>
+                    <p class="text-xs text-slate-500">Actriz Estadounidense</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Gran entusiasta del caballo español y visitante asidua al SICAB atendida por Terry, adquiriendo ejemplares ganaderos de pura raza.
+                    </p>
+                </div>
+
+                <!-- Person 10 -->
+                <div class="person-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2" data-category="internacional">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">VIP / Cultura</span>
+                        <span class="text-xl">🌍</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-slate-900">Sophia Loren & Alain Delon</h3>
+                    <p class="text-xs text-slate-500">Estrellas del Cine Internacional</p>
+                    <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+                        Personalidades de relieve global acogidas por Tomás Terry en su faceta como director de relaciones públicas del certamen hípico.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: Análisis Visual de Facetas y Legado -->
+        <section id="dimensiones-legado" class="space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-albero-600">Sección V</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Dimensiones de la Trayectoria de Tomás Terry</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Representación gráfica de las áreas prioritarias de dedicación e impacto patrimonial a lo largo de su carrera pública e industrial.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8 items-center bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <!-- Text Explanation -->
+                <div class="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <h3 class="font-serif text-xl font-bold text-sherry-900">Equilibrio entre Mecenazgo y Proyección</h3>
+                    <p>
+                        La trayectoria de Tomás Terry Merello trasciende la mera gestión ganadera tradicional para situarse en la intersección entre la preservación del patrimonio arquitectónico y la diplomacia social.
+                    </p>
+                    <div class="space-y-3 pt-2">
+                        <div class="flex items-start gap-3">
+                            <span class="w-3 h-3 rounded-full bg-sherry-800 mt-1.5 shrink-0"></span>
+                            <div>
+                                <strong class="text-slate-900">Mecenazgo Arquitectónico (35%):</strong> Restauración continua de la Casa Palacio Ryan y vinculación con la World Monuments Fund.
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="w-3 h-3 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+                            <div>
+                                <strong class="text-slate-900">Relaciones Públicas & SICAB (40%):</strong> Posicionamiento global del Caballo de Pura Raza Española y atención a personalidades VIP.
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="w-3 h-3 rounded-full bg-slate-700 mt-1.5 shrink-0"></span>
+                            <div>
+                                <strong class="text-slate-900">Patrimonio Familiar & Tradición (25%):</strong> Conservación de la memoria bodeguera de El Puerto de Santa María.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Chart Canvas -->
+                <div>
+                    <div class="chart-container">
+                        <canvas id="legacyChart"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-slate-400 mt-2">
+                        Distribución proporcional estimada de actividades e impacto socio-cultural.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-16 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="font-serif font-bold text-white text-base">Tomás Terry Merello</span>
+                <span>— Informe Documental & Biográfico</span>
+            </div>
+            <div>
+                El Puerto de Santa María • Cádiz • España
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Interactive Mobile Navigation Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Interactive Tab Handler
+        function switchTab(tabKey) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Remove active classes from buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-sherry-800', 'text-sherry-900', 'bg-white');
+                btn.classList.add('border-transparent', 'text-slate-600');
+            });
+
+            // Show selected content
+            const targetContent = document.getElementById(`content-${tabKey}`);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+
+            // Highlight selected tab button
+            const targetBtn = document.getElementById(`tab-${tabKey}`);
+            if (targetBtn) {
+                targetBtn.classList.remove('border-transparent', 'text-slate-600');
+                targetBtn.classList.add('border-sherry-800', 'text-sherry-900', 'bg-white');
+            }
+        }
+
+        // People Filter Handler
+        function filterPeople(category) {
+            // Update filter button styling
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-sherry-800', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-300');
+            });
+
+            const activeBtn = document.getElementById(`btn-filter-${category}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-300');
+                activeBtn.classList.add('bg-sherry-800', 'text-white');
+            }
+
+            // Filter cards
+            const cards = document.querySelectorAll('.person-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Initialize Chart.js Legacy Donut Chart
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('legacyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Relaciones Públicas & SICAB',
+                        'Mecenazgo Arquitectónico Palacio Ryan',
+                        'Patrimonio Familias Terry-Merello'
+                    ],
+                    datasets: [{
+                        data: [40, 35, 25],
+                        backgroundColor: [
+                            '#d97706', // Albero Amber
+                            '#6e1a24', // Sherry Red
+                            '#334155'  // Slate Dark
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 11
+                                },
+                                padding: 15,
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}% de Dedicación`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        });
+    </script>
+</body>
+</html>

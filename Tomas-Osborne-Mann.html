@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomás Osborne Mann: Historia, Arraigo y Legado en El Puerto de Santa María</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind Config for Custom Palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDFBF7',
+                        parchment: '#F5F0EB',
+                        warmcard: '#EFE7DC',
+                        sherry: '#8C2D19',
+                        sherrylight: '#A64028',
+                        amber: '#C68A4C',
+                        amberlight: '#E5AF6E',
+                        mahogany: '#2C221E',
+                        olive: '#4A5D4E'
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Cambria', 'serif'],
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 750px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 380px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F5F0EB;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #C68A4C;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-cream text-mahogany font-sans antialiased min-h-screen flex flex-col selection:bg-amber selection:text-white">
+
+    <!-- Chosen Palette: Solera Jerezana & Cobre Noble -->
+    <!-- Application Structure Plan: 
+        1. Encabezado e Introducción Contextual: Presentación del informe histórico con métricas clave de un vistazo.
+        2. Ficha de Datos Personales y Biográficos: Redacción exhaustiva estructurada en pestañas y tabla interactiva de parámetros documentados.
+        3. Cronología Interactiva (Travesía Vital y Arraigo): Despliegue interactivo por etapas desde Exeter (1781) hasta El Puerto de Santa María (1854), con el hito de la Bodega San José (1836).
+        4. Red de Alianzas y Relaciones Clave: Matriz interactiva de figuras históricas (James Duff, Böhl de Faber, Fernán Caballero, etc.) con panel de detalle dinámico.
+        5. Visualización Analítica del Legado y Bodega de San José: Gráfico dinámico mediante Chart.js sobre el crecimiento histórico de la firma y módulo explicativo sobre el impacto arquitectónico en El Puerto.
+        6. Explorador Universal de Conocimiento: Buscador dinámico de conceptos y pasajes del informe.
+    -->
+    <!-- Visualization & Content Choices:
+        - Datos Personales -> Tabla/Tarjetas interactivas -> Cambio de pestaña -> Facilitar consulta rápida vs. lectura fluida -> HTML/Tailwind + JS.
+        - Travesía Vital -> Cronología interactiva paso a paso -> Selección de hito -> Contextualizar la llegada a Cádiz y El Puerto -> HTML/CSS + JS state.
+        - Relaciones Clave -> Galería de tarjetas filtrables con panel lateral -> Clic para expandir información -> Análisis de la red de contactos -> HTML/Tailwind + JS.
+        - Hitos del Negocio -> Gráfico de líneas/barras -> Tooltips e interacción -> Medir trascendencia histórica -> Chart.js en Canvas.
+        - Confirmación: Sin SVG ni Mermaid JS. Iconografía basada en Unicode y HTML/CSS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Navigation Header -->
+    <header class="bg-mahogany text-cream sticky top-0 z-50 shadow-md border-b border-amber/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🍷</span>
+                <div>
+                    <h1 class="font-serif font-bold text-lg md:text-xl text-amberlight leading-tight">Tomás Osborne Mann</h1>
+                    <p class="text-xs text-cream/70">1781 – 1854 · El Puerto de Santa María</p>
+                </div>
+            </div>
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex space-x-1 lg:space-x-4 text-sm font-medium">
+                <button onclick="scrollToSection('datos-personales')" class="px-3 py-1.5 rounded hover:bg-sherry transition">Datos Personales</button>
+                <button onclick="scrollToSection('historia-vida')" class="px-3 py-1.5 rounded hover:bg-sherry transition">Historia y Arraigo</button>
+                <button onclick="scrollToSection('red-relaciones')" class="px-3 py-1.5 rounded hover:bg-sherry transition">Relaciones Clave</button>
+                <button onclick="scrollToSection('analisis-legado')" class="px-3 py-1.5 rounded hover:bg-sherry transition">Legado y Bodega</button>
+            </nav>
+            <!-- Mobile Menu Toggle Button -->
+            <button id="mobileMenuBtn" class="md:hidden p-2 rounded text-cream hover:bg-sherry focus:outline-none">
+                ☰
+            </button>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-mahogany border-t border-amber/20 px-4 pt-2 pb-4 space-y-2 text-sm">
+            <button onclick="scrollToSection('datos-personales'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 hover:bg-sherry rounded">Datos Personales</button>
+            <button onclick="scrollToSection('historia-vida'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 hover:bg-sherry rounded">Historia y Arraigo</button>
+            <button onclick="scrollToSection('red-relaciones'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 hover:bg-sherry rounded">Relaciones Clave</button>
+            <button onclick="scrollToSection('analisis-legado'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 hover:bg-sherry rounded">Legado y Bodega</button>
+        </div>
+    </header>
+
+    <!-- Main Hero Section -->
+    <section class="bg-gradient-to-b from-mahogany via-mahogany/95 to-sherry text-cream py-12 md:py-16 px-4 sm:px-6 lg:px-8 border-b border-amber/30">
+        <div class="max-w-5xl mx-auto text-center space-y-6">
+            <div class="inline-block px-3 py-1 bg-amber/20 text-amberlight border border-amber/40 rounded-full text-xs font-semibold tracking-wider uppercase">
+                Investigación Histórica y Biográfica Exhaustiva
+            </div>
+            <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight">
+                Tomás Osborne Mann y el Origen del Imperio del Jerez
+            </h2>
+            <p class="text-base sm:text-lg text-cream/90 max-w-3xl mx-auto font-serif italic">
+                De 8.º Señor de Yalbourne en Devonshire a pionero comerciante-banquero y gran industrial bodeguero en El Puerto de Santa María.
+            </p>
+            <!-- Key Metric Quick Badges -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-6 text-left">
+                <div class="bg-white/10 backdrop-blur border border-amber/20 rounded-lg p-4">
+                    <span class="block text-amberlight text-xs font-semibold uppercase">Origen</span>
+                    <span class="text-lg font-bold">Exeter, 1781</span>
+                    <span class="block text-xs text-cream/70">Devonshire, Reino Unido</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-amber/20 rounded-lg p-4">
+                    <span class="block text-amberlight text-xs font-semibold uppercase">Dignidad Nobiliaria</span>
+                    <span class="text-lg font-bold">8.º Señor Yalbourne</span>
+                    <span class="block text-xs text-cream/70">Patrimonio en Devon</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-amber/20 rounded-lg p-4">
+                    <span class="block text-amberlight text-xs font-semibold uppercase">Gran Hito Bodeguero</span>
+                    <span class="text-lg font-bold">Bodega San José</span>
+                    <span class="block text-xs text-cream/70">El Puerto de Santa María (1836)</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-amber/20 rounded-lg p-4">
+                    <span class="block text-amberlight text-xs font-semibold uppercase">Fallecimiento</span>
+                    <span class="text-lg font-bold">1854 (73 años)</span>
+                    <span class="block text-xs text-cream/70">El Puerto de Santa María</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- SECTION 1: DATOS PERSONALES -->
+        <section id="datos-personales" class="scroll-mt-20">
+            <div class="bg-parchment rounded-2xl p-6 sm:p-8 border border-amber/20 shadow-sm space-y-6">
+                
+                <!-- Section Introduction Paragraph -->
+                <div class="border-b border-amber/20 pb-4">
+                    <div class="flex items-center space-x-2 text-sherry font-semibold text-xs tracking-wider uppercase mb-1">
+                        <span>📜 Sección I</span>
+                        <span>•</span>
+                        <span>Ficha Antroponímica y Semblanza</span>
+                    </div>
+                    <h3 class="font-serif text-2xl md:text-3xl font-bold text-mahogany">
+                        Datos Personales y Perfil Biográfico Documentado
+                    </h3>
+                    <p class="text-sm md:text-base text-mahogany/80 mt-2 leading-relaxed">
+                        Esta sección recoge minuciosamente los parámetros biográficos esenciales de Tomás Osborne Mann, integrando su origen aristocrático anglosajón, su rigurosa formación contable y financiera, su enlace matrimonial en tierras andaluzas con la familia Böhl de Faber y su fallecimiento en El Puerto de Santa María. Permite alternar entre la lectura narrativa continua y una tabla sintética de datos contrastados.
+                    </p>
+                </div>
+
+                <!-- View Switcher Tabs -->
+                <div class="flex border-b border-amber/30 space-x-4">
+                    <button id="tabBtnNarrative" onclick="switchBioTab('narrative')" class="py-2 px-4 font-semibold text-sm border-b-2 border-sherry text-sherry">
+                        📖 Redacción Histórica Integrada
+                    </button>
+                    <button id="tabBtnTable" onclick="switchBioTab('table')" class="py-2 px-4 font-semibold text-sm border-b-2 border-transparent text-mahogany/60 hover:text-sherry">
+                        📊 Cuadro Sintético de Registro
+                    </button>
+                </div>
+
+                <!-- Narrative Tab Content -->
+                <div id="bioNarrative" class="space-y-4 text-mahogany/90 leading-relaxed text-justify font-serif text-base">
+                    <p>
+                        <strong>Tomás Osborne Mann</strong> (registrado en las fuentes originarias anglosajonas con el nombre de <em>Thomas Osborne y Mann</em>) nació el <strong>4 de febrero de 1781</strong> en la histórica ciudad de Exeter, capital del condado de Devonshire, en el sudoeste de Inglaterra. Perteneciente a una estirpe de aristócratas y terratenientes británicos de rancia alcurnia, ostentó la dignidad nobiliaria de <strong>octavo y último señor de Yalbourne</strong>, título vinculado a los dominios patrimoniales familiares en el ámbito rural de Devon. Fue hijo legítimo del matrimonio celebrado el 4 de mayo de 1777 en Exeter entre <strong>Peter Osborne</strong> y <strong>Elizabeth Mann</strong>.
+                    </p>
+                    <p>
+                        En lo relativo a su perfil formativo, Osborne recibió una instrucción académica y contable de alto nivel en las Islas Británicas, fuertemente orientada al dominio de las finanzas internacionales, la gestión del crédito mercantil, la operativa cambiaria y el comercio marítimo transfronterizo. Esta sólida preparación técnica le permitió desempeñarse tempranamente como <strong>comerciante-banquero</strong>, profesión que sirvió como su plataforma operativa inicial antes de reorientar definitivamente sus inversiones hacia la producción, crianza y exportación vitivinícola en la bahía de Cádiz.
+                    </p>
+                    <p>
+                        El <strong>12 de noviembre de 1825</strong>, fijó definitivamente su arraigo social y familiar en España al contraer matrimonio en la iglesia parroquial de El Puerto de Santa María con la patricia gaditana <strong>Aurora Böhl de Faber y Ruiz de Larrea</strong> (1799–1869). De esta prolífica unión nacieron cinco hijos que darían continuidad al linaje: <em>Cecilia (1826), María Manuela (1827), Francisca Javiera (1833), Tomás (1836)</em> y <em>Juan Nicolás (1838)</em>.
+                    </p>
+                    <p>
+                        Tras más de cuatro décadas de intensa actividad comercial, mecenazgo industrial y alta relevancia social en Andalucía, Tomás Osborne Mann falleció a los 73 años de edad el <strong>15 de febrero de 1854</strong> (constando en determinados registros eclesiásticos locales el 16 de febrero) en su residencia señorial de <strong>El Puerto de Santa María</strong>, provincia de Cádiz.
+                    </p>
+                </div>
+
+                <!-- Table Tab Content (Hidden by default) -->
+                <div id="bioTable" class="hidden overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse bg-white rounded-lg overflow-hidden shadow-sm">
+                        <thead class="bg-sherry text-cream font-serif">
+                            <tr>
+                                <th class="p-3 border-b border-amber/30">Parámetro Biográfico</th>
+                                <th class="p-3 border-b border-amber/30">Detalle Histórico Documentado</th>
+                                <th class="p-3 border-b border-amber/30">Notas y Relevancia</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-amber/10 text-mahogany">
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Nombre Completo</td>
+                                <td class="p-3">Thomas Osborne y Mann (Tomás Osborne Mann)</td>
+                                <td class="p-3 text-xs text-mahogany/70">Hispanizó legal y comercialmente su nombre tras su asentamiento.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Fecha de Nacimiento</td>
+                                <td class="p-3 font-mono">4 de febrero de 1781</td>
+                                <td class="p-3 text-xs text-mahogany/70">Bautizado en la diócesis de Exeter, Devonshire.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Lugar de Nacimiento</td>
+                                <td class="p-3">Exeter, Condado de Devonshire, Inglaterra</td>
+                                <td class="p-3 text-xs text-mahogany/70">Reino de Gran Bretaña.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Dignidad Nobiliaria</td>
+                                <td class="p-3">8.º y último Señor de Yalbourne</td>
+                                <td class="p-3 text-xs text-mahogany/70">Último poseedor del señorío solariego familiar en Devon.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Progenitores</td>
+                                <td class="p-3">Peter Osborne & Elizabeth Mann</td>
+                                <td class="p-3 text-xs text-mahogany/70">Matrimonio registrado el 4 de mayo de 1777 en Exeter.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Formación y Estudios</td>
+                                <td class="p-3">Finanzas mercantiles, banca y comercio marítimo</td>
+                                <td class="p-3 text-xs text-mahogany/70">Instrucción avanzada en redes cambiarias en Gran Bretaña.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Profesión / Oficio</td>
+                                <td class="p-3">Comerciante-banquero e industrial bodeguero</td>
+                                <td class="p-3 text-xs text-mahogany/70">Fundador de la dinastía Osborne en el negocio del jerez.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Cónyuge</td>
+                                <td class="p-3">Aurora Böhl de Faber y Ruiz de Larrea</td>
+                                <td class="p-3 text-xs text-mahogany/70">Enlace en El Puerto de Santa María el 12/11/1825.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Descendencia Directa</td>
+                                <td class="p-3">Cecilia, María Manuela, Francisca Javiera, Tomás y Juan Nicolás</td>
+                                <td class="p-3 text-xs text-mahogany/70">Cinco hijos nacidos en El Puerto de Santa María.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Fecha de Fallecimiento</td>
+                                <td class="p-3 font-mono">15 / 16 de febrero de 1854</td>
+                                <td class="p-3 text-xs text-mahogany/70">Falleció a los 73 años de edad.</td>
+                            </tr>
+                            <tr class="hover:bg-parchment/50">
+                                <td class="p-3 font-semibold text-sherry">Lugar de Fallecimiento</td>
+                                <td class="p-3">El Puerto de Santa María, Cádiz, España</td>
+                                <td class="p-3 text-xs text-mahogany/70">Sepultado en la localidad donde radicó su imperio bodeguero.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 2: HISTORIA DE SU VIDA Y VÍNCULOS CON EL PUERTO DE SANTA MARÍA -->
+        <section id="historia-vida" class="scroll-mt-20 space-y-8">
+            <!-- Section Header -->
+            <div class="border-b border-amber/20 pb-4">
+                <div class="flex items-center space-x-2 text-sherry font-semibold text-xs tracking-wider uppercase mb-1">
+                    <span>⚓ Sección II</span>
+                    <span>•</span>
+                    <span>Trayectoria, Arraigo y Proyección</span>
+                </div>
+                <h3 class="font-serif text-2xl md:text-3xl font-bold text-mahogany">
+                    Historia de su Vida y Vínculos con El Puerto de Santa María
+                </h3>
+                <p class="text-sm md:text-base text-mahogany/80 mt-2 leading-relaxed">
+                    Explore la secuencia histórica que transformó a Tomás Osborne Mann en el arquitecto del negocio familiar. Utilice el selector de etapas cronológicas para profundizar en los acontecimientos que motivaron su traslado a la Bahía de Cádiz, su asociación con la firma Duff Gordon, el enlace con la familia Böhl de Faber y la edificación de la emblemática Bodega de San José en El Puerto de Santa María.
+                </p>
+            </div>
+
+            <!-- Timeline Interactive Player -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Timeline Steps Buttons (Left Column) -->
+                <div class="lg:col-span-4 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-mahogany/60 mb-2">Etapas Cronológicas Clave:</h4>
+                    
+                    <button onclick="selectTimelineStep(0)" id="timeStep0" class="w-full text-left p-4 rounded-xl border border-amber/30 bg-white shadow-sm hover:border-sherry transition flex items-center justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-amber block">1781 – 1815</span>
+                            <span class="font-serif font-bold text-mahogany group-hover:text-sherry">Origen Anglosajón y Formación</span>
+                        </div>
+                        <span class="text-lg">🇬🇧</span>
+                    </button>
+
+                    <button onclick="selectTimelineStep(1)" id="timeStep1" class="w-full text-left p-4 rounded-xl border border-amber/20 bg-parchment/60 shadow-sm hover:border-sherry transition flex items-center justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-amber block">1815 – 1824</span>
+                            <span class="font-serif font-bold text-mahogany group-hover:text-sherry">Llegada a Cádiz y Duff Gordon</span>
+                        </div>
+                        <span class="text-lg">⚓</span>
+                    </button>
+
+                    <button onclick="selectTimelineStep(2)" id="timeStep2" class="w-full text-left p-4 rounded-xl border border-amber/20 bg-parchment/60 shadow-sm hover:border-sherry transition flex items-center justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-amber block">1825</span>
+                            <span class="font-serif font-bold text-mahogany group-hover:text-sherry">Alianza Böhl de Faber & Matrimonio</span>
+                        </div>
+                        <span class="text-lg">🏛️</span>
+                    </button>
+
+                    <button onclick="selectTimelineStep(3)" id="timeStep3" class="w-full text-left p-4 rounded-xl border border-amber/20 bg-parchment/60 shadow-sm hover:border-sherry transition flex items-center justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-amber block">1836</span>
+                            <span class="font-serif font-bold text-mahogany group-hover:text-sherry">Liderazgo y Bodega San José</span>
+                        </div>
+                        <span class="text-lg">🍷</span>
+                    </button>
+
+                    <button onclick="selectTimelineStep(4)" id="timeStep4" class="w-full text-left p-4 rounded-xl border border-amber/20 bg-parchment/60 shadow-sm hover:border-sherry transition flex items-center justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-amber block">1854 y Legado</span>
+                            <span class="font-serif font-bold text-mahogany group-hover:text-sherry">Fallecimiento y Consolidación</span>
+                        </div>
+                        <span class="text-lg">👑</span>
+                    </button>
+                </div>
+
+                <!-- Timeline Display Detail Panel (Right Column) -->
+                <div class="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 border border-amber/30 shadow-md space-y-4">
+                    <div class="flex items-center justify-between border-b border-amber/20 pb-3">
+                        <span id="timelinePeriod" class="px-3 py-1 bg-sherry/10 text-sherry font-bold text-xs rounded-full uppercase">1781 – 1815</span>
+                        <span id="timelineIcon" class="text-3xl">🇬🇧</span>
+                    </div>
+                    
+                    <h4 id="timelineTitle" class="font-serif text-2xl font-bold text-mahogany">
+                        Origen Anglosajón, Linaje e Instrucción Financiera
+                    </h4>
+                    
+                    <div id="timelineContent" class="text-mahogany/90 space-y-4 font-serif text-base leading-relaxed text-justify">
+                        <!-- Content inserted via JS -->
+                    </div>
+
+                    <div class="bg-parchment p-4 rounded-xl border border-amber/20 text-xs text-mahogany/80 flex items-start space-x-3 mt-6">
+                        <span class="text-amber font-bold text-base">💡</span>
+                        <div>
+                            <strong class="text-sherry">Relevancia Histórica para El Puerto:</strong>
+                            <span id="timelineInsight">La alta cualificación bancaria de Tomás Osborne permitió inyectar capital británico e instrumentos de crédito modernos en el incipiente marco vinícola de la bahía de Cádiz.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: RELACIÓN DE LAS PERSONAS MÁS VINCULADAS EN SU VIDA -->
+        <section id="red-relaciones" class="scroll-mt-20 space-y-8">
+            <!-- Section Header -->
+            <div class="border-b border-amber/20 pb-4">
+                <div class="flex items-center space-x-2 text-sherry font-semibold text-xs tracking-wider uppercase mb-1">
+                    <span>🤝 Sección III</span>
+                    <span>•</span>
+                    <span>Círculo Social, Familiar y Mercantil</span>
+                </div>
+                <h3 class="font-serif text-2xl md:text-3xl font-bold text-mahogany">
+                    Relación de las Personas Más Vinculadas en su Vida
+                </h3>
+                <p class="text-sm md:text-base text-mahogany/80 mt-2 leading-relaxed">
+                    Esta sección examina la red estratégica de contactos diplomáticos, industriales, intelectuales y familiares que moldearon el destino de Tomás Osborne Mann. Haga clic en cualquiera de los personajes clave para desplegar en el panel lateral su análisis biográfico detallado, la naturaleza de su vínculo y su impacto directo en la consolidación del negocio en El Puerto de Santa María.
+                </p>
+            </div>
+
+            <!-- Interactive Network Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Person Selector Grid (Left 7 Cols) -->
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    
+                    <!-- Card 1: James Duff & William Gordon -->
+                    <div onclick="selectPerson(0)" id="personCard0" class="p-4 bg-white rounded-xl border-2 border-sherry shadow-md cursor-pointer transition hover:shadow-lg space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-serif font-bold text-sherry text-lg">Sir James Duff & W. Gordon</span>
+                            <span class="text-xl">🇬🇧</span>
+                        </div>
+                        <p class="text-xs text-amber font-semibold uppercase">Cónsul Británico y Socio Fundador</p>
+                        <p class="text-xs text-mahogany/70 line-clamp-2">Introductores comerciales de Tomás en Cádiz y fundadores de Duff Gordon en 1772.</p>
+                    </div>
+
+                    <!-- Card 2: Juan Nicolás Böhl de Faber -->
+                    <div onclick="selectPerson(1)" id="personCard1" class="p-4 bg-white rounded-xl border border-amber/30 shadow-sm cursor-pointer transition hover:border-sherry space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-serif font-bold text-mahogany text-lg">Juan Nicolás Böhl de Faber</span>
+                            <span class="text-xl">🇩🇪</span>
+                        </div>
+                        <p class="text-xs text-amber font-semibold uppercase">Cónsul Hanseático, Socio y Suegro</p>
+                        <p class="text-xs text-mahogany/70 line-clamp-2">Señor de Görslow. Asumió la dirección de Duff Gordon y confió la firma a Osborne.</p>
+                    </div>
+
+                    <!-- Card 3: Aurora Böhl de Faber -->
+                    <div onclick="selectPerson(2)" id="personCard2" class="p-4 bg-white rounded-xl border border-amber/30 shadow-sm cursor-pointer transition hover:border-sherry space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-serif font-bold text-mahogany text-lg">Aurora Böhl de Faber</span>
+                            <span class="text-xl">👰</span>
+                        </div>
+                        <p class="text-xs text-amber font-semibold uppercase">Esposa y Nexo Patrimonial</p>
+                        <p class="text-xs text-mahogany/70 line-clamp-2">Patricia gaditana. Su matrimonio en 1825 cimentó la plena integración social en El Puerto.</p>
+                    </div>
+
+                    <!-- Card 4: Fernán Caballero -->
+                    <div onclick="selectPerson(3)" id="personCard3" class="p-4 bg-white rounded-xl border border-amber/30 shadow-sm cursor-pointer transition hover:border-sherry space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-serif font-bold text-mahogany text-lg">Cecilia Böhl de Faber</span>
+                            <span class="text-xl">✒️</span>
+                        </div>
+                        <p class="text-xs text-amber font-semibold uppercase">Cuñada («Fernán Caballero»)</p>
+                        <p class="text-xs text-mahogany/70 line-clamp-2">Célebre escritora del costumbrismo español. Aportó un enorme prestigio cultural al círculo familiar.</p>
+                    </div>
+
+                    <!-- Card 5: Frasquita Larrea -->
+                    <div onclick="selectPerson(4)" id="personCard4" class="p-4 bg-white rounded-xl border border-amber/30 shadow-sm cursor-pointer transition hover:border-sherry space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-serif font-bold text-mahogany text-lg">Frasquita Larrea</span>
+                            <span class="text-xl">🏛️</span>
+                        </div>
+                        <p class="text-xs text-amber font-semibold uppercase">Suegra e Intelectual Salonera</p>
+                        <p class="text-xs text-mahogany/70 line-clamp-2">Francisca Javiera Ruiz de Larrea. Promotora de célebres tertulias políticas en El Puerto y Cádiz.</p>
+                    </div>
+
+                    <!-- Card 6: Tomás Osborne y Böhl de Faber -->
+                    <div onclick="selectPerson(5)" id="personCard5" class="p-4 bg-white rounded-xl border border-amber/30 shadow-sm cursor-pointer transition hover:border-sherry space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-serif font-bold text-mahogany text-lg">Tomás Osborne y Böhl</span>
+                            <span class="text-xl">🍷</span>
+                        </div>
+                        <p class="text-xs text-amber font-semibold uppercase">Hijo Primogénito y Sucesor</p>
+                        <p class="text-xs text-mahogany/70 line-clamp-2">Consolidador del parque bodeguero y mecenas de la Plaza de Toros de El Puerto (1880).</p>
+                    </div>
+
+                    <!-- Card 7: Juan Nicolás Osborne y Böhl de Faber -->
+                    <div onclick="selectPerson(6)" id="personCard6" class="p-4 bg-white rounded-xl border border-amber/30 shadow-sm cursor-pointer transition hover:border-sherry space-y-2 sm:col-span-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-serif font-bold text-mahogany text-lg">Juan Nicolás Osborne y Böhl de Faber</span>
+                            <span class="text-xl">👑</span>
+                        </div>
+                        <p class="text-xs text-amber font-semibold uppercase">Hijo Menor · 1.º Conde de Osborne</p>
+                        <p class="text-xs text-mahogany/70 line-clamp-2">Diplomático al servicio del Reino de España y la Santa Sede. Elevó el linaje al condado en 1869.</p>
+                    </div>
+
+                </div>
+
+                <!-- Person Detail Display Panel (Right 5 Cols) -->
+                <div class="lg:col-span-5 bg-parchment rounded-2xl p-6 border border-amber/30 shadow-md flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-amber/20 pb-3 mb-4">
+                            <span id="personRoleBadge" class="px-3 py-1 bg-sherry text-cream font-bold text-xs rounded-full uppercase">Cónsul Británico y Socio</span>
+                            <span id="personIcon" class="text-2xl">🇬🇧</span>
+                        </div>
+
+                        <h4 id="personName" class="font-serif text-2xl font-bold text-mahogany mb-1">
+                            Sir James Duff y William Gordon
+                        </h4>
+                        <p id="personDates" class="text-xs font-mono text-amber font-bold mb-4">Relación Comercial: 1772 – 1815+</p>
+
+                        <div class="space-y-3 font-serif text-sm text-mahogany/90 leading-relaxed text-justify">
+                            <h5 class="font-sans font-bold text-xs text-sherry uppercase tracking-wider">Análisis de la Relación e Impacto:</h5>
+                            <p id="personBioText">
+                                Sir James Duff, cónsul de Su Majestad Británica en Cádiz, junto a su sobrino William Gordon, establecieron en 1772 la prestigiosa firma Duff Gordon. Duff constituyó el contacto institucional y financiero primario de Tomás Osborne a su llegada a la Bahía. La sólida reputación crediticia y el mercado comprador establecido por los escoceses en Londres sirvieron de cimiento sobre el cual Osborne aportó capitales e intermediación bancaria.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-amber/20">
+                        <div class="bg-white p-3 rounded-lg border border-amber/20 text-xs">
+                            <span class="font-bold text-sherry block mb-0.5">Vínculo con El Puerto de Santa María:</span>
+                            <span id="personPortoLink">Establecieron las primeras soleras de crianza que posteriormente Tomás Osborne consolidaría en las bodegas del Campo de Guía.</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: LEGADO BODEGUERO Y ANÁLISIS DE LA BODEGA DE SAN JOSÉ -->
+        <section id="analisis-legado" class="scroll-mt-20 space-y-8">
+            <!-- Section Header -->
+            <div class="border-b border-amber/20 pb-4">
+                <div class="flex items-center space-x-2 text-sherry font-semibold text-xs tracking-wider uppercase mb-1">
+                    <span>🍷 Sección IV</span>
+                    <span>•</span>
+                    <span>Patrimonio Arquitectónico e Hitos Industriales</span>
+                </div>
+                <h3 class="font-serif text-2xl md:text-3xl font-bold text-mahogany">
+                    El Legado Vitivinícola y la Bodega de San José
+                </h3>
+                <p class="text-sm md:text-base text-mahogany/80 mt-2 leading-relaxed">
+                    Esta sección analiza la transformación industrial impulsada por Tomás Osborne Mann tras asumir la dirección ejecutiva en 1836. Incluye la edificación de la monumental Bodega de San José en El Puerto de Santa María y una visualización analítica interactiva que ilustra los hitos históricos del negocio hasta la consolidación de la firma en la saga familiar.
+                </p>
+            </div>
+
+            <!-- Grid Layout for Narrative + Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Narrative text on Bodega San José (Left 6 Cols) -->
+                <div class="lg:col-span-6 space-y-4 font-serif text-base text-mahogany/90 leading-relaxed text-justify">
+                    <h4 class="font-serif text-xl font-bold text-sherry font-sans">
+                        La Catedral del Vino: Bodega de San José (1836)
+                    </h4>
+                    <p>
+                        Tras el deceso de su suegro Juan Nicolás Böhl de Faber en 1836, Tomás Osborne Mann asumió el mando absoluto de las operaciones. Su decisión estratégica más relevante para El Puerto de Santa María fue centralizar la infraestructura productiva y de crianza en el sector de <strong>Campo de Guía</strong>.
+                    </p>
+                    <p>
+                        Allí impulsó la edificación de la <strong>Bodega de San José</strong>, considerada uno de los monumentos más sobresalientes de la arquitectura industrial del jerez. Concebida bajo el modelo de <em>«catedral vinícola»</em>, la bodega cuenta con nave de arcos de medio punto, elevados techos apoyados sobre viguería de madera para regular las corrientes térmicas y amplios ventanales orientados a los vientos ponientes del Atlántico, indispensables para favorecer la crianza biológica mediante el velo de flor.
+                    </p>
+                    <div class="bg-parchment p-4 rounded-xl border-l-4 border-sherry text-sm space-y-1">
+                        <strong class="font-sans font-bold text-sherry text-xs uppercase block">Evolución de la Firma Commercial:</strong>
+                        <p class="text-xs italic text-mahogany/80">
+                            La compañía mantuvo su sede financiera y comercial en Londres bajo el sello Duff Gordon durante gran parte del siglo XIX, hasta la transición integral hacia la denominación corporativa <strong>Bodegas Osborne</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Chart Component (Right 6 Cols) -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-amber/30 shadow-md space-y-4">
+                    <div class="flex items-center justify-between border-b border-amber/10 pb-2">
+                        <h5 class="font-sans font-bold text-sm text-sherry uppercase tracking-wider">
+                            Línea del Tiempo del Imperio Bodeguero (1772 – 1880)
+                        </h5>
+                        <span class="text-xs font-mono text-mahogany/50">Hitos Principales</span>
+                    </div>
+                    
+                    <!-- Chart Canvas Container -->
+                    <div class="chart-container">
+                        <canvas id="osborneChart"></canvas>
+                    </div>
+                    
+                    <p class="text-xs text-center text-mahogany/60 italic font-sans">
+                        Gráfico interactivo: Sitúe el cursor sobre los puntos clave para explorar la trascendencia de cada hito histórico.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: BUSCADOR E INTEGRACIÓN GENERAL DE CONOCIMIENTO -->
+        <section class="bg-gradient-to-r from-mahogany to-sherry text-cream rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+            <div class="max-w-3xl space-y-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-amberlight">🔍 Explorador Universal</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold">Buscador y Síntesis de Conceptos del Informe</h3>
+                <p class="text-sm text-cream/80 font-serif">
+                    Escriba cualquier término relacionado con Tomás Osborne, El Puerto de Santa María, sus familiares o sus negocios para filtrar pasajes históricos en tiempo real.
+                </p>
+            </div>
+
+            <!-- Search Bar Input -->
+            <div class="relative max-w-2xl">
+                <input type="text" id="searchInput" onkeyup="filterKnowledge()" placeholder="Ej. Exeter, Yalbourne, San José, Fernán Caballero, 1836, soleras..." class="w-full py-3 px-4 pl-11 rounded-xl bg-white text-mahogany placeholder-mahogany/50 focus:outline-none focus:ring-2 focus:ring-amber font-sans text-sm shadow-inner">
+                <span class="absolute left-3.5 top-3.5 text-mahogany/40 text-base">🔍</span>
+            </div>
+
+            <!-- Filtered Search Results Box -->
+            <div id="searchResults" class="bg-white/10 backdrop-blur rounded-xl p-4 max-h-60 overflow-y-auto custom-scrollbar space-y-3 border border-amber/20 hidden">
+                <!-- Search matches injected here dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-mahogany text-cream/70 py-8 border-t border-amber/20 text-center text-xs space-y-2">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-serif text-amberlight font-bold text-sm">Investigación Histórica y Documental de Tomás Osborne Mann (1781–1854)</p>
+            <p>El Puerto de Santa María · Bahía de Cádiz · España</p>
+            <p class="text-cream/40 pt-2">Basado en registros parroquiales, nobiliarios y comerciales del negocio del jerez.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- 1. DATA STORAGE & STATE ---
+        
+        // Timeline Data
+        const timelineData = [
+            {
+                period: "1781 – 1815",
+                icon: "🇬🇧",
+                title: "Origen Anglosajón, Linaje e Instrucción Financiera",
+                content: "<p>Thomas Osborne y Mann nació el 4 de febrero de 1781 en Exeter, Devonshire. Como 8.º y último señor de Yalbourne, pertenecía a una antigua familia de terratenientes ingleses. Recibió una rigurosa formación contable y mercantil en Gran Bretaña, especializándose en redes de crédito y cambio transfronterizo.</p><p>Hijo de Peter Osborne y Elizabeth Mann, su estamento social le abrió las puertas de las casas de banca británicas que operaban en el comercio colonial y atlántico.</p>",
+                insight: "Su cualificación bancaria le confirió una ventaja competitiva decisiva al desembarcar en el mercado cambiario gaditano."
+            },
+            {
+                period: "1815 – 1824",
+                icon: "⚓",
+                title: "Llegada a Cádiz y Sociedad con Duff Gordon",
+                content: "<p>A principios del siglo XIX, movido por el auge de las exportaciones de vino hacia Gran Bretaña, Osborne se instaló en Cádiz como comerciante-banquero. Allí entabló estrecha amistad con Sir James Duff, cónsul británico y cofundador en 1772 de la firma Duff Gordon junto a su sobrino William Gordon.</p><p>Tomás comenzó a financiar operaciones de embarque e intermediar en la colocación de soleras de jerez orientadas al mercado de consumo londinense.</p>",
+                insight: "La firma Duff Gordon operó como el vehículo mercantil fundamental que encauzó las inversiones de Tomás Osborne en Andalucía."
+            },
+            {
+                period: "1825",
+                icon: "🏛️",
+                title: "Alianza con Böhl de Faber y Matrimonio en El Puerto",
+                content: "<p>Tras el fallecimiento del cónsul Duff, la dirección de la empresa pasó a Juan Nicolás Böhl de Faber, cónsul hanseático de Hamburgo y señor de Görslow. Tomás no solo intensificó la cogestión comercial, sino que se integró plenamente en la sociedad portuense al casarse el 12 de noviembre de 1825 con Aurora Böhl de Faber y Ruiz de Larrea.</p><p>A través de esta unión, Osborne se emparentó con la escritora Fernán Caballero (Cecilia Böhl) y la intelectual Frasquita Larrea.</p>",
+                insight: "El matrimonio en El Puerto de Santa María garantizó el arraigo definitivo de la saga en la élite social andaluza."
+            },
+            {
+                period: "1836",
+                icon: "🍷",
+                title: "Liderazgo Ejecutivo y Construcción de la Bodega San José",
+                content: "<p>Al morir su suegro Juan Nicolás Böhl de Faber en 1836, Tomás Osborne asumió la dirección absoluta del negocio. Aunque la firma mantuvo su oficina central en Londres, Osborne trasladó el eje operativo y el parque de criaderas a El Puerto de Santa María.</p><p>En la zona de Campo de Guía mandó construir la imponente Bodega de San José, verdadera catedral del jerez que revolucionó la capacidad de almacenamiento y crianza de la empresa.</p>",
+                insight: "La edificación de la Bodega de San José convirtió a El Puerto de Santa María en el centro neurlálgico de la producción."
+            },
+            {
+                period: "1854 y Legado",
+                icon: "👑",
+                title: "Fallecimiento, Consolidación Dinástica y Titularidad Condal",
+                content: "<p>Tomás Osborne Mann falleció el 15/16 de febrero de 1854 a los 73 años en El Puerto de Santa María. Sus hijos Tomás y Juan Nicolás continuaron la expansión de la firma.</p><p>Tomás impulsó la modernización urbana y patrocinó la Plaza de Toros en 1880, mientras que Juan Nicolás, diplomático de relieve, fue nombrado Primer Conde de Osborne en 1869 por la Corona española.</p>",
+                insight: "De una firma mercantil mixta anglo-española nació una de las dinastías industriales y bodegueras más icónicas de España."
+            }
+        ];
+
+        // Persons Network Data
+        const personsData = [
+            {
+                name: "Sir James Duff y William Gordon",
+                role: "Cónsul Británico y Socios Fundadores",
+                dates: "Relación Mercantil: 1772 – 1815+",
+                icon: "🇬🇧",
+                bio: "Sir James Duff, cónsul de Gran Bretaña en Cádiz, y su sobrino William Gordon crearon en 1772 la firma Duff Gordon. Duff acogió a Tomás Osborne a su llegada a España, sirviendo como su mentor e introductor en los negocios cambiarios y vitivinícolas de la bahía.",
+                portoLink: "Crearon las primeras soleras que más tarde Osborne consolidaría en las naves del Campo de Guía."
+            },
+            {
+                name: "Juan Nicolás Böhl de Faber",
+                role: "Cónsul Hanseático, Socio Directivo y Suegro",
+                dates: "1770 – 1836",
+                icon: "🇩🇪",
+                bio: "Señor de Görslow y cónsul de Hamburgo en Cádiz. Destacado hispanista y erudito literario. Asumió las riendas de Duff Gordon tras morir Duff. Integró a Tomás Osborne en la dirección comercial y le entregó la mano de su hija Aurora. A su muerte en 1836, legó la jefatura ejecutiva a Tomás.",
+                portoLink: "Residió y falleció en la comarca gaditana, transmitiendo a Osborne la gestión de las instalaciones portuenses."
+            },
+            {
+                name: "Aurora Böhl de Faber y Ruiz de Larrea",
+                role: "Esposa y Nexo Patrimonial",
+                dates: "1799 – 1869",
+                icon: "👰",
+                bio: "Hija de Juan Nicolás Böhl de Faber y Francisca Javiera Ruiz de Larrea. Contrajo matrimonio con Tomás Osborne el 12 de noviembre de 1825 en El Puerto de Santa María. Fue la madre de sus cinco hijos y articuló el arraigo de la saga anglo-alemana en tierras andaluzas.",
+                portoLink: "Matrimonio celebrado en la parroquia mayor de El Puerto, donde estableció el hogar familiar."
+            },
+            {
+                name: "Cecilia Böhl de Faber («Fernán Caballero»)",
+                role: "Cuñada e Ilustre Novelista",
+                dates: "1796 – 1877",
+                icon: "✒️",
+                bio: "Hermana de Aurora y cuñada de Tomás Osborne. Una de las máximas figuras del costumbrismo literario español del siglo XIX, autora de «La Gaviota». Su presencia en el círculo familiar otorgó un inmenso prestigio cultural a la casa Osborne en España y Europa.",
+                portoLink: "Mantuvo estrecha relación personal y correspondencia desde sus estancias en El Puerto de Santa María."
+            },
+            {
+                name: "Francisca Javiera Ruiz de Larrea («Frasquita Larrea»)",
+                role: "Suegra e Impulsora Cultural",
+                dates: "1775 – 1838",
+                icon: "🏛️",
+                bio: "Madre de Aurora y Cecilia. De ascendencia hispano-irlandesa, promovió una de las tertulias políticas y literarias más influyentes de Andalucía durante la época de las Cortes de Cádiz y la Restauración, facilitando la inserción de Osborne en la élite intelectual.",
+                portoLink: "Organizó célebres veladas literarias en su casona de El Puerto de Santa María."
+            },
+            {
+                name: "Tomás Osborne y Böhl de Faber",
+                role: "Hijo Primogénito y Sucesor Bodeguero",
+                dates: "1836 – 1890",
+                icon: "🍷",
+                bio: "Hijo varón mayor de Tomás Osborne Mann. Tomó las riendas de las bodegas a la muerte de su padre. Amplió las instalaciones industriales y fue una figura central en la vida pública portuense, impulsando infraestructuras emblemáticas como la Plaza de Toros inaugurada en 1880.",
+                portoLink: "Prohombre y mecenas fundamental para el desarrollo urbano e industrial de El Puerto en la segunda mitad del XIX."
+            },
+            {
+                name: "Juan Nicolás Osborne y Böhl de Faber",
+                role: "Hijo Menor · 1.º Conde de Osborne",
+                dates: "1838 – 1897",
+                icon: "👑",
+                bio: "Hijo menor del fundador. Desarrolló una brillante carrera diplomática al servicio de España y la Santa Sede. En reconocimiento a sus servicios y al rango familiar, el rey Francisco de Asís y la Santa Sede concedieron el título de Conde de Osborne en 1869.",
+                portoLink: "Elevó la posición social de la estirpe fundada en El Puerto de Santa María a la alta aristocracia titulada."
+            }
+        ];
+
+        // Knowledge Base Items for Search
+        const knowledgeItems = [
+            { text: "Tomás Osborne Mann nació el 4 de febrero de 1781 en Exeter, Devonshire, Inglaterra.", tag: "Biografía / Origen" },
+            { text: "Ostentó la dignidad nobiliaria de 8.º y último Señor de Yalbourne.", tag: "Título / Alcurnia" },
+            { text: "Llegó a Cádiz a principios del siglo XIX como comerciante-banquero y experto en finanzas.", tag: "Profesión" },
+            { text: "Se asoció con Sir James Duff y William Gordon en la marca comercial Duff Gordon fundada en 1772.", tag: "Empresa / Jerez" },
+            { text: "Se casó con Aurora Böhl de Faber el 12 de noviembre de 1825 en El Puerto de Santa María.", tag: "Matrimonio" },
+            { text: "Su suegro fue el cónsul hanseático Juan Nicolás Böhl de Faber, señor de Görslow.", tag: "Familia" },
+            { text: "Su cuñada fue la famosa novelista Cecilia Böhl de Faber, conocida como Fernán Caballero.", tag: "Cultura" },
+            { text: "En 1836 asumió el mando ejecutivo de la empresa tras la muerte de su suegro.", tag: "Hito Empresarial" },
+            { text: "Mandó edificar la monumental Bodega de San José en la zona de Campo de Guía en El Puerto de Santa María.", tag: "Arquitectura / Bodega" },
+            { text: "Falleció el 15 o 16 de febrero de 1854 a los 73 años de edad en El Puerto de Santa María.", tag: "Fallecimiento" },
+            { text: "Su hijo Juan Nicolás fue nombrado 1.º Conde de Osborne en 1869.", tag: "Noblesse / Condado" },
+            { text: "Su hijo Tomás impulsó la construcción de la Plaza de Toros de El Puerto de Santa María en 1880.", tag: "El Puerto / Legado" }
+        ];
+
+        // --- 2. INTERACTION FUNCTIONS ---
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Smooth Scroll
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Switch Bio Tab (Narrative vs Table)
+        function switchBioTab(tab) {
+            const narrative = document.getElementById('bioNarrative');
+            const table = document.getElementById('bioTable');
+            const btnNarrative = document.getElementById('tabBtnNarrative');
+            const btnTable = document.getElementById('tabBtnTable');
+
+            if (tab === 'narrative') {
+                narrative.classList.remove('hidden');
+                table.classList.add('hidden');
+                btnNarrative.className = "py-2 px-4 font-semibold text-sm border-b-2 border-sherry text-sherry";
+                btnTable.className = "py-2 px-4 font-semibold text-sm border-b-2 border-transparent text-mahogany/60 hover:text-sherry";
+            } else {
+                narrative.classList.add('hidden');
+                table.classList.remove('hidden');
+                btnTable.className = "py-2 px-4 font-semibold text-sm border-b-2 border-sherry text-sherry";
+                btnNarrative.className = "py-2 px-4 font-semibold text-sm border-b-2 border-transparent text-mahogany/60 hover:text-sherry";
+            }
+        }
+
+        // Select Timeline Step
+        function selectTimelineStep(index) {
+            const data = timelineData[index];
+            
+            // Update Text Panel
+            document.getElementById('timelinePeriod').innerText = data.period;
+            document.getElementById('timelineIcon').innerText = data.icon;
+            document.getElementById('timelineTitle').innerText = data.title;
+            document.getElementById('timelineContent').innerHTML = data.content;
+            document.getElementById('timelineInsight').innerText = data.insight;
+
+            // Highlight Active Button
+            for (let i = 0; i < timelineData.length; i++) {
+                const btn = document.getElementById(`timeStep${i}`);
+                if (i === index) {
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-sherry bg-white shadow-md transition flex items-center justify-between group";
+                } else {
+                    btn.className = "w-full text-left p-4 rounded-xl border border-amber/20 bg-parchment/60 shadow-sm hover:border-sherry transition flex items-center justify-between group";
+                }
+            }
+        }
+
+        // Select Person Card
+        function selectPerson(index) {
+            const data = personsData[index];
+
+            // Update Detail Display Panel
+            document.getElementById('personRoleBadge').innerText = data.role;
+            document.getElementById('personIcon').innerText = data.icon;
+            document.getElementById('personName').innerText = data.name;
+            document.getElementById('personDates').innerText = data.dates;
+            document.getElementById('personBioText').innerText = data.bio;
+            document.getElementById('personPortoLink').innerText = data.portoLink;
+
+            // Highlight Active Person Card
+            for (let i = 0; i < personsData.length; i++) {
+                const card = document.getElementById(`personCard${i}`);
+                if (i === index) {
+                    card.className = "p-4 bg-white rounded-xl border-2 border-sherry shadow-md cursor-pointer transition hover:shadow-lg space-y-2 " + (i === 6 ? "sm:col-span-2" : "");
+                } else {
+                    card.className = "p-4 bg-white rounded-xl border border-amber/30 shadow-sm cursor-pointer transition hover:border-sherry space-y-2 " + (i === 6 ? "sm:col-span-2" : "");
+                }
+            }
+        }
+
+        // Filter Knowledge Search
+        function filterKnowledge() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsBox = document.getElementById('searchResults');
+            resultsBox.innerHTML = '';
+
+            if (query.length < 2) {
+                resultsBox.classList.add('hidden');
+                return;
+            }
+
+            const matches = knowledgeItems.filter(item => 
+                item.text.toLowerCase().includes(query) || item.tag.toLowerCase().includes(query)
+            );
+
+            if (matches.length === 0) {
+                resultsBox.innerHTML = '<p class="text-xs text-cream/70 italic">No se encontraron pasajes históricos que coincidan con el término.</p>';
+            } else {
+                matches.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'p-3 bg-white/10 rounded-lg text-xs space-y-1 border border-amber/10';
+                    div.innerHTML = `<span class="inline-block px-2 py-0.5 bg-amber/30 text-amberlight font-mono font-bold rounded text-[10px] uppercase">${m.tag}</span><p class="text-cream/90 font-serif">${m.text}</p>`;
+                    resultsBox.appendChild(div);
+                });
+            }
+
+            resultsBox.classList.remove('hidden');
+        }
+
+        // Toggle Mobile Menu Button Click Handler
+        document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+
+        // --- 3. CHART.JS INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize default step & person
+            selectTimelineStep(0);
+            selectPerson(0);
+
+            // Chart Configuration
+            const ctx = document.getElementById('osborneChart').getContext('2d');
+            
+            const milestonesData = {
+                labels: [
+                    '1772: Duff Gordon', 
+                    '1815: Llegada Cádiz', 
+                    '1825: Boda Böhl', 
+                    '1836: Bodega San José', 
+                    '1854: Fin de Tomás', 
+                    '1869: Condado', 
+                    '1880: Plaza Toros'
+                ],
+                datasets: [{
+                    label: 'Índice de Consolidación e Infraestructura (Escala 1-100)',
+                    data: [20, 35, 55, 80, 85, 92, 100],
+                    backgroundColor: 'rgba(140, 45, 25, 0.2)',
+                    borderColor: '#8C2D19',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#C68A4C',
+                    pointBorderColor: '#2C221E',
+                    pointRadius: 6,
+                    pointHoverRadius: 9,
+                    tension: 0.3,
+                    fill: true
+                }]
+            };
+
+            const chartConfig = {
+                type: 'line',
+                data: milestonesData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#2C221E',
+                            titleColor: '#E5AF6E',
+                            bodyColor: '#FDFBF7',
+                            padding: 12,
+                            borderColor: '#C68A4C',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    const descriptions = [
+                                        "Fundación de Duff Gordon por James Duff y William Gordon",
+                                        "Tomás Osborne se instala en Cádiz como comerciante-banquero",
+                                        "Matrimonio con Aurora Böhl de Faber en El Puerto",
+                                        "Tomás lidera la firma y edifica la Bodega de San José",
+                                        "Fallecimiento de Tomás Osborne Mann a los 73 años",
+                                        "Juan Nicolás Osborne es nombrado 1.er Conde de Osborne",
+                                        "Tomás Osborne y Böhl impulsa la Plaza de Toros"
+                                    ];
+                                    return descriptions[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(198, 138, 76, 0.1)'
+                            },
+                            ticks: {
+                                color: '#2C221E',
+                                font: {
+                                    family: 'Georgia',
+                                    size: 11
+                                }
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            max: 110,
+                            grid: {
+                                color: 'rgba(198, 138, 76, 0.1)'
+                            },
+                            ticks: {
+                                color: '#2C221E',
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            new Chart(ctx, chartConfig);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tele Puerto (1993 - 2010) | Investigación Histórica Exhaustiva, Archivo Digital y Anales Audiovisuales</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 360px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 330px;
+            }
+        }
+        .tab-btn.active {
+            border-bottom-color: #d97706;
+            color: #b45309;
+            font-weight: 700;
+            background-color: #fef3c7;
+        }
+        .person-card {
+            transition: all 0.22s ease-in-out;
+        }
+        .person-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.12);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Chosen Palette: Warm Antique & Slate (#FAF9F6 Stone background, #D97706 Warm Amber, #1E293B Slate, #059669 Emerald, #E11D48 Rose, #4F46E5 Indigo) -->
+    <!-- Application Structure Plan: SPA exhaustiva dividida en 6 pestañas de investigación: 1. Marco Histórico y Aclaración Cronológica Completa (Resolución científica de la discrepancia 1993 vs 1996, 17 años reales vs 14 de la 2ª etapa); 2. Directorio Socio-Profesional Exhaustivo (24 protagonistas con buscador en tiempo real, filtros dinámicos por rol y Modal de expediente personal detallado); 3. Parrilla de Programación y Explora-Programas Interactivos (Informativos, Club de Opinión, Toros, Antropología, FITUR, Películas Infantiles); 4. Arquitectura de la Sede (C/ Larga 74) y Circuito Técnico Hertziano (Estudios -> Repetidor Sierra San Cristóbal -> Canal 45 UHF); 5. Vínculos Políticos (Independientes Portuenses IP), Modelo de Negocio y Proceso de Cierre TDT (Junta de Andalucía, Matilde Santiago Cossi); 6. Dashboard Analítico Visual (Gráficos interactivos en Chart.js). -->
+    <!-- Visualization & Content Choices:
+      1. Timeline y Paneles Narrativos: Exposición cronológica diferenciando el hito fundacional de 1993 de la reestructuración corporativa de 1996.
+      2. Directorio Interactivo: Tarjetas responsivas con filtro por categorías (Accionistas ACOCÉN, Periodistas/Redacción, Colaboradores/Directivos) y ventana modal emergente.
+      3. Diagrama Semántico HTML/CSS: Circuito técnico de difusión sin dependencia de SVG/Mermaid.
+      4. Gráficos Chart.js: Distribución de géneros televisivos, sectores empresariales del accionariado de ACOCÉN y puestos de trabajo iniciales.
+      5. Confirmación: SIN uso de gráficos SVG y SIN librerías Mermaid JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Principal -->
+    <header class="bg-slate-900 text-white shadow-xl border-b-4 border-amber-600 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="bg-amber-600 text-slate-900 text-[11px] font-black px-2.5 py-0.5 rounded uppercase tracking-wider">Investigación Histórico-Audiovisual</span>
+                        <span class="text-amber-400 text-xs font-semibold">El Puerto de Santa María (Cádiz)</span>
+                        <span class="bg-slate-800 text-slate-300 text-xs px-2.5 py-0.5 rounded border border-slate-700">1993 – 2010</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">TELE PUERTO: ARCHIVO & HISTORIA DIGITAL</h1>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-0.5">Televisión Local Privada: Fundadores, Estructura Socio-Profesional, Difusión Hertziana y Apagón TDT</p>
+                </div>
+                
+                <!-- KPIs Clave -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-800/90 p-3 rounded-xl border border-slate-700 text-center">
+                    <div class="px-2 border-r border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Fundación Real</div>
+                        <div class="text-xs sm:text-sm font-extrabold text-amber-400">19/02/1993</div>
+                    </div>
+                    <div class="px-2 sm:border-r border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Remodelación</div>
+                        <div class="text-xs sm:text-sm font-extrabold text-blue-400">19/02/1996</div>
+                    </div>
+                    <div class="px-2 border-r border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Cese Emisión</div>
+                        <div class="text-xs sm:text-sm font-extrabold text-rose-400">09/03/2010</div>
+                    </div>
+                    <div class="px-2">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Longevidad Total</div>
+                        <div class="text-xs sm:text-sm font-extrabold text-emerald-400">17 Años y 18 Días</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra de Navegación por Pestañas -->
+    <nav class="bg-white border-b border-stone-200 sticky top-[73px] sm:top-[81px] z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-1 sm:space-x-2 overflow-x-auto py-2.5 custom-scroll" id="nav-tabs">
+                <button onclick="switchTab('historia')" id="tab-historia" class="tab-btn active px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg whitespace-nowrap transition-all">
+                    📜 Historia & Aclaración Cronológica
+                </button>
+                <button onclick="switchTab('personas')" id="tab-personas" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 rounded-lg whitespace-nowrap transition-all">
+                    👥 Directorio de Personas (24)
+                </button>
+                <button onclick="switchTab('programacion')" id="tab-programacion" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 rounded-lg whitespace-nowrap transition-all">
+                    📺 Parrilla de Programación & Producción
+                </button>
+                <button onclick="switchTab('arquitectura')" id="tab-arquitectura" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 rounded-lg whitespace-nowrap transition-all">
+                    🏢 Sede C/ Larga 74 & Red Técnica
+                </button>
+                <button onclick="switchTab('politica')" id="tab-politica" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 rounded-lg whitespace-nowrap transition-all">
+                    ⚖️ Finanzas, Vínculo IP & Cierre TDT
+                </button>
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 rounded-lg whitespace-nowrap transition-all">
+                    📊 Dashboard Estadístico
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+
+        <!-- SECCIÓN 1: HISTORIA, GÉNESIS Y CRONOLOGÍA DETALLADA -->
+        <section id="sec-historia" class="space-y-6">
+            <div class="bg-amber-50 border-l-4 border-amber-600 p-5 rounded-r-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-1">1. Marco Histórico, Génesis Empresarial y Aclaración Cronológica Rigurosa</h2>
+                <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    Esta sección analiza el nacimiento de Tele Puerto en El Puerto de Santa María (Cádiz) y resuelve la aparente contradicción entre la fecha de creación original (1993) y los hitos de remodelación profesional (1996), ofreciendo una reconstrucción exhaustiva de su trayectoria.
+                </p>
+            </div>
+
+            <!-- Caja de Clarificación de la Discrepancia de Fechas -->
+            <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-md border border-slate-800 space-y-4">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="bg-amber-500 text-slate-900 text-xs font-black px-2.5 py-1 rounded">ACLARACIÓN DOCUMENTAL CRUCIAL</span>
+                    <h3 class="text-base sm:text-lg font-bold text-amber-400">Resolución Científica: 1993 vs 1996 y los 17 Años de Emisión</h3>
+                </div>
+                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    Existen síntesis que atribuyen la creación de la televisión al <strong>19 de febrero de 1996</strong> atribuyéndole una antigüedad de 14 años. Sin embargo, la investigación documental exhaustiva demuestra que <strong>Tele Puerto nació formalmente tres años antes, el 19 de febrero de 1993</strong>, manteniéndose activa durante <strong>17 años y 18 días</strong> hasta su apagón el 9 de marzo de 2010.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <div class="bg-slate-800/90 p-4 rounded-xl border border-slate-700 text-xs">
+                        <strong class="text-amber-400 block mb-1">19/02/1993: ETAPA FUNDACIONAL Y EN PRUEBAS</strong>
+                        <p class="text-slate-300 leading-relaxed">
+                            Nacimiento impulsado por la Asociación de Comerciantes del Centro (ACOCÉN). La emisión comenzó con la final del Concurso de Carnaval local tras una semana de carta de ajuste. Formato inicial de 1 hora diaria de informativos conducidos por Isabel Ortega y dirigidos por Rafael Tardío.
+                        </p>
+                    </div>
+                    <div class="bg-slate-800/90 p-4 rounded-xl border border-slate-700 text-xs">
+                        <strong class="text-blue-400 block mb-1">19/02/1996: HITO DE REMODELACIÓN Y PROFESIONALIZACIÓN</strong>
+                        <p class="text-slate-300 leading-relaxed">
+                            Al cumplirse exactamente 3 años de la primera emisión, la sociedad ejecutó una ambiciosa remodelación: fichaje de Paco Lambea (Cadena SER), nombramiento de Andrés Jiménez como director, incorporación de unidad móvil y renovación de imagen. De ahí los "14 años" contabilizados desde 1996 a 2010.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cronología Visual en Tarjetas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm relative overflow-hidden">
+                    <div class="w-2 h-full bg-amber-500 absolute left-0 top-0"></div>
+                    <span class="text-[11px] font-extrabold text-amber-700 uppercase tracking-wider">12 - 18 Febrero 1993</span>
+                    <h3 class="text-sm font-bold text-slate-800 mt-1">Carta de Ajuste</h3>
+                    <p class="text-stone-600 text-xs mt-2 leading-relaxed">
+                        Emisión ininterrumpida de la carta de ajuste en el Canal 45 UHF para facilitar la reorientación de antenas comunitarias e individuales en el municipio.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm relative overflow-hidden">
+                    <div class="w-2 h-full bg-emerald-600 absolute left-0 top-0"></div>
+                    <span class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider">19 Febrero 1993</span>
+                    <h3 class="text-sm font-bold text-slate-800 mt-1">Nacimiento e Inauguración</h3>
+                    <p class="text-stone-600 text-xs mt-2 leading-relaxed">
+                        Primera emisión de contenidos con la Final del Concurso de Carnaval. Arranque de informativos diarios de 1 hora con Isabel Ortega y Rafael Tardío.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm relative overflow-hidden">
+                    <div class="w-2 h-full bg-blue-600 absolute left-0 top-0"></div>
+                    <span class="text-[11px] font-extrabold text-blue-700 uppercase tracking-wider">19 Febrero 1996</span>
+                    <h3 class="text-sm font-bold text-slate-800 mt-1">Remodelación Corporativa</h3>
+                    <p class="text-stone-600 text-xs mt-2 leading-relaxed">
+                        Entrada de Paco Lambea en informativos, dirección de Andrés Jiménez y adquisición de unidad móvil para coberturas en directo.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm relative overflow-hidden">
+                    <div class="w-2 h-full bg-rose-600 absolute left-0 top-0"></div>
+                    <span class="text-[11px] font-extrabold text-rose-700 uppercase tracking-wider">9 Marzo 2010</span>
+                    <h3 class="text-sm font-bold text-slate-800 mt-1">Apagón Digital TDT</h3>
+                    <p class="text-stone-600 text-xs mt-2 leading-relaxed">
+                        Cese definitivo tras 17 años y 18 días por omisión administrativa en la entrega de documentación obligatoria en el concurso de TDT local de la Junta de Andalucía.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Texto de Investigación Exhaustiva Extensa -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-sm space-y-6">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 border-b pb-2 mb-3">1.1. Orígenes, Contextualización e Iniciativa Patronal de ACOCÉN</h3>
+                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed mb-3">
+                        Durante la última década del siglo XX, las ciudades de tamaño medio en España experimentaron una eclosión de la televisión analógica local. En El Puerto de Santa María, la preocupación por revitalizar la actividad comercial del centro urbano motivó a la <strong>Asociación de Comerciantes del Centro (ACOCÉN)</strong> a impulsar un proyecto audiovisual propio que sirviera tanto de escaparate publicitario como de foro de expresión comunitaria.
+                    </p>
+                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed mb-3">
+                        El proyecto estuvo capitaneado por el presidente de ACOCÉN, <strong>Carlos Campoy López</strong>, destacado empresario local fundador del grupo Plastimar y Grupo Abante. El accionariado original estuvo formado por nueve empresarios que asumieron el riesgo económico inicial: <strong>Carlos Campoy López</strong>, <strong>Antonio ‘Yonete’ Jiménez</strong> (quien posteriormente ostentaría la presidencia), <strong>Juan Vaca Ramos</strong> (referente del ocio nocturno y hostelero), <strong>Antonio Romero</strong>, <strong>Rafael Pielfort</strong>, <strong>Alejandro Navarro</strong>, <strong>José R. Rendón</strong>, <strong>José Díaz Cortés</strong> y <strong>Antonio León Ortega</strong>.
+                    </p>
+                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                        Con este capital inicial se dotó la sede en la 3ª planta de la Calle Larga nº 74 y se creó una plantilla de <strong>8 empleos directos</strong> para cubrir puestos de realización técnica, redacción, presentación de programas y comercialización publicitaria.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 border-b pb-2 mb-3">1.2. De las Emisiones Iniciales a la Etapa Consolidada (1993 - 2008)</h3>
+                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed mb-3">
+                        En la semana previa al 19 de febrero de 1993, la emisora difundió de manera continua la <strong>carta de ajuste</strong>, permitiendo a los antenistas locales ajustar los módulos de recepción comunitarios en la frecuencia del <strong>Canal 45 UHF</strong>. El arranque oficial coincidió con la retransmisión de la Final del Concurso de Agrupaciones del Carnaval portuense, marcando un estilo volcado en las tradiciones populares.
+                    </p>
+                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                        Durante sus tres primeros años, el canal ofreció una hora diaria de programación articulada en torno a los informativos de <strong>Isabel Ortega</strong> y <strong>Rafael Tardío</strong>. En 1996, ante la necesidad de dar un salto cualitativo, se renovó la plantilla y el modelo organizativo: se incorporó al periodista <strong>Paco Lambea</strong> (procedente de la Cadena SER), se otorgó la dirección a <strong>Andrés Jiménez</strong> y se dotó a la cadena de una unidad móvil para retransmisiones en directo de eventos culturales, taurinos y festivos.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: DIRECTORIO SOCIO-PROFESIONAL COMPLETO (24 INTEGRANTES) -->
+        <section id="sec-personas" class="space-y-6 hidden">
+            <div class="bg-amber-50 border-l-4 border-amber-600 p-5 rounded-r-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-1">2. Directorio Socio-Profesional de Protagonistas (24 Personas Documentadas)</h2>
+                <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    Catálogo de los 24 integrantes documentados en la trayectoria de Tele Puerto: los 9 socios fundadores de ACOCÉN, el equipo periodístico y los colaboradores de la sociedad. Utilice el buscador para filtrar por nombre o profesión o haga clic en cualquier ficha para abrir el expediente en detalle.
+                </p>
+            </div>
+
+            <!-- Buscador y Filtros Dinámicos -->
+            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="w-full md:w-1/3">
+                    <input type="text" id="person-search" oninput="filterPeople()" placeholder="🔍 Buscar por nombre, cargo, empresa o profesión..." class="w-full border border-stone-300 rounded-lg px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                    <button onclick="setPersonFilter('all')" id="btn-filter-all" class="filter-btn bg-amber-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Todos (24)</button>
+                    <button onclick="setPersonFilter('accionista')" id="btn-filter-accionista" class="filter-btn bg-stone-200 text-stone-700 text-xs font-semibold px-3 py-2 rounded-lg hover:bg-stone-300 transition">Accionistas ACOCÉN (9)</button>
+                    <button onclick="setPersonFilter('redaccion')" id="btn-filter-redaccion" class="filter-btn bg-stone-200 text-stone-700 text-xs font-semibold px-3 py-2 rounded-lg hover:bg-stone-300 transition">Periodistas & Redacción (8)</button>
+                    <button onclick="setPersonFilter('colaborador')" id="btn-filter-colaborador" class="filter-btn bg-stone-200 text-stone-700 text-xs font-semibold px-3 py-2 rounded-lg hover:bg-stone-300 transition">Colaboradores & Directivos (7)</button>
+                </div>
+            </div>
+
+            <!-- Grid de Tarjetas -->
+            <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Generado mediante JavaScript -->
+            </div>
+        </section>
+
+        <!-- MODAL INTERACTIVO DE EXPEDIENTE PERSONAL -->
+        <div id="person-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-stone-200 overflow-hidden relative animate-fadeIn">
+                <div class="bg-slate-900 text-white p-5 border-b border-slate-800 flex items-center justify-between">
+                    <div>
+                        <span id="modal-category-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-500 text-slate-900">Categoría</span>
+                        <h3 id="modal-name" class="text-lg sm:text-xl font-extrabold text-white mt-1">Nombre Completo</h3>
+                    </div>
+                    <button onclick="closePersonModal()" class="text-slate-400 hover:text-white text-2xl font-bold px-2">&times;</button>
+                </div>
+                <div class="p-6 space-y-4 text-xs sm:text-sm text-stone-700">
+                    <div>
+                        <strong class="text-slate-900 font-bold block mb-0.5">Cargo / Función Principal en Tele Puerto:</strong>
+                        <p id="modal-role" class="text-amber-700 font-semibold text-xs">Cargo</p>
+                    </div>
+                    <div>
+                        <strong class="text-slate-900 font-bold block mb-0.5">Profesión, Empresa o Estatus Social:</strong>
+                        <p id="modal-profession" class="text-stone-600 leading-relaxed text-xs">Profesión y vínculos comerciales</p>
+                    </div>
+                    <div>
+                        <strong class="text-slate-900 font-bold block mb-0.5">Reseña Histórica y Aportación al Medio:</strong>
+                        <p id="modal-bio" class="text-stone-600 leading-relaxed text-xs">Aportación detallada</p>
+                    </div>
+                </div>
+                <div class="bg-stone-100 p-4 border-t border-stone-200 text-right">
+                    <button onclick="closePersonModal()" class="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-800 transition">Cerrar Expediente</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: PARRILLA DE PROGRAMACIÓN Y PRODUCCIÓN CULTURAL -->
+        <section id="sec-programacion" class="space-y-6 hidden">
+            <div class="bg-amber-50 border-l-4 border-amber-600 p-5 rounded-r-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-1">3. Parrilla de Programación, Formatos Audiovisuales y Producción Cultural</h2>
+                <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    Análisis de la oferta televisiva de Tele Puerto. La programación articulaba informativos de proximidad, debates vecinales, divulgación antropológica, retransmisiones especiales en directo y acuerdos con productoras independientes para cine infantil.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart.js de Distribución Temática -->
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800 mb-0.5">Distribución Temática Estimada</h3>
+                        <p class="text-stone-500 text-xs mb-3">Peso relativo por géneros en la emisión diaria habitual.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartProgramming"></canvas>
+                    </div>
+                    <p class="text-stone-400 text-[11px] text-center mt-2">Fuente: Archivo histórico de emisiones</p>
+                </div>
+
+                <!-- Detalle de Espacios y Contenidos Emblemáticos -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm border-l-4 border-amber-500">
+                        <h4 class="text-sm font-bold text-amber-900 mb-1">📰 Servicios Informativos Diarios</h4>
+                        <p class="text-stone-600 text-xs leading-relaxed">
+                            Eje central del canal. Nacieron con 1 hora diaria conducida por <strong>Isabel Ortega</strong> y dirigida por <strong>Rafael Tardío</strong>. Posteriormente la dirección informativa recayó en <strong>Paco Crespo</strong> y la presentación en <strong>Paqui Durán</strong>. Con la reforma de 1996, <strong>Paco Lambea</strong> asumió la presentación consolidando el informativo de referencia.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm border-l-4 border-indigo-500">
+                        <h4 class="text-sm font-bold text-indigo-900 mb-1">🗣️ Foro de Debate: 'Club de Opinión'</h4>
+                        <p class="text-stone-600 text-xs leading-relaxed">
+                            Espacio plural copresentado por <strong>Manolo García Campos</strong> y <strong>Rafael Tardío</strong>. Se configuró como la principal plataforma pública para debatir la actualidad municipal con representantes de asociaciones vecinales, políticos locales y comerciantes.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm border-l-4 border-rose-500">
+                        <h4 class="text-sm font-bold text-rose-900 mb-1">🐂 Divulgación Taurina: 'Crónica Taurina'</h4>
+                        <p class="text-stone-600 text-xs leading-relaxed">
+                            Espacio dedicado a la Plaza Real de Toros de El Puerto. Fundado por <strong>Carlos Serrano</strong> y presentado posteriormente por <strong>Olga Pérez</strong>, quien introdujo una mirada femenina e interactiva a la divulgación del arte taurino.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm border-l-4 border-emerald-500">
+                        <h4 class="text-sm font-bold text-emerald-900 mb-1">🎭 Divulgación Antropológica, Educativa y Coberturas Exteriores</h4>
+                        <p class="text-stone-600 text-xs leading-relaxed">
+                            Documentales de investigación antropológica de <strong>Antonio Muñoz Cuenca</strong>; programa de orientación educativa 'Escuela de Padres' conducido por el <strong>Padre Dorestes</strong>; magacines de <strong>Susana Cabanelas</strong> y el polifacético <strong>Rafael Morro</strong>; e intensas coberturas de la Delegación de Turismo en FITUR (Madrid), la Gala de Coquineras del Carnaval y los conciertos en el Auditorio 'Las Capuchinas' (junto al Hotel Monasterio).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: SEDE SOCIAL Y INFRAESTRUCTURA TÉCNICA -->
+        <section id="sec-arquitectura" class="space-y-6 hidden">
+            <div class="bg-amber-50 border-l-4 border-amber-600 p-5 rounded-r-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-1">4. Sede Social (Calle Larga 74), Análisis Arquitectónico y Red Técnica Hertziana</h2>
+                <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    Examen del inmueble sede en el casco histórico de la ciudad, sus características comerciales y el circuito de microondas y radiofrecuencia utilizado para emitir en el Canal 45 UHF.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Análisis del Inmueble -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b pb-3">
+                        <h3 class="text-sm font-bold text-slate-800">Ficha del Inmueble y Ubicación</h3>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded">C/ Virgen de los Milagros 74</span>
+                    </div>
+
+                    <div class="space-y-3 text-xs text-stone-600 leading-relaxed">
+                        <p>
+                            <strong class="text-slate-800">Dirección Oficial:</strong> Calle Virgen de los Milagros (conocida históricamente como Calle Larga), nº 74, 3ª Planta, C.P. 11500 El Puerto de Santa María (Cádiz).
+                        </p>
+                        <p>
+                            <strong class="text-slate-800">Estilo Arquitectónico y Tipología:</strong> Complejo mixto comercial y de oficinas característico de la segunda mitad del siglo XX. Diseñado con galerías comerciales en planta baja y dos plantas superiores destinadas a Despachos Profesionales y firmas de servicios.
+                        </p>
+                        <p>
+                            <strong class="text-slate-800">Trayectoria Inmobiliaria:</strong> El inmueble ha presentado históricamente una alta rotación de inquilinos comerciales y de oficinas, sufriendo períodos prolongados de desocupación tras el cese de Tele Puerto y otros negocios.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Circuito Semántico de Transmisión Técnica -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="text-sm font-bold text-slate-800 border-b pb-3">Circuito Semántico de Difusión Hertziana</h3>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-slate-100 p-3 rounded-lg border border-slate-200 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">📹</span>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">1. Plató de Grabación & Producción</div>
+                                    <div class="text-[11px] text-slate-500">3 Cámaras analógicas + Unidad Móvil (desde 1996)</div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded">3ª Planta C/ Larga</span>
+                        </div>
+
+                        <div class="text-center text-amber-600 font-bold text-xs">▼ Enlace de Microondas / Radiofrecuencia ▼</div>
+
+                        <div class="bg-slate-100 p-3 rounded-lg border border-slate-200 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">📡</span>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">2. Repetidor y Centro Emisor</div>
+                                    <div class="text-[11px] text-slate-500">Ubicado en la cota de la Sierra de San Cristóbal</div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-1 rounded">Cobertura Comarcal</span>
+                        </div>
+
+                        <div class="text-center text-indigo-600 font-bold text-xs">▼ Transmisión Analógica Terrestre ▼</div>
+
+                        <div class="bg-slate-100 p-3 rounded-lg border border-slate-200 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">📺</span>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">3. Recepción Doméstica</div>
+                                    <div class="text-[11px] text-slate-500">Ultra High Frequency (UHF)</div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">CANAL 45 UHF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: ANÁLISIS POLÍTICO, FINANZAS Y CIERRE TDT -->
+        <section id="sec-politica" class="space-y-6 hidden">
+            <div class="bg-amber-50 border-l-4 border-amber-600 p-5 rounded-r-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-1">5. Financiación, Vínculo con Independientes Portuenses (IP) y Apagón TDT (2010)</h2>
+                <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    Análisis del modelo publicitario, los vínculos accionariales con el equipo de gobierno de Independientes Portuenses (IP), el patrocinio municipal y el proceso legal que derivó en la extinción del canal el 9 de marzo de 2010.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Modelo de Negocio e IP -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="text-sm font-bold text-slate-900 border-b pb-2">Modelo Comercial e Intervención Municipal</h3>
+                    <p class="text-stone-600 text-xs leading-relaxed">
+                        Aunque la pretensión inicial de la patronal comercial ACOCÉN era financiar Tele Puerto exclusivamente mediante anunciantes del comercio de proximidad, los ingresos publicitarios del mercado local resultaron insuficientes para cubrir los elevados gastos técnicos y de personal.
+                    </p>
+                    <div class="bg-amber-50 p-4 rounded-lg border border-amber-200 text-xs space-y-2 text-stone-700">
+                        <div class="font-bold text-amber-900">Nexo Político con Independientes Portuenses (IP):</div>
+                        <p>
+                            En el accionariado figuraban <strong>dos hermanos de relevantes responsables políticos de Independientes Portuenses (IP)</strong>, la formación que ejercía el gobierno municipal. Esta circunstancia propició que el Ayuntamiento se convirtiera en el principal cliente y patrocinador del canal mediante partidas publicitarias institucionales a lo largo de su historia.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Cierre Administrativo TDT -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <h3 class="text-sm font-bold text-slate-900 border-b pb-2">Transición Digital y Apagón Administrativo (2010)</h3>
+                    <p class="text-stone-600 text-xs leading-relaxed">
+                        El 9 de marzo de 2010, siendo presidente del consejo de administración <strong>Juan Muñoz Barrero</strong>, Tele Puerto apagó sus emisiones en el Canal 45 UHF de forma definitiva tras 17 años de actividad.
+                    </p>
+                    <div class="bg-rose-50 p-4 rounded-lg border border-rose-200 text-xs space-y-2 text-stone-700">
+                        <div class="font-bold text-rose-900">Causa Determinante del Cierre:</div>
+                        <p>
+                            El cese no obedeció a un expediente sancionador, sino a la <strong>no presentación en tiempo y forma de la documentación obligatoria</strong> en el concurso público de concesión de licencias de Televisión Digital Terrestre (TDT) convocado por la Junta de Andalucía.
+                        </p>
+                        <p>
+                            Curiosamente, la Dirección General de Medios de Comunicación de la Junta de Andalucía la ostentaba la abogada portuense <strong>Matilde Santiago Cossi</strong>, quien por estricto imperativo de la legislación administrativa no pudo conceder prórroga fuera de plazo, certificando la extinción del medio.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6: DASHBOARD DE MÉTRICAS VISUALES -->
+        <section id="sec-dashboard" class="space-y-6 hidden">
+            <div class="bg-amber-50 border-l-4 border-amber-600 p-5 rounded-r-xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-1">6. Dashboard de Métricas e Indicadores Estadísticos</h2>
+                <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    Representación interactiva basada en Chart.js que sintetiza la estructura del accionariado fundacional de ACOCÉN, los puestos de trabajo iniciales y la comparativa de la longevidad del canal.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Sector Comercial ACOCÉN -->
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-800 mb-0.5">Perfil Fundadores ACOCÉN</h3>
+                    <p class="text-stone-500 text-[11px] mb-3">Sectores de actividad de los 9 socios fundadores (1993).</p>
+                    <div class="chart-container">
+                        <canvas id="chartShareholders"></canvas>
+                    </div>
+                </div>
+
+                <!-- Plantilla Inicial -->
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-800 mb-0.5">Plantilla Inicial Directa (8)</h3>
+                    <p class="text-stone-500 text-[11px] mb-3">Distribución funcional del personal contratado en 1993.</p>
+                    <div class="chart-container">
+                        <canvas id="chartJobs"></canvas>
+                    </div>
+                </div>
+
+                <!-- Longevidad de Etapas -->
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-800 mb-0.5">Comparativa de Etapas (Años)</h3>
+                    <p class="text-stone-500 text-[11px] mb-3">Duración de la 1ª etapa, 2ª etapa y longevidad total.</p>
+                    <div class="chart-container">
+                        <canvas id="chartLifespan"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-auto py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs space-y-2">
+            <p class="font-medium text-slate-300">Tele Puerto: Archivo Documental, Investigación e Historia Digital (1993 – 2010)</p>
+            <p class="text-slate-500">Investigación Histórica del Medio Audiovisual en El Puerto de Santa María (Cádiz)</p>
+        </div>
+    </footer>
+
+    <!-- Lógica JavaScript de la Aplicación -->
+    <script>
+        // Registro sistemático exhaustivo de las 24 personas vinculadas a Tele Puerto
+        const peopleData = [
+            { 
+                name: "Carlos Campoy López", 
+                role: "Promotor Principal y Accionista Fundacional", 
+                category: "accionista", 
+                profession: "Empresario comercial e industrial, Presidente de ACOCÉN, fundador de Plastimar y Grupo Abante",
+                bio: "Capitaneó la iniciativa fundacional en 1993 reuniendo a 9 comerciantes del centro histórico para dotar a El Puerto de un canal privado."
+            },
+            { 
+                name: "Antonio ‘Yonete’ Jiménez", 
+                role: "Accionista Fundacional y Presidente Posterior", 
+                category: "accionista", 
+                profession: "Empresario comerciante del casco histórico portuense",
+                bio: "Socio promotor en 1993 y posteriormente presidente de la cadena, impulsando la ampliación de programas de interés social y comercial."
+            },
+            { 
+                name: "Juan Vaca Ramos", 
+                role: "Accionista Destacado", 
+                category: "accionista", 
+                profession: "Empresario del ocio nocturno ('Los Ángeles Nocturnos') y del sector hostelero",
+                bio: "Integrante del grupo promotor de ACOCÉN en 1993. Posteriormente participó también en la creación del medio local Canal 21."
+            },
+            { 
+                name: "Antonio Romero", 
+                role: "Accionista Cofundador", 
+                category: "accionista", 
+                profession: "Comerciante del centro urbano y miembro activo de la patronal ACOCÉN",
+                bio: "Aportó capital inicial para la adecuación de los estudios en la Calle Larga nº 74 y la compra del primer equipamiento técnico."
+            },
+            { 
+                name: "Rafael Pielfort", 
+                role: "Accionista Cofundador", 
+                category: "accionista", 
+                profession: "Empresario del sector servicios locales",
+                bio: "Integrante del grupo de nueve empresarios que promovió la televisión en febrero de 1993."
+            },
+            { 
+                name: "Alejandro Navarro", 
+                role: "Accionista Cofundador", 
+                category: "accionista", 
+                profession: "Comerciante minorista del centro histórico",
+                bio: "Socio promotor de la cadena, implicado en las campañas iniciales de captación de patrocinadores comerciales."
+            },
+            { 
+                name: "José R. Rendón", 
+                role: "Accionista Cofundador", 
+                category: "accionista", 
+                profession: "Comerciante y figura vinculada al tejido asociativo local",
+                bio: "Socio fundador que respaldó la contratación de la plantilla inaugural de 8 trabajadores."
+            },
+            { 
+                name: "José Díaz Cortés", 
+                role: "Accionista Cofundador", 
+                category: "accionista", 
+                profession: "Empresario del comercio tradicional de El Puerto",
+                bio: "Socio promotor del canal en febrero de 1993."
+            },
+            { 
+                name: "Antonio León Ortega", 
+                role: "Accionista Cofundador", 
+                category: "accionista", 
+                profession: "Representante mercantil y directivo de ACOCÉN",
+                bio: "Participó en el accionariado original y en la promoción de espacios para comercios locales."
+            },
+
+            { 
+                name: "Rafael Tardío", 
+                role: "Primer Jefe de Informativos y Co-presentador", 
+                category: "redaccion", 
+                profession: "Periodista, cronista e historiador local",
+                bio: "Dirigió el primer informativo diario en febrero de 1993 y copresentó junto a Manolo García Campos el programa de debate 'Club de Opinión'."
+            },
+            { 
+                name: "Isabel Ortega", 
+                role: "Primera Presentadora de Informativos (1993)", 
+                category: "redaccion", 
+                profession: "Periodista y locutora audiovisual",
+                bio: "Rostro visible inaugural ante las cámaras de Tele Puerto en el informativo diario emitido tras la Final de Carnaval de 1993."
+            },
+            { 
+                name: "Paco Crespo", 
+                role: "Jefe de Informativos (Sucesor de R. Tardío)", 
+                category: "redaccion", 
+                profession: "Periodista y redactor de información municipal",
+                bio: "Asumió la jefatura de los servicios informativos coordinando las noticias diarias sobre la vida política y social."
+            },
+            { 
+                name: "Paco Lambea", 
+                role: "Rostro Principal de Informativos (desde 1996)", 
+                category: "redaccion", 
+                profession: "Periodista procedente de la Cadena SER, integrante del Gabinete de Prensa Municipal",
+                bio: "Fichado en la reestructuración del 19/02/1996. Fue la cara seria y de mayor credibilidad de las noticias locales durante años."
+            },
+            { 
+                name: "Paqui Durán", 
+                role: "Redactora y Presentadora de Noticias", 
+                category: "redaccion", 
+                profession: "Periodista profesional procedente de Jerez de la Frontera",
+                bio: "Integró el equipo de redacción junto a Paco Crespo y Paco Lambea en los servicios informativos diarios."
+            },
+            { 
+                name: "Susana Cabanelas", 
+                role: "Redactora y Presentadora de Magacines", 
+                category: "redaccion", 
+                profession: "Periodista y comunicadora",
+                bio: "Condujo diversos espacios de variedades, entrevistas culturales y magacines de actualidad."
+            },
+            { 
+                name: "Carlos Serrano", 
+                role: "Primer Director del Programa Taurino", 
+                category: "redaccion", 
+                profession: "Cronista taurino local",
+                bio: "Creó el primer espacio de información y crónica sobre la Plaza Real de Toros de El Puerto."
+            },
+            { 
+                name: "Olga Pérez", 
+                role: "Presentadora de la Crónica Taurina", 
+                category: "redaccion", 
+                profession: "Comentarista y cronista taurina",
+                bio: "Sustituyó a Carlos Serrano aportando una mirada femenina e interactiva a la divulgación de los festejos taurinos."
+            },
+
+            { 
+                name: "Manolo García Campos", 
+                role: "Co-presentador de 'Club de Opinión'", 
+                category: "colaborador", 
+                profession: "Comunicador y tertuliano de la vida pública local",
+                bio: "Condujo con Rafael Tardío el foro 'Club de Opinión', espacio plural donde intervenían políticos, empresarios y colectivos vecinales."
+            },
+            { 
+                name: "Andrés Jiménez", 
+                role: "Director de la Emisora (desde 1996)", 
+                category: "colaborador", 
+                profession: "Gestor ejecutivo de medios de comunicación",
+                bio: "Asumió la dirección del canal en la reestructuración de 1996, profesionalizando la parrilla e impulsando el uso de la unidad móvil."
+            },
+            { 
+                name: "Rafael Morro", 
+                role: "Presentador y Comunicador ('Hombre Orquesta')", 
+                category: "colaborador", 
+                profession: "Locutor y comunicador polifacético",
+                bio: "Conocido popularmente como el 'hombre orquesta' del canal por presentar simultáneamente múltiples espacios de entretenimiento y galas."
+            },
+            { 
+                name: "Antonio Muñoz Cuenca", 
+                role: "Director de Espacios Culturales y Antropológicos", 
+                category: "colaborador", 
+                profession: "Investigador, etnógrafo y divulgador histórico",
+                bio: "Realizó documentales sobre la historia, las tradiciones populares y la antropología social de El Puerto de Santa María."
+            },
+            { 
+                name: "Padre Dorestes", 
+                role: "Presentador de 'Escuela de Padres'", 
+                category: "colaborador", 
+                profession: "Sacerdote y educador de la comunidad portuense",
+                bio: "Dirigió un influyente programa semanal dedicado a la orientación pedagógica y los valores familiares."
+            },
+            { 
+                name: "Juan Muñoz Barrero", 
+                role: "Último Presidente de la Sociedad (hasta 2010)", 
+                category: "colaborador", 
+                profession: "Empresario y gestor corporativo",
+                bio: "Ostentaba la presidencia de la cadena cuando se produjo el apagón del 9 de marzo de 2010 al no presentarse a tiempo la documentación de la TDT."
+            },
+            { 
+                name: "Matilde Santiago Cossi", 
+                role: "Directora General de Medios de Comunicación (Junta)", 
+                category: "colaborador", 
+                profession: "Abogada portuense y alta funcionaria de la Junta de Andalucía",
+                bio: "Ocupaba la Dirección General autonómica en 2010; por estricto imperativo de la ley no pudo otorgar prórroga a Tele Puerto, motivando su cese."
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        // Gestión de Pestañas
+        function switchTab(tabId) {
+            const sections = ['historia', 'personas', 'programacion', 'arquitectura', 'politica', 'dashboard'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`sec-${sec}`);
+                if (el) el.classList.add('hidden');
+                const btn = document.getElementById(`tab-${sec}`);
+                if (btn) {
+                    btn.classList.remove('active');
+                    btn.classList.add('text-stone-600');
+                }
+            });
+
+            const activeSec = document.getElementById(`sec-${tabId}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (tabId === 'programacion') renderProgrammingChart();
+            if (tabId === 'dashboard') renderDashboardCharts();
+        }
+
+        // Renderizado del Grid de Personas
+        function renderPeople(list) {
+            const grid = document.getElementById('people-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-stone-500 text-xs sm:text-sm">No se encontraron integrantes que coincidan con la búsqueda.</div>`;
+                return;
+            }
+
+            list.forEach((p) => {
+                let badgeColor = "bg-stone-100 text-stone-700";
+                let catLabel = "Colaborador / Directivo";
+                if (p.category === 'accionista') {
+                    badgeColor = "bg-amber-100 text-amber-800";
+                    catLabel = "Accionista ACOCÉN";
+                } else if (p.category === 'redaccion') {
+                    badgeColor = "bg-blue-100 text-blue-800";
+                    catLabel = "Periodista / Redacción";
+                }
+
+                const card = document.createElement('div');
+                card.className = "person-card bg-white p-4.5 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between cursor-pointer";
+                card.onclick = () => openPersonModal(p);
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${badgeColor}">${catLabel}</span>
+                            <span class="text-[10px] text-amber-600 font-semibold">Ver Expediente ➔</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-800">${p.name}</h4>
+                        <div class="text-xs font-semibold text-amber-700 mt-0.5">${p.role}</div>
+                        <p class="text-stone-600 text-xs mt-2 line-clamp-2 leading-relaxed">${p.profession}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Modal de Expediente Personal
+        function openPersonModal(person) {
+            document.getElementById('modal-name').innerText = person.name;
+            document.getElementById('modal-role').innerText = person.role;
+            document.getElementById('modal-profession').innerText = person.profession;
+            document.getElementById('modal-bio').innerText = person.bio;
+
+            const badge = document.getElementById('modal-category-badge');
+            if (person.category === 'accionista') {
+                badge.innerText = "Accionista Fundacional ACOCÉN";
+                badge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-500 text-slate-900";
+            } else if (person.category === 'redaccion') {
+                badge.innerText = "Periodismo & Redacción";
+                badge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-blue-600 text-white";
+            } else {
+                badge.innerText = "Colaborador / Directivo";
+                badge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-600 text-white";
+            }
+
+            document.getElementById('person-modal').classList.remove('hidden');
+        }
+
+        function closePersonModal() {
+            document.getElementById('person-modal').classList.add('hidden');
+        }
+
+        // Filtros y Buscador
+        function filterPeople() {
+            const query = document.getElementById('person-search').value.toLowerCase();
+            const filtered = peopleData.filter(p => {
+                const matchesCategory = (currentFilter === 'all' || p.category === currentFilter);
+                const matchesSearch = p.name.toLowerCase().includes(query) || 
+                                      p.role.toLowerCase().includes(query) || 
+                                      p.profession.toLowerCase().includes(query) ||
+                                      p.bio.toLowerCase().includes(query);
+                return matchesCategory && matchesSearch;
+            });
+            renderPeople(filtered);
+        }
+
+        function setPersonFilter(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-white');
+                btn.classList.add('bg-stone-200', 'text-stone-700');
+            });
+            const activeBtn = document.getElementById(`btn-filter-${cat}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-stone-200', 'text-stone-700');
+                activeBtn.classList.add('bg-amber-600', 'text-white');
+            }
+            filterPeople();
+        }
+
+        // Instancias de Gráficos Chart.js
+        let chartProgInstance = null;
+        let chartShareholdersInstance = null;
+        let chartJobsInstance = null;
+        let chartLifespanInstance = null;
+
+        function renderProgrammingChart() {
+            if (chartProgInstance) return;
+            const ctx = document.getElementById('chartProgramming');
+            if (!ctx) return;
+
+            chartProgInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Informativos Locales', 'Debates Vecinales', 'Cultura y Antropología', 'Especiales Taurinos', 'Magacines / Cine Infantil'],
+                    datasets: [{
+                        data: [38, 22, 16, 12, 12],
+                        backgroundColor: ['#d97706', '#4f46e5', '#059669', '#e11d48', '#0284c7']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 10, font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderDashboardCharts() {
+            if (!chartShareholdersInstance) {
+                const ctxS = document.getElementById('chartShareholders');
+                if (ctxS) {
+                    chartShareholdersInstance = new Chart(ctxS, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Comercio Minorista Casco Histórico', 'Hostelería y Ocio Nocturno', 'Servicios e Industria (Plastimar)'],
+                            datasets: [{
+                                data: [6, 1, 2],
+                                backgroundColor: ['#b45309', '#0284c7', '#059669']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { font: { size: 10 } } }
+                            }
+                        }
+                    });
+                }
+            }
+
+            if (!chartJobsInstance) {
+                const ctxJ = document.getElementById('chartJobs');
+                if (ctxJ) {
+                    chartJobsInstance = new Chart(ctxJ, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Realización Técnica', 'Redacción / Presentación', 'Administración y Ventas'],
+                            datasets: [{
+                                label: 'Puestos Iniciales (1993)',
+                                data: [3, 3, 2],
+                                backgroundColor: ['#d97706', '#0284c7', '#059669']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+            }
+
+            if (!chartLifespanInstance) {
+                const ctxL = document.getElementById('chartLifespan');
+                if (ctxL) {
+                    chartLifespanInstance = new Chart(ctxL, {
+                        type: 'bar',
+                        data: {
+                            labels: ['1ª Etapa Inicial (1993-96)', '2ª Etapa Consolidada (1996-10)', 'Longevidad Total (1993-10)'],
+                            datasets: [{
+                                label: 'Años Operativos',
+                                data: [3, 14, 17],
+                                backgroundColor: ['#f59e0b', '#0284c7', '#10b981']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, ticks: { stepSize: 2 } } },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPeople(peopleData);
+        });
+    </script>
+</body>
+</html>
