@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>David Calleja: Biografía y Trayectoria en El Puerto de Santa María</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #faf8f5;
+      color: #292524;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 330px;
+      }
+    }
+    .tab-active {
+      border-bottom: 3px solid #7f1d1d;
+      color: #7f1d1d;
+      font-weight: 600;
+    }
+    .timeline-node.active {
+      background-color: #7f1d1d;
+      color: #ffffff;
+      border-color: #7f1d1d;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-900 selection:text-amber-50">
+
+<!-- Chosen Palette: Warm Stone & Crimson Heritage (#faf8f5 warm alabaster background, #f3efe8 soft sand cards, #7f1d1d deep Andalusian crimson primary, #b45309 warm ochre accent, #292524 charcoal ink text) -->
+
+<!-- Application Structure Plan: 
+  The SPA is organized into a thematic, user-driven exploratory dashboard rather than a linear wall of text, facilitating rapid synthesis of David Calleja's multifaceted profile:
+  1. Hero & Quick-Fact Dossier: Immediate access to verified personal data (birth date, origin, family lineage, education, professions, current vital/institutional status) paired with interactive "David vs. Calleja" persona toggle.
+  2. Interactive Life & Career Chronology: A horizontal interactive timeline allowing users to step through key eras (Childhood on Calle Vicario, Sacred Art Mastery, Municipal Politics 2019-2026) with synchronized narrative updates.
+  3. Dual-Domain Analytics (Sacred Art vs. Municipal Management): Quantitative visualization via Chart.js (Donut chart of sacred art reach across ~120 brotherhoods and El Puerto concentration; Bar chart of municipal competencies & public event metrics like the 50,000 Reyes attendees and €48,000 salary) alongside an interactive catalog of notable works and political controversies.
+  4. El Puerto de Santa María Roots & Network Explorer: A searchable, filterable directory of the 12 key individuals in his life (Family, Sacred Art, Politics, Media/Chronicles) plus a dedicated synthesis of his emotional and cultural bond with his hometown.
+  This architecture prioritizes non-linear exploration, separating dense biographical facts from analytical metrics and interpersonal networks.
+-->
+
+<!-- Visualization & Content Choices:
+  1. Personal Data & Persona Dichotomy -> Goal: Inform -> Interactive Dossier Card + JS Toggle ("El Personaje: Calleja" vs "La Persona: David") -> Allows users to contrast his public/institutional profile with his personal background without clutter -> Vanilla JS + Tailwind.
+  2. Sacred Art Footprint (~120 Brotherhoods / 100+ local works) -> Goal: Inform/Compare -> Doughnut Chart showing distribution of works (El Puerto local heritage vs. Rest of Spain/Andalucía) -> Visualizes his deep local concentration alongside national prestige -> Chart.js (Canvas, no SVG).
+  3. Municipal Portfolio & Impact -> Goal: Compare/Inform -> Horizontal Bar Chart comparing his peak 6 municipal areas (2019-2023) vs. current 4 core areas (2023-2026) and key event milestones -> Clarifies his administrative evolution and €48,000 gross annual remuneration -> Chart.js (Canvas, no SVG).
+  4. Life Trajectory -> Goal: Change/Organize -> Interactive Step-by-Step Timeline (4 key phases from 1970 to 2026) -> Lets users explore chronological milestones dynamically -> HTML/CSS/Tailwind + Vanilla JS.
+  5. Interpersonal Network -> Goal: Organize/Relationships -> Filterable & Searchable Grid of 12 key figures -> Replaces a static table with instant category filtering (Familia, Arte Sacro, Política, Cronistas/Medios) -> Vanilla JS + Tailwind.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="bg-[#f3efe8] border-b border-stone-300 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-amber-800 font-semibold block">Informe Biográfico Interactivo • El Puerto de Santa María</span>
+          <h1 class="font-serif-title text-2xl sm:text-3xl font-bold text-stone-900">David García Ruiz <span class="text-red-900">«David Calleja»</span></h1>
+        </div>
+        <nav class="flex flex-wrap gap-2 sm:gap-5 text-sm font-medium text-stone-600" id="main-nav">
+          <button data-target="sec-datos" class="nav-btn tab-active py-1.5 px-1 transition-colors hover:text-red-900">Datos Personales</button>
+          <button data-target="sec-trayectoria" class="nav-btn py-1.5 px-1 transition-colors hover:text-red-900">Trayectoria Vital</button>
+          <button data-target="sec-analisis" class="nav-btn py-1.5 px-1 transition-colors hover:text-red-900">Arte y Política</button>
+          <button data-target="sec-red" class="nav-btn py-1.5 px-1 transition-colors hover:text-red-900">Vínculos y Red</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <section id="sec-datos" class="scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="font-serif-title text-2xl font-bold text-stone-900 border-l-4 border-red-900 pl-3">Ficha Biográfica y Datos Personales</h2>
+        <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed">
+          Esta sección sintetiza la identidad civil, orígenes familiares, formación académica, desempeño profesional y situación vital actual de David Calleja, contrastando su dimensión íntima frente a la proyección pública que él mismo diferencia.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-stone-200 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
+            <div>
+              <h3 class="text-lg font-bold text-stone-900">David García Ruiz</h3>
+              <p class="text-xs text-stone-500">Conocido pública y artísticamente como David Calleja, David Calleja Ruiz o David Calleja García Ruiz</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span>●</span> En activo (Sin fallecimiento)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="bg-[#faf8f5] p-3.5 rounded-lg border border-stone-200/70">
+              <span class="text-xs font-semibold uppercase tracking-wider text-stone-400 block">Fecha y Lugar de Nacimiento</span>
+              <p class="font-semibold text-stone-800 mt-1">27 de diciembre de 1970</p>
+              <p class="text-stone-600 text-xs mt-0.5">El Puerto de Santa María (Cádiz), porteño de cuarta generación (según reseñas locales de <em>Gente del Puerto</em>).</p>
+            </div>
+
+            <div class="bg-[#faf8f5] p-3.5 rounded-lg border border-stone-200/70">
+              <span class="text-xs font-semibold uppercase tracking-wider text-stone-400 block">Estudios Acreditados</span>
+              <p class="font-semibold text-stone-800 mt-1">Bachillerato</p>
+              <p class="text-stone-600 text-xs mt-0.5">Titulación oficial registrada en el Ayuntamiento; no constan estudios universitarios ni centros escolares en fuentes públicas.</p>
+            </div>
+
+            <div class="bg-[#faf8f5] p-3.5 rounded-lg border border-stone-200/70">
+              <span class="text-xs font-semibold uppercase tracking-wider text-stone-400 block">Profesión y Cargo Público</span>
+              <p class="font-semibold text-stone-800 mt-1">Diseñador, Bordador y Vestidor</p>
+              <p class="text-stone-600 text-xs mt-0.5">Indumentarista religioso y asesor artístico cofrade; desde 2019, Concejal y Tercer Teniente de Alcalde.</p>
+            </div>
+
+            <div class="bg-[#faf8f5] p-3.5 rounded-lg border border-stone-200/70">
+              <span class="text-xs font-semibold uppercase tracking-wider text-stone-400 block">Estado Civil y Situación Vital</span>
+              <p class="font-semibold text-stone-800 mt-1">Sin matrimonio ni descendencia</p>
+              <p class="text-stone-600 text-xs mt-0.5">Abiertamente gay en entrevistas; permanece vivo y en ejercicio institucional hasta finales de 2026.</p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-red-900 mb-2">Raíces Familiares y Origen del Apodo «Calleja»</h4>
+            <p class="text-sm text-stone-700 leading-relaxed">
+              Hijo de <strong>Joaquín García Romeu</strong> (n. Cádiz, 1931 – f. enero de 2015, citado con 77 años en su nota necrológica), empleado bancario, empresario y Hermano Mayor del Rocío, y de <strong>Juana Ruiz Muñoz</strong> («Juani» Calleja, f. noviembre de 2025). El sobrenombre familiar «Calleja» procede de su abuelo materno, <strong>Manuel Ruiz Magaña</strong>, propietario de inmuebles y de una tienda de muebles en la céntrica calle Vicario. Tiene dos hermanos: <strong>José Joaquín García de Romeu</strong> (abogado y articulista) y <strong>Rocío Calleja</strong> (esteticista y empresaria).
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-[#f3efe8] rounded-xl border border-stone-300 p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Dualidad Identitaria</span>
+            <h3 class="font-serif-title text-xl font-bold text-stone-900 mt-1">«David» vs. «Calleja»</h3>
+            <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+              En declaraciones a <em>Gente del Puerto</em>, explicó cómo construyó una frontera consciente entre su esfera íntima y su proyección pública. Pulsa para alternar ambas facetas:
+            </p>
+            <div class="grid grid-cols-2 gap-2 mt-4 bg-stone-200/80 p-1 rounded-lg">
+              <button id="btn-persona-calleja" class="py-2 px-3 rounded-md text-xs font-bold bg-red-900 text-white shadow-sm transition-all">El Personaje: Calleja</button>
+              <button id="btn-persona-david" class="py-2 px-3 rounded-md text-xs font-semibold text-stone-700 hover:text-stone-900 transition-all">La Persona: David</button>
+            </div>
+            <div id="persona-display" class="mt-4 bg-white p-4 rounded-lg border border-stone-200 text-sm text-stone-700 leading-relaxed min-h-[165px]">
+              <strong class="text-red-900 block mb-1">La construcción pública («Calleja»):</strong>
+              Moldeado acorde con lo que la sociedad portuense y cofrade esperaba y valoraba de él. Representa al creador desbordante, al concejal hiperactivo en redes sociales («concejal <em>influencer</em>»), al diseñador barroco y al dinamizador festivo que convierte cada aparición en un acontecimiento visual.
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-300/70 flex items-center justify-between text-xs text-stone-500">
+            <span>Arraigo local:</span>
+            <span class="font-semibold text-stone-800">Calle Vicario • 4ª Generación</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-trayectoria" class="scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="font-serif-title text-2xl font-bold text-stone-900 border-l-4 border-red-900 pl-3">Historia de su Vida: Cronología Interactiva</h2>
+        <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed">
+          Explora las cuatro grandes etapas de su biografía seleccionando cada hito cronológico. Desde su crianza en el comercio familiar y su paso por el ocio nocturno hasta su consagración en el arte sacro andaluz y su desembarco en la política municipal.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6" id="timeline-controls">
+          <button data-era="0" class="timeline-node active border-2 border-stone-300 rounded-lg p-3 text-left transition-all">
+            <span class="text-xs font-bold uppercase opacity-80 block">1970 – 1990s</span>
+            <span class="text-sm font-bold block mt-0.5">Calle Vicario y Juventud</span>
+          </button>
+          <button data-era="1" class="timeline-node border-2 border-stone-200 hover:border-red-900/50 rounded-lg p-3 text-left transition-all bg-[#faf8f5]">
+            <span class="text-xs font-bold uppercase text-stone-500 block">2000 – 2018</span>
+            <span class="text-sm font-bold text-stone-800 block mt-0.5">El «Estilo Calleja» Sacro</span>
+          </button>
+          <button data-era="2" class="timeline-node border-2 border-stone-200 hover:border-red-900/50 rounded-lg p-3 text-left transition-all bg-[#faf8f5]">
+            <span class="text-xs font-bold uppercase text-stone-500 block">2019 – 2023</span>
+            <span class="text-sm font-bold text-stone-800 block mt-0.5">Salto Político y 6 Áreas</span>
+          </button>
+          <button data-era="3" class="timeline-node border-2 border-stone-200 hover:border-red-900/50 rounded-lg p-3 text-left transition-all bg-[#faf8f5]">
+            <span class="text-xs font-bold uppercase text-stone-500 block">2023 – 2026</span>
+            <span class="text-sm font-bold text-stone-800 block mt-0.5">Tenencia, TV y Rocío</span>
+          </button>
+        </div>
+
+        <div id="timeline-content" class="bg-[#faf8f5] rounded-xl p-6 border border-stone-200/80 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div class="lg:col-span-2 space-y-3">
+            <span id="era-badge" class="inline-block px-2.5 py-1 rounded text-xs font-bold bg-red-900/10 text-red-900">Etapa I • Orígenes y Forja</span>
+            <h3 id="era-title" class="font-serif-title text-xl font-bold text-stone-900">Entorno familiar en la calle Vicario y vivencias personales</h3>
+            <p id="era-text" class="text-sm text-stone-700 leading-relaxed">
+              Su infancia y juventud transcurrieron ligadas a la casa familiar de la calle Vicario, epicentro comercial y cofrade de El Puerto. Su padre, empleado de la Caja de Ahorros de Cádiz, regentó allí una droguería, una perfumería y el bar rociero «El Camino», además de montar belenes anuales muy concurridos y presidir la Hermandad del Rocío con el apoyo activo de su madre. En el ámbito íntimo, Calleja relató a <em>La Voz del Sur</em> que en el colegio no sufrió insultos por su orientación sexual, aunque sí le costó expresarlo en casa hasta lograr plena felicidad. Antes de la política trabajó como relaciones públicas nocturno, etapa en la que cultivó su gusto por el vestuario y la puesta en escena.
+            </p>
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-stone-200 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 border-b border-stone-100 pb-2">Hitos Clave del Periodo</h4>
+            <ul id="era-bullets" class="space-y-2 text-xs text-stone-700">
+              <li class="flex items-start gap-2"><span class="text-red-900 font-bold">▸</span> <span>Crianza entre comercios familiares y el bar rociero «El Camino».</span></li>
+              <li class="flex items-start gap-2"><span class="text-red-900 font-bold">▸</span> <span>Influencia paterna como Hermano Mayor de la Hermandad del Rocío.</span></li>
+              <li class="flex items-start gap-2"><span class="text-red-900 font-bold">▸</span> <span>Etapa como relaciones públicas en la noche portuense y desarrollo estético.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-analisis" class="scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="font-serif-title text-2xl font-bold text-stone-900 border-l-4 border-red-900 pl-3">Análisis de su Obra Cofrade y Gestión Municipal</h2>
+        <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed">
+          Visualización cuantitativa y cualitativa de las dos vertientes que definen su impacto público: su prolífica producción como diseñador y vestidor en toda España (~120 hermandades) y su evolución administrativa en el Ayuntamiento de El Puerto de Santa María, incluyendo luces, logros festivos y controversias políticas.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif-title text-lg font-bold text-stone-900">Alcance del «Estilo Calleja» en el Arte Sacro</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-4">
+              Distribución estimada de sus intervenciones artísticas: supera el centenar de obras solo en El Puerto dentro de un total de ~120 hermandades atendidas en España.
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartArteSacro"></canvas>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-600 flex flex-wrap justify-between gap-2">
+            <span><strong>Hito destacado:</strong> Saya blanca de tisú otomán para la Esperanza Macarena (2012-2014).</span>
+            <span class="text-red-900 font-semibold">~120 Hermandades</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif-title text-lg font-bold text-stone-900">Evolución de Competencias Municipales</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-4">
+              Comparativa de delegaciones gestionadas entre su primer mandato (2019-2023) y su ficha vigente como 3er Teniente de Alcalde (retribución bruta: 48.000,00 €/año).
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartPolitica"></canvas>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-600 flex flex-wrap justify-between gap-2">
+            <span><strong>Asistencia récord:</strong> ~50.000 personas en su dispositivo de Reyes en pandemia.</span>
+            <span class="text-amber-800 font-semibold">48.000 € / año</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4 mb-4">
+          <div>
+            <h3 class="font-serif-title text-lg font-bold text-stone-900">Explorador de Obras, Pregones y Controversias</h3>
+            <p class="text-xs text-stone-500">Filtra por dimensión para examinar los detalles documentados en el informe.</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="detail-tabs">
+            <button data-tab="obras" class="detail-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900 text-white">Obras y Diseño Sacro</button>
+            <button data-tab="pregones" class="detail-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Pregones y Fiestas</button>
+            <button data-tab="polemicas" class="detail-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Debate y Controversias</button>
+          </div>
+        </div>
+
+        <div id="detail-panel" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-red" class="scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="font-serif-title text-2xl font-bold text-stone-900 border-l-4 border-red-900 pl-3">Vínculos con El Puerto y Red de Personas Clave</h2>
+        <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed">
+          La vida de David Calleja pivota sobre el binomio emocional «Sevilla y El Puerto», siendo considerado artífice del renacer de la Semana Santa local. Filtra o busca en el directorio interactivo de las 12 figuras más influyentes en su esfera familiar, artística, política y mediática.
+        </p>
+      </div>
+
+      <div class="bg-[#f3efe8] border border-stone-300 rounded-xl p-5 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1 max-w-3xl">
+          <span class="text-xs font-bold uppercase tracking-wider text-red-900">Arraigo Territorial</span>
+          <h3 class="font-serif-title text-lg font-bold text-stone-900">El binomio «Sevilla y El Puerto» y la estética ciudadana</h3>
+          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+            Trasladó su estética cofrade a la gestión pública de la Navidad, el Carnaval, la Fiesta de los Patios y la decoración de la Real Plaza de Toros en su 140 aniversario, manteniendo un trato directo con hermandades, comerciantes, peñas flamencas y colegios heredado de sus padres.
+          </p>
+        </div>
+        <div class="bg-white px-4 py-3 rounded-lg border border-stone-200 text-center shrink-0 w-full md:w-auto">
+          <span class="block text-2xl font-serif-title font-bold text-red-900">50.000</span>
+          <span class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">Asistentes Reyes (Pandemia)</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex flex-wrap gap-2" id="network-filters">
+            <button data-cat="Todos" class="net-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-900 text-white">Todos (12)</button>
+            <button data-cat="Familia" class="net-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Familia (5)</button>
+            <button data-cat="Arte Sacro" class="net-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Arte y Cofradías (3)</button>
+            <button data-cat="Política" class="net-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Política (2)</button>
+            <button data-cat="Medios" class="net-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Medios y Crónica (2)</button>
+          </div>
+          <div class="w-full sm:w-64">
+            <input type="text" id="network-search" placeholder="Buscar por nombre o vínculo..." class="w-full px-3 py-1.5 text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-red-900 bg-[#faf8f5]">
+          </div>
+        </div>
+
+        <div id="network-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-stone-900 text-stone-400 py-8 mt-12 border-t border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+      <div>
+        <p class="text-stone-200 font-semibold">Dossier Biográfico Interactivo: David García Ruiz («David Calleja»)</p>
+        <p class="mt-1">Basado en registros institucionales del Ayuntamiento de El Puerto de Santa María, <em>Gente del Puerto</em> y hemeroteca local y regional (1970–2026).</p>
+      </div>
+      <div class="text-stone-500">
+        El Puerto de Santa María • Cádiz
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const personaData = {
+      calleja: {
+        title: 'La construcción pública («Calleja»):',
+        text: 'Moldeado acorde con lo que la sociedad portuense y cofrade esperaba y valoraba de él. Representa al creador desbordante, al concejal hiperactivo en redes sociales («concejal <em>influencer</em>»), al diseñador barroco y al dinamizador festivo que convierte cada aparición en un acontecimiento visual.'
+      },
+      david: {
+        title: 'La esfera íntima («David»):',
+        text: 'Reservado para sus pensamientos más profundos, su familia de la calle Vicario y sus vivencias personales. Incluye su proceso íntimo de aceptación y comunicación familiar como hombre gay, así como la sensibilidad artística previa al foco mediático.'
+      }
+    };
+
+    const erasData = [
+      {
+        badge: 'Etapa I • Orígenes y Forja (1970 – 1990s)',
+        title: 'Entorno familiar en la calle Vicario y vivencias personales',
+        text: 'Su infancia y juventud transcurrieron ligadas a la casa familiar de la calle Vicario, núcleo comercial y cofrade de la ciudad. Su padre, empleado de la Caja de Ahorros de Cádiz, regentó allí una droguería, una perfumería y el bar rociero «El Camino», además de montar belenes anuales muy concurridos y presidir la Hermandad del Rocío con el apoyo activo de su madre. En el ámbito íntimo, relató a <em>La Voz del Sur</em> que en el colegio no sufrió insultos por su orientación sexual, aunque sí le costó comunicarlo en casa hasta lograr plena felicidad. Antes de la política trabajó como relaciones públicas nocturno, etapa en la que cultivó su gusto por el vestuario.',
+        bullets: [
+          'Crianza en la calle Vicario entre comercios familiares y el bar rociero «El Camino».',
+          'Referente paterno: Joaquín García Romeu, Hermano Mayor de la Hermandad del Rocío.',
+          'Trabajo como relaciones públicas en la noche portuense, cultivando su vocación estética.'
+        ]
+      },
+      {
+        badge: 'Etapa II • Consagración Artística (2000 – 2018)',
+        title: 'El «Estilo Calleja»: diseñador, vestidor y asesor sacro',
+        text: 'Consolidó una reconocida trayectoria en el arte sacro llegando a trabajar para unas 120 hermandades de toda España. Su concepción integral abarcaba carteles cuaresmales, candelabros, andas, bordados y la puesta en calle completa de una procesión, superando el centenar de obras solo en El Puerto. En Sevilla colaboró con Casa Rodríguez y el taller de Rosario Bernardino, que entre 2012 y 2013 bordó una saya blanca de tisú otomán diseñada por Calleja para la Esperanza Macarena (estrenada en 2014). En 2015 pregonó la Feria de El Puerto.',
+        bullets: [
+          'Más de 100 obras en El Puerto y encargos en Cádiz, Jerez, Málaga, Ronda y Coria del Río.',
+          'Diseño de la saya blanca de tisú otomán para la Esperanza Macarena de Sevilla.',
+          'Pregonero de la Feria portuense (2015) y de la Semana Santa de varias localidades.'
+        ]
+      },
+      {
+        badge: 'Etapa III • Irrupción Política (2019 – 2023)',
+        title: 'Fichaje por el PP, acumulación de 6 concejalías y fenómeno viral',
+        text: 'En 2019, Germán Beardo (PP) lo incorporó como independiente a su candidatura municipal para impulsar el área de Fiestas, llegando a acumular seis concejalías: Fiestas, Cultura, Patrimonio Histórico, Comercio, Hostelería y Flamenco. Durante la pandemia organizó un dispositivo de Reyes que congregó a unas 50.000 personas, impulsando además la renovación de la Navidad, el Carnaval y la Fiesta de los Patios. Paralelamente, desarrolló un perfil de «concejal influencer» en Instagram y TikTok con coreografías, estilismos diarios, cuadernos #CallejaFiestas y muñecos Playmobil.',
+        bullets: [
+          'Incorporación como independiente en 2019 y gestión simultánea de 6 delegaciones.',
+          'Dispositivo de Reyes en pandemia con ~50.000 asistentes y renovación festiva local.',
+          'Popularización de su imagen en redes sociales, cuadernos escolares y figuras Playmobil.'
+        ]
+      },
+      {
+        badge: 'Etapa IV • Consolidación Institucional (2023 – 2026)',
+        title: 'Número 2 electoral, Tenencia de Alcaldía, televisión y Pregón del Rocío',
+        text: 'En 2023 concurrió como número dos de la lista del Partido Popular tras rechazar ofertas de otras formaciones. Su ficha oficial vigente lo sitúa como Tercer Teniente de Alcalde responsable de Servicios a la Ciudadanía, Fiestas, Comercio y Hostelería (retribución bruta anual de 48.000,00 €), manteniendo presencia en actos de Cultura y Patrimonio Histórico hasta 2026. Su proyección mediática culminó en 2024 en Telecinco junto a María Hervás en «Adivina qué hago». En enero de 2026 fue nombrado pregonero de la Romería del Rocío de El Puerto.',
+        bullets: [
+          'Número 2 de la lista del PP en 2023 y Tercer Teniente de Alcalde (48.000 € brutos/año).',
+          'Participación televisiva en «Adivina qué hago» (Telecinco, 2024) con María Hervás.',
+          'Nombrado en enero de 2026 pregonero de la Romería del Rocío de El Puerto.'
+        ]
+      }
+    ];
+
+    const detailTabsData = {
+      obras: [
+        {
+          tag: 'El Puerto de Santa María',
+          title: 'Patrimonio Cofrade Local (+100 obras)',
+          desc: 'Autor de los faroles del Cautivo, la vestimenta de María Santísima de la Amargura y de la escultura «Hebreo» de Ángel Pantoja, entre más de un centenar de diseños y puestas en escena.'
+        },
+        {
+          tag: 'Sevilla • Esperanza Macarena',
+          title: 'Saya Blanca de Tisú Otomán (2012–2014)',
+          desc: 'Diseñada por Calleja en colaboración con Casa Rodríguez y bordada en el taller de Rosario Bernardino. Estrenada en el besamanos jubilar de 2014 y utilizada en su paso procesional.'
+        },
+        {
+          tag: 'Andalucía y España',
+          title: 'Cádiz, Jerez y ~120 Hermandades',
+          desc: 'Palio del Buen Fin de Cádiz, piezas para el Cristo de la Redención y dalmáticas para la Defensión en Jerez (2011), además de encargos en Málaga, Ronda, Jédula y Coria del Río.'
+        }
+      ],
+      pregones: [
+        {
+          tag: 'Atril Cofrade y Festivo',
+          title: 'Pregonero de Semana Santa y Feria',
+          desc: 'Ha pronunciado los pregones de la Feria de El Puerto (2015) y de la Semana Santa de El Puerto de Santa María, Ubrique, Guadalcacín y Mataró.'
+        },
+        {
+          tag: 'Hito 2026',
+          title: 'Pregonero del Rocío de El Puerto',
+          desc: 'Nombrado en enero de 2026 para pregonar la Romería del Rocío de su ciudad natal, hermandad de la que su padre fue Hermano Mayor y su madre activa impulsora.'
+        },
+        {
+          tag: 'Gestión Festiva Municipal',
+          title: 'Transformación Estética Urbana',
+          desc: 'Renovación decorativa de la Navidad, el Carnaval, la Fiesta de los Patios y la conmemoración del 140 aniversario de la Real Plaza de Toros.'
+        }
+      ],
+      polemicas: [
+        {
+          tag: 'Oposición Municipal (PSOE)',
+          title: 'Críticas de Ángel González',
+          desc: 'El concejal socialista cuestionó su supuesta autopromoción institucional, posibles incompatibilidades comerciales en redes sociales y el uso de chófer oficial.'
+        },
+        {
+          tag: 'Redes Sociales y Menores',
+          title: 'Denuncia de Pro Derechos del Niño',
+          desc: 'La asociación presentó una denuncia por la publicación de fotografías con menores en sus perfiles sociales dentro de su intensa actividad comunicativa.'
+        },
+        {
+          tag: 'Debate Político y LGTBI',
+          title: '25N, Orgullo e Insultos Homófobos',
+          desc: 'Afrontó fricciones internas en el gobierno local, polémica por unas declaraciones sobre el 25N e insultos homófobos tras leer el manifiesto del Orgullo manteniendo su vinculación con el PP.'
+        }
+      ]
+    };
+
+    const networkData = [
+      { name: 'Joaquín García Romeu', cat: 'Familia', role: 'Padre (n. 1931 – f. 2015)', desc: 'Empleado bancario, empresario en calle Vicario, Hermano Mayor de El Rocío y referente de su vocación cofrade.' },
+      { name: 'Juana Ruiz Muñoz («Juani»)', cat: 'Familia', role: 'Madre (f. noviembre 2025)', desc: 'Vecina muy querida en El Puerto e impulsora clave en los inicios y desarrollo de la Hermandad del Rocío.' },
+      { name: 'Manuel Ruiz Magaña («Calleja»)', cat: 'Familia', role: 'Abuelo materno', desc: 'Propietario de inmuebles y tienda de muebles en calle Vicario; origen del sobrenombre «Calleja».' },
+      { name: 'José Joaquín García de Romeu', cat: 'Familia', role: 'Hermano', desc: 'Abogado y articulista colaborador en medios locales como El Puerto Actualidad.' },
+      { name: 'Rocío Calleja', cat: 'Familia', role: 'Hermana', desc: 'Esteticista y empresaria fuertemente vinculada al tejido comercial de El Puerto.' },
+      { name: 'Germán Beardo Caro', cat: 'Política', role: 'Alcalde de El Puerto (PP)', desc: 'Lo fichó como independiente en 2019 y lo situó como número 2 en 2023; su principal aliado político.' },
+      { name: 'Rosario «Charo» Bernardino', cat: 'Arte Sacro', role: 'Bordadora sevillana', desc: 'Ejecutó en su taller de Sevilla la saya blanca diseñada por Calleja para la Esperanza Macarena.' },
+      { name: 'Ángel Pantoja', cat: 'Arte Sacro', role: 'Escultor e imaginero', desc: 'Autor de la imagen «Hebreo», vestida artísticamente por David Calleja.' },
+      { name: 'José Manuel Castilla Osorio', cat: 'Arte Sacro', role: 'Dirigente cofrade', desc: 'Presidente del Consejo Local de Hermandades y pregonero de la Semana Santa portuense.' },
+      { name: 'Ángel González', cat: 'Política', role: 'Concejal opositor (PSOE)', desc: 'Principal crítico municipal contra su modelo de promoción, redes sociales y uso de recursos.' },
+      { name: 'María Hervás', cat: 'Medios', role: 'Actriz', desc: 'Compañera televisiva durante su participación en el concurso «Adivina qué hago» (Telecinco, 2024).' },
+      { name: 'E. Bartolomé, J. M. Morillo y A. Castrelo', cat: 'Medios', role: 'Cronistas y viñetista', desc: 'Autores de semblanzas biográficas, entrevistas y viñetas sobre su figura en Gente del Puerto.' }
+    ];
+
+    function wrapLabel(str, maxLen = 16) {
+      if (str.length <= maxLen) return str;
+      const words = str.split(' ');
+      const lines = [];
+      let currentLine = '';
+      for (const word of words) {
+        if ((currentLine + ' ' + word).trim().length <= maxLen) {
+          currentLine = (currentLine + ' ' + word).trim();
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    function initCharts() {
+      const ctxArte = document.getElementById('chartArteSacro').getContext('2d');
+      new Chart(ctxArte, {
+        type: 'doughnut',
+        data: {
+          labels: [
+            wrapLabel('El Puerto de Santa María (+100 obras)'),
+            wrapLabel('Resto de Andalucía y España (~119 hermandades)')
+          ],
+          datasets: [{
+            data: [100, 119],
+            backgroundColor: ['#7f1d1d', '#d97706'],
+            borderColor: '#ffffff',
+            borderWidth: 3,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                font: { family: 'Inter', size: 11 },
+                color: '#292524',
+                padding: 14
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  if (context.dataIndex === 0) {
+                    return ' El Puerto: >100 obras documentadas';
+                  }
+                  return ' Otras plazas (Sevilla, Cádiz, Jerez, Málaga...): ~119 hermandades';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const ctxPol = document.getElementById('chartPolitica').getContext('2d');
+      new Chart(ctxPol, {
+        type: 'bar',
+        data: {
+          labels: [
+            wrapLabel('Mandato 2019–2023 (Concejalías acumuladas)'),
+            wrapLabel('Mandato 2023–2026 (Áreas oficiales vigentes)'),
+            wrapLabel('Retribución Bruta Anual (Miles de €)')
+          ],
+          datasets: [{
+            label: 'Indicador Institucional',
+            data: [6, 4, 48],
+            backgroundColor: ['#b45309', '#7f1d1d', '#44403c'],
+            borderRadius: 6,
+            barThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#f5f5f4' },
+              ticks: { font: { family: 'Inter', size: 11 }, color: '#57534e' }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11, weight: '500' }, color: '#292524' }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const idx = context.dataIndex;
+                  if (idx === 0) return ' 6 áreas: Fiestas, Cultura, Patrimonio, Comercio, Hostelería y Flamenco';
+                  if (idx === 1) return ' 4 áreas oficiales: Servicios a la Ciudadanía, Fiestas, Comercio y Hostelería';
+                  return ' 48.000,00 € brutos anuales (3er Teniente de Alcalde)';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    const btnCalleja = document.getElementById('btn-persona-calleja');
+    const btnDavid = document.getElementById('btn-persona-david');
+    const personaDisplay = document.getElementById('persona-display');
+
+    btnCalleja.addEventListener('click', () => {
+      btnCalleja.className = 'py-2 px-3 rounded-md text-xs font-bold bg-red-900 text-white shadow-sm transition-all';
+      btnDavid.className = 'py-2 px-3 rounded-md text-xs font-semibold text-stone-700 hover:text-stone-900 transition-all';
+      personaDisplay.innerHTML = `<strong class="text-red-900 block mb-1">${personaData.calleja.title}</strong>${personaData.calleja.text}`;
+    });
+
+    btnDavid.addEventListener('click', () => {
+      btnDavid.className = 'py-2 px-3 rounded-md text-xs font-bold bg-red-900 text-white shadow-sm transition-all';
+      btnCalleja.className = 'py-2 px-3 rounded-md text-xs font-semibold text-stone-700 hover:text-stone-900 transition-all';
+      personaDisplay.innerHTML = `<strong class="text-red-900 block mb-1">${personaData.david.title}</strong>${personaData.david.text}`;
+    });
+
+    const timelineBtns = document.querySelectorAll('.timeline-node');
+    timelineBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        timelineBtns.forEach(b => {
+          b.classList.remove('active');
+          b.classList.add('bg-[#faf8f5]', 'border-stone-200');
+          b.querySelector('span:first-child').classList.add('text-stone-500');
+          b.querySelector('span:last-child').classList.add('text-stone-800');
+        });
+        btn.classList.add('active');
+        btn.classList.remove('bg-[#faf8f5]', 'border-stone-200');
+        btn.querySelector('span:first-child').classList.remove('text-stone-500');
+        btn.querySelector('span:last-child').classList.remove('text-stone-800');
+
+        const era = erasData[parseInt(btn.dataset.era, 10)];
+        document.getElementById('era-badge').textContent = era.badge;
+        document.getElementById('era-title').textContent = era.title;
+        document.getElementById('era-text').innerHTML = era.text;
+        const ul = document.getElementById('era-bullets');
+        ul.innerHTML = era.bullets.map(item => `<li class="flex items-start gap-2"><span class="text-red-900 font-bold">▸</span> <span>${item}</span></li>`).join('');
+      });
+    });
+
+    function renderDetailTab(tabKey) {
+      const panel = document.getElementById('detail-panel');
+      const items = detailTabsData[tabKey];
+      panel.innerHTML = items.map(item => `
+        <div class="bg-[#faf8f5] p-4 rounded-lg border border-stone-200/80 flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block mb-1">${item.tag}</span>
+            <h4 class="font-bold text-stone-900 text-sm mb-2">${item.title}</h4>
+            <p class="text-xs text-stone-600 leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const detailTabBtns = document.querySelectorAll('.detail-tab-btn');
+    detailTabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        detailTabBtns.forEach(b => {
+          b.className = 'detail-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200';
+        });
+        btn.className = 'detail-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900 text-white';
+        renderDetailTab(btn.dataset.tab);
+      });
+    });
+
+    let currentNetCat = 'Todos';
+    let currentNetQuery = '';
+
+    function renderNetwork() {
+      const grid = document.getElementById('network-grid');
+      const filtered = networkData.filter(person => {
+        const matchCat = currentNetCat === 'Todos' || person.cat === currentNetCat;
+        const q = currentNetQuery.toLowerCase();
+        const matchText = person.name.toLowerCase().includes(q) ||
+                          person.role.toLowerCase().includes(q) ||
+                          person.desc.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-stone-500">No se encontraron personas que coincidan con el filtro seleccionado.</div>`;
+        return;
+      }
+
+      const catBadgeColors = {
+        'Familia': 'bg-amber-100 text-amber-900',
+        'Arte Sacro': 'bg-red-100 text-red-900',
+        'Política': 'bg-stone-200 text-stone-800',
+        'Medios': 'bg-emerald-100 text-emerald-900'
+      };
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-[#faf8f5] rounded-lg border border-stone-200 p-4 hover:border-red-900/40 transition-colors flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${catBadgeColors[p.cat] || 'bg-stone-200 text-stone-800'}">${p.cat}</span>
+              <span class="text-[11px] font-medium text-stone-500">${p.role}</span>
+            </div>
+            <h4 class="font-bold text-stone-900 text-sm">${p.name}</h4>
+            <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">${p.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.net-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.net-filter-btn').forEach(b => {
+          b.className = 'net-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200';
+        });
+        btn.className = 'net-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-900 text-white';
+        currentNetCat = btn.dataset.cat;
+        renderNetwork();
+      });
+    });
+
+    document.getElementById('network-search').addEventListener('input', (e) => {
+      currentNetQuery = e.target.value;
+      renderNetwork();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('tab-active'));
+        btn.classList.add('tab-active');
+        const target = document.getElementById(btn.dataset.target);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      renderDetailTab('obras');
+      renderNetwork();
+    });
+  </script>
+</body>
+</html>

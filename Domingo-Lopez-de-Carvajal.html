@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domingo López de Carvajal y Novoa | Archivo Histórico Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Stone & Atlantic Slate (Base: #fafaf9, Surface: #ffffff, Ink: #1c1917, Accent: #78350f / #b45309, Secondary: #334155) -->
+    <!-- Application Structure Plan: 
+        Se ha diseñado una Arquitectura de Información temática e interactiva dividida en cinco módulos coherentes:
+        1. Cabecera y Panel de Resumen Ejecutivo (KPIs biográficos y síntesis del perfil indiano).
+        2. Explorador Cronológico de Vida y Ascenso (Línea temporal interactiva que conecta Galicia, Nueva España, El Puerto de Santa María y Algar, actualizando dinámicamente fichas de detalle y contexto).
+        3. Laboratorio Económico y Colonizador (Visualizaciones cuantitativas con Chart.js sobre la estructura de inversión patrimonial y el impacto demográfico/agrario del foro perpetuo en Algar, junto con un simulador interactivo de reparto de cosechas).
+        4. Patrimonio Arquitectónico y Transferencia Cultural (Explorador interactivo de la Casa-Palacio de la calle Santo Domingo a través de los siglos XVIII al XXI y el legado mariano guadalupano).
+        5. Red Prosopográfica y Linaje (Tabla/matriz interactiva con filtrado por rol familiar, institucional y sucesorio).
+        Justificación: En lugar de un texto lineal largo, esta estructura permite al usuario navegar no linealmente según su interés (biografía, economía indiana, urbanismo portuense o genealogía) manteniendo siempre el rigor historiográfico del informe original. -->
+    <!-- Visualization & Content Choices:
+        1. Expediente Biobibliográfico -> Goal: Inform -> Tarjetas KPI y ficha desplegable -> Interacción: Pestañas de síntesis rápida -> Justificación: Facilita la consulta inmediata de fechas, títulos y cargos sin saturar la vista -> HTML/Tailwind + JS.
+        2. Trayectoria Vital (1697-1789) -> Goal: Change -> Línea temporal interactiva con selector de etapas -> Interacción: Clic en hitos para desplegar análisis histórico detallado -> Justificación: Permite comprender la evolución geográfica y social del personaje -> HTML/CSS/Tailwind + JS.
+        3. Distribución Estimada de Capital e Inversiones -> Goal: Compare -> Gráfico de Donut/Barras (Chart.js Canvas) -> Interacción: Selector entre "Patrimonio e Inversiones" y "Población y Colonización de Algar" -> Justificación: Traduce cifras clave del informe (155.000 ducados, >100.000 reales de renta, 90 familias colonas) en proporciones visuales claras -> Chart.js (Canvas).
+        4. Simulador del Modelo de Foro Perpetuo (Algar, 1773) -> Goal: Relationships -> Control deslizante (slider) de producción agrícola anual -> Interacción: Ajuste dinámico del reparto entre colono y señorío -> Justificación: Explica de forma pedagógica e interactiva el funcionamiento del régimen jurídico-agrario implantado en Santa María de Guadalupe -> Vanilla JS + HTML.
+        5. Evolución Histórica de la Casa-Palacio (C/ Santo Domingo) -> Goal: Organize -> Selector de etapas históricas (S. XVIII - S. XXI) -> Interacción: Cambio dinámico de ficha arquitectónica y funcional -> Justificación: Conecta el patrimonio histórico del informe con el callejero actual de El Puerto de Santa María -> HTML/Tailwind + JS.
+        6. Red de Relaciones Personales -> Goal: Organize/Filter -> Directorio prosopográfico filtrable y buscable -> Interacción: Filtros por categoría (Familia directa, Linaje político, Corona/Instituciones) -> Justificación: Ordena los vínculos familiares y sucesorios del I al III Marqués de la Atalaya Bermeja -> Vanilla JS + HTML. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 290px;
+            max-height: 360px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 330px;
+            }
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased selection:bg-amber-200 selection:text-amber-950">
+
+    <nav class="sticky top-0 z-50 bg-stone-900/95 backdrop-blur border-b border-stone-700 text-stone-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <span class="text-amber-400 text-xl" aria-hidden="true">&#9813;</span>
+                    <div>
+                        <span class="font-serif font-bold tracking-wide text-sm sm:text-base block leading-tight">Domingo López de Carvajal</span>
+                        <span class="text-xs text-stone-400 block">I Marqués de la Atalaya Bermeja (1697–1789)</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex space-x-1 lg:space-x-4 text-xs lg:text-sm font-medium">
+                    <a href="#expediente" class="px-3 py-2 rounded-md hover:bg-stone-800 hover:text-amber-300 transition">Expediente</a>
+                    <a href="#trayectoria" class="px-3 py-2 rounded-md hover:bg-stone-800 hover:text-amber-300 transition">Trayectoria Vital</a>
+                    <a href="#economia-algar" class="px-3 py-2 rounded-md hover:bg-stone-800 hover:text-amber-300 transition">Economía y Algar</a>
+                    <a href="#patrimonio" class="px-3 py-2 rounded-md hover:bg-stone-800 hover:text-amber-300 transition">Patrimonio Portuense</a>
+                    <a href="#relaciones" class="px-3 py-2 rounded-md hover:bg-stone-800 hover:text-amber-300 transition">Red Prosopográfica</a>
+                </div>
+                <div class="md:hidden">
+                    <select id="mobileNav" aria-label="Navegación rápida" class="bg-stone-800 text-stone-100 text-xs rounded border border-stone-600 px-2 py-1.5 focus:outline-none focus:border-amber-400">
+                        <option value="#expediente">1. Expediente</option>
+                        <option value="#trayectoria">2. Trayectoria Vital</option>
+                        <option value="#economia-algar">3. Economía y Algar</option>
+                        <option value="#patrimonio">4. Patrimonio Portuense</option>
+                        <option value="#relaciones">5. Red Prosopográfica</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-gradient-to-b from-stone-900 via-stone-800 to-stone-900 text-stone-100 border-b-4 border-amber-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="inline-flex items-center space-x-2 bg-amber-900/50 border border-amber-600/40 text-amber-200 px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase">
+                        <span>&#9875; Cargador a Indias</span>
+                        <span>&bull;</span>
+                        <span>El Puerto de Santa María</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold tracking-tight text-white leading-tight">
+                        Domingo López de Carvajal y Novoa
+                    </h1>
+                    <p class="text-base sm:text-lg text-stone-300 max-w-3xl leading-relaxed">
+                        Estudio prosopográfico e histórico sobre el destacado comerciante indiano, regidor portuense, filántropo y fundador de la villa de Algar, elevado por Carlos III a <strong>I Marqués de la Atalaya Bermeja</strong> y <strong>Vizconde de Carrión</strong>.
+                    </p>
+                </div>
+                <div class="lg:col-span-4 bg-stone-800/80 border border-stone-700 rounded-xl p-5 shadow-lg">
+                    <h2 class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3 border-b border-stone-700 pb-2">Síntesis Cronológica</h2>
+                    <dl class="space-y-2.5 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-stone-400">Nacimiento:</dt>
+                            <dd class="font-medium text-stone-100 text-right">1697 &bull; Santa María de Duancos (Lugo)</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-stone-400">Fallecimiento:</dt>
+                            <dd class="font-medium text-stone-100 text-right">1789 (92 años) &bull; El Puerto de Sta. María</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-stone-400">Enlace Noble:</dt>
+                            <dd class="font-medium text-stone-100 text-right">1739 &bull; Margarita Carrión-Dávila</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-stone-400">Fundación Algar:</dt>
+                            <dd class="font-medium text-stone-100 text-right">13 de octubre de 1773</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-stone-400">Merced Real:</dt>
+                            <dd class="font-medium text-amber-300 text-right">13 de marzo de 1777 (Carlos III)</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <section id="expediente" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Sección 01 &bull; Filiación y Perfil Institucional</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-stone-900 mt-1">Expediente Biobibliográfico y Nobleza</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed max-w-4xl">
+                    Esta sección sintetiza los datos personales, orígenes familiares, formación mercantil y distinciones nobiliarias de Domingo López de Carvajal. Explore las pestañas interactivas inferiores para examinar su perfil desde el ámbito familiar gallego hasta su consolidación institucional en la Bahía de Cádiz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="text-amber-700 text-xl mb-1">&#9962;</div>
+                    <div class="text-xs uppercase tracking-wider text-stone-500 font-semibold">Origen Geográfico</div>
+                    <div class="text-lg font-bold text-stone-900 mt-0.5">Castro de Rey, Lugo</div>
+                    <p class="text-xs text-stone-600 mt-1">Parroquia de Santa María de Duancos, Obispado de Mondoñedo (Galicia).</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="text-amber-700 text-xl mb-1">&#9878;</div>
+                    <div class="text-xs uppercase tracking-wider text-stone-500 font-semibold">Cargo Capitular</div>
+                    <div class="text-lg font-bold text-stone-900 mt-0.5">Regidor Electivo</div>
+                    <p class="text-xs text-stone-600 mt-1">Ayuntamiento de El Puerto de Santa María durante el sexenio 1768–1774.</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="text-amber-700 text-xl mb-1">&#9819;</div>
+                    <div class="text-xs uppercase tracking-wider text-stone-500 font-semibold">Títulos del Reino</div>
+                    <div class="text-lg font-bold text-stone-900 mt-0.5">Marqués y Vizconde</div>
+                    <p class="text-xs text-stone-600 mt-1">I Marqués de la Atalaya Bermeja, Vizconde de Carrión y Señor de Algar (1777).</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="text-amber-700 text-xl mb-1">&#9203;</div>
+                    <div class="text-xs uppercase tracking-wider text-stone-500 font-semibold">Longevidad y Arraigo</div>
+                    <div class="text-lg font-bold text-stone-900 mt-0.5">92 Años (1697–1789)</div>
+                    <p class="text-xs text-stone-600 mt-1">Casi seis décadas de residencia continuada en El Puerto de Santa María.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="flex flex-wrap border-b border-stone-200 bg-stone-100/70" role="tablist">
+                    <button type="button" class="exp-tab active px-5 py-3.5 text-sm font-semibold text-amber-900 border-b-2 border-amber-700 bg-white transition" data-target="tab-familia">
+                        1. Orígenes y Familia
+                    </button>
+                    <button type="button" class="exp-tab px-5 py-3.5 text-sm font-medium text-stone-600 hover:text-stone-900 border-b-2 border-transparent transition" data-target="tab-formacion">
+                        2. Formación y Oficio
+                    </button>
+                    <button type="button" class="exp-tab px-5 py-3.5 text-sm font-medium text-stone-600 hover:text-stone-900 border-b-2 border-transparent transition" data-target="tab-titulos">
+                        3. Merced Nobiliaria y Deceso
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div id="tab-familia" class="exp-panel space-y-3">
+                        <h3 class="text-lg font-serif font-bold text-stone-900">Hidalguía rural gallega y emigración ultramarina</h3>
+                        <p class="text-stone-700 leading-relaxed">
+                            Domingo López de Carvajal y Novoa nació en 1697 en la feligresía rural de <strong>Santa María de Duancos</strong>, término jurisdiccional de la villa de Castro de Rey, en la provincia de Lugo (Galicia), perteneciente al obispado de Mondoñedo. Fue el hijo primogénito del matrimonio formado por <strong>Antonio López de Carvajal</strong> y <strong>María Novoa Freire</strong>, creciendo junto a sus hermanos en el seno de una familia afincada en la hidalguía rural gallega.
+                        </p>
+                        <p class="text-stone-700 leading-relaxed">
+                            Tras la temprana muerte de su padre durante su juventud, asumió la responsabilidad económica de su casa y tomó la determinación de emigrar a los territorios ultramarinos de la Corona Española en busca de prosperidad en el <strong>Virreinato de Nueva España</strong>.
+                        </p>
+                    </div>
+                    <div id="tab-formacion" class="exp-panel hidden space-y-3">
+                        <h3 class="text-lg font-serif font-bold text-stone-900">Instrucción mercantil, plata novohispana y Cargador a Indias</h3>
+                        <p class="text-stone-700 leading-relaxed">
+                            Su formación combinó la educación elemental propia de la hidalguía norteña con el dominio práctico de la <strong>contabilidad mercantil, las finanzas borbónicas, la gestión de haciendas y la administración epistolar</strong>, destrezas indispensables para operar en el comercio atlántico del siglo XVIII. En Nueva España (actual México) prosperó mediante el comercio ultramarino y la intermediación en la explotación y tráfico de metales preciosos, destacadamente la plata.
+                        </p>
+                        <p class="text-stone-700 leading-relaxed">
+                            De regreso en España a finales de la década de 1730, se matriculó como <strong>Cargador a Indias</strong> en la Bahía de Cádiz, diversificando su capital hacia la propiedad agraria e inmobiliaria en El Puerto de Santa María y ejerciendo como regidor electivo entre 1768 y 1774.
+                        </p>
+                    </div>
+                    <div id="tab-titulos" class="exp-panel hidden space-y-3">
+                        <h3 class="text-lg font-serif font-bold text-stone-900">Ennoblecimiento por Carlos III y fallecimiento en El Puerto</h3>
+                        <p class="text-stone-700 leading-relaxed">
+                            En reconocimiento a su empresa colonizadora y fundación de la villa de Algar (1773), el monarca <strong>Carlos III</strong> le concedió por Real Decreto de 13 de marzo de 1777 el título de <strong>I Marqués de la Atalaya Bermeja</strong>, llevando aparejado el <strong>Vizcondado de Carrión</strong> (como vizcondado previo) y el señorío jurisdiccional y territorial de Algar.
+                        </p>
+                        <p class="text-stone-700 leading-relaxed">
+                            Tras otorgar testamento recíproco junto a su esposa Margarita Carrión-Dávila en 1782, Domingo López de Carvajal falleció en <strong>El Puerto de Santa María en 1789, a los 92 años de edad</strong>, culminando casi seis décadas de protagonismo en la vida económica, social y religiosa de la ciudad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="trayectoria" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Sección 02 &bull; Evolución Biográfica e Institucional</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-stone-900 mt-1">Trayectoria Vital y Vínculo con El Puerto de Santa María</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed max-w-4xl">
+                    La biografía de López de Carvajal ejemplifica el ascenso del indiano ilustrado que transforma la riqueza minera y comercial de América en prestigio nobiliario y desarrollo agrario en Andalucía. Seleccione cada una de las cinco etapas históricas para analizar su contexto y repercusión en El Puerto de Santa María.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 space-y-2.5" id="timelineButtons">
+                    <button type="button" class="tl-btn w-full text-left p-4 rounded-xl border-2 border-amber-700 bg-amber-50/70 shadow-sm transition flex items-start space-x-3" data-step="0">
+                        <span class="bg-amber-800 text-white text-xs font-bold px-2.5 py-1 rounded mt-0.5">1697–1720</span>
+                        <div>
+                            <div class="font-bold text-stone-900 text-sm">Infancia en Lugo y Travesía Atlántica</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Santa María de Duancos &rarr; Virreinato de Nueva España</div>
+                        </div>
+                    </button>
+                    <button type="button" class="tl-btn w-full text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition flex items-start space-x-3" data-step="1">
+                        <span class="bg-stone-700 text-white text-xs font-bold px-2.5 py-1 rounded mt-0.5">1720–1738</span>
+                        <div>
+                            <div class="font-bold text-stone-900 text-sm">Fortuna Novohispana y Regreso a Cádiz</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Comercio de plata y voto a la Virgen de Guadalupe</div>
+                        </div>
+                    </button>
+                    <button type="button" class="tl-btn w-full text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition flex items-start space-x-3" data-step="2">
+                        <span class="bg-stone-700 text-white text-xs font-bold px-2.5 py-1 rounded mt-0.5">1739–1767</span>
+                        <div>
+                            <div class="font-bold text-stone-900 text-sm">Integración Patricia en El Puerto</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Matrimonio Carrión-Dávila, Hidalguía y Casa Palacio</div>
+                        </div>
+                    </button>
+                    <button type="button" class="tl-btn w-full text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition flex items-start space-x-3" data-step="3">
+                        <span class="bg-stone-700 text-white text-xs font-bold px-2.5 py-1 rounded mt-0.5">1768–1777</span>
+                        <div>
+                            <div class="font-bold text-stone-900 text-sm">Regimiento, Fundación de Algar y Marquesado</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Política municipal, 90 familias colonas y título real</div>
+                        </div>
+                    </button>
+                    <button type="button" class="tl-btn w-full text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition flex items-start space-x-3" data-step="4">
+                        <span class="bg-stone-700 text-white text-xs font-bold px-2.5 py-1 rounded mt-0.5">1778–1789</span>
+                        <div>
+                            <div class="font-bold text-stone-900 text-sm">Consolidación Señorial, Testamento y Legado</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Patriarca de la élite portuense y sucesión del linaje</div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-xl border border-stone-200 p-6 sm:p-8 shadow-sm min-h-[340px] flex flex-col justify-between">
+                    <div id="timelineDetail">
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
+                            <span id="tlBadge" class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full">Etapa I &bull; 1697–1720</span>
+                            <span id="tlLocation" class="text-xs font-medium text-stone-500">&#128205; Galicia &ndash; Océano Atlántico</span>
+                        </div>
+                        <h3 id="tlTitle" class="text-xl sm:text-2xl font-serif font-bold text-stone-900 mb-3">
+                            Orígenes hidalgos en Lugo y partida hacia América
+                        </h3>
+                        <div id="tlBody" class="space-y-3 text-stone-700 leading-relaxed text-sm sm:text-base">
+                            <p>
+                                Nacido en 1697 en Santa María de Duancos (Castro de Rey, Lugo), Domingo López de Carvajal pertenecía a una familia de la hidalguía rural gallega con recursos limitados. Como primogénito de Antonio López de Carvajal y María Novoa Freire, el fallecimiento temprano de su padre le obligó a buscar vías de sostenimiento económico fuera de Galicia.
+                            </p>
+                            <p>
+                                Siguiendo la ruta de numerosos jóvenes del norte peninsular en el siglo XVIII, se embarcó hacia el Virreinato de Nueva España, llevando consigo una sólida base en escritura, cuentas y administración que resultaría decisiva en los circuitos mercantiles coloniales.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span id="tlKeyTakeaway" class="font-medium text-stone-700">&#9733; Clave histórica: La movilidad social atlántica como motor del siglo XVIII.</span>
+                        <div class="space-x-2">
+                            <button type="button" id="prevStep" class="px-3 py-1.5 rounded border border-stone-300 hover:bg-stone-100 text-stone-700 font-medium disabled:opacity-40">Anterior</button>
+                            <button type="button" id="nextStep" class="px-3 py-1.5 rounded bg-stone-800 hover:bg-stone-700 text-white font-medium">Siguiente</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="economia-algar" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Sección 03 &bull; Análisis Cuantitativo y Reformismo Ilustrado</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-stone-900 mt-1">Dimensión Económica y la Empresa Colonizadora de Algar</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed max-w-4xl">
+                    Tras establecerse en El Puerto de Santa María, López de Carvajal reinvirtió su fortuna americana en propiedades urbanas, tierras agrícolas y en la ambiciosa colonización de Santa María de Guadalupe (Algar) en 1773. Interactúe con los gráficos comparativos y utilice el simulador del <em>foro perpetuo</em> para comprender el modelo económico implantado.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-lg font-serif font-bold text-stone-900">Indicadores Patrimoniales y Colonizadores</h3>
+                            <div class="inline-flex rounded-lg border border-stone-200 p-0.5 bg-stone-100 text-xs">
+                                <button type="button" id="btnChartPatrimonio" class="px-3 py-1 rounded-md bg-white text-stone-900 font-semibold shadow-sm transition">Inversión y Renta</button>
+                                <button type="button" id="btnChartAlgar" class="px-3 py-1 rounded-md text-stone-600 hover:text-stone-900 font-medium transition">Colonización Algar</button>
+                            </div>
+                        </div>
+                        <p id="chartContextText" class="text-xs sm:text-sm text-stone-600 mb-4">
+                            Comparativa de magnitudes económicas documentadas: el desembolso inicial para adquirir la Sierra de Aznar al Cabildo de Jerez (155.000 ducados, equivalentes a 1.705.000 reales de vellón) frente al umbral de renta anual de la élite de Cargadores a Indias portuenses (&gt;100.000 reales).
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="economicChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-500">
+                        Fuente: Documentación histórica de la Real Provisión de 13 de octubre de 1773 y padrones mercantiles de El Puerto de Santa María.
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded">Modelo Jurídico-Agrario</span>
+                            <span class="text-xs text-stone-500">Real Provisión: 13/10/1773</span>
+                        </div>
+                        <h3 class="text-lg font-serif font-bold text-stone-900 mb-2">Simulador del Régimen de «Foro Perpetuo» en Algar</h3>
+                        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
+                            Para poblar las tierras adquiridas en la Sierra de Aznar, Carvajal asentó a <strong>90 familias rurales andaluzas</strong> entregándoles vivienda y suerte de tierra bajo <em>foro perpetuo</em>: los colonos retenían el dominio útil y heredable de la parcela a cambio de un canon anual proporcional a la cosecha obtenida.
+                        </p>
+
+                        <div class="bg-stone-50 rounded-lg p-4 border border-stone-200 space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold text-stone-700 mb-1">
+                                    <span>Cosecha Anual Estimada por Familia (Fanegas de cereal)</span>
+                                    <span id="harvestVal" class="text-amber-800 font-bold text-sm">120 fanegas</span>
+                                </div>
+                                <input type="range" id="harvestSlider" min="40" max="240" step="10" value="120" aria-label="Cosecha anual en fanegas" class="w-full accent-amber-700 cursor-pointer">
+                                <div class="flex justify-between text-[11px] text-stone-400 mt-0.5">
+                                    <span>Año de sequía (40)</span>
+                                    <span>Cosecha media (120)</span>
+                                    <span>Año óptimo (240)</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold text-stone-700 mb-1">
+                                    <span>Canon Señorial Pactado (% proporcional de frutos)</span>
+                                    <span id="canonRateVal" class="text-stone-800 font-bold">15%</span>
+                                </div>
+                                <input type="range" id="canonSlider" min="10" max="25" step="5" value="15" aria-label="Porcentaje de canon" class="w-full accent-stone-700 cursor-pointer">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <div class="bg-white p-3 rounded border border-stone-200">
+                                    <div class="text-[11px] uppercase text-stone-500 font-semibold">Retención del Colono</div>
+                                    <div id="colonoShare" class="text-lg font-bold text-emerald-700 mt-0.5">102 fanegas</div>
+                                    <div class="text-[11px] text-stone-500">Sustento familiar y siembra</div>
+                                </div>
+                                <div class="bg-white p-3 rounded border border-stone-200">
+                                    <div class="text-[11px] uppercase text-stone-500 font-semibold">Canon Total (90 Familias)</div>
+                                    <div id="lordTotalShare" class="text-lg font-bold text-amber-800 mt-0.5">1.620 fanegas</div>
+                                    <div class="text-[11px] text-stone-500">Renta agraria del señorío</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-600">
+                        <strong>Impacto social:</strong> A diferencia del jornalero eventual sin tierras, el colono de Algar adquiría estabilidad patrimonial y arraigo, cumpliendo tanto el voto religioso guadalupano como las directrices ilustradas de Carlos III.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="patrimonio" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Sección 04 &bull; Huella Urbana y Sincretismo Atlántico</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-stone-900 mt-1">La Casa-Palacio de la Calle Santo Domingo y la Devoción Guadalupana</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed max-w-4xl">
+                    La presencia de Domingo López de Carvajal en El Puerto de Santa María dejó una impronta arquitectónica y espiritual perdurable. Explore la evolución histórica de su residencia blasonada en el callejero portuense y la introducción del culto novohispano a la Virgen de Guadalupe.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-xl border border-stone-200 p-6 shadow-sm">
+                    <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-amber-700">Patrimonio Arquitectónico Portuense</span>
+                            <h3 class="text-xl font-serif font-bold text-stone-900">Casa-Palacio de la Calle Santo Domingo</h3>
+                        </div>
+                        <span class="text-2xl text-stone-400" aria-hidden="true">&#127963;</span>
+                    </div>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-5">
+                        Situada en la emblemática <strong>calle Santo Domingo</strong> (colindante con el antiguo convento dominico y el actual Instituto Santo Domingo), esta casa señorial barroca exhibe en su fachada el escudo heráldico del linaje. Seleccione una época para consultar su función histórica:
+                    </p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5" id="palaceEras">
+                        <button type="button" class="palace-btn py-2.5 px-3 rounded-lg text-xs font-bold bg-stone-900 text-white transition" data-era="0">Siglo XVIII</button>
+                        <button type="button" class="palace-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-era="1">Siglo XX (Med.)</button>
+                        <button type="button" class="palace-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-era="2">Siglo XX (Fin.)</button>
+                        <button type="button" class="palace-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-era="3">Siglo XXI</button>
+                    </div>
+
+                    <div id="palaceDetailBox" class="bg-stone-50 border border-stone-200 rounded-xl p-5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="palaceEraBadge" class="text-xs font-bold text-amber-800 uppercase tracking-wider">Siglo XVIII &bull; Etapa Fundacional</span>
+                            <span id="palaceStatus" class="text-xs bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-medium">Uso Privado y Mercantil</span>
+                        </div>
+                        <h4 id="palaceTitle" class="text-base font-bold text-stone-900">Residencia Señorial y Centro de Operaciones Indiano</h4>
+                        <p id="palaceDesc" class="text-sm text-stone-700 leading-relaxed">
+                            Edificada como morada principal de Domingo López de Carvajal y su esposa Margarita Carrión-Dávila. Funcionó simultáneamente como sede de representación nobiliaria, escritorio administrativo de sus negocios transatlánticos y almacén de mercancías vinculadas a la Carrera de Indias.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-stone-900 text-stone-100 rounded-xl p-6 shadow-sm flex flex-col justify-between border border-stone-700">
+                    <div class="space-y-4">
+                        <div class="inline-flex items-center space-x-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
+                            <span>&#10022; Transferencia Cultural Atlántica</span>
+                        </div>
+                        <h3 class="text-xl font-serif font-bold text-white">El Vínculo con la Virgen de Guadalupe Mexicana</h3>
+                        <p class="text-sm text-stone-300 leading-relaxed">
+                            La experiencia vital de López de Carvajal en el Virreinato de Nueva España dejó una huella religiosa profunda. Tras sobrevivir a una violenta tempestad marítima en su tornaviaje a España, consagró su existencia y fortuna a difundir la devoción de la <strong>Virgen de Guadalupe de México</strong> en Andalucía.
+                        </p>
+                        <ul class="space-y-2.5 text-sm text-stone-200 pt-2">
+                            <li class="flex items-start space-x-2.5">
+                                <span class="text-amber-400 font-bold">&bull;</span>
+                                <span><strong>Toponimia fundacional:</strong> Bautizó originalmente la nueva población de Algar en 1773 como villa de <em>Santa María de Guadalupe</em>.</span>
+                            </li>
+                            <li class="flex items-start space-x-2.5">
+                                <span class="text-amber-400 font-bold">&bull;</span>
+                                <span><strong>Mecenazgo artístico:</strong> Impulsó la llegada de lienzos, retablos e imaginería guadalupana tanto a la parroquia de Algar como a templos y oratorios de El Puerto de Santa María.</span>
+                            </li>
+                            <li class="flex items-start space-x-2.5">
+                                <span class="text-amber-400 font-bold">&bull;</span>
+                                <span><strong>Legado testamentario (1782):</strong> Dispuso mandas piadosas perpetuas para el sostenimiento del culto y la asistencia a los colonos.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-stone-700 text-xs text-stone-400">
+                        Ejemplo paradigmático de cómo los Cargadores a Indias actuaron como puentes culturales entre América y la Bahía de Cádiz.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="relaciones" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Sección 05 &bull; Genealogía, Alianzas y Sucesión</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-stone-900 mt-1">Red de Relaciones y Principales Vinculaciones Personales</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed max-w-4xl">
+                    El éxito institucional y la continuidad patrimonial de Domingo López de Carvajal se sustentaron en su familia hidalga gallega, su alianza matrimonial con el patriciado de El Puerto de Santa María y la merced de la Corona. Filtre por categoría o busque por nombre para explorar su círculo directo.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 bg-stone-50 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex flex-wrap gap-2" id="relationFilters">
+                        <button type="button" class="rel-filter active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-800 text-white transition" data-filter="all">Todos (8)</button>
+                        <button type="button" class="rel-filter px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition" data-filter="origen">Linaje Gallego</button>
+                        <button type="button" class="rel-filter px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition" data-filter="puerto">Alianza Portuense y Corona</button>
+                        <button type="button" class="rel-filter px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition" data-filter="sucesion">Descendencia y Marquesado</button>
+                    </div>
+                    <div class="w-full sm:w-64">
+                        <input type="text" id="relationSearch" placeholder="Buscar por nombre o vínculo..." aria-label="Buscar persona relacionada" class="w-full px-3 py-1.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-amber-700">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-5" id="relationsGrid"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 border-t border-stone-800 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div>
+                <span class="text-stone-200 font-semibold">Archivo Histórico Interactivo &bull; El Puerto de Santa María</span>
+                <p class="mt-0.5">Estudio prosopográfico sobre Domingo López de Carvajal y Novoa (1697–1789), I Marqués de la Atalaya Bermeja.</p>
+            </div>
+            <div class="text-stone-500">
+                Síntesis historiográfica y visualización de datos &bull; Siglo XVIII Gaditano
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            {
+                badge: "Etapa I • 1697–1720",
+                location: "📍 Santa María de Duancos (Lugo) – Atlántico",
+                title: "Orígenes hidalgos en Lugo y partida hacia América",
+                paragraphs: [
+                    "Nacido en 1697 en la parroquia rural de Santa María de Duancos (término de Castro de Rey, Lugo), Domingo López de Carvajal creció en el seno de una familia perteneciente a la hidalguía rural gallega. Como primogénito de Antonio López de Carvajal y María Novoa Freire, asumió desde joven la responsabilidad de sostener el prestigio y la economía de su casa.",
+                    "Tras el fallecimiento temprano de su padre, tomó la decisión de emigrar al Virreinato de Nueva España. Llevaba consigo la formación básica de su estamento y una notable aptitud para el cálculo mercantil y la administración, herramientas que marcarían su ascenso."
+                ],
+                takeaway: "★ Clave histórica: La emigración norteña hacia Indias como estrategia de supervivencia y promoción hidalga."
+            },
+            {
+                badge: "Etapa II • 1720–1738",
+                location: "📍 Virreinato de Nueva España – Bahía de Cádiz",
+                title: "Acumulación de capital en México y el voto guadalupano",
+                paragraphs: [
+                    "Asentado en territorios novohispanos, López de Carvajal se integró con éxito en las redes del comercio ultramarino y en la intermediación de metales preciosos, especialmente la plata mexicana, principal motor económico del imperio borbónico.",
+                    "Tras amasar una sólida fortuna, emprendió el regreso a España a finales de la década de 1730. Durante la travesía marítima, una violenta tormenta puso en grave riesgo la embarcación; Carvajal formuló entonces el voto solemne de erigir una población dedicada a la Virgen de Guadalupe mexicana si lograba arribar a salvo a puerto."
+                ],
+                takeaway: "★ Clave histórica: El capital argentífero mexicano financió su posterior transformación en magnate gaditano."
+            },
+            {
+                badge: "Etapa III • 1739–1767",
+                location: "📍 El Puerto de Santa María (Cádiz)",
+                title: "Asentamiento en El Puerto, matrimonio noble e hidalguía",
+                paragraphs: [
+                    "En plena edad dorada de la Bahía de Cádiz tras el traslado de la Casa de la Contratación (1717), Carvajal eligió El Puerto de Santa María como sede permanente. Matriculado como Cargador a Indias, reinvirtió sus caudales en fincas agrícolas rústicas y propiedades urbanas, alcanzando rentas superiores a los 100.000 reales anuales.",
+                    "En 1739 contrajo matrimonio con Margarita Carrión-Dávila y Benavides, dama de la nobleza patricia local. Este enlace respaldó su expediente ante el Cabildo portuense para obtener el reconocimiento formal como hijodalgo y le permitió erigir su casa-palacio blasonada en la calle Santo Domingo."
+                ],
+                takeaway: "★ Clave histórica: Fusión entre el capital indiano y los linajes nobiliarios tradicionales de El Puerto."
+            },
+            {
+                badge: "Etapa IV • 1768–1777",
+                location: "📍 El Puerto de Santa María – Sierra de Aznar (Algar)",
+                title: "Regidor municipal, fundación de Algar y título de Marqués",
+                paragraphs: [
+                    "Su prestigio local le llevó a desempeñar el cargo de regidor electivo del Ayuntamiento de El Puerto de Santa María entre 1768 y 1774, participando activamente en el gobierno fiscal y urbanístico de la ciudad.",
+                    "Paralelamente, cumplió su promesa religiosa en sintonía con el reformismo agrario de Carlos III: adquirió al Ayuntamiento de Jerez la Sierra de Aznar por 155.000 ducados y fundó el 13 de octubre de 1773 la villa de Santa María de Guadalupe (hoy Algar), asentando a 90 familias bajo foro perpetuo. En premio a esta empresa, Carlos III le otorgó el 13 de marzo de 1777 los títulos de I Marqués de la Atalaya Bermeja y Vizconde de Carrión."
+                ],
+                takeaway: "★ Clave histórica: Culminación del cursus honorum: de emigrante gallego a regidor y Marqués del Reino."
+            },
+            {
+                badge: "Etapa V • 1778–1789",
+                location: "📍 Calle Santo Domingo, El Puerto de Santa María",
+                title: "Consolidación señorial, testamento de 1782 y fallecimiento",
+                paragraphs: [
+                    "Durante la última década de su vida, el I Marqués de la Atalaya Bermeja administró desde su residencia de la calle Santo Domingo su vasto patrimonio rústico e inmobiliario, velando por la consolidación económica y espiritual de los colonos de Algar.",
+                    "En 1782 otorgó testamento recíproco junto a su esposa Margarita Carrión-Dávila, asegurando la transmisión vinculada de sus títulos y bienes a su hijo Buenaventura. Falleció en El Puerto de Santa María en 1789, a los 92 años de edad, dejando una huella indeleble en la historia portuense y gaditana."
+                ],
+                takeaway: "★ Clave histórica: Casi seis décadas de residencia continuada en El Puerto consolidaron su legado material y religioso."
+            }
+        ];
+
+        const palaceData = [
+            {
+                badge: "Siglo XVIII • Etapa Fundacional",
+                status: "Residencia Privada y Escritorio Mercantil",
+                title: "Casa-Palacio Señorial de los Marqueses de la Atalaya Bermeja",
+                desc: "Construida como residencia familiar de Domingo López de Carvajal y Margarita Carrión-Dávila en la calle Santo Domingo. Luce en su fachada el escudo heráldico del linaje y sirvió como centro de gestión de sus negocios de Cargador a Indias, administración de fincas y archivo señorial."
+            },
+            {
+                badge: "Siglo XX (Mediados) • Etapa Cultural",
+                status: "Institución Académica y Artística",
+                title: "Sede de la Academia Municipal de Bellas Artes",
+                desc: "Durante el siglo XX, el edificio señorial pasó a desempeñar funciones públicas al servicio de la cultura portuense, albergando la prestigiosa Academia Municipal de Bellas Artes de El Puerto de Santa María, espacio de formación artística y conservación patrimonial."
+            },
+            {
+                badge: "Siglo XX (Finales) • Etapa Judicial",
+                status: "Administración de Justicia",
+                title: "Sede de los Juzgados de Primera Instancia",
+                desc: "En las décadas finales del siglo XX, las dependencias de la antigua casa-palacio blasonada fueron adaptadas para acoger los Juzgados de Primera Instancia e Instrucción de la ciudad, manteniendo su centralidad institucional en el casco histórico."
+            },
+            {
+                badge: "Siglo XXI • Actualidad Municipal",
+                status: "Servicio Público Municipal",
+                title: "Sede del Área de Bienestar Social del Ayuntamiento",
+                desc: "En la actualidad, el inmueble histórico de la calle Santo Domingo (junto al IES Santo Domingo) funciona como sede institucional del Área de Bienestar Social del Ayuntamiento de El Puerto de Santa María, conectando simbólicamente la vocación filantrópica de su fundador con la atención ciudadana contemporánea."
+            }
+        ];
+
+        const relationsData = [
+            {
+                name: "Margarita Carrión-Dávila y Benavides",
+                role: "Esposa y Co-testadora (Enlace en 1739)",
+                category: "puerto",
+                categoryLabel: "Alianza Portuense",
+                desc: "Dama perteneciente a la nobleza patricia de El Puerto de Santa María. Su matrimonio en 1739 integró a Carvajal en la élite local, facilitó el reconocimiento de su hidalguía ante el Cabildo y dio lugar al testamento recíproco de 1782."
+            },
+            {
+                name: "Carlos III de España",
+                role: "Monarca Concedente (Reinado 1759–1788)",
+                category: "puerto",
+                categoryLabel: "Corona e Instituciones",
+                desc: "Aprobó mediante Real Provisión (13 de octubre de 1773) la fundación de Santa María de Guadalupe (Algar) dentro de sus políticas ilustradas de repoblación y le otorgó el 13 de marzo de 1777 los títulos de I Marqués de la Atalaya Bermeja y Vizconde de Carrión."
+            },
+            {
+                name: "Antonio López de Carvajal",
+                role: "Padre",
+                category: "origen",
+                categoryLabel: "Linaje Gallego",
+                desc: "Hidalgo rural afincado en Santa María de Duancos (Castro de Rey, Lugo). Su temprano fallecimiento durante la juventud de Domingo impulsó la emigración de este a Nueva España para asegurar el sustento familiar."
+            },
+            {
+                name: "María Novoa Freire",
+                role: "Madre",
+                category: "origen",
+                categoryLabel: "Linaje Gallego",
+                desc: "Miembro del linaje hidalgo gallego de los Novoa. Aportó el segundo apellido a la casa nobiliaria y transmitió los valores de hidalguía norteña a su hijo primogénito."
+            },
+            {
+                name: "José Antonio Carrión",
+                role: "Suegro",
+                category: "puerto",
+                categoryLabel: "Alianza Portuense",
+                desc: "Caballero de hábito y figura destacada del patriciado de El Puerto de Santa María. Su respaldo familiar e institucional resultó clave para la rápida aceptación de López de Carvajal en la oligarquía y el Cabildo portuense."
+            },
+            {
+                name: "Buenaventura López de Carvajal y Carrión-Dávila",
+                role: "Hijo y Heredero Directo",
+                category: "sucesion",
+                categoryLabel: "Descendencia y Marquesado",
+                desc: "II Marqués de la Atalaya Bermeja (1789–1807). Sucedió a su padre al frente de la casa nobiliaria, gestionando el patrimonio inmobiliario en El Puerto de Santa María y consolidando el señorío de Algar."
+            },
+            {
+                name: "María Josefa Mangino y González",
+                role: "Nuera",
+                category: "sucesion",
+                categoryLabel: "Descendencia y Marquesado",
+                desc: "Esposa de su hijo Buenaventura López de Carvajal. Perteneciente a destacados linajes de comerciantes e indianos acomodados vinculados al comercio atlántico de la Bahía de Cádiz."
+            },
+            {
+                name: "José María López de Carvajal y Mangino",
+                role: "Nieto",
+                category: "sucesion",
+                categoryLabel: "Descendencia y Marquesado",
+                desc: "III Marqués de la Atalaya Bermeja (1807–1863). Encargado de administrar los bienes familiares y afrontar la transición del régimen señorial hacia el Estado liberal durante el siglo XIX."
+            }
+        ];
+
+        document.getElementById('mobileNav').addEventListener('change', function () {
+            if (this.value) {
+                window.location.hash = this.value;
+            }
+        });
+
+        const expTabs = document.querySelectorAll('.exp-tab');
+        const expPanels = document.querySelectorAll('.exp-panel');
+        expTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                expTabs.forEach(t => {
+                    t.classList.remove('active', 'text-amber-900', 'border-amber-700', 'bg-white', 'font-semibold');
+                    t.classList.add('text-stone-600', 'border-transparent', 'font-medium');
+                });
+                tab.classList.add('active', 'text-amber-900', 'border-amber-700', 'bg-white', 'font-semibold');
+                tab.classList.remove('text-stone-600', 'border-transparent', 'font-medium');
+
+                expPanels.forEach(panel => panel.classList.add('hidden'));
+                document.getElementById(tab.dataset.target).classList.remove('hidden');
+            });
+        });
+
+        let currentStep = 0;
+        const tlButtons = document.querySelectorAll('.tl-btn');
+        const prevStepBtn = document.getElementById('prevStep');
+        const nextStepBtn = document.getElementById('nextStep');
+
+        function renderTimelineStep(index) {
+            currentStep = index;
+            const data = timelineData[index];
+            document.getElementById('tlBadge').textContent = data.badge;
+            document.getElementById('tlLocation').textContent = data.location;
+            document.getElementById('tlTitle').textContent = data.title;
+            document.getElementById('tlBody').innerHTML = data.paragraphs.map(p => `<p>${p}</p>`).join('');
+            document.getElementById('tlKeyTakeaway').textContent = data.takeaway;
+
+            tlButtons.forEach((btn, idx) => {
+                const badgeSpan = btn.querySelector('span');
+                if (idx === index) {
+                    btn.className = "tl-btn w-full text-left p-4 rounded-xl border-2 border-amber-700 bg-amber-50/70 shadow-sm transition flex items-start space-x-3";
+                    badgeSpan.className = "bg-amber-800 text-white text-xs font-bold px-2.5 py-1 rounded mt-0.5";
+                } else {
+                    btn.className = "tl-btn w-full text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition flex items-start space-x-3";
+                    badgeSpan.className = "bg-stone-700 text-white text-xs font-bold px-2.5 py-1 rounded mt-0.5";
+                }
+            });
+
+            prevStepBtn.disabled = index === 0;
+            nextStepBtn.disabled = index === timelineData.length - 1;
+        }
+
+        tlButtons.forEach(btn => {
+            btn.addEventListener('click', () => renderTimelineStep(parseInt(btn.dataset.step, 10)));
+        });
+        prevStepBtn.addEventListener('click', () => {
+            if (currentStep > 0) renderTimelineStep(currentStep - 1);
+        });
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < timelineData.length - 1) renderTimelineStep(currentStep + 1);
+        });
+
+        const palaceBtns = document.querySelectorAll('.palace-btn');
+        palaceBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const eraIdx = parseInt(btn.dataset.era, 10);
+                const info = palaceData[eraIdx];
+                palaceBtns.forEach(b => {
+                    b.className = "palace-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition";
+                });
+                btn.className = "palace-btn py-2.5 px-3 rounded-lg text-xs font-bold bg-stone-900 text-white transition";
+
+                document.getElementById('palaceEraBadge').textContent = info.badge;
+                document.getElementById('palaceStatus').textContent = info.status;
+                document.getElementById('palaceTitle').textContent = info.title;
+                document.getElementById('palaceDesc').textContent = info.desc;
+            });
+        });
+
+        const harvestSlider = document.getElementById('harvestSlider');
+        const canonSlider = document.getElementById('canonSlider');
+        function updateForoSimulator() {
+            const harvest = parseInt(harvestSlider.value, 10);
+            const rate = parseInt(canonSlider.value, 10);
+            const lordPerFamily = Math.round((harvest * rate) / 100);
+            const colonoPerFamily = harvest - lordPerFamily;
+            const totalLord = lordPerFamily * 90;
+
+            document.getElementById('harvestVal').textContent = `${harvest} fanegas`;
+            document.getElementById('canonRateVal').textContent = `${rate}%`;
+            document.getElementById('colonoShare').textContent = `${colonoPerFamily} fanegas`;
+            document.getElementById('lordTotalShare').textContent = `${totalLord.toLocaleString('es-ES')} fanegas`;
+        }
+        harvestSlider.addEventListener('input', updateForoSimulator);
+        canonSlider.addEventListener('input', updateForoSimulator);
+
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length <= 16) {
+                    currentLine = (currentLine + ' ' + word).trim();
+                } else {
+                    if (currentLine) lines.push(currentLine);
+                    currentLine = word;
+                }
+            });
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        const ctx = document.getElementById('economicChart').getContext('2d');
+        const chartConfigs = {
+            patrimonio: {
+                type: 'bar',
+                labels: [
+                    'Compra Sierra de Aznar (155.000 ducados)',
+                    'Umbral Élite Cargadores (Renta anual)',
+                    'Inversión Urbana y Rústica Estimada'
+                ].map(wrapLabel),
+                datasetLabel: 'Magnitud en Reales de Vellón',
+                data: [1705000, 120000, 850000],
+                colors: ['#92400e', '#334155', '#b45309'],
+                unit: ' reales'
+            },
+            algar: {
+                type: 'doughnut',
+                labels: [
+                    'Familias Colonas Asentadas (90)',
+                    'Altitud Cerro Atalaya Bermeja (204m)',
+                    'Años de Regidor en El Puerto (6)'
+                ].map(wrapLabel),
+                datasetLabel: 'Indicadores del Proyecto Algar',
+                data: [90, 204, 6],
+                colors: ['#78350f', '#475569', '#d97706'],
+                unit: ' unidades'
+            }
+        };
+
+        let economicChart = new Chart(ctx, {
+            type: chartConfigs.patrimonio.type,
+            data: {
+                labels: chartConfigs.patrimonio.labels,
+                datasets: [{
+                    label: chartConfigs.patrimonio.datasetLabel,
+                    data: chartConfigs.patrimonio.data,
+                    backgroundColor: chartConfigs.patrimonio.colors,
+                    borderRadius: 6,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: function(context) {
+                                const lbl = context[0].label;
+                                return Array.isArray(lbl) ? lbl.join(' ') : lbl;
+                            },
+                            label: function(context) {
+                                const val = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
+                                return `${val.toLocaleString('es-ES')} reales de vellón`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return (value / 1000) + 'k';
+                            },
+                            font: { size: 11 }
+                        },
+                        grid: { color: '#f5f5f4' }
+                    },
+                    x: {
+                        ticks: { font: { size: 11 } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        const btnChartPatrimonio = document.getElementById('btnChartPatrimonio');
+        const btnChartAlgar = document.getElementById('btnChartAlgar');
+        const chartContextText = document.getElementById('chartContextText');
+
+        btnChartPatrimonio.addEventListener('click', () => {
+            btnChartPatrimonio.className = "px-3 py-1 rounded-md bg-white text-stone-900 font-semibold shadow-sm transition";
+            btnChartAlgar.className = "px-3 py-1 rounded-md text-stone-600 hover:text-stone-900 font-medium transition";
+            chartContextText.textContent = "Comparativa de magnitudes económicas documentadas: el desembolso inicial para adquirir la Sierra de Aznar al Cabildo de Jerez (155.000 ducados, equivalentes a 1.705.000 reales de vellón) frente al umbral de renta anual de la élite de Cargadores a Indias portuenses (>100.000 reales).";
+
+            economicChart.destroy();
+            economicChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartConfigs.patrimonio.labels,
+                    datasets: [{
+                        label: chartConfigs.patrimonio.datasetLabel,
+                        data: chartConfigs.patrimonio.data,
+                        backgroundColor: chartConfigs.patrimonio.colors,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (c) => Array.isArray(c[0].label) ? c[0].label.join(' ') : c[0].label,
+                                label: (c) => `${c.parsed.y.toLocaleString('es-ES')} reales de vellón`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: (v) => (v / 1000) + 'k', font: { size: 11 } },
+                            grid: { color: '#f5f5f4' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+
+        btnChartAlgar.addEventListener('click', () => {
+            btnChartAlgar.className = "px-3 py-1 rounded-md bg-white text-stone-900 font-semibold shadow-sm transition";
+            btnChartPatrimonio.className = "px-3 py-1 rounded-md text-stone-600 hover:text-stone-900 font-medium transition";
+            chartContextText.textContent = "Datos estructurales de la empresa de 1773–1777: 90 familias colonas asentadas en Santa María de Guadalupe, los 204 metros del cerro de la Atalaya Bermeja que dio nombre al marquesado y sus 6 años como regidor portuense.";
+
+            economicChart.destroy();
+            economicChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartConfigs.algar.labels,
+                    datasets: [{
+                        data: chartConfigs.algar.data,
+                        backgroundColor: chartConfigs.algar.colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 11 }, boxWidth: 12 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: (c) => Array.isArray(c[0].label) ? c[0].label.join(' ') : c[0].label,
+                                label: (c) => `Valor documentado: ${c.parsed}`
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        let activeFilter = 'all';
+        let searchQuery = '';
+
+        function renderRelations() {
+            const grid = document.getElementById('relationsGrid');
+            const filtered = relationsData.filter(item => {
+                const matchesCat = activeFilter === 'all' || item.category === activeFilter;
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = item.name.toLowerCase().includes(q) ||
+                                      item.role.toLowerCase().includes(q) ||
+                                      item.desc.toLowerCase().includes(q);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-stone-500">No se encontraron vinculaciones que coincidan con el criterio de búsqueda.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(person => `
+                <article class="p-4 rounded-xl border border-stone-200 bg-stone-50/40 hover:bg-white hover:border-amber-300 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 class="font-serif font-bold text-stone-900 text-base">${person.name}</h3>
+                            <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100/80 text-amber-900">${person.categoryLabel}</span>
+                        </div>
+                        <div class="text-xs font-semibold text-amber-800 mb-2">${person.role}</div>
+                        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${person.desc}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        document.querySelectorAll('.rel-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.rel-filter').forEach(b => {
+                    b.className = "rel-filter px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition";
+                });
+                btn.className = "rel-filter active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-800 text-white transition";
+                activeFilter = btn.dataset.filter;
+                renderRelations();
+            });
+        });
+
+        document.getElementById('relationSearch').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderRelations();
+        });
+
+        renderRelations();
+    </script>
+</body>
+</html>

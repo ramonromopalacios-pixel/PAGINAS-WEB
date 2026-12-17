@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia e Impacto de la Discoteca Joy Sherry</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sherry: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            600: '#e11d48',
+                            800: '#9f1239',
+                            900: '#881337',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            600: '#d97706',
+                            700: '#b45309',
+                        },
+                        cream: {
+                            50: '#fdfbf7',
+                            100: '#f7f4ec',
+                            200: '#eae3d2',
+                            800: '#4a4437',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-cream-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Cream Warm Neutral & Sherry Amber -->
+    
+    <!-- Application Structure Plan:
+        1. Sticky Navigation Bar: Permite desplazarse limpiamente entre las secciones temáticas de la aplicación.
+        2. Dashboard de Métricas Clave: Visualización rápida de indicadores cuantitativos de impacto histórico, social y financiero.
+        3. Línea del Tiempo Interactiva (Chronology): Permite explorar de forma interactiva los hitos clave desde el S. XIX hasta el proyecto hotelero del siglo XXI.
+        4. Las 4 Grandes Épocas (Explorador Temático): Tarjetas dinámicas con la genética inmobiliaria, el esplendor de los 80, el litigio urbanístico/financiero y el futuro hotelero de lujo.
+        5. Registro de Personalidades Relevantes: Tabla/Catálogo interactivo con filtros dinámicos por estatus/rol (Aristocracia, Espectáculo, Política/Empresa) para analizar la red social del espacio.
+        6. Análisis Urbanístico y Financiero (Charts): Gráficos interactivos en Chart.js para comprender las métricas del litigio de subasta de 10.7M€ y la recalificación de viviendas.
+        7. Conclusiones e Impacto Territorial: Síntesis interactiva.
+    -->
+
+    <!-- Visualization & Content Choices:
+        - Métricas Clave -> Cards con números destacados -> Impacto inmediato de escala -> HTML/Tailwind.
+        - Cronología -> Selector de nodos e hitos -> Visualización temporal simplificada -> JS Vanilla + HTML.
+        - Deuda de Subasta (10.7M€) -> Donut Chart -> Representar la proporción entre deuda principal e intereses de demora -> Chart.js.
+        - Convenio Urbanístico 2002 vs PGOU Modificado -> Bar Chart Comparativo -> Entender por qué encalló el proyecto -> Chart.js.
+        - Personalidades -> Filtro interactivo de tarjetas -> Exploración de los 14 actores clave -> JS Vanilla.
+        - Confirmación: NO SVG, NO Mermaid JS. Todo renderizado en HTML/Canvas.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header / Banner Header -->
+    <header class="bg-sherry-900 text-amber-50 shadow-lg border-b border-amber-600/30 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="text-center md:text-left mb-3 md:mb-0">
+                <span class="text-xs uppercase tracking-widest text-amber-600 font-semibold">Informe Histórico & Sociológico</span>
+                <h1 class="text-2xl sm:text-3xl font-serif font-bold text-cream-50 tracking-tight">DISCOTECA JOY SHERRY</h1>
+                <p class="text-xs text-amber-100/80">El Puerto de Santa María (Cádiz) &bull; Finca El Cerrillo</p>
+            </div>
+            <!-- Navigation -->
+            <nav class="flex flex-wrap justify-center gap-2 text-sm font-medium">
+                <button onclick="scrollToSection('resumen')" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition-colors">Métricas</button>
+                <button onclick="scrollToSection('cronologia')" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition-colors">Línea de Tiempo</button>
+                <button onclick="scrollToSection('epocas')" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition-colors">Épocas</button>
+                <button onclick="scrollToSection('personalidades')" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition-colors">Personajes</button>
+                <button onclick="scrollToSection('urbanismo')" class="px-3 py-1.5 rounded-md hover:bg-sherry-800 transition-colors">Litigio & Subasta</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Introducción de Sección: Resumen Ejecutivo -->
+        <section id="resumen" class="bg-white rounded-xl shadow-sm border border-cream-200 p-6 sm:p-8">
+            <div class="max-w-3xl mb-6">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-sherry-900 mb-2">Resumen Ejecutivo y Métricas de Impacto</h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    La trayectoria del inmueble de la antigua discoteca <strong>Joy Sherry</strong> en la finca <em>El Cerrillo</em> sintetiza el devenir socioeconómico, turístico y urbanístico de la Bahía de Cádiz durante los últimos 70 años. Desde su concepción como residencia palaciega neoclásica hasta su eclosión como epicentro del ocio estival de la jet-set y su reciente adjudicación en subasta pública para un hotel de lujo, este enclave refleja las profundas mutaciones del sector servicios en Andalucía.
+                </p>
+            </div>
+
+            <!-- Key Indicators Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-cream-100/70 p-4 rounded-lg border border-cream-200 text-center">
+                    <span class="block text-3xl font-bold text-sherry-900">1986</span>
+                    <span class="text-xs uppercase font-medium text-slate-500">Inauguración Oficial</span>
+                    <p class="text-xs text-slate-600 mt-1">25 de julio con >5.000 asistentes</p>
+                </div>
+                <div class="bg-cream-100/70 p-4 rounded-lg border border-cream-200 text-center">
+                    <span class="block text-3xl font-bold text-sherry-900">1993</span>
+                    <span class="text-xs uppercase font-medium text-slate-500">Cierre de Operaciones</span>
+                    <p class="text-xs text-slate-600 mt-1">Fin de la etapa Disco-Palacio</p>
+                </div>
+                <div class="bg-cream-100/70 p-4 rounded-lg border border-cream-200 text-center">
+                    <span class="block text-3xl font-bold text-sherry-900">10,7M€</span>
+                    <span class="text-xs uppercase font-medium text-slate-500">Ejecución en Subasta</span>
+                    <p class="text-xs text-slate-600 mt-1">Deuda acumulada en 2023</p>
+                </div>
+                <div class="bg-cream-100/70 p-4 rounded-lg border border-cream-200 text-center">
+                    <span class="block text-3xl font-bold text-sherry-900">141.000m²</span>
+                    <span class="text-xs uppercase font-medium text-slate-500">Sector Urbanístico</span>
+                    <p class="text-xs text-slate-600 mt-1">Área recalificada en PGOU</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cronología Interactiva -->
+        <section id="cronologia" class="bg-white rounded-xl shadow-sm border border-cream-200 p-6 sm:p-8">
+            <div class="mb-6">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-sherry-900 mb-2">Línea del Tiempo Interactiva (1800 - Presente)</h2>
+                <p class="text-slate-600 text-sm">
+                    Haga clic en cualquiera de los hitos cronológicos para explorar los detalles históricos, actores involucrados y las transformaciones de la finca El Cerrillo en cada período.
+                </p>
+            </div>
+
+            <!-- Timeline Navigation Buttons -->
+            <div class="flex flex-wrap gap-2 mb-6 border-b border-cream-200 pb-4" id="timeline-buttons">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Timeline Card Detail Display -->
+            <div id="timeline-detail" class="bg-cream-50 p-6 rounded-lg border border-cream-200 min-h-[160px] flex flex-col justify-center transition-all">
+                <!-- Dynamically updated via JS -->
+            </div>
+        </section>
+
+        <!-- Las 4 Grandes Épocas del Inmueble -->
+        <section id="epocas" class="space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-cream-200">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-sherry-900 mb-2">Transformación Funcional y Arquitectónica</h2>
+                <p class="text-slate-600 text-sm">
+                    Esta sección detalla los cuatro grandes capítulos histórico-estructurales de la propiedad. Cada tarjeta desglosa la génesis, el modelo operativo y la situación jurídica del inmueble en cada etapa.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Época 1 -->
+                <div class="bg-white p-6 rounded-xl border border-cream-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded">S. XIX - 1985</span>
+                        <span class="text-xs text-slate-600">Origen & Residencia</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">De Finca Recreativa a Palacete Neoclásico</h3>
+                    <p class="text-slate-600 text-sm mb-4 leading-relaxed">
+                        Emplazada en la finca "El Cerrillo" (Carretera de Sanlúcar), perteneció a Guillermo Tirry, Marqués de la Cañada, alojando al escritor Washington Irving. En el S. XX pasó a los Bohl de Faber y Osborne. En los años 50, Rafael Osborne Macpherson y Claudia Antonia Heard construyeron un palacete de inspiración versallesca que requirió 15 años de obras y cuyo interior nunca llegó a amueblarse ni habitarse.
+                    </p>
+                    <div class="text-xs text-slate-600 bg-cream-100 p-3 rounded border border-cream-200">
+                        <strong>Hito Clave:</strong> En 1974 se instaló en la crujía central un baldaquino monumental procedente de la Catedral de Jerez de la Frontera.
+                    </div>
+                </div>
+
+                <!-- Época 2 -->
+                <div class="bg-white p-6 rounded-xl border border-cream-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sherry-800 bg-sherry-50 px-2.5 py-1 rounded">1986 - 1993</span>
+                        <span class="text-xs text-slate-600">Esplendor Social</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">El Fenómeno "Disco-Palacio" Joy Sherry</h3>
+                    <p class="text-slate-600 text-sm mb-4 leading-relaxed">
+                        Arrendado y comprado por Pedro Trapote a Macarena Osborne, fue inaugurado el 25 de julio de 1986. Al estar el interior sin terminar, la fiesta operaba al aire libre en sus jardines geométricos franceses. Destacaba un Rolls-Royce blanco en la entrada y eventos estelares como "Lady España" o conciertos de Julio Iglesias, Isabel Pantoja y Joan Manuel Serrat.
+                    </p>
+                    <div class="text-xs text-slate-600 bg-cream-100 p-3 rounded border border-cream-200">
+                        <strong>Inauguración:</strong> Vuelo chárter privado desde Madrid con >200 celebridades, 5.000 asistentes y presentación de José Luis Uribarri.
+                    </div>
+                </div>
+
+                <!-- Época 3 -->
+                <div class="bg-white p-6 rounded-xl border border-cream-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-800 bg-rose-50 px-2.5 py-1 rounded">1993 - 2023</span>
+                        <span class="text-xs text-slate-600">Parálisis Judicial</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Abandono, Modificación PGOU y Subasta</h3>
+                    <p class="text-slate-600 text-sm mb-4 leading-relaxed">
+                        Tras el cierre en 1993, la finca pasó en 2002 a Patrimonio Inmobiliario Siglo XXI S.A. (Mora-Figueroa Domecq). Un inicial convenio urbanístico hotel/viviendas mutó cuando el Ayuntamiento elevó el sector a 141.000m² con 452 viviendas (187 VPO), provocando dimisiones políticas, demandas en el TSJA y una mora con *Eco IV Acquisition I* que derivó en la subasta de 2023.
+                    </p>
+                    <div class="text-xs text-slate-600 bg-cream-100 p-3 rounded border border-cream-200">
+                        <strong>Importe de Subasta:</strong> Deuda ejecutada por 8,2M€ de principal más intereses y costas, alcanzando los 10,7M€.
+                    </div>
+                </div>
+
+                <!-- Época 4 -->
+                <div class="bg-white p-6 rounded-xl border border-cream-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded">2023 - Futuro</span>
+                        <span class="text-xs text-slate-600">Reconversión</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Proyecto Complejo Hotelero Gran Lujo</h3>
+                    <p class="text-slate-600 text-sm mb-4 leading-relaxed">
+                        Adjudicada la propiedad a un grupo promotor de origen sevillano tras la ejecución hipotecaria, se ha proyectado la rehabilitación integral del palacete histórico para albergar un hotel de 5 estrellas. Este giro estratégico alinea el espacio con el modelo de turismo de alta gama de la Bahía de Cádiz, similar a proyectos contiguos como el de la cadena Marriott.
+                    </p>
+                    <div class="text-xs text-slate-600 bg-cream-100 p-3 rounded border border-cream-200">
+                        <strong>Objetivo:</strong> Revaluar el valor arquitectónico neoclásico y reconvertir el suelo nocturno en infraestructura turística exclusiva.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Directorio de Personalidades -->
+        <section id="personalidades" class="bg-white rounded-xl shadow-sm border border-cream-200 p-6 sm:p-8">
+            <div class="mb-6">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-sherry-900 mb-2">Elenco Social y Actores Históricos Clave</h2>
+                <p class="text-slate-600 text-sm mb-4">
+                    La historia de la finca El Cerrillo y la discoteca Joy Sherry vincula a destacadas personalidades de la aristocracia, el sector empresarial, la cultura y la gestión pública local. Utilice los botones para filtrar las figuras según su ámbito.
+                </p>
+
+                <!-- Filters -->
+                <div class="flex flex-wrap gap-2" id="people-filters">
+                    <button onclick="filterPeople('all')" class="filter-btn active px-3 py-1.5 rounded-full text-xs font-semibold bg-sherry-900 text-white transition-colors" data-filter="all">Todos (14)</button>
+                    <button onclick="filterPeople('aristocracia')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition-colors" data-filter="aristocracia">Aristocracia y Élite</button>
+                    <button onclick="filterPeople('espectaculo')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition-colors" data-filter="espectaculo">Espectáculo y Cultura</button>
+                    <button onclick="filterPeople('empresa')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition-colors" data-filter="empresa">Empresas y Política</button>
+                </div>
+            </div>
+
+            <!-- People Grid Container -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="people-grid">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- Análisis Urbanístico y Financiero (Gráficos) -->
+        <section id="urbanismo" class="bg-white rounded-xl shadow-sm border border-cream-200 p-6 sm:p-8 space-y-8">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-sherry-900 mb-2">Análisis Técnico: Conflicto Urbanístico y Ejecución Judicial</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    Las discrepancias sobre el Plan General de Ordenación Urbana (PGOU) de El Puerto de Santa María e impagos financieros bloquearon la parcela durante más de dos décadas. Los siguientes gráficos ilustran la variación del proyecto residencial y el desglose de la ejecución de la subasta de 2023.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <!-- Chart 1: PGOU Comparison -->
+                <div class="flex flex-col items-center bg-cream-50 p-4 rounded-xl border border-cream-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-1 text-center">Evolución de Propuestas de Vivienda (Convenio 2002 vs PGOU)</h3>
+                    <p class="text-xs text-slate-500 mb-4 text-center">Comparativa del número total de viviendas y cuota VPO</p>
+                    <div class="chart-container">
+                        <canvas id="pgouChart"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-3 text-center">
+                        La inclusión obligatoria de 187 viviendas protegidas y la ampliación a 141.000m² derivaron en recursos judiciales ante el TSJA.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Deuda Subasta -->
+                <div class="flex flex-col items-center bg-cream-50 p-4 rounded-xl border border-cream-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-1 text-center">Desglose de la Ejecución Judicial en Subasta (2023)</h3>
+                    <p class="text-xs text-slate-500 mb-4 text-center">Deuda reclamada por el fondo acreedor Eco IV Acquisition I</p>
+                    <div class="chart-container">
+                        <canvas id="deudaChart"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-3 text-center">
+                        La imposibilidad de resolver el plan urbanístico generó intereses de demora por 2.5M€ sobre un principal de 8.2M€.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusiones e Impacto Territorial -->
+        <section class="bg-sherry-900 text-cream-50 rounded-xl p-6 sm:p-8 shadow-md">
+            <h2 class="text-xl sm:text-2xl font-serif font-bold text-amber-50 mb-3">Conclusiones del Informe</h2>
+            <div class="space-y-4 text-sm sm:text-base text-cream-100/90 leading-relaxed">
+                <p>
+                    La trayectoria de la discoteca <strong>Joy Sherry</strong> en la finca El Cerrillo constituye un testimonio revelador de las dinámicas de transformación del patrimonio inmobiliario y del sector servicios en la costa andaluza. El recinto evolucionó desde un dominio agrícola decimonónico hacia un proyecto palaciego inconcluso ideado por las élites bodegueras, para posteriormente transformarse en 1986 en el mayor icono del ocio nocturno y la vida social de la Bahía de Cádiz.
+                </p>
+                <p>
+                    Tras su paralización en 1993 y tres décadas de entramado judicial por discrepancias de planeamiento urbanístico y deudas acumuladas, la adjudicación del activo en subasta pública por más de 10,7 millones de euros consolida el fin de su etapa festiva. Su reconversión por un grupo promotor sevillano en un establecimiento hotelero de gran lujo marca el nuevo rumbo hacia el turismo de alto poder adquisitivo en El Puerto de Santa María.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p>Informe Histórico, Sociológico y Urbanístico de la Discoteca Joy Sherry &bull; El Puerto de Santa María</p>
+            <p class="text-slate-500">Documento de consulta e investigación interactiva elaborada a partir del registro histórico oficial.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data and Logic -->
+    <script>
+        // Data Store: Timeline
+        const timelineData = [
+            {
+                year: "S. XIX",
+                title: "Origen Agrícola y Recreativo",
+                subtitle: "Propiedad del Marqués de la Cañada",
+                content: "La finca 'El Cerrillo', en la carretera de Sanlúcar, perteneció originalmente a Guillermo Tirry, Marqués de la Cañada. Durante sus viajes por Andalucía, el célebre escritor estadounidense Washington Irving pernoctó en la finca."
+            },
+            {
+                year: "1950 - 1965",
+                title: "Construcción del Palacete Versallesco",
+                subtitle: "Proyecto de la Élite Bodeguera",
+                content: "Rafael Osborne Macpherson y Claudia Antonia Heard (heredera petrolera de Texas) inician la edificación de una gran residencia palaciega inspirada en el neoclasicismo francés. Las obras de la fachada duraron 15 años, aunque su interior no llegó a amueblarse."
+            },
+            {
+                year: "1974",
+                title: "Instalación del Baldaquino",
+                subtitle: "Elemento Monumental Histórico",
+                content: "Rafael Osborne instala en la crujía central del palacete un baldaquino monumental procedente de la Catedral de Jerez de la Frontera, reforzando la estética palaciega del inmueble."
+            },
+            {
+                year: "1986",
+                title: "Inauguración de Joy Sherry",
+                subtitle: "25 de Julio de 1986 - Éxito Social",
+                content: "Pedro Trapote alquila y compra la propiedad a Macarena Osborne Heard. Más de 5.000 asistentes acuden a la inauguración, incluyendo un vuelo chárter desde Madrid con 200 personalidades. Bertín Osborne y José Manuel Soto actúan con la presentación de José Luis Uribarri."
+            },
+            {
+                year: "1986 - 1993",
+                title: "Años Dorados y Modelo Disco-Palacio",
+                subtitle: "Epicentro de la Jet-Set Estival",
+                content: "Operando en los jardines franceses al aire libre debido al interior inconcluso, se convierte en sede de la gala 'Lady España' (con la Duquesa de Alba, Carmen Cervera y Lola Flores) y conciertos de Julio Iglesias, Isabel Pantoja y Joan Manuel Serrat."
+            },
+            {
+                year: "1993",
+                title: "Cierre Definitivo de la Discoteca",
+                subtitle: "Erosión de Viabilidad Financiera",
+                content: "El desinflado del flujo de visitantes adinerados y los elevados costes operativos estivales fuerzan el cierre definitivo del negocio de ocio nocturno."
+            },
+            {
+                year: "2002",
+                title: "Convenio Urbanístico Inicial",
+                subtitle: "Patrimonio Inmobiliario Siglo XXI S.A.",
+                content: "Fernando Mora-Figueroa adquiere el terreno. Se firma un convenio con el Ayuntamiento para edificar un hotel y 285 viviendas, cediendo la propiedad del palacete y jardines a la ciudad."
+            },
+            {
+                year: "2011",
+                title: "Conflicto Urbanístico y Dimisión Políticas",
+                subtitle: "Modificación PGOU y Recursos Judiciales",
+                content: "El Ayuntamiento modifica el plan elevando la superficie a 141.000m² y exigiendo 452 viviendas (187 VPO). Fernando Gago dimite como edil de Turismo por incumplir el pacto hotelero y la propiedad demanda ante el TSJA."
+            },
+            {
+                year: "2023",
+                title: "Subasta Pública Judicial",
+                subtitle: "Deuda acumulada de 10,7M€",
+                content: "Tras más de una década de litigio paralizador, el fondo Eco IV Acquisition I ejecuta la hipoteca por 8,2M€ de principal más intereses, alcanzando los 10,7M€. La finca es adjudicada a un grupo promotor sevillano."
+            },
+            {
+                year: "Futuro",
+                title: "Reconversión Hotelera de Lujo",
+                subtitle: "Hotel 5 Estrellas",
+                content: "El grupo adjudicatario proyecta la rehabilitación completa del palacete histórico para transformarlo en un hotel de lujo, sumándose a la diversificación turística de alto nivel en El Puerto junto a la cadena Marriott."
+            }
+        ];
+
+        // Data Store: Personalities
+        const peopleData = [
+            { name: "Guillermo Tirry", role: "Marqués de la Cañada", cat: "aristocracia", desc: "Propietario original de la finca histórica 'El Cerrillo' en el siglo XIX." },
+            { name: "Washington Irving", role: "Escritor y diplomático", cat: "espectaculo", desc: "Ilustre huésped en la antigua finca agrícola de El Cerrillo durante sus viajes por Andalucía." },
+            { name: "Rafael Osborne Macpherson", role: "Empresario bodeguero", cat: "empresa", desc: "Promotor de la edificación del palacete de inspiración versallesca en los años 50." },
+            { name: "Claudia Antonia Heard", role: "Heredera petrolera (Texas)", cat: "aristocracia", desc: "Co-promotora del palacete y diseñadora de su estilo arquitectónico neoclásico." },
+            { name: "Macarena Osborne Heard", role: "Inversora / Heredera", cat: "aristocracia", desc: "Heredera del palacete; arrendó y posteriormente vendió la propiedad a Pedro Trapote." },
+            { name: "Pedro Trapote", role: "Empresario del ocio", cat: "empresa", desc: "Promotor mercantil y fundador de la discoteca Joy Sherry en 1986." },
+            { name: "Bertín Osborne", role: "Cantante y presentador", cat: "espectaculo", desc: "Actuó en la gran gala de inauguración de la discoteca el 25 de julio de 1986." },
+            { name: "José Manuel Soto", role: "Cantante y compositor", cat: "espectaculo", desc: "Interpretó su repertorio en la jornada de apertura de la sala en 1986." },
+            { name: "José Luis Uribarri", role: "Presentador de TV", cat: "espectaculo", desc: "Maestro de ceremonias en los principales eventos mediáticos de la discoteca." },
+            { name: "Cayetana Fitz-James Stuart", role: "Duquesa de Alba", cat: "aristocracia", desc: "Coronada como 'Lady España' en una sonada gala celebrada en los jardines de Joy Sherry." },
+            { name: "Carmen Cervera (Tita Thyssen)", role: "Coleccionista de arte", cat: "aristocracia", desc: "Participante y figura estelar en las galas benéficas y sociales del complejo." },
+            { name: "Lola Flores ('La Faraona')", role: "Bailaora y cantante", cat: "espectaculo", desc: "Artista participante en las galas estivales transmitidas desde el recinto." },
+            { name: "Fernando Gago García", role: "Exalcalde y concejal Turismo", cat: "empresa", desc: "Dimitió en 2011 tras no respetarse el acuerdo original para el hotel de 5 estrellas." },
+            { name: "Fernando Mora-Figueroa", role: "Inversor inmobiliario", cat: "empresa", desc: "Propietario a través de Patrimonio Inmobiliario Siglo XXI S.A. durante el litigio del PGOU." }
+        ];
+
+        // Functions: Navigation Helper
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if(el) {
+                const yOffset = -80;
+                const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+        }
+
+        // Functions: Timeline Logic
+        let selectedTimelineIndex = 3; // Default to 1986 Inauguración
+
+        function renderTimeline() {
+            const buttonsContainer = document.getElementById('timeline-buttons');
+            buttonsContainer.innerHTML = timelineData.map((item, idx) => `
+                <button onclick="selectTimeline(${idx})" 
+                    class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                        idx === selectedTimelineIndex 
+                        ? 'bg-sherry-900 text-white shadow-sm' 
+                        : 'bg-cream-100 text-slate-700 hover:bg-cream-200'
+                    }">
+                    ${item.year}
+                </button>
+            `).join('');
+
+            const current = timelineData[selectedTimelineIndex];
+            const detailContainer = document.getElementById('timeline-detail');
+            detailContainer.innerHTML = `
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 border-b border-cream-200 pb-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-700">${current.year}</span>
+                        <h3 class="text-lg font-bold text-sherry-900">${current.title}</h3>
+                    </div>
+                    <span class="text-xs text-slate-500 font-medium italic mt-1 md:mt-0">${current.subtitle}</span>
+                </div>
+                <p class="text-slate-700 text-sm leading-relaxed">${current.content}</p>
+            `;
+        }
+
+        function selectTimeline(index) {
+            selectedTimelineIndex = index;
+            renderTimeline();
+        }
+
+        // Functions: People Filtering Logic
+        function filterPeople(category) {
+            // Update button styles
+            const buttons = document.querySelectorAll('#people-filters button');
+            buttons.forEach(btn => {
+                if(btn.getAttribute('data-filter') === category) {
+                    btn.classList.add('bg-sherry-900', 'text-white');
+                    btn.classList.remove('bg-cream-100', 'text-slate-700');
+                } else {
+                    btn.classList.remove('bg-sherry-900', 'text-white');
+                    btn.classList.add('bg-cream-100', 'text-slate-700');
+                }
+            });
+
+            // Render filtered grid
+            const grid = document.getElementById('people-grid');
+            const filtered = category === 'all' 
+                ? peopleData 
+                : peopleData.filter(p => p.cat === category);
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="bg-cream-50 p-4 rounded-lg border border-cream-200 hover:border-amber-600/40 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <h4 class="font-bold text-slate-800 text-base">${p.name}</h4>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded ${
+                                p.cat === 'aristocracia' ? 'bg-amber-100 text-amber-800' :
+                                p.cat === 'espectaculo' ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-800'
+                            }">${p.cat}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-sherry-800 mb-2">${p.role}</p>
+                        <p class="text-xs text-slate-600 leading-relaxed">${p.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize Charts via Chart.js
+        function initCharts() {
+            // Chart 1: PGOU Comparison Bar Chart
+            const ctxPgou = document.getElementById('pgouChart').getContext('2d');
+            new Chart(ctxPgou, {
+                type: 'bar',
+                data: {
+                    labels: ['Convenio 2002', 'PGOU Modificado'],
+                    datasets: [
+                        {
+                            label: 'Viviendas Libres',
+                            data: [285, 265],
+                            backgroundColor: '#b45309',
+                        },
+                        {
+                            label: 'VPO (Protección Oficial)',
+                            data: [0, 187],
+                            backgroundColor: '#881337',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + ' unidades';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true },
+                        y: { 
+                            stacked: true,
+                            beginAtZero: true,
+                            title: { display: true, text: 'Nº de Viviendas' }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Deuda Subasta Donut Chart
+            const ctxDeuda = document.getElementById('deudaChart').getContext('2d');
+            new Chart(ctxDeuda, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Deuda Principal (8.2M€)', 'Intereses de Demora y Costas (2.5M€)'],
+                    datasets: [{
+                        data: [8.2, 2.5],
+                        backgroundColor: ['#881337', '#d97706'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + ' Millones €';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // On DOM Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline();
+            filterPeople('all');
+            initCharts();
+        });
+    </script>
+</body>
+</html>

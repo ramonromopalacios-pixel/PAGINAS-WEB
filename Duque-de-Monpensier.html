@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duque de Montpensier: Historia y Vínculos con El Puerto de Santa María</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Chosen Palette: Pergamino Real y Borgoña Histórico (Fondo cálido #FAF8F5, tarjetas #FFFFFF, texto pizarra #1E293B, acento principal borgoña real #8B2635, acento secundario oro antiguo #B48A3E y azul bahía #2C4A52) -->
+  <!-- Application Structure Plan: Se ha diseñado una arquitectura temática e interactiva dividida en cinco bloques funcionales accesibles desde una barra de navegación fija: 1) Resumen Ejecutivo y Métricas Vitales, 2) Biografía Personal y Cronología Filtrable (1824-1890), 3) Impacto Territorial y Vínculos con El Puerto de Santa María (comparativa frente a otros enclaves andaluces), 4) Trayectoria Política y el Duelo de Carabanchel (evolución de su capital político), y 5) Red de Personajes Influyentes con filtros por categoría y panel de detalle. Esta estructura transforma una biografía lineal en una herramienta de exploración multidimensional, permitiendo contrastar rápidamente su faceta dinástica nacional con su impacto socioeconómico local en El Puerto de Santa María. -->
+  <!-- Visualization & Content Choices: 1) Línea de tiempo interactiva en HTML/CSS + JS para filtrar hitos por ámbito (Dinástico, Político, Andalucía/El Puerto) facilitando la lectura cronológica. 2) Gráfico de barras agrupadas en Chart.js (Canvas) para comparar la naturaleza de su huella en El Puerto de Santa María frente a Sevilla, Sanlúcar y Chipiona (Socioeconómica vs. Arquitectónica vs. Mecenazgo). 3) Gráfico de línea en Chart.js (Canvas) mostrando la evolución de su influencia política (1846-1878) y el desplome tras el duelo de 1870. 4) Gráfico de anillo en Chart.js (Canvas) junto a tarjetas filtrables para explorar las 8 figuras clave de su entorno. Confirmado: sin SVG ni Mermaid JS. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+    .font-sans-ui {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .nav-btn.active {
+      background-color: #8B2635;
+      color: #FFFFFF;
+      border-color: #8B2635;
+    }
+    .filter-btn.active {
+      background-color: #2C4A52;
+      color: #FFFFFF;
+      border-color: #2C4A52;
+    }
+    .timeline-card.selected {
+      border-left-width: 6px;
+      border-left-color: #8B2635;
+      background-color: #FFFDF9;
+    }
+    .person-card.selected {
+      border-color: #8B2635;
+      box-shadow: 0 4px 14px rgba(139, 38, 53, 0.15);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#8B2635] selection:text-white">
+
+  <header class="bg-[#1E293B] text-[#FAF8F5] border-b-4 border-[#B48A3E] sticky top-0 z-50 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl" aria-hidden="true">👑</span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-wide text-white">Antonio de Orleans, Duque de Montpensier</h1>
+        </div>
+        <p class="font-sans-ui text-xs sm:text-sm text-[#E2D9C8] mt-0.5">Biografía histórica, ambición dinástica y vínculos con El Puerto de Santa María (1824–1890)</p>
+      </div>
+      <nav class="font-sans-ui flex flex-wrap gap-1.5 sm:gap-2" aria-label="Navegación principal">
+        <button type="button" data-target="sec-biografia" class="nav-btn active text-xs sm:text-sm px-3 py-1.5 rounded border border-slate-600 text-slate-200 hover:bg-slate-700 transition">Biografía y Datos</button>
+        <button type="button" data-target="sec-puerto" class="nav-btn text-xs sm:text-sm px-3 py-1.5 rounded border border-slate-600 text-slate-200 hover:bg-slate-700 transition">El Puerto y Andalucía</button>
+        <button type="button" data-target="sec-politica" class="nav-btn text-xs sm:text-sm px-3 py-1.5 rounded border border-slate-600 text-slate-200 hover:bg-slate-700 transition">Política y Duelo (1870)</button>
+        <button type="button" data-target="sec-personas" class="nav-btn text-xs sm:text-sm px-3 py-1.5 rounded border border-slate-600 text-slate-200 hover:bg-slate-700 transition">Red de Relaciones</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+
+    <section class="bg-white rounded-xl shadow-sm border border-[#E6DFD3] p-6 sm:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-[#EFEAE1] pb-6">
+        <div class="max-w-3xl">
+          <span class="font-sans-ui inline-block text-xs font-semibold uppercase tracking-widest text-[#8B2635] bg-[#8B2635]/10 px-3 py-1 rounded-full mb-2">Dossier Histórico Interactivo</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-[#1E293B] mb-3">Un Príncipe Francés en el Litoral Gaditano y la Corte Española</h2>
+          <p class="text-slate-700 leading-relaxed text-base">
+            <strong>Antonio María Felipe Luis de Orleans y Borbón</strong> (1824–1890) encarnó las tensiones políticas y las transformaciones económicas del siglo XIX europeo. Establecido en Andalucía tras su matrimonio con la infanta María Luisa Fernanda, proyectó una decisiva influencia socioeconómica en <strong>El Puerto de Santa María</strong> y el marco del Jerez, mientras conspiraba por el trono de España hasta el trágico duelo de Carabanchel.
+          </p>
+        </div>
+        <div class="font-sans-ui grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+          <div class="bg-[#FAF8F5] border border-[#E6DFD3] rounded-lg p-3.5 text-center">
+            <div class="text-xs text-slate-500 uppercase font-semibold">Ciclo Vital</div>
+            <div class="text-xl font-bold text-[#8B2635] mt-0.5">66 Años</div>
+            <div class="text-xs text-slate-600">1824 – 1890</div>
+          </div>
+          <div class="bg-[#FAF8F5] border border-[#E6DFD3] rounded-lg p-3.5 text-center">
+            <div class="text-xs text-slate-500 uppercase font-semibold">Descendencia</div>
+            <div class="text-xl font-bold text-[#2C4A52] mt-0.5">10 Hijos</div>
+            <div class="text-xs text-slate-600">Casa Orleans-Borbón</div>
+          </div>
+          <div class="bg-[#FAF8F5] border border-[#E6DFD3] rounded-lg p-3.5 text-center">
+            <div class="text-xs text-slate-500 uppercase font-semibold">Primer Hito Portuense</div>
+            <div class="text-xl font-bold text-[#B48A3E] mt-0.5">1848</div>
+            <div class="text-xs text-slate-600">Visita Oficial</div>
+          </div>
+          <div class="bg-[#FAF8F5] border border-[#E6DFD3] rounded-lg p-3.5 text-center">
+            <div class="text-xs text-slate-500 uppercase font-semibold">Rango Militar</div>
+            <div class="text-xl font-bold text-[#1E293B] mt-0.5">Cap. General</div>
+            <div class="text-xs text-slate-600">Reales Ejércitos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 font-sans-ui text-sm">
+        <div class="flex items-start gap-3 p-3 rounded-lg bg-[#FAF8F5]">
+          <span class="text-xl" aria-hidden="true">📅</span>
+          <div>
+            <strong class="block text-[#1E293B]">Nacimiento y Origen</strong>
+            <span class="text-slate-600">31 de julio de 1824 en el Palacio de Neuilly-sur-Seine (Francia), décimo hijo del rey Luis Felipe I.</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 p-3 rounded-lg bg-[#FAF8F5]">
+          <span class="text-xl" aria-hidden="true">🍷</span>
+          <div>
+            <strong class="block text-[#1E293B]">Huella en El Puerto</strong>
+            <span class="text-slate-600">Impulso a la aristocracia bodeguera, comercio vitivinícola y mecenazgo en la Bahía de Cádiz.</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 p-3 rounded-lg bg-[#FAF8F5]">
+          <span class="text-xl" aria-hidden="true">🕊️</span>
+          <div>
+            <strong class="block text-[#1E293B]">Fallecimiento</strong>
+            <span class="text-slate-600">4 de febrero de 1890 en sus terrenos entre Sanlúcar de Barrameda y Rota (Cádiz).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-biografia" class="scroll-mt-24 space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-[#E6DFD3] p-6 sm:p-8">
+        <div class="border-b border-[#EFEAE1] pb-4 mb-6">
+          <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#B48A3E]">Sección I · Identidad y Cronología</span>
+          <h2 class="text-2xl font-bold text-[#1E293B] mt-1">Datos Personales, Formación y Trayectoria Vital</h2>
+          <p class="font-sans-ui text-sm text-slate-600 mt-2">
+            En esta sección encontrará la síntesis biográfica redactada con rigor histórico junto a una <strong>línea de tiempo interactiva</strong>. Puede filtrar los acontecimientos por temática y pulsar sobre cada hito para desplegar su análisis detallado.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-6 space-y-4 text-slate-700 leading-relaxed text-[15px]">
+            <h3 class="text-lg font-bold text-[#8B2635] border-b border-[#EFEAE1] pb-1">Filiación, Estudios y Carrera Militar</h3>
+            <p>
+              <strong>Antonio María Felipe Luis de Orleans y Borbón</strong> nació el <strong>31 de julio de 1824</strong> en el Palacio de Neuilly-sur-Seine, en las inmediaciones de París (Francia). Perteneciente a la Casa de Orleans —rama colateral de la dinastía borbónica francesa—, fue el décimo y último hijo del rey <strong>Luis Felipe I de Francia</strong> (1773–1850) y de la princesa napolitana <strong>María Amelia de Borbón-Dos Sicilias</strong> (1782–1866).
+            </p>
+            <p>
+              Recibió una esmerada educación ilustrada y castrense en las academias francesas, formándose en humanidades, filosofía política y estrategia militar. Como militar de carrera, ingresó en el Ejército francés y alcanzó la graduación de <strong>Mariscal de Campo</strong> tras participar en campañas en el norte de África (Argelia). Posteriormente, tras su integración institucional en España, fue distinguido con el alto empleo de <strong>Capitán General de los Reales Ejércitos</strong>.
+            </p>
+            <h3 class="text-lg font-bold text-[#8B2635] border-b border-[#EFEAE1] pb-1 pt-2">Enlace Dinástico, Títulos y Óbito</h3>
+            <p>
+              El <strong>10 de octubre de 1846</strong> contrajo matrimonio en Madrid con la infanta <strong>María Luisa Fernanda de Borbón</strong>, hermana menor de la reina Isabel II, recibiendo la dignidad de Infante de España y el tratamiento de Alteza Real. De esta unión nacieron diez hijos, entre ellos <strong>María de las Mercedes</strong> (futura reina consorte por su boda con Alfonso XII) y <strong>Antonio de Orleans y Borbón</strong> (IV duque de Galliera). Fue investido Caballero de la Insigne Orden del Toisón de Oro y ostentó los títulos de Príncipe de Orleans, Duque de Montpensier y III Duque de Galliera.
+            </p>
+            <p>
+              Tras más de cuatro décadas de protagonismo en la vida pública española y andaluza, falleció a los <strong>66 años de edad el 4 de febrero de 1890</strong> en sus fincas agrícolas y de caza situadas en el límite municipal entre <strong>Sanlúcar de Barrameda y Rota</strong> (provincia de Cádiz).
+            </p>
+
+            <div class="font-sans-ui bg-[#FAF8F5] border border-[#E6DFD3] rounded-lg p-4 mt-4">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-[#1E293B] mb-2">Ficha Rápida de Identidad</h4>
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                <div><dt class="text-slate-500">Nacimiento:</dt><dd class="font-semibold text-slate-800">31/07/1824 · Neuilly-sur-Seine</dd></div>
+                <div><dt class="text-slate-500">Fallecimiento:</dt><dd class="font-semibold text-slate-800">04/02/1890 · Sanlúcar / Rota</dd></div>
+                <div><dt class="text-slate-500">Profesión:</dt><dd class="font-semibold text-slate-800">Militar, Mecenas y Político</dd></div>
+                <div><dt class="text-slate-500">Distinción:</dt><dd class="font-semibold text-slate-800">Orden del Toisón de Oro</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 font-sans-ui flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="text-base font-bold text-[#1E293B]">Cronología Interactiva (1824–1890)</h3>
+              <div class="flex flex-wrap gap-1" id="timeline-filters">
+                <button type="button" data-cat="all" class="filter-btn active text-xs px-2.5 py-1 rounded border border-slate-300 transition">Todos</button>
+                <button type="button" data-cat="dinastico" class="filter-btn text-xs px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 transition">Dinástico</button>
+                <button type="button" data-cat="andalucia" class="filter-btn text-xs px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 transition">El Puerto y Cádiz</button>
+                <button type="button" data-cat="politico" class="filter-btn text-xs px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 transition">Político</button>
+              </div>
+            </div>
+
+            <div id="timeline-list" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+
+            <div id="timeline-detail-box" class="mt-4 bg-[#FAF8F5] border-l-4 border-[#8B2635] p-4 rounded-r-lg">
+              <div class="flex items-center justify-between">
+                <span id="td-year" class="text-xs font-bold uppercase tracking-wider text-[#8B2635]">1824</span>
+                <span id="td-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-medium">Dinástico</span>
+              </div>
+              <h4 id="td-title" class="font-bold text-slate-900 text-sm mt-1">Nacimiento en Neuilly-sur-Seine</h4>
+              <p id="td-desc" class="text-xs text-slate-600 mt-1.5 leading-relaxed">Nace en el seno de la Casa de Orleans como décimo hijo del futuro rey Luis Felipe I de Francia.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-puerto" class="scroll-mt-24 space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-[#E6DFD3] p-6 sm:p-8">
+        <div class="border-b border-[#EFEAE1] pb-4 mb-6">
+          <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#2C4A52]">Sección II · Articulación Territorial y Socioeconómica</span>
+          <h2 class="text-2xl font-bold text-[#1E293B] mt-1">Vínculos con El Puerto de Santa María y su Entorno Andaluz</h2>
+          <p class="font-sans-ui text-sm text-slate-600 mt-2">
+            Explore la singular relación del duque con <strong>El Puerto de Santa María</strong>. Seleccione cada enclave geográfico para analizar cómo su estrategia combinó el impulso comercial y vinícola en El Puerto con el mecenazgo arquitectónico en Sevilla y Sanlúcar, y compare visualmente el perfil de su impacto en el gráfico adjunto.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="font-sans-ui flex flex-wrap gap-2" id="location-tabs">
+              <button type="button" data-loc="puerto" class="loc-btn bg-[#2C4A52] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">⚓ El Puerto de Santa María</button>
+              <button type="button" data-loc="sanlucar" class="loc-btn bg-[#FAF8F5] text-slate-700 border border-[#E6DFD3] hover:bg-slate-100 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition">🏰 Sanlúcar y Rota</button>
+              <button type="button" data-loc="sevilla" class="loc-btn bg-[#FAF8F5] text-slate-700 border border-[#E6DFD3] hover:bg-slate-100 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition">🏛️ Sevilla (San Telmo)</button>
+              <button type="button" data-loc="chipiona" class="loc-btn bg-[#FAF8F5] text-slate-700 border border-[#E6DFD3] hover:bg-slate-100 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition">⛪ Chipiona (Regla)</button>
+            </div>
+
+            <div id="location-content" class="bg-[#FAF8F5] border border-[#E6DFD3] rounded-xl p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between border-b border-[#E6DFD3] pb-3">
+                <div>
+                  <span id="loc-subtitle" class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#8B2635]">Nexo Vitivinícola y Aristocrático</span>
+                  <h3 id="loc-title" class="text-xl font-bold text-[#1E293B]">El Puerto de Santa María: Recepción Oficial e Impulso Bodeguero</h3>
+                </div>
+                <span id="loc-year" class="font-sans-ui text-xs font-bold bg-white border border-[#E6DFD3] px-2.5 py-1 rounded text-slate-700">Desde 1848</span>
+              </div>
+              <p id="loc-p1" class="text-slate-700 text-[15px] leading-relaxed">
+                La primera visita documentada del duque de Montpensier a <strong>El Puerto de Santa María</strong> tuvo lugar en <strong>1848</strong>, poco después de su llegada a España. Las autoridades municipales y los representantes de los sectores productivos le tributaron un recibimiento institucional de singular solemnidad, rindiéndole honores de Estado y ofreciéndole alojamiento formal en la residencia oficial del <strong>alcalde corregidor</strong>.
+              </p>
+              <p id="loc-p2" class="text-slate-700 text-[15px] leading-relaxed">
+                A diferencia de Sevilla o Sanlúcar, en El Puerto su huella no consistió en levantar un palacio residencial permanente, sino en ejercer un <strong>profundo impacto socioeconómico y comercial</strong>. La aristocracia bodeguera y los exportadores de vinos de la Bahía de Cádiz encontraron en Montpensier un valedor esencial para proyectar los caldos portuenses en los circuitos europeos, especialmente mediante certámenes como la <em>Exposición Agrícola, Industrial y Artística de Sevilla de 1858</em>. Sus frecuentes desplazamientos entre San Telmo y la costa gaditana convirtieron además a la ciudad en etapa obligada, dinamizando el comercio de lujo y los servicios artesanales locales.
+              </p>
+              <div id="loc-highlights" class="font-sans-ui grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div class="bg-white p-3 rounded-lg border border-[#E6DFD3]">
+                  <span class="text-xs font-bold text-[#2C4A52] block">Hito Institucional</span>
+                  <span class="text-xs text-slate-600">Recibimiento con honores de Estado y estancia en casa del alcalde corregidor (1848).</span>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-[#E6DFD3]">
+                  <span class="text-xs font-bold text-[#8B2635] block">Proyección Económica</span>
+                  <span class="text-xs text-slate-600">Integración de las bodegas portuenses en las redes comerciales de la nobleza europea.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-[#FAF8F5] border border-[#E6DFD3] rounded-xl p-5 flex flex-col justify-between">
+            <div class="mb-3">
+              <h3 class="font-sans-ui text-sm font-bold text-[#1E293B]">Perfil de Impacto por Enclave Andaluz</h3>
+              <p class="font-sans-ui text-xs text-slate-500 mt-0.5">Comparativa cualitativa de la intervención del duque según el ámbito de actuación.</p>
+            </div>
+            <div class="chart-container">
+              <canvas id="territorialChart"></canvas>
+            </div>
+            <p class="font-sans-ui text-[11px] text-slate-500 mt-3 text-center">
+              Nota: En El Puerto de Santa María predominó la dinamización mercantil y social frente a la inversión inmobiliaria directa.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-politica" class="scroll-mt-24 space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-[#E6DFD3] p-6 sm:p-8">
+        <div class="border-b border-[#EFEAE1] pb-4 mb-6">
+          <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#8B2635]">Sección III · Conspiración y Declive Dinástico</span>
+          <h2 class="text-2xl font-bold text-[#1E293B] mt-1">La Ambición por el Trono de España y el Duelo de Carabanchel</h2>
+          <p class="font-sans-ui text-sm text-slate-600 mt-2">
+            Analice la trayectoria ascendente y el abrupto colapso de las aspiraciones regias de Antonio de Orleans. El gráfico interactivo muestra la evolución de su <strong>capital político e influencia dinástica</strong> entre 1846 y 1878; pase el cursor o pulse sobre los puntos para examinar cada episodio.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 bg-[#FAF8F5] border border-[#E6DFD3] rounded-xl p-5">
+            <h3 class="font-sans-ui text-sm font-bold text-[#1E293B] mb-1">Índice de Influencia Política y Opciones al Trono (1846–1878)</h3>
+            <p class="font-sans-ui text-xs text-slate-500 mb-3">Evolución histórica desde su boda real hasta la restauración alfonsina.</p>
+            <div class="chart-container">
+              <canvas id="politicalChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-4 text-slate-700 text-[15px] leading-relaxed">
+            <div class="bg-[#8B2635]/5 border-l-4 border-[#8B2635] p-4 rounded-r-lg">
+              <h3 class="font-bold text-[#8B2635] text-base">De la Corte de San Telmo a "La Gloriosa" (1849–1868)</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                Instalado en el Palacio de San Telmo desde 1849, Montpensier articuló una corte paralela a la de su cuñada Isabel II. Convencido de la caída del régimen isabelino, financió encubiertamente a generales y líderes de la Unión Liberal y del progresismo, convirtiéndose en uno de los principales sostenedores económicos de la <strong>Revolución de 1868</strong> que destronó a la reina.
+              </p>
+            </div>
+
+            <div class="bg-slate-50 border-l-4 border-[#1E293B] p-4 rounded-r-lg">
+              <h3 class="font-bold text-[#1E293B] text-base">12 de marzo de 1870: El Duelo Fatal de Carabanchel</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                Con el trono vacante, su primo el infante progresista <strong>Enrique de Borbón, duque de Sevilla</strong>, publicó duros manifiestos denunciando las maniobras de Montpensier. Retado a duelo a pistola en la Dehesa de Carabanchel (Madrid), el tercer disparo de Montpensier impactó mortalmente en el cráneo de Enrique de Borbón. Aunque un consejo de guerra solo le impuso un mes de arresto y una indemnización, el escándalo arruinó su candidatura frente a <strong>Amadeo de Saboya</strong>.
+              </p>
+            </div>
+
+            <div class="bg-[#B48A3E]/10 border-l-4 border-[#B48A3E] p-4 rounded-r-lg">
+              <h3 class="font-bold text-[#856222] text-base">Compensación Dinástica en 1878</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                Frustrada su coronación personal, alcanzó una victoria dinástica póstuma en lo político cuando su hija <strong>María de las Mercedes de Orleans</strong> contrajo matrimonio en enero de 1878 con el rey <strong>Alfonso XII</strong>, enlazando definitivamente el linaje de Orleans con la Corona española.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-personas" class="scroll-mt-24 space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-[#E6DFD3] p-6 sm:p-8">
+        <div class="border-b border-[#EFEAE1] pb-4 mb-6">
+          <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#2C4A52]">Sección IV · Prosopografía y Alianzas</span>
+          <h2 class="text-2xl font-bold text-[#1E293B] mt-1">Relación de las Personas más Influyentes en su Vida</h2>
+          <p class="font-sans-ui text-sm text-slate-600 mt-2">
+            La trayectoria del duque estuvo condicionada por lazos familiares, aliados estratégicos y rivales irreconciliables. Filtre por tipo de vínculo y seleccione cualquiera de las figuras para inspeccionar su impacto histórico exacto.
+          </p>
+        </div>
+
+        <div class="font-sans-ui flex flex-wrap gap-2 mb-6" id="person-filters">
+          <button type="button" data-role="all" class="pfilter-btn bg-[#8B2635] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full transition">Todos (8)</button>
+          <button type="button" data-role="familia" class="pfilter-btn bg-[#FAF8F5] text-slate-700 border border-[#E6DFD3] hover:bg-slate-100 text-xs font-semibold px-3.5 py-1.5 rounded-full transition">Entorno Familiar y Dinástico</button>
+          <button type="button" data-role="oponente" class="pfilter-btn bg-[#FAF8F5] text-slate-700 border border-[#E6DFD3] hover:bg-slate-100 text-xs font-semibold px-3.5 py-1.5 rounded-full transition">Oponentes y Rivales</button>
+          <button type="button" data-role="aliado" class="pfilter-btn bg-[#FAF8F5] text-slate-700 border border-[#E6DFD3] hover:bg-slate-100 text-xs font-semibold px-3.5 py-1.5 rounded-full transition">Aliados Políticos y Militares</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div id="person-grid" class="lg:col-span-7 font-sans-ui grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div class="lg:col-span-5 space-y-5 font-sans-ui">
+            <div id="person-detail-panel" class="bg-[#FAF8F5] border-2 border-[#8B2635] rounded-xl p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span id="pd-category" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#8B2635]/10 text-[#8B2635]">Entorno Familiar</span>
+                <span id="pd-dates" class="text-xs font-semibold text-slate-500">1832 – 1897</span>
+              </div>
+              <h3 id="pd-name" class="text-lg font-bold text-[#1E293B]">Infanta María Luisa Fernanda de Borbón</h3>
+              <p id="pd-relation" class="text-xs font-semibold text-[#2C4A52] mt-0.5">Esposa e Infanta de España (Hija de Fernando VII)</p>
+              <p id="pd-bio" class="text-sm text-slate-700 mt-3 leading-relaxed">
+                Su matrimonio en octubre de 1846 constituyó la piedra angular de la legitimidad política de Antonio de Orleans en España. Acompañó al duque en la creación de la corte de San Telmo y respaldó de forma constante sus iniciativas financieras, agrícolas y patrimoniales en Andalucía y la Bahía de Cádiz.
+              </p>
+            </div>
+
+            <div class="bg-[#FAF8F5] border border-[#E6DFD3] rounded-xl p-4">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 text-center">Composición de su Círculo Histórico</h4>
+              <div class="chart-container" style="height: 220px; max-height: 240px;">
+                <canvas id="networkChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-[#1E293B] text-[#E2D9C8] border-t-4 border-[#B48A3E] mt-12 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans-ui text-xs">
+      <div>
+        <p class="font-bold text-white text-sm">Síntesis Histórica: Antonio de Orleans, Duque de Montpensier (1824–1890)</p>
+        <p class="text-slate-400 mt-1">Investigación biográfica y análisis de su vinculación con El Puerto de Santa María y Andalucía.</p>
+      </div>
+      <div class="text-slate-400 text-center sm:text-right">
+        <p>Recurso interactivo de divulgación histórica</p>
+        <p class="mt-0.5">Siglo XIX · España y Bahía de Cádiz</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const timelineData = [
+      {
+        year: '1824',
+        title: 'Nacimiento en Neuilly-sur-Seine',
+        category: 'dinastico',
+        catLabel: 'Dinástico',
+        desc: 'El 31 de julio nace en las cercanías de París como décimo y último hijo del futuro rey Luis Felipe I de Francia y María Amelia de Borbón-Dos Sicilias.'
+      },
+      {
+        year: '1846',
+        title: 'Boda Real en Madrid con María Luisa Fernanda',
+        category: 'dinastico',
+        catLabel: 'Dinástico',
+        desc: 'El 10 de octubre contrae matrimonio con la infanta María Luisa Fernanda de Borbón, hermana de Isabel II, obteniendo el rango de Infante de España.'
+      },
+      {
+        year: '1848',
+        title: 'Exilio de Francia y Primera Visita a El Puerto',
+        category: 'andalucia',
+        catLabel: 'El Puerto y Cádiz',
+        desc: 'Tras la Revolución de 1848 en Francia, se establece en Andalucía. Ese mismo año visita El Puerto de Santa María, donde es recibido con honores de Estado y alojado en casa del alcalde corregidor.'
+      },
+      {
+        year: '1849',
+        title: 'Adquisición del Palacio de San Telmo',
+        category: 'andalucia',
+        catLabel: 'El Puerto y Cádiz',
+        desc: 'Tras residir brevemente en el Alcázar de Sevilla, adquiere y remodela el Palacio de San Telmo, creando una corte literaria, artística y política en el sur.'
+      },
+      {
+        year: '1851–1852',
+        title: 'Reconstrucción del Santuario de Regla',
+        category: 'andalucia',
+        catLabel: 'El Puerto y Cádiz',
+        desc: 'Financia la rehabilitación integral del Santuario de Nuestra Señora de Regla en Chipiona, templo de honda devoción para los habitantes de El Puerto de Santa María y la comarca.'
+      },
+      {
+        year: '1858',
+        title: 'Exposición Agrícola e Industrial de Sevilla',
+        category: 'andalucia',
+        catLabel: 'El Puerto y Cádiz',
+        desc: 'Patrocina este gran certamen que impulsa la proyección comercial europea de las bodegas y productos agrarios de El Puerto de Santa María y el Marco de Jerez.'
+      },
+      {
+        year: '1868',
+        title: 'Financiación de la Revolución "La Gloriosa"',
+        category: 'politico',
+        catLabel: 'Político',
+        desc: 'Respalda económicamente a los generales sublevados contra su cuñada Isabel II con la esperanza de ser elegido nuevo monarca constitucional de España.'
+      },
+      {
+        year: '1870',
+        title: 'El Duelo Fatal de Carabanchel',
+        category: 'politico',
+        catLabel: 'Político',
+        desc: 'El 12 de marzo se bate en duelo a pistola con su primo el infante Enrique de Borbón, causándole la muerte. El escándalo frustra definitivamente su elección al trono.'
+      },
+      {
+        year: '1878',
+        title: 'Boda de María de las Mercedes y Alfonso XII',
+        category: 'dinastico',
+        catLabel: 'Dinástico',
+        desc: 'Su hija María de las Mercedes se convierte en reina consorte de España en enero de 1878, consumando el enlace dinástico de los Orleans con la Corona española.'
+      },
+      {
+        year: '1890',
+        title: 'Fallecimiento entre Sanlúcar y Rota',
+        category: 'andalucia',
+        catLabel: 'El Puerto y Cádiz',
+        desc: 'El 4 de febrero fallece a los 66 años de edad en sus fincas agrícolas y de caza situadas en el límite municipal entre Sanlúcar de Barrameda y Rota (Cádiz).'
+      }
+    ];
+
+    const locationsData = {
+      puerto: {
+        subtitle: 'Nexo Vitivinícola y Aristocrático',
+        title: 'El Puerto de Santa María: Recepción Oficial e Impulso Bodeguero',
+        year: 'Desde 1848',
+        p1: 'La primera visita documentada del duque de Montpensier a El Puerto de Santa María tuvo lugar en 1848, poco después de su llegada a España. Las autoridades municipales y los representantes de los sectores productivos le tributaron un recibimiento institucional de singular solemnidad, rindiéndole honores de Estado y ofreciéndole alojamiento formal en la residencia oficial del alcalde corregidor.',
+        p2: 'A diferencia de Sevilla o Sanlúcar, en El Puerto su huella no consistió en levantar un palacio residencial permanente, sino en ejercer un profundo impacto socioeconómico y comercial. La aristocracia bodeguera y los exportadores de vinos de la Bahía de Cádiz encontraron en Montpensier un valedor esencial para proyectar los caldos portuenses en los circuitos europeos, especialmente mediante certámenes como la Exposición Agrícola, Industrial y Artística de Sevilla de 1858. Sus frecuentes desplazamientos entre San Telmo y la costa gaditana convirtieron además a la ciudad en etapa obligada, dinamizando el comercio de lujo y los servicios artesanales locales.',
+        h1Title: 'Hito Institucional',
+        h1Text: 'Recibimiento con honores de Estado y estancia en casa del alcalde corregidor (1848).',
+        h2Title: 'Proyección Económica',
+        h2Text: 'Integración de las bodegas portuenses en las redes comerciales de la nobleza europea.'
+      },
+      sanlucar: {
+        subtitle: 'Residencia Estival y Explotación Agraria',
+        title: 'Sanlúcar de Barrameda y Rota: El Palacio de Orleans-Borbón',
+        year: '1851 – 1890',
+        p1: 'En Sanlúcar de Barrameda, localidad vecina a El Puerto de Santa María, el duque erigió el célebre Palacio de Orleans-Borbón como residencia de verano, inaugurando un modelo de veraneo aristocrático que atrajo a numerosas familias nobles de Madrid y Sevilla hacia el litoral gaditano.',
+        p2: 'Además, adquirió extensas propiedades agrícolas y cotos de caza en el límite municipal entre Sanlúcar y Rota, donde aplicó técnicas modernas de explotación agraria y donde finalmente le sobrevino la muerte el 4 de febrero de 1890 a los 66 años.',
+        h1Title: 'Arquitectura Residencial',
+        h1Text: 'Construcción del Palacio de Orleans-Borbón y fomento del veraneo aristocrático.',
+        h2Title: 'Fincas y Óbito',
+        h2Text: 'Explotaciones agrícolas modelo en el término Sanlúcar-Rota, lugar de su fallecimiento.'
+      },
+      sevilla: {
+        subtitle: 'Centro Neurálgico de su Corte Andaluza',
+        title: 'Sevilla: La Corte Chica del Palacio de San Telmo',
+        year: '1849 – 1890',
+        p1: 'Tras una breve estancia inicial en el Real Alcázar de Sevilla en 1848, los duques adquirieron en 1849 el antiguo Colegio Seminario de San Telmo, transformándolo en una suntuosa residencia palaciega rodeada de extensos jardines.',
+        p2: 'San Telmo se convirtió en un foco cultural, artístico y político de primer orden que rivalizaba con la corte de Isabel II en Madrid, generando una intensa demanda de bienes, artesanos y servicios que irradió hacia toda la Baja Andalucía.',
+        h1Title: 'Mecenazgo Cultural',
+        h1Text: 'Rehabilitación integral de San Telmo y formación de una destacada colección artística.',
+        h2Title: 'Plataforma Política',
+        h2Text: 'Sede de sus redes de influencia con líderes unionistas y progresistas.'
+      },
+      chipiona: {
+        subtitle: 'Mecenazgo Patrimonial y Religioso',
+        title: 'Chipiona: Restauración del Santuario de Nuestra Señora de Regla',
+        year: '1851 – 1852',
+        p1: 'Dentro de su política de conservación del patrimonio histórico y religioso de la provincia de Cádiz, Montpensier financió entre 1851 y 1852 la reconstrucción y rehabilitación integral del Santuario de Nuestra Señora de Regla en Chipiona.',
+        p2: 'Esta intervención tuvo un enorme eco social en El Puerto de Santa María y en toda la comarca del Marco de Jerez, dada la secular devoción mariana de los portuenses hacia este santuario costero, consolidando su imagen de benefactor ilustrado.',
+        h1Title: 'Restauración Monumental',
+        h1Text: 'Financiación directa de las obras de rehabilitación del santuario gaditano (1851–1852).',
+        h2Title: 'Impacto Comarcal',
+        h2Text: 'Refuerzo de sus lazos sociales y devocionales con las poblaciones de la Bahía de Cádiz.'
+      }
+    };
+
+    const peopleData = [
+      {
+        id: 'luisa',
+        name: 'Infanta María Luisa Fernanda',
+        dates: '1832 – 1897',
+        role: 'familia',
+        roleLabel: 'Entorno Familiar',
+        relation: 'Esposa e Infanta de España (Hija de Fernando VII)',
+        bio: 'Su matrimonio en octubre de 1846 constituyó la piedra angular de la legitimidad política de Antonio de Orleans en España. Acompañó al duque en la creación de la corte de San Telmo y respaldó de forma constante sus iniciativas financieras, agrícolas y patrimoniales en Andalucía y la Bahía de Cádiz.'
+      },
+      {
+        id: 'mercedes',
+        name: 'María de las Mercedes de Orleans',
+        dates: '1860 – 1878',
+        role: 'familia',
+        roleLabel: 'Entorno Familiar',
+        relation: 'Hija y Reina Consorte de España',
+        bio: 'Hija predilecta de los duques de Montpensier. Su matrimonio con su primo el rey Alfonso XII en enero de 1878 representó la consumación práctica de las aspiraciones dinásticas de la Casa de Orleans en la monarquía hispánica, aunque falleció prematuramente cinco meses después.'
+      },
+      {
+        id: 'padres',
+        name: 'Luis Felipe I y María Amelia',
+        dates: '1773–1850 / 1782–1866',
+        role: 'familia',
+        roleLabel: 'Entorno Familiar',
+        relation: 'Padres · Reyes de los Franceses',
+        bio: 'Luis Felipe I de Francia y María Amelia de Borbón-Dos Sicilias imbuyeron en su hijo menor una sólida formación humanística y castrense, junto con la prudencia financiera y la ambición política que definieron su actuación tras la caída de la Monarquía de Julio en 1848.'
+      },
+      {
+        id: 'isabel',
+        name: 'Isabel II de España',
+        dates: '1830 – 1904',
+        role: 'oponente',
+        roleLabel: 'Oponente Política',
+        relation: 'Cuñada y Reina de España',
+        bio: 'Hermana mayor de la infanta María Luisa Fernanda. Las relaciones entre la soberana y Montpensier se deterioraron progresivamente debido a las intrigas del duque para forzar su abdicación, desembocando en la Revolución de 1868 que la obligó a exiliarse en Francia.'
+      },
+      {
+        id: 'enrique',
+        name: 'Infante Enrique de Borbón',
+        dates: '1823 – 1870',
+        role: 'oponente',
+        roleLabel: 'Rival Directo',
+        relation: 'Primo · Duque de Sevilla',
+        bio: 'Figura destacada del liberalismo progresista. Sus duros panfletos denunciando la ambición regia de Montpensier desencadenaron el duelo a pistola de Carabanchel el 12 de marzo de 1870, donde Enrique perdió la vida de un disparo en la cabeza, arruinando de paso la candidatura al trono del propio Montpensier.'
+      },
+      {
+        id: 'prim',
+        name: 'General Juan Prim y Prats',
+        dates: '1814 – 1870',
+        role: 'aliado',
+        roleLabel: 'Aliado / Árbitro Político',
+        relation: 'Presidente del Consejo de Ministros',
+        bio: 'Artífice militar y político de la España posterior a 1868. Aunque aceptó el respaldo económico de Montpensier para derrocar a Isabel II, Prim vetó categóricamente su coronación como rey de España, impulsando en su lugar la candidatura del príncipe italiano Amadeo de Saboya.'
+      },
+      {
+        id: 'topete',
+        name: 'Almirante Juan Bautista Topete',
+        dates: '1821 – 1885',
+        role: 'aliado',
+        roleLabel: 'Aliado Político',
+        relation: 'Marino y Líder Unionista',
+        bio: 'Protagonista del pronunciamiento naval de Cádiz en 1868 y destacado político de la Unión Liberal. Se erigió en el principal defensor parlamentario y ministerial de la candidatura de Antonio de Orleans al trono vacante de España.'
+      },
+      {
+        id: 'lasala',
+        name: 'Fermín Lasala y Collado',
+        dates: '1832 – 1917',
+        role: 'aliado',
+        roleLabel: 'Confidente y Aliado',
+        relation: 'Político y Duque de Mandas',
+        bio: 'Íntimo colaborador personal y político del duque. Ofreció su residencia madrileña de la calle Fuencarral como cuartel general de Montpensier durante los críticos acontecimientos de 1870 y actuó como enlace financiero clave con la corte sevillana.'
+      }
+    ];
+
+    function wrapLabel(str) {
+      if (str.length <= 16) return str;
+      const words = str.split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(w => {
+        if ((current + ' ' + w).trim().length <= 16) {
+          current = (current + ' ' + w).trim();
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function renderTimeline(filterCat = 'all') {
+      const container = document.getElementById('timeline-list');
+      container.innerHTML = '';
+      const filtered = filterCat === 'all' ? timelineData : timelineData.filter(item => item.category === filterCat);
+      filtered.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `timeline-card w-full text-left p-3 rounded-lg border border-[#E6DFD3] bg-white hover:bg-[#FAF8F5] transition flex items-center justify-between gap-3 ${idx === 0 ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-xs text-[#8B2635] bg-[#8B2635]/10 px-2 py-1 rounded shrink-0">${item.year}</span>
+            <span class="font-semibold text-xs sm:text-sm text-slate-800">${item.title}</span>
+          </div>
+          <span class="text-[11px] text-slate-500 shrink-0 hidden sm:inline">${item.catLabel}</span>
+        `;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.timeline-card').forEach(c => c.classList.remove('selected'));
+          btn.classList.add('selected');
+          document.getElementById('td-year').textContent = item.year;
+          document.getElementById('td-badge').textContent = item.catLabel;
+          document.getElementById('td-title').textContent = item.title;
+          document.getElementById('td-desc').textContent = item.desc;
+        });
+        container.appendChild(btn);
+      });
+      if (filtered.length > 0) {
+        const first = filtered[0];
+        document.getElementById('td-year').textContent = first.year;
+        document.getElementById('td-badge').textContent = first.catLabel;
+        document.getElementById('td-title').textContent = first.title;
+        document.getElementById('td-desc').textContent = first.desc;
+      }
+    }
+
+    function renderPeople(filterRole = 'all') {
+      const grid = document.getElementById('person-grid');
+      grid.innerHTML = '';
+      const filtered = filterRole === 'all' ? peopleData : peopleData.filter(p => p.role === filterRole);
+      filtered.forEach((person, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `person-card text-left p-3.5 rounded-xl border border-[#E6DFD3] bg-[#FAF8F5] hover:bg-white transition flex flex-col justify-between ${idx === 0 ? 'selected bg-white' : ''}`;
+        let badgeColor = 'bg-[#2C4A52]/10 text-[#2C4A52]';
+        if (person.role === 'oponente') badgeColor = 'bg-[#8B2635]/10 text-[#8B2635]';
+        if (person.role === 'aliado') badgeColor = 'bg-[#B48A3E]/15 text-[#856222]';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${badgeColor}">${person.roleLabel}</span>
+              <span class="text-[11px] text-slate-500">${person.dates}</span>
+            </div>
+            <h4 class="font-bold text-sm text-[#1E293B]">${person.name}</h4>
+          </div>
+          <p class="text-xs text-slate-600 mt-1.5">${person.relation}</p>
+        `;
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.person-card').forEach(c => {
+            c.classList.remove('selected', 'bg-white');
+            c.classList.add('bg-[#FAF8F5]');
+          });
+          card.classList.add('selected', 'bg-white');
+          card.classList.remove('bg-[#FAF8F5]');
+          updatePersonDetail(person);
+        });
+        grid.appendChild(card);
+      });
+      if (filtered.length > 0) {
+        updatePersonDetail(filtered[0]);
+      }
+    }
+
+    function updatePersonDetail(person) {
+      document.getElementById('pd-category').textContent = person.roleLabel;
+      document.getElementById('pd-dates').textContent = person.dates;
+      document.getElementById('pd-name').textContent = person.name;
+      document.getElementById('pd-relation').textContent = person.relation;
+      document.getElementById('pd-bio').textContent = person.bio;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTimeline('all');
+      renderPeople('all');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const target = document.getElementById(btn.dataset.target);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('active');
+            b.classList.add('bg-white');
+          });
+          btn.classList.add('active');
+          btn.classList.remove('bg-white');
+          renderTimeline(btn.dataset.cat);
+        });
+      });
+
+      document.querySelectorAll('.loc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.loc-btn').forEach(b => {
+            b.classList.remove('bg-[#2C4A52]', 'text-white', 'shadow-sm');
+            b.classList.add('bg-[#FAF8F5]', 'text-slate-700', 'border', 'border-[#E6DFD3]');
+          });
+          btn.classList.add('bg-[#2C4A52]', 'text-white', 'shadow-sm');
+          btn.classList.remove('bg-[#FAF8F5]', 'text-slate-700', 'border', 'border-[#E6DFD3]');
+
+          const data = locationsData[btn.dataset.loc];
+          document.getElementById('loc-subtitle').textContent = data.subtitle;
+          document.getElementById('loc-title').textContent = data.title;
+          document.getElementById('loc-year').textContent = data.year;
+          document.getElementById('loc-p1').textContent = data.p1;
+          document.getElementById('loc-p2').textContent = data.p2;
+          document.getElementById('loc-highlights').innerHTML = `
+            <div class="bg-white p-3 rounded-lg border border-[#E6DFD3]">
+              <span class="text-xs font-bold text-[#2C4A52] block">${data.h1Title}</span>
+              <span class="text-xs text-slate-600">${data.h1Text}</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-[#E6DFD3]">
+              <span class="text-xs font-bold text-[#8B2635] block">${data.h2Title}</span>
+              <span class="text-xs text-slate-600">${data.h2Text}</span>
+            </div>
+          `;
+        });
+      });
+
+      document.querySelectorAll('.pfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pfilter-btn').forEach(b => {
+            b.classList.remove('bg-[#8B2635]', 'text-white');
+            b.classList.add('bg-[#FAF8F5]', 'text-slate-700', 'border', 'border-[#E6DFD3]');
+          });
+          btn.classList.add('bg-[#8B2635]', 'text-white');
+          btn.classList.remove('bg-[#FAF8F5]', 'text-slate-700', 'border', 'border-[#E6DFD3]');
+          renderPeople(btn.dataset.role);
+        });
+      });
+
+      const ctxTerr = document.getElementById('territorialChart').getContext('2d');
+      new Chart(ctxTerr, {
+        type: 'bar',
+        data: {
+          labels: ['El Puerto de Santa María', 'Sanlúcar y Rota', 'Sevilla (San Telmo)', 'Chipiona (Regla)'].map(wrapLabel),
+          datasets: [
+            {
+              label: 'Impulso Socioeconómico y Comercial',
+              data: [90, 80, 95, 50],
+              backgroundColor: '#2C4A52',
+              borderRadius: 4
+            },
+            {
+              label: 'Patrimonio Arquitectónico / Religioso',
+              data: [30, 90, 100, 95],
+              backgroundColor: '#B48A3E',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { size: 11 }, boxWidth: 12 }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ctx.dataset.label + ': ' + ctx.parsed.y + '/100 (Índice histórico)';
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { font: { size: 10 } },
+              grid: { color: '#E6DFD3' }
+            },
+            x: {
+              ticks: { font: { size: 10 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      const ctxPol = document.getElementById('politicalChart').getContext('2d');
+      new Chart(ctxPol, {
+        type: 'line',
+        data: {
+          labels: ['1846 Boda Real', '1849 San Telmo', '1858 Exp. Sevilla', '1868 La Gloriosa', '1870 Duelo Carabanchel', '1878 Boda Alfonso XII'],
+          datasets: [{
+            label: 'Influencia Dinástica y Política (%)',
+            data: [65, 72, 78, 92, 22, 85],
+            borderColor: '#8B2635',
+            backgroundColor: 'rgba(139, 38, 53, 0.12)',
+            borderWidth: 3,
+            pointBackgroundColor: ['#B48A3E', '#2C4A52', '#2C4A52', '#8B2635', '#1E293B', '#B48A3E'],
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: function(ctx) {
+                  const notes = [
+                    'Enlace con María Luisa Fernanda; recibe título de Infante.',
+                    'Consolidación de su corte andaluza independiente.',
+                    'Liderazgo económico y agrario en el sur.',
+                    'Máxima cercanía al trono tras financiar el destronamiento de Isabel II.',
+                    'Muerte de Enrique de Borbón: veto parlamentario a su candidatura.',
+                    'Su hija María de las Mercedes se convierte en Reina de España.'
+                  ];
+                  return notes[ctx.dataIndex] || '';
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { font: { size: 10 } },
+              grid: { color: '#E6DFD3' }
+            },
+            x: {
+              ticks: { font: { size: 10 }, maxRotation: 25, minRotation: 15 },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      const ctxNet = document.getElementById('networkChart').getContext('2d');
+      new Chart(ctxNet, {
+        type: 'doughnut',
+        data: {
+          labels: ['Entorno Familiar', 'Aliados Políticos', 'Oponentes y Rivales'],
+          datasets: [{
+            data: [3, 3, 2],
+            backgroundColor: ['#2C4A52', '#B48A3E', '#8B2635'],
+            borderWidth: 2,
+            borderColor: '#FAF8F5'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { size: 11 }, boxWidth: 12 }
+            }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

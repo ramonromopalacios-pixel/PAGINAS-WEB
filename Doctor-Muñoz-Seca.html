@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Francisco Muñoz Seca | Pionero de los Probióticos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Heritage Sand & Clinical Sage (Stone-50 background, Stone-800 typography, Teal-700 primary accent, Amber-700 secondary accent) -->
+    <!-- Application Structure Plan: Designed as an interactive biographical and scientific exploration dashboard. Rather than a linear wall of text, it is organized into 4 functional hubs: 1) Resumen Biográfico & Cronología (Hero metrics & interactive timeline of his life 1880-1950 and scientific legacy), 2) Laboratorio Probiótico 1911 (Interactive simulation of neonatal gut colonization phases, comparison of his 3 therapeutic ferments, and clinical trial outcomes chart), 3) Raíces en El Puerto (Interactive thematic cards detailing his civic, cultural, and urban footprint in El Puerto de Santa María), and 4) Constelación Familiar (Interactive network/profile explorer highlighting key family members and descendants who preserved his legacy). This non-linear, task-oriented structure allows users to digest both his medical genius and his deep local roots seamlessly. -->
+    <!-- Visualization & Content Choices: 
+         - Timeline (HTML/CSS/JS): Interactive chronological filter to trace personal milestones vs. scientific breakthroughs.
+         - Gut Colonization Stepper (HTML/CSS/JS): Interactive 4-stage visual flow explaining the thesis discovery on breastfed vs. formula-fed infants (No SVG/Mermaid).
+         - Ferment Comparator & Clinical Results Chart (Chart.js Canvas): Bar/Doughnut visualizations illustrating the therapeutic potency of Lactobacilina, Biolactyl, and Lacteol, and the 75% survival rate in his acute gastroenteritis clinical cases.
+         - Family Network Explorer (HTML/CSS Grid + JS Detail Panel): Interactive selection of key figures (Pedro Muñoz Seca, Elisa Bela, Joaquín Solís, María Muñoz Zarzuela) to explore their relationship and impact without cluttering the UI.
+         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 280px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 320px;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <header class="sticky top-0 z-50 bg-stone-50/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-center py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl" role="img" aria-label="Medicina">🩺</span>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-stone-900 tracking-tight">Dr. Francisco Muñoz Seca</h1>
+                        <p class="text-xs text-stone-500">El Puerto de Santa María (1880 – 1950) • Pionero Mundial de los Probióticos</p>
+                    </div>
+                </div>
+                <nav class="flex flex-wrap justify-center gap-1 sm:gap-2" aria-label="Navegación principal">
+                    <button onclick="navigateTo('perfil')" id="nav-perfil" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-teal-700 text-white transition-colors">Perfil y Vida</button>
+                    <button onclick="navigateTo('ciencia')" id="nav-ciencia" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-200 transition-colors">Tesis 1911 y Ciencia</button>
+                    <button onclick="navigateTo('puerto')" id="nav-puerto" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-200 transition-colors">Vínculo Portuense</button>
+                    <button onclick="navigateTo('familia')" id="nav-familia" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-200 transition-colors">Entorno y Legado</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- HERO BANNER & KPI SUMMARY -->
+        <section class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                        <span>🏛️</span> Historia de la Medicina Española
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 leading-tight">
+                        El médico de familia que se adelantó medio siglo a la microbiología moderna
+                    </h2>
+                    <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+                        A menudo eclipsado por la arrolladora fama teatral de su hermano Pedro, el doctor <strong>Francisco Muñoz Seca</strong> desarrolló desde su consulta en El Puerto de Santa María investigaciones clínicas revolucionarias. En 1911, décadas antes de que se acuñara el término <em>«probiótico»</em>, demostró el uso terapéutico de microorganismos vivos para salvar vidas infantiles.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 bg-stone-50 p-4 rounded-xl border border-stone-200">
+                    <div class="bg-white p-3.5 rounded-lg border border-stone-100 shadow-xs">
+                        <span class="text-xs font-semibold text-stone-400 uppercase block">Ciclo Vital</span>
+                        <span class="text-lg sm:text-xl font-bold text-stone-900">1880 – 1950</span>
+                        <span class="text-xs text-teal-700 block mt-0.5">70 años de vida</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-lg border border-stone-100 shadow-xs">
+                        <span class="text-xs font-semibold text-stone-400 uppercase block">Hito Científico</span>
+                        <span class="text-lg sm:text-xl font-bold text-teal-700">28 Jun 1911</span>
+                        <span class="text-xs text-stone-500 block mt-0.5">Tesis Doctoral Madrid</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-lg border border-stone-100 shadow-xs">
+                        <span class="text-xs font-semibold text-stone-400 uppercase block">Anticipación</span>
+                        <span class="text-lg sm:text-xl font-bold text-amber-700">+54 Años</span>
+                        <span class="text-xs text-stone-500 block mt-0.5">Previo al término (1965)</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-lg border border-stone-100 shadow-xs">
+                        <span class="text-xs font-semibold text-stone-400 uppercase block">Núcleo Familiar</span>
+                        <span class="text-lg sm:text-xl font-bold text-stone-900">10 Hijos</span>
+                        <span class="text-xs text-stone-500 block mt-0.5">Junto a Elisa Bela</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: PERFIL BIOGRÁFICO Y CRONOLOGÍA -->
+        <section id="sec-perfil" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-teal-700 pl-4">
+                <h2 class="text-xl sm:text-2xl font-bold text-stone-900">1. Datos Personales, Formación y Trayectoria Vital</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    Explora la biografía completa del doctor, desde su nacimiento en el seno de una prolífica familia burguesa portuense hasta su formación académica en Sevilla y Madrid, y su incansable labor asistencial. Utiliza los filtros de la línea temporal para recorrer los hitos clave de su vida.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Ficha Biográfica Estructurada -->
+                <div class="lg:col-span-5 bg-white rounded-xl border border-stone-200 p-6 shadow-xs space-y-4">
+                    <h3 class="font-bold text-stone-900 text-base border-b border-stone-100 pb-2 flex items-center gap-2">
+                        <span>📋</span> Ficha Biográfica Rigurosa
+                    </h3>
+                    <dl class="space-y-3 text-sm">
+                        <div class="flex flex-col sm:flex-row sm:justify-between border-b border-stone-50 pb-2">
+                            <dt class="font-semibold text-stone-500">Nombre Completo:</dt>
+                            <dd class="text-stone-900 font-medium">Francisco Muñoz Seca</dd>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between border-b border-stone-50 pb-2">
+                            <dt class="font-semibold text-stone-500">Nacimiento:</dt>
+                            <dd class="text-stone-900">Año 1880, El Puerto de Santa María (Cádiz)</dd>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between border-b border-stone-50 pb-2">
+                            <dt class="font-semibold text-stone-500">Padres y Origen:</dt>
+                            <dd class="text-stone-900 sm:text-right">José Muñoz Césari y María Seca Miranda (1 de 10 hermanos)</dd>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between border-b border-stone-50 pb-2">
+                            <dt class="font-semibold text-stone-500">Licenciatura:</dt>
+                            <dd class="text-stone-900">Medicina, Universidad de Sevilla</dd>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between border-b border-stone-50 pb-2">
+                            <dt class="font-semibold text-stone-500">Doctorado:</dt>
+                            <dd class="text-stone-900">Universidad Central de Madrid (1911)</dd>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between border-b border-stone-50 pb-2">
+                            <dt class="font-semibold text-stone-500">Especialidades:</dt>
+                            <dd class="text-stone-900 sm:text-right">Medicina de Familia, Pediatría y Obstetricia</dd>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between border-b border-stone-50 pb-2">
+                            <dt class="font-semibold text-stone-500">Matrimonio:</dt>
+                            <dd class="text-stone-900">Elisa Bela Marchena (10 hijos en común)</dd>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between">
+                            <dt class="font-semibold text-stone-500">Fallecimiento:</dt>
+                            <dd class="text-stone-900 sm:text-right">Año 1950 (a los 70 años), El Puerto de Santa María (hace 76 años)</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Cronología Interactiva -->
+                <div class="lg:col-span-7 bg-white rounded-xl border border-stone-200 p-6 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3 mb-4">
+                            <h3 class="font-bold text-stone-900 text-base flex items-center gap-2">
+                                <span>⏳</span> Cronología Vital y Contexto Histórico
+                            </h3>
+                            <div class="flex gap-1.5">
+                                <button onclick="filterTimeline('all')" class="tl-filter active px-2.5 py-1 rounded text-xs font-medium bg-teal-700 text-white">Todos</button>
+                                <button onclick="filterTimeline('personal')" class="tl-filter px-2.5 py-1 rounded text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200">Vida y Familia</button>
+                                <button onclick="filterTimeline('ciencia')" class="tl-filter px-2.5 py-1 rounded text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200">Ciencia</button>
+                            </div>
+                        </div>
+                        <div id="timeline-container" class="space-y-3 max-h-[340px] overflow-y-auto pr-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-4 pt-2 border-t border-stone-100">
+                        * Contexto histórico: Su práctica médica transcurrió en una España marcada por la crisis de 1898, la Guerra del Rif y la pandemia de gripe de 1918.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TESIS 1911 Y LABORATORIO DE PROBIÓTICOS -->
+        <section id="sec-ciencia" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-amber-600 pl-4">
+                <h2 class="text-xl sm:text-2xl font-bold text-stone-900">2. Pionero de los Probióticos: La Tesis Doctoral de 1911</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    Defendida el 28 de junio de 1911 bajo el título <em>«La gastroenteritis de los niños y su tratamiento por los fermentos (Etiología y patogenia)»</em>, esta obra constituye el primer estudio clínico documentado en España sobre terapia probiótica. Interactúa con las fases de colonización neonatal y analiza los datos de sus ensayos clínicos.
+                </p>
+            </div>
+
+            <!-- Interactive 4-Phase Gut Colonization Explorer -->
+            <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-xs space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-stone-900 text-base">Fases de Colonización Microbiana en el Neonato Amamantado</h3>
+                        <p class="text-xs text-stone-500">Haz clic en cada etapa para descubrir las observaciones microbiológicas del Dr. Muñoz Seca (1911).</p>
+                    </div>
+                    <span class="text-xs font-medium px-2.5 py-1 rounded bg-teal-50 text-teal-800 border border-teal-200 self-start">
+                        Hallazgo Clave: Predominio de <em>Bacillus bifidus</em>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3" id="phases-buttons">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div id="phase-detail-box" class="bg-stone-50 rounded-xl p-5 border border-stone-200 fade-in">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Charts & Clinical Data -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Chart 1: Potencia de Fermentos -->
+                <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-stone-900 text-base mb-1">Preparados Microbiológicos ("Fermentos")</h3>
+                        <p class="text-xs text-stone-500 mb-4">
+                            Comparativa de potencia terapéutica y composición bacteriana según la gravedad clínica descrita en su tesis. Haz clic en las barras para ver su composición.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="fermentsChart"></canvas>
+                    </div>
+                    <div id="ferment-info" class="mt-4 p-3 rounded-lg bg-amber-50/70 border border-amber-200 text-xs text-stone-700">
+                        <strong>Lactobacilina (Tratamiento de elección):</strong> Combinación de <em>Bacilo búlgaro</em> + <em>Bacillus acidi lactis</em>. Administrada en comprimidos disueltos en agua hervida edulcorada para cuadros graves.
+                    </div>
+                </div>
+
+                <!-- Chart 2: Resultados Ensayo Clínico -->
+                <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-stone-900 text-base mb-1">Ensayo Clínico en Lactantes con Gastroenteritis Aguda</h3>
+                        <p class="text-xs text-stone-500 mb-4">
+                            Resultados documentados en 4 lactantes con cuadros graves de diarrea y fiebre tratados con Lactobacilina.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="clinicalChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 rounded-lg bg-stone-50 border border-stone-200 text-xs text-stone-600">
+                        <strong>Análisis clínico:</strong> 3 de los 4 bebés (75%) lograron curación completa. El único fallecimiento correspondió a un lactante de 6 meses en desnutrición terminal (4 kg) cuyo tratamiento comenzó tardíamente.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: VÍNCULOS CON EL PUERTO DE SANTA MARÍA -->
+        <section id="sec-puerto" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-teal-700 pl-4">
+                <h2 class="text-xl sm:text-2xl font-bold text-stone-900">3. Arraigo y Compromiso con El Puerto de Santa María</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    A pesar del prestigio que le brindó su doctorado en Madrid, el Dr. Muñoz Seca eligió regresar y dedicar toda su existencia a su ciudad natal. Su huella abarca la asistencia sanitaria comunitaria, la vida cultural en el Ateneo y el propio nomenclátor urbano portuense.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-xs hover:border-teal-600 transition-colors space-y-3">
+                    <div class="w-10 h-10 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center text-xl font-bold">🏥</div>
+                    <h3 class="font-bold text-stone-900 text-base">Vocación Médica Comunitaria</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed">
+                        Ejerció como médico de familia integral, atendiendo partos (obstetricia) y enfermedades infantiles (pediatría) en hogares de todas las clases sociales. Su lucha contra la mortalidad infantil por gastroenteritis transformó la pediatría local.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-xs hover:border-teal-600 transition-colors space-y-3">
+                    <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-xl font-bold">🎭</div>
+                    <h3 class="font-bold text-stone-900 text-base">Ateneo y Vida Social Portuense</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed">
+                        Miembro activo del <strong>Ateneo Literario, Artístico y Científico de El Puerto de Santa María</strong>, donde promovió las letras y la ciencia. Participaba habitualmente en tertulias familiares y sociales en espacios emblemáticos como el recreo de <em>«Los Trapos»</em>.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-xs hover:border-teal-600 transition-colors space-y-3">
+                    <div class="w-10 h-10 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center text-xl font-bold">📍</div>
+                    <h3 class="font-bold text-stone-900 text-base">Calle Doctor Muñoz Seca</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed">
+                        En reconocimiento a su entrega y gratitud ciudadana, el Ayuntamiento renombró la céntrica <strong>calle Vicario</strong> —donde tuvo su hogar y consulta— como <strong>Calle Doctor Muñoz Seca</strong>, perpetuando su memoria en el corazón de la ciudad.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: CONSTELACIÓN FAMILIAR Y LEGADO -->
+        <section id="sec-familia" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-amber-600 pl-4">
+                <h2 class="text-xl sm:text-2xl font-bold text-stone-900">4. Personas Trascendentales en su Vida y Legado</h2>
+                <p class="text-sm text-stone-600 mt-1">
+                    La trayectoria del doctor estuvo sostenida por un entorno familiar extraordinario y rescatada del olvido histórico gracias a la labor investigadora de sus descendientes. Selecciona cada perfil para conocer su vínculo con el doctor.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Selector Cards -->
+                <div class="lg:col-span-5 space-y-2.5" id="family-list">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Detail View -->
+                <div class="lg:col-span-7 bg-white rounded-xl border border-stone-200 p-6 sm:p-8 shadow-xs flex flex-col justify-between" id="family-detail">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 mt-16 border-t border-stone-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+            <div>
+                <p class="text-stone-200 font-semibold">Informe Histórico-Científico: Dr. Francisco Muñoz Seca (1880–1950)</p>
+                <p class="mt-1">Basado en su tesis doctoral (Madrid, 1911) y estudios biográficos en El Puerto de Santa María.</p>
+            </div>
+            <div class="text-stone-500">
+                Reconocido por la Sociedad Española de Microbiota, Probióticos y Prebióticos (SEMiPyP)
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            {
+                year: "1880",
+                title: "Nacimiento en El Puerto de Santa María",
+                desc: "Nace en el seno de una familia acomodada portuense, hijo de José Muñoz Césari y María Seca Miranda. Es uno de diez hermanos, un año menor que Pedro.",
+                category: "personal"
+            },
+            {
+                year: "1898–1905",
+                title: "Estudios de Medicina en Sevilla",
+                desc: "Cursa sus estudios superiores en la Universidad de Sevilla, obteniendo la licenciatura en Medicina en una España marcada por la crisis del 98.",
+                category: "ciencia"
+            },
+            {
+                year: "1906–1910",
+                title: "Consulta en El Puerto y Matrimonio",
+                desc: "Se establece en El Puerto de Santa María ejerciendo medicina de familia, pediatría y obstetricia. Contrae matrimonio con Elisa Bela Marchena, formando una familia de 10 hijos.",
+                category: "personal"
+            },
+            {
+                year: "28 Jun 1911",
+                title: "Defensa de su Tesis Doctoral en Madrid",
+                desc: "Presenta en la Universidad Central de Madrid 'La gastroenteritis de los niños y su tratamiento por los fermentos', pionera mundial en terapia probiótica.",
+                category: "ciencia"
+            },
+            {
+                year: "1918",
+                title: "Labor Asistencial durante la Pandemia de Gripe",
+                desc: "Afronta en primera línea desde su consulta de la calle Vicario los estragos sanitarios de la gripe de 1918 en la población portuense.",
+                category: "ciencia"
+            },
+            {
+                year: "1920–1936",
+                title: "Actividad Cultural en el Ateneo Portuense",
+                desc: "Participa activamente en el Ateneo Literario, Artístico y Científico de El Puerto, combinando la práctica clínica con el humanismo y la tertulia.",
+                category: "personal"
+            },
+            {
+                year: "1950",
+                title: "Fallecimiento y Homenaje Urbano",
+                desc: "Fallece a los 70 años en su ciudad natal. El Ayuntamiento renombra la calle Vicario como Calle Doctor Muñoz Seca en gratitud a su legado.",
+                category: "personal"
+            }
+        ];
+
+        const colonizationPhases = [
+            {
+                id: 0,
+                step: "Fase 1",
+                title: "Periodo Aséptico Inicial",
+                summary: "Primeras horas tras el nacimiento",
+                detail: "El Dr. Muñoz Seca documentó que, inmediatamente después del parto, el tracto intestinal del recién nacido carece de flora bacteriana activa, presentando un estado de esterilidad transitoria.",
+                comparison: "Idéntico en todos los neonatos antes de la primera ingesta."
+            },
+            {
+                id: 1,
+                step: "Fase 2",
+                title: "Infección Creciente",
+                summary: "Entrada de microorganismos ambientales",
+                detail: "Con el inicio de la alimentación y el contacto con el entorno, comienzan a ingresar diversas bacterias en el tubo digestivo del lactante, generándose una colonización heterogénea inicial.",
+                comparison: "Fase crítica donde la calidad de la alimentación determina el equilibrio futuro."
+            },
+            {
+                id: 2,
+                step: "Fase 3",
+                title: "Transformación de la Flora",
+                summary: "Selección biológica por la leche materna",
+                detail: "Gracias a los componentes de la leche materna, la flora inicial heterogénea sufre una transición selectiva, desplazando progresivamente a las bacterias potencialmente nocivas.",
+                comparison: "En lactantes alimentados con fórmulas artificiales, esta transformación resultaba errática."
+            },
+            {
+                id: 3,
+                step: "Fase 4",
+                title: "Flora Constante (Bacillus bifidus)",
+                summary: "Estabilidad y protección inmunológica",
+                detail: "Se alcanza un equilibrio estable dominado por el 'Bacillus bifidus', que actúa como barrera protectora frente a infecciones intestinales. Muñoz Seca concluyó que alterar este equilibrio causaba las gastroenteritis mortales.",
+                comparison: "Los bebés con lactancia artificial quedaban expuestos a infecciones letales al no consolidar esta fase."
+            }
+        ];
+
+        const familyMembers = [
+            {
+                id: "padres",
+                name: "José Muñoz Césari y María Seca Miranda",
+                role: "Padres • Cimientos Familiares",
+                badge: "Origen",
+                icon: "🏡",
+                bio: "Pertenecientes a la burguesía acomodada de El Puerto de Santa María, establecieron los valores morales e intelectuales del hogar. Proporcionaron el respaldo necesario para que sus diez hijos desarrollaran vocaciones universitarias y artísticas de primer nivel en la ciencia y las letras españolas."
+            },
+            {
+                id: "pedro",
+                name: "Pedro Muñoz Seca (1879–1936)",
+                role: "Hermano Mayor • Creador del Astracán",
+                badge: "Vínculo Fraterno",
+                icon: "🎭",
+                bio: "Nacido un año antes que Francisco, fue uno de los dramaturgos más exitosos de España. Aunque su inmensa fama literaria eclipsó durante décadas la faceta científica de Francisco, ambos mantuvieron una relación fraternal estrechísima y un profundo amor compartido por El Puerto de Santa María hasta el trágico asesinato de Pedro en 1936."
+            },
+            {
+                id: "elisa",
+                name: "Elisa Bela Marchena",
+                role: "Esposa • Pilar del Hogar Portuense",
+                badge: "Núcleo Familiar",
+                icon: "❤️",
+                bio: "Compañera infatigable del doctor en su residencia de la calle Vicario. Juntos criaron a diez hijos. Su fortaleza y gestión del hogar resultaron imprescindibles para que Francisco pudiera entregarse a las exigentes jornadas de un médico rural y a sus investigaciones científicas."
+            },
+            {
+                id: "joaquin",
+                name: "Joaquín Solís Muñoz-Seca",
+                role: "Nieto • Doctor en Ciencias Químicas",
+                badge: "Continuidad Científica",
+                icon: "🧪",
+                bio: "Hijo de Elisa Muñoz-Seca Bela (primogénita del matrimonio), heredó la vocación científica de su abuelo doctorándose en Ciencias Químicas. Además, desempeñó un papel esencial como custodio del archivo fotográfico y documental privado de la familia."
+            },
+            {
+                id: "maria",
+                name: "María Muñoz Zarzuela (n. 1981)",
+                role: "Bisnieta • Periodista y Biógrafa",
+                badge: "Restitución Histórica",
+                icon: "📖",
+                bio: "Periodista nacida en 1981 y responsable contemporánea de rescatar el prestigio científico de su bisabuelo. Autora de 'Francisco Muñoz Seca. Vida del médico pionero en el uso de los probióticos' (Asociación de la Prensa de Jerez), su labor logró que la SEMiPyP lo reconociera oficialmente como adelantado mundial de la medicina moderna."
+            }
+        ];
+
+        function navigateTo(sectionId) {
+            const target = document.getElementById('sec-' + sectionId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-700', 'text-white');
+                btn.classList.add('text-stone-600', 'hover:bg-stone-200');
+            });
+            const activeBtn = document.getElementById('nav-' + sectionId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-stone-600', 'hover:bg-stone-200');
+                activeBtn.classList.add('bg-teal-700', 'text-white');
+            }
+        }
+
+        function renderTimeline(filter = 'all') {
+            const container = document.getElementById('timeline-container');
+            const filtered = filter === 'all' ? timelineData : timelineData.filter(item => item.category === filter);
+            
+            container.innerHTML = filtered.map(item => `
+                <div class="relative pl-6 pb-3 border-l-2 ${item.category === 'ciencia' ? 'border-amber-500' : 'border-teal-600'} fade-in">
+                    <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full ${item.category === 'ciencia' ? 'bg-amber-500' : 'bg-teal-600'}"></span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded ${item.category === 'ciencia' ? 'bg-amber-100 text-amber-800' : 'bg-teal-50 text-teal-800'}">${item.year}</span>
+                        <h4 class="text-sm font-bold text-stone-900">${item.title}</h4>
+                    </div>
+                    <p class="text-xs text-stone-600 mt-1 leading-relaxed">${item.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function filterTimeline(category) {
+            document.querySelectorAll('.tl-filter').forEach(btn => {
+                btn.classList.remove('bg-teal-700', 'text-white');
+                btn.classList.add('bg-stone-100', 'text-stone-600');
+            });
+            event.target.classList.remove('bg-stone-100', 'text-stone-600');
+            event.target.classList.add('bg-teal-700', 'text-white');
+            renderTimeline(category);
+        }
+
+        function selectPhase(index) {
+            const btnsContainer = document.getElementById('phases-buttons');
+            btnsContainer.innerHTML = colonizationPhases.map((p, idx) => `
+                <button onclick="selectPhase(${idx})" class="text-left p-3.5 rounded-xl border transition-all ${idx === index ? 'bg-teal-700 text-white border-teal-700 shadow-xs' : 'bg-stone-50 text-stone-800 border-stone-200 hover:border-teal-400'}">
+                    <span class="text-xs font-bold uppercase tracking-wider ${idx === index ? 'text-teal-200' : 'text-teal-700'} block">${p.step}</span>
+                    <span class="font-bold text-sm block mt-0.5">${p.title}</span>
+                </button>
+            `).join('');
+
+            const phase = colonizationPhases[index];
+            const detailBox = document.getElementById('phase-detail-box');
+            detailBox.innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5 max-w-2xl">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-xs font-bold">${phase.step}</span>
+                            <h4 class="font-bold text-stone-900 text-base">${phase.title} — <span class="font-normal text-stone-500 text-sm">${phase.summary}</span></h4>
+                        </div>
+                        <p class="text-sm text-stone-700 leading-relaxed">${phase.detail}</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-lg border border-stone-200 md:w-72 shrink-0">
+                        <span class="text-xs font-bold text-amber-700 uppercase block mb-1">Contraste Clínico</span>
+                        <p class="text-xs text-stone-600">${phase.comparison}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectFamilyMember(index) {
+            const listContainer = document.getElementById('family-list');
+            listContainer.innerHTML = familyMembers.map((m, idx) => `
+                <button onclick="selectFamilyMember(${idx})" class="w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between ${idx === index ? 'bg-teal-700 text-white border-teal-700 shadow-xs' : 'bg-white text-stone-800 border-stone-200 hover:border-teal-400'}">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">${m.icon}</span>
+                        <div>
+                            <div class="font-bold text-sm">${m.name}</div>
+                            <div class="text-xs ${idx === index ? 'text-teal-100' : 'text-stone-500'}">${m.role}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold ${idx === index ? 'text-white' : 'text-stone-400'}">→</span>
+                </button>
+            `).join('');
+
+            const member = familyMembers[index];
+            const detailContainer = document.getElementById('family-detail');
+            detailContainer.innerHTML = `
+                <div class="space-y-4 fade-in">
+                    <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center text-2xl">${member.icon}</span>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200">${member.badge}</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-stone-900 mt-1">${member.name}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-sm sm:text-base text-stone-700 leading-relaxed">${member.bio}</p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                    <span>Vínculo: <strong>${member.role}</strong></span>
+                    <span>Archivo Histórico Muñoz Seca</span>
+                </div>
+            `;
+        }
+
+        function initCharts() {
+            const fermentDescriptions = [
+                "<strong>Lactobacilina (Potencia Alta - Elección):</strong> Bacilo búlgaro + <em>Bacillus acidi lactis</em>. Prescrita en cuadros agudos graves disuelta en agua hervida edulcorada.",
+                "<strong>Biolactyl (Potencia Media):</strong> Bacilo búlgaro + <em>Streptococcus lactique</em>. Indicada para cuadros intermedios de desequilibrio intestinal.",
+                "<strong>Lacteol (Potencia Baja - Mantenimiento):</strong> Bacilos lácticos secos que se revitalizaban al llegar al intestino. Usado en fases de recuperación."
+            ];
+
+            const ctxFerments = document.getElementById('fermentsChart').getContext('2d');
+            new Chart(ctxFerments, {
+                type: 'bar',
+                data: {
+                    labels: ['Lactobacilina', 'Biolactyl', 'Lacteol'],
+                    datasets: [{
+                        label: 'Nivel de Potencia Terapéutica',
+                        data: [100, 65, 35],
+                        backgroundColor: ['#0f766e', '#d97706', '#78716c'],
+                        borderRadius: 6,
+                        barThickness: 42
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (e, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            document.getElementById('ferment-info').innerHTML = fermentDescriptions[idx];
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = ['Alta (Tratamiento de elección)', 'Media (Cuadros moderados)', 'Baja (Mantenimiento)'];
+                                    return 'Potencia: ' + labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 110,
+                            ticks: {
+                                callback: function(val) {
+                                    if (val === 100) return 'Alta';
+                                    if (val === 65) return 'Media';
+                                    if (val === 35) return 'Baja';
+                                    return '';
+                                },
+                                font: { size: 11 }
+                            },
+                            grid: { color: '#f5f5f4' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { weight: 'bold', size: 12 } }
+                        }
+                    }
+                }
+            });
+
+            const ctxClinical = document.getElementById('clinicalChart').getContext('2d');
+            new Chart(ctxClinical, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Curación Completa (3 casos)', 'Fallecimiento por ingreso tardío (1 caso)'],
+                    datasets: [{
+                        data: [75, 25],
+                        backgroundColor: ['#0f766e', '#d97706'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 14,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline('all');
+            selectPhase(0);
+            selectFamilyMember(0);
+            initCharts();
+        });
+    </script>
+</body>
+</html>

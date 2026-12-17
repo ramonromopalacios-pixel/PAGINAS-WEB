@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Duque de Angulema y El Puerto de Santa María (1823)</title>
+    <!-- Chosen Palette: Borbón & Bahía (Warm Stone #faf8f5 background, Crisp Parchment #ffffff cards, Royal Navy #1e3a5f primary, Subtle Ochre #b45309 accent) -->
+    <!-- Application Structure Plan: The SPA is organized into four thematic, interactive modules rather than a linear essay to maximize historical exploration: 1) 'Perfil Biográfico' (synthesizing vital dates, royal lineage, and career milestones with an interactive life-stage switcher), 2) 'La Expedición de 1823' (combining strategic analysis with dynamic Chart.js visualizations of troop composition and the 5-year occupation impact), 3) 'El Puerto: Cuartel General' (an interactive urban schematic of El Puerto de Santa María's key palaces and a synchronized timeline of summer 1823), and 4) 'Red de Influencias' (a filterable prosopographical directory of royals, generals, and local hosts). This architecture allows users to cross-reference military data, urban geography, and personal networks effortlessly. -->
+    <!-- Visualization & Content Choices: 1) Troops & Occupation Chart -> Goal: Compare force sizes (95k French vs 30k Spanish royalists) and post-campaign garrison (3,000 soldiers vs 800 officers) -> Viz: Interactive Chart.js Doughnut/Bar toggle -> Justification: Clarifies scale differences between the continental invasion and local urban burden -> Library: Chart.js (Canvas). 2) Occupation Duration & Phases -> Goal: Show change over 1823-1828 -> Viz: Chart.js Bar/Line timeline of troop presence in El Puerto -> Interaction: Phase buttons highlight periods -> Library: Chart.js (Canvas). 3) Urban Headquarters Map -> Goal: Organize spatial distribution of French high command in El Puerto -> Viz: Interactive HTML/CSS Grid schematic -> Interaction: Clicking buildings updates the detail card -> Library: Vanilla JS + Tailwind (NO SVG). 4) Key Figures Network -> Goal: Organize & filter 9 historical actors -> Viz: Filterable card matrix -> Interaction: Category filters & detail inspection -> Library: Vanilla JS + Tailwind. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #faf8f5;
+            color: #1f2937;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+        .font-sans-ui {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+        .nav-pill.active {
+            background-color: #1e3a5f;
+            color: #ffffff;
+        }
+        .map-node.active {
+            border-color: #b45309;
+            background-color: #fef3c7;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <header class="sticky top-0 z-50 bg-[#faf8f5]/95 backdrop-blur border-b border-stone-300 shadow-sm font-sans-ui">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl" aria-hidden="true">⚜️</span>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-[#1e3a5f] leading-tight">El Duque de Angulema y El Puerto</h1>
+                    <p class="text-xs text-stone-500">Expedición de 1823 y Restauración Absolutista</p>
+                </div>
+            </div>
+            <nav class="flex flex-wrap justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+                <a href="#biografia" class="px-3 py-1.5 rounded-full text-stone-700 hover:bg-stone-200 transition">Perfil Biográfico</a>
+                <a href="#campana" class="px-3 py-1.5 rounded-full text-stone-700 hover:bg-stone-200 transition">Expedición 1823</a>
+                <a href="#puerto" class="px-3 py-1.5 rounded-full text-stone-700 hover:bg-stone-200 transition">Cuartel General</a>
+                <a href="#red" class="px-3 py-1.5 rounded-full text-stone-700 hover:bg-stone-200 transition">Red de Influencias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-16">
+
+        <section class="bg-white rounded-2xl p-6 sm:p-10 border border-stone-200 shadow-sm">
+            <div class="max-w-3xl">
+                <span class="inline-block font-sans-ui text-xs font-semibold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full mb-4">
+                    Dossier Histórico Interactivo • 1775 – 1844
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-[#1e3a5f] mb-4 leading-tight">
+                    Luis Antonio de Borbón: El Comandante de los Cien Mil Hijos de San Luis en El Puerto de Santa María
+                </h2>
+                <p class="text-stone-700 text-base sm:text-lg leading-relaxed mb-6">
+                    Durante el verano de 1823, El Puerto de Santa María se convirtió en el epicentro político y militar de Europa. Desde su Cuartel General en la calle Larga, el duque de Angulema dirigió el asedio final contra el Cádiz constitucional y presidió el desembarco que devolvió el poder absoluto a Fernando VII. Explore a través de esta aplicación su biografía, el despliegue militar, la cartografía urbana de los mandos franceses y su círculo de aliados.
+                </p>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-stone-200 font-sans-ui">
+                <div class="p-4 rounded-xl bg-[#faf8f5] border border-stone-200">
+                    <div class="text-xs text-stone-500 uppercase font-semibold">Fuerza Expedicionaria</div>
+                    <div class="text-2xl font-bold text-[#1e3a5f] mt-1">125.000</div>
+                    <div class="text-xs text-stone-600 mt-1">95.000 franceses y 30.000 realistas</div>
+                </div>
+                <div class="p-4 rounded-xl bg-[#faf8f5] border border-stone-200">
+                    <div class="text-xs text-stone-500 uppercase font-semibold">Cuartel General</div>
+                    <div class="text-2xl font-bold text-[#1e3a5f] mt-1">7 Jul 1823</div>
+                    <div class="text-xs text-stone-600 mt-1">Calle Larga, nº 67 (Casa Pavón)</div>
+                </div>
+                <div class="p-4 rounded-xl bg-[#faf8f5] border border-stone-200">
+                    <div class="text-xs text-stone-500 uppercase font-semibold">Desembarco Real</div>
+                    <div class="text-2xl font-bold text-amber-800 mt-1">1 Oct 1823</div>
+                    <div class="text-xs text-stone-600 mt-1">Liberación de Fernando VII en el muelle</div>
+                </div>
+                <div class="p-4 rounded-xl bg-[#faf8f5] border border-stone-200">
+                    <div class="text-xs text-stone-500 uppercase font-semibold">Guarnición Local</div>
+                    <div class="text-2xl font-bold text-[#1e3a5f] mt-1">1823–1828</div>
+                    <div class="text-xs text-stone-600 mt-1">+3.000 soldados y 800 oficiales</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="biografia" class="scroll-mt-20 space-y-6">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1e3a5f]">1. Perfil Biográfico y Trayectoria Dinástica</h2>
+                <p class="text-stone-600 mt-2 leading-relaxed">
+                    Esta sección sintetiza los datos personales, la formación académica y los hitos institucionales de Luis Antonio de Borbón y Saboya. Utilice el selector de etapas para recorrer su evolución desde su nacimiento en Versalles hasta su exilio final en el Imperio Austríaco.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm font-sans-ui">
+                    <h3 class="text-lg font-bold text-[#1e3a5f] pb-3 border-b border-stone-200 flex items-center gap-2">
+                        <span>📜</span> Ficha Personal Completa
+                    </h3>
+                    <dl class="divide-y divide-stone-100 text-sm mt-2">
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="font-semibold text-stone-500">Nombre completo</dt>
+                            <dd class="text-stone-900 text-right font-medium">Luis Antonio de Borbón y Saboya (<em>Louis-Antoine de France</em>)</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="font-semibold text-stone-500">Nacimiento</dt>
+                            <dd class="text-stone-900 text-right">6 de agosto de 1775, Palacio de Versalles (Francia)</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="font-semibold text-stone-500">Padres</dt>
+                            <dd class="text-stone-900 text-right">Carlos de Borbón (Conde de Artois / Carlos X) y María Teresa de Saboya</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="font-semibold text-stone-500">Cónyuge</dt>
+                            <dd class="text-stone-900 text-right">María Teresa Carlota de Francia (<em>Madame Royale</em>), casados en junio de 1799</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="font-semibold text-stone-500">Estudios</dt>
+                            <dd class="text-stone-900 text-right">Real Academia Militar de Turín (instrucción militar e intelectual)</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="font-semibold text-stone-500">Profesión y rangos</dt>
+                            <dd class="text-stone-900 text-right">Militar de carrera, General en Jefe, Capitán General, Consejero de Estado y Delfín de Francia</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="font-semibold text-stone-500">Fallecimiento</dt>
+                            <dd class="text-stone-900 text-right">3 de junio de 1844 (68 años), Gorizia, Imperio Austríaco (actual Italia)</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="font-semibold text-stone-500">Sepultura</dt>
+                            <dd class="text-stone-900 text-right">Monasterio franciscano de Kostanjevica, Nova Gorica (Eslovenia)</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap gap-2 mb-6 font-sans-ui" id="bio-tabs">
+                            <button type="button" data-stage="0" class="bio-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#1e3a5f] text-white transition">1775–1814: Versalles y Exilio</button>
+                            <button type="button" data-stage="1" class="bio-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">1814–1824: Restauración y España</button>
+                            <button type="button" data-stage="2" class="bio-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">1824–1830: Delfín y "Luis XIX"</button>
+                            <button type="button" data-stage="3" class="bio-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">1830–1844: Conde de Marnes</button>
+                        </div>
+                        <div id="bio-stage-content" class="space-y-4">
+                            <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-amber-800">Etapa I • Formación en el Exilio</span>
+                            <h3 class="text-xl font-bold text-[#1e3a5f]">De Versalles a la Real Academia Militar de Turín</h3>
+                            <p class="text-stone-700 leading-relaxed">
+                                Nacido en el núcleo dinástico de la Casa de Borbón como primogénito del conde de Artois y sobrino de Luis XVI y Luis XVIII, su infancia en Versalles quedó truncada por el estallido de la Revolución Francesa en 1789.
+                            </p>
+                            <p class="text-stone-700 leading-relaxed">
+                                Tras abandonar Francia junto a la familia real, ingresó bajo la protección de la corte piamontesa en la Real Academia Militar de Turín, donde recibió una rigurosa instrucción castrense e intelectual. Durante más de dos décadas combatió contra la hegemonía napoleónica en las filas realistas y contrajo matrimonio en junio de 1799 con su prima hermana María Teresa Carlota de Francia (<em>Madame Royale</em>), única hija superviviente de Luis XVI y María Antonieta.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-stone-200 flex items-center justify-between text-xs font-sans-ui text-stone-500">
+                        <span>Seleccione una etapa superior para explorar su evolución política</span>
+                        <span id="bio-step-indicator" class="font-bold text-[#1e3a5f]">1 / 4</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="campana" class="scroll-mt-20 space-y-6">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1e3a5f]">2. La Expedición de 1823 y el Impacto en El Puerto</h2>
+                <p class="text-stone-600 mt-2 leading-relaxed">
+                    Tras el Congreso de Verona (1822), la Santa Alianza encargó a Francia restaurar el absolutismo de Fernando VII en España. Explore mediante los gráficos interactivos la composición del ejército de los «Cien Mil Hijos de San Luis» y la carga que supuso la guarnición permanente en El Puerto de Santa María hasta 1828.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 font-sans-ui">
+                            <h3 class="text-base sm:text-lg font-bold text-[#1e3a5f]">Efectivos Militares Desplegados</h3>
+                            <div class="inline-flex rounded-lg bg-stone-100 p-1 text-xs font-semibold">
+                                <button type="button" id="btn-chart-invasion" class="px-2.5 py-1 rounded-md bg-[#1e3a5f] text-white transition">Invasión 1823</button>
+                                <button type="button" id="btn-chart-garrison" class="px-2.5 py-1 rounded-md text-stone-700 hover:text-stone-900 transition">Guarnición El Puerto</button>
+                            </div>
+                        </div>
+                        <p id="chart-forces-desc" class="text-xs sm:text-sm text-stone-600 mb-4 font-sans-ui">
+                            Fuerza expedicionaria total que cruzó el río Bidasoa el 7 de abril de 1823 bajo el mando supremo del duque de Angulema.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="forcesChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-500 font-sans-ui">
+                        <strong>Estrategia clave:</strong> A diferencia de las tropas napoleónicas (1808-1814), Angulema impuso estricta disciplina y pagó al contado los suministros locales para evitar la insurgencia.
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3 font-sans-ui">
+                            <h3 class="text-base sm:text-lg font-bold text-[#1e3a5f]">Presencia Militar en El Puerto (1823–1828)</h3>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">5 años de ocupación</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-600 mb-4 font-sans-ui">
+                            Evolución del contingente francés acantonado en El Puerto de Santa María desde la vanguardia de junio de 1823 hasta la retirada definitiva en 1828.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-500 font-sans-ui">
+                        <strong>Impacto local:</strong> Aunque Angulema partió el 2 de octubre de 1823, más de 3.800 efectivos permanecieron hasta 1828, generando impuestos extraordinarios y tensiones urbanas.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="puerto" class="scroll-mt-20 space-y-6">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1e3a5f]">3. El Puerto de Santa María: Cuartel General y Operaciones</h2>
+                <p class="text-stone-600 mt-2 leading-relaxed">
+                    Situada frente al baluarte liberal de Cádiz, El Puerto de Santa María albergó el Mando Supremo continental. Seleccione los enclaves urbanos en el plano esquemático o avance por la cronología operativa para examinar cómo se organizó la ciudad durante el asedio.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 font-sans-ui">
+                        <h3 class="text-lg font-bold text-[#1e3a5f]">🏛️ Distribución Urbana del Mando Francés</h3>
+                        <span class="text-xs text-stone-500">Haga clic en cada enclave</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans-ui">
+                        <button type="button" data-loc="pavon" class="map-node active text-left p-4 rounded-xl border-2 border-stone-200 bg-[#faf8f5] hover:border-amber-700 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-amber-800">Cuartel General</span>
+                                <span>👑</span>
+                            </div>
+                            <div class="font-bold text-[#1e3a5f] mt-1">Calle Larga, nº 67</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Casa señorial de Francisco Pavón</div>
+                        </button>
+
+                        <button type="button" data-loc="terry" class="map-node text-left p-4 rounded-xl border-2 border-stone-200 bg-[#faf8f5] hover:border-amber-700 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-stone-500">Estado Mayor</span>
+                                <span>⚔️</span>
+                            </div>
+                            <div class="font-bold text-[#1e3a5f] mt-1">Casa-Palacio Terry</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Sede del Mayor General del Ejército</div>
+                        </button>
+
+                        <button type="button" data-loc="bohl" class="map-node text-left p-4 rounded-xl border-2 border-stone-200 bg-[#faf8f5] hover:border-amber-700 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-stone-500">Diplomacia</span>
+                                <span>📜</span>
+                            </div>
+                            <div class="font-bold text-[#1e3a5f] mt-1">Calle San Bartolomé, nº 44</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Casa de Nicolás Böhl de Faber</div>
+                        </button>
+
+                        <button type="button" data-loc="cordoba" class="map-node text-left p-4 rounded-xl border-2 border-stone-200 bg-[#faf8f5] hover:border-amber-700 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-stone-500">Intendencia Real</span>
+                                <span>🛡️</span>
+                            </div>
+                            <div class="font-bold text-[#1e3a5f] mt-1">Finca de Luis de Córdoba</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Servidumbre y escolta personal</div>
+                        </button>
+
+                        <button type="button" data-loc="muelle" class="map-node text-left p-4 rounded-xl border-2 border-stone-200 bg-[#faf8f5] hover:border-amber-700 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-stone-500">Escenario Histórico</span>
+                                <span>⚓</span>
+                            </div>
+                            <div class="font-bold text-[#1e3a5f] mt-1">Muelle del Río Guadalete</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Desembarco de Fernando VII (1 Oct)</div>
+                        </button>
+
+                        <button type="button" data-loc="acuartelamiento" class="map-node text-left p-4 rounded-xl border-2 border-stone-200 bg-[#faf8f5] hover:border-amber-700 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-stone-500">Logística y Tropa</span>
+                                <span>⛺</span>
+                            </div>
+                            <div class="font-bold text-[#1e3a5f] mt-1">Río San Pedro y Sta. Catalina</div>
+                            <div class="text-xs text-stone-600 mt-0.5">Barracones militares de Burgoing</div>
+                        </button>
+                    </div>
+
+                    <div id="location-detail" class="mt-5 p-5 rounded-xl bg-[#1e3a5f] text-white">
+                        <div class="font-sans-ui text-xs uppercase tracking-wider text-amber-300 font-semibold">Enclave Seleccionado • Residencia Oficial</div>
+                        <h4 class="text-lg font-bold mt-1">Casa de Francisco Pavón (Calle Larga, nº 67)</h4>
+                        <p class="text-sm text-stone-200 mt-2 leading-relaxed">
+                            Finca señorial perteneciente al distinguido ciudadano portuense Francisco Pavón. Desde el 7 de julio hasta el 2 de octubre de 1823 funcionó como residencia oficial y despacho de alto mando del duque de Angulema, desde donde coordinó el sitio de Cádiz, la Batalla del Trocadero y las negociaciones diplomáticas con el gobierno liberal.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#1e3a5f] mb-4 font-sans-ui">⏳ Cronología de Operaciones (1823)</h3>
+                        <ol class="relative border-l-2 border-stone-200 ml-3 space-y-5 font-sans-ui">
+                            <li class="ml-5">
+                                <span class="absolute -left-2 w-3.5 h-3.5 rounded-full bg-stone-400 border-2 border-white"></span>
+                                <time class="text-xs font-bold text-amber-800">24 de junio de 1823</time>
+                                <h4 class="text-sm font-bold text-[#1e3a5f]">Entrada de la vanguardia realista</h4>
+                                <p class="text-xs text-stone-600 mt-0.5">3.000 soldados españoles al mando del teniente coronel Luis Fernández de Córdova aseguran la plaza.</p>
+                            </li>
+                            <li class="ml-5">
+                                <span class="absolute -left-2 w-3.5 h-3.5 rounded-full bg-stone-400 border-2 border-white"></span>
+                                <time class="text-xs font-bold text-amber-800">26 de junio de 1823</time>
+                                <h4 class="text-sm font-bold text-[#1e3a5f]">Desembarco del grueso francés</h4>
+                                <p class="text-xs text-stone-600 mt-0.5">El general De Burgoing asume el gobierno militar, dicta bandos de orden público e instala barracones.</p>
+                            </li>
+                            <li class="ml-5">
+                                <span class="absolute -left-2 w-3.5 h-3.5 rounded-full bg-[#1e3a5f] border-2 border-white"></span>
+                                <time class="text-xs font-bold text-amber-800">7 de julio de 1823</time>
+                                <h4 class="text-sm font-bold text-[#1e3a5f]">Llegada del Duque de Angulema</h4>
+                                <p class="text-xs text-stone-600 mt-0.5">Fija su Cuartel General definitivo en la calle Larga, nº 67 para dirigir el cerco sobre Cádiz.</p>
+                            </li>
+                            <li class="ml-5">
+                                <span class="absolute -left-2 w-3.5 h-3.5 rounded-full bg-[#1e3a5f] border-2 border-white"></span>
+                                <time class="text-xs font-bold text-amber-800">31 de agosto de 1823</time>
+                                <h4 class="text-sm font-bold text-[#1e3a5f]">Batalla del Trocadero</h4>
+                                <p class="text-xs text-stone-600 mt-0.5">Toma decisiva del fuerte del Trocadero, poniendo Cádiz al alcance directo de la artillería pesada.</p>
+                            </li>
+                            <li class="ml-5">
+                                <span class="absolute -left-2 w-3.5 h-3.5 rounded-full bg-amber-600 border-2 border-white"></span>
+                                <time class="text-xs font-bold text-amber-800">1 y 2 de octubre de 1823</time>
+                                <h4 class="text-sm font-bold text-[#1e3a5f]">Desembarco de Fernando VII y partida</h4>
+                                <p class="text-xs text-stone-600 mt-0.5">El rey desembarca en El Puerto el 1 de octubre y deroga el Trienio Liberal, ignorando la moderación de la Ordenanza de Andújar. Angulema parte el 2 de octubre.</p>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="red" class="scroll-mt-20 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="max-w-2xl">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#1e3a5f]">4. Red de Personas Relacionadas con el Duque</h2>
+                    <p class="text-stone-600 mt-2 leading-relaxed">
+                        Filtre por ámbito de relación para examinar a los monarcas europeos, altos mandos militares y anfitriones de El Puerto de Santa María que marcaron la vida y la campaña del duque de Angulema.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 font-sans-ui text-xs font-semibold" id="network-filters">
+                    <button type="button" data-filter="all" class="net-filter-btn px-3 py-1.5 rounded-full bg-[#1e3a5f] text-white transition">Todos (9)</button>
+                    <button type="button" data-filter="realeza" class="net-filter-btn px-3 py-1.5 rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300 transition">Realeza Borbónica</button>
+                    <button type="button" data-filter="militar" class="net-filter-btn px-3 py-1.5 rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300 transition">Mandos y Política</button>
+                    <button type="button" data-filter="puerto" class="net-filter-btn px-3 py-1.5 rounded-full bg-stone-200 text-stone-700 hover:bg-stone-300 transition">Anfitriones Portuenses</button>
+                </div>
+            </div>
+
+            <div id="network-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 font-sans-ui">
+            </div>
+        </section>
+
+        <section class="bg-[#1e3a5f] text-white rounded-2xl p-6 sm:p-8 shadow-sm">
+            <h2 class="text-xl sm:text-2xl font-bold mb-3">Síntesis e Impacto Histórico en El Puerto de Santa María</h2>
+            <p class="text-stone-200 text-sm sm:text-base leading-relaxed">
+                La intervención comandada por Luis Antonio de Borbón consolidó el prestigio internacional de la Restauración francesa mediante una campaña rápida y disciplinada, aunque culminó con la dura represión absolutista desatada por Fernando VII tras pisar tierra en El Puerto. Para la ciudad gaditana, el verano de 1823 supuso albergar el centro de decisiones de la política europea en sus casas-palacio, seguido de una exigente convivencia con la guarnición francesa que se prolongó hasta 1828 y dejó una profunda huella económica y urbana durante el siglo XIX.
+            </p>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-stone-300 bg-[#f3efe6] py-6 mt-12 font-sans-ui text-center text-xs text-stone-600">
+        <div class="max-w-6xl mx-auto px-4">
+            Informe Histórico Interactivo • Luis Antonio de Borbón, Duque de Angulema (1775–1844) y El Puerto de Santa María
+        </div>
+    </footer>
+
+    <script>
+        const bioStages = [
+            {
+                badge: "Etapa I • Formación en el Exilio",
+                title: "De Versalles a la Real Academia Militar de Turín",
+                p1: "Nacido el 6 de agosto de 1775 en el Palacio de Versalles como primogénito del conde de Artois y sobrino de Luis XVI y Luis XVIII, su infancia quedó marcada por el estallido de la Revolución Francesa en 1789.",
+                p2: "Tras abandonar Francia con la familia real, completó su formación intelectual y castrense en la Real Academia Militar de Turín bajo protección piamontesa. Combatió durante más de veinte años contra Napoleón y se casó en junio de 1799 con su prima hermana María Teresa Carlota de Francia (Madame Royale)."
+            },
+            {
+                badge: "Etapa II • Restauración y Campaña de 1823",
+                title: "Comandante en Jefe de los Cien Mil Hijos de San Luis",
+                p1: "Con el regreso de los Borbones al trono francés en 1814, asumió los rangos de Capitán General, prócer y presidente del Consejo de Estado, convirtiéndose en el principal referente militar de la corte de Luis XVIII.",
+                p2: "En 1823 lideró el ejército expedicionario aprobado por la Santa Alianza en el Congreso de Verona. Estableció su Cuartel General en El Puerto de Santa María (calle Larga, nº 67) del 7 de julio al 2 de octubre, dirigió la toma del Trocadero y presidió el desembarco de Fernando VII."
+            },
+            {
+                badge: "Etapa III • Heredero al Trono de Francia",
+                title: "Delfín de Francia y el reinado de veinte minutos como «Luis XIX»",
+                p1: "Tras el fallecimiento de su tío Luis XVIII en septiembre de 1824 y la coronación de su padre como Carlos X, Luis Antonio asumió la dignidad oficial de Delfín de Francia y heredero directo de la corona.",
+                p2: "Durante la Revolución de Julio de 1830, tras firmar Carlos X su abdicación, el duque de Angulema ostentó de forma teórica y efímera la titularidad de la corona francesa bajo el nombre de «Luis XIX» durante apenas veinte minutos antes de renunciar en favor de su sobrino Enrique de Artois."
+            },
+            {
+                badge: "Etapa IV • Segundo Exilio y Legado",
+                title: "Retiro como Conde de Marnes en el Imperio Austríaco",
+                p1: "Apartado definitivamente de la vida pública tras la caída de la rama borbónica principal en 1830, adoptó el título de incógnito de conde de Marnes y emprendió su segundo exilio europeo acompañado por su esposa Madame Royale.",
+                p2: "Falleció el 3 de junio de 1844 a los 68 años de edad en Gorizia, entonces territorio del Imperio Austríaco (actual Italia). Sus restos mortales reposan en la cripta del monasterio franciscano de Kostanjevica, en Nova Gorica (Eslovenia)."
+            }
+        ];
+
+        const locationsData = {
+            pavon: {
+                tag: "Enclave Seleccionado • Residencia Oficial",
+                title: "Casa de Francisco Pavón (Calle Larga, nº 67)",
+                desc: "Finca señorial propiedad del distinguido ciudadano portuense Francisco Pavón. Del 7 de julio al 2 de octubre de 1823 funcionó como residencia oficial y despacho de alto mando del duque de Angulema, desde donde coordinó el sitio de Cádiz, la Batalla del Trocadero y las negociaciones con el gobierno liberal."
+            },
+            terry: {
+                tag: "Enclave Seleccionado • Alto Mando Militar",
+                title: "Casa-Palacio de la familia Terry",
+                desc: "Elegante casa-palacio de cargadores a Indias destinada a albergar al Mayor General del Ejército y al Estado Mayor Francés. Desde estas dependencias se planificaron los movimientos tácticos de artillería e infantería alrededor de la bahía de Cádiz."
+            },
+            bohl: {
+                tag: "Enclave Seleccionado • Representación Diplomática",
+                title: "Casa de Nicolás Böhl de Faber (Calle San Bartolomé, nº 44)",
+                desc: "Vivienda del célebre erudito hispanista y cónsul afincado en la provincia de Cádiz, Nicolás Böhl de Faber. Fue seleccionada para hospedar al embajador de Francia durante los meses decisivos del cerco militar y las tratativas diplomáticas."
+            },
+            cordoba: {
+                tag: "Enclave Seleccionado • Logística Cortesana",
+                title: "Finca de Luis de Córdoba",
+                desc: "Inmueble portuense asignado a la Intendencia de Palacio, albergando a la servidumbre directa, los servicios administrativos y la escolta personal encargada de la seguridad del duque de Angulema."
+            },
+            muelle: {
+                tag: "Enclave Seleccionado • Escenario de la Restauración",
+                title: "Muelle de El Puerto de Santa María (Río Guadalete)",
+                desc: "Escenario del acontecimiento culminante de la campaña: el 1 de octubre de 1823, Fernando VII y la familia real desembarcaron en sus escalinatas procedentes de Cádiz, siendo recibidos por el duque de Angulema, el duque del Infantado y las autoridades locales."
+            },
+            acuartelamiento: {
+                tag: "Enclave Seleccionado • Acuartelamiento de Tropas",
+                title: "Inmediaciones del Río San Pedro y Castillo de Santa Catalina",
+                desc: "Zonas periféricas donde el general De Burgoing ordenó levantar barracones militares tras su llegada el 26 de junio de 1823 para alojar al grueso de las tropas expedicionarias y, posteriormente, a la guarnición permanente que permaneció hasta 1828."
+            }
+        };
+
+        const networkPeople = [
+            {
+                name: "Fernando VII de España",
+                category: "realeza",
+                catLabel: "Realeza Borbónica",
+                role: "Rey de España y primo hermano",
+                desc: "Objeto central de la expedición de 1823. Desembarcó en El Puerto el 1 de octubre. Aunque Angulema lo restauró en el trono, censuró en sus cartas la extrema represión ejercida por el monarca español al desoír la Ordenanza de Andújar."
+            },
+            {
+                name: "Luis XVIII de Francia",
+                category: "realeza",
+                catLabel: "Realeza Borbónica",
+                role: "Tío paterno y Rey de Francia (hasta 1824)",
+                desc: "Designó a su sobrino Angulema como Comandante en Jefe de los Cien Mil Hijos de San Luis para recuperar el prestigio militar de Francia ante las potencias de la Santa Alianza tras el Congreso de Verona."
+            },
+            {
+                name: "Carlos X de Francia",
+                category: "realeza",
+                catLabel: "Realeza Borbónica",
+                role: "Padre (Conde de Artois) y Rey (1824–1830)",
+                desc: "Líder del sector ultraconservador francés que impulsó la intervención absolutista en España. Su ascenso al trono en 1824 convirtió a Angulema en Delfín de Francia hasta su abdicación en julio de 1830."
+            },
+            {
+                name: "María Teresa Carlota de Francia",
+                category: "realeza",
+                catLabel: "Realeza Borbónica",
+                role: "Esposa (Madame Royale)",
+                desc: "Prima hermana del duque e hija superviviente de Luis XVI y María Antonieta. Representó el máximo símbolo de legitimidad dinástica borbónica y acompañó a Angulema en todos sus exilios."
+            },
+            {
+                name: "Francisco Pavón",
+                category: "puerto",
+                catLabel: "Anfitrión Portuense",
+                role: "Propietario en Calle Larga, nº 67",
+                desc: "Distinguido vecino de El Puerto de Santa María que hospedó al duque de Angulema en su residencia particular, transformada en el Cuartel General del ejército expedicionario durante tres meses."
+            },
+            {
+                name: "Nicolás Böhl de Faber",
+                category: "puerto",
+                catLabel: "Anfitrión Portuense",
+                role: "Erudito, cónsul y anfitrión diplomático",
+                desc: "Hispanista residente en El Puerto cuya vivienda en la calle San Bartolomé, nº 44 sirvió de residencia oficial al embajador de Francia durante las operaciones de asedio sobre Cádiz."
+            },
+            {
+                name: "General De Burgoing",
+                category: "militar",
+                catLabel: "Mandos y Política",
+                role: "Gobernador militar francés en El Puerto",
+                desc: "Dirigió el desembarco del grueso de las tropas francesas el 26 de junio de 1823, asumiendo el gobierno local, dictando bandos de higiene y orden público y construyendo los barracones militares."
+            },
+            {
+                name: "Luis Fernández de Córdova",
+                category: "militar",
+                catLabel: "Mandos y Política",
+                role: "Teniente Coronel de vanguardia realista",
+                desc: "Mando militar español que entró en El Puerto el 24 de junio de 1823 al frente de 3.000 soldados realistas de vanguardia para asegurar la plaza antes de la llegada del Estado Mayor francés."
+            },
+            {
+                name: "Duque del Infantado",
+                category: "militar",
+                catLabel: "Mandos y Política",
+                role: "Aristócrata y líder absolutista español",
+                desc: "Grande de España que formó parte de la comitiva oficial de bienvenida que, junto al duque de Angulema, recibió a Fernando VII en el muelle de El Puerto el 1 de octubre de 1823."
+            }
+        ];
+
+        function wrapLabel(str) {
+            if (str.length <= 16) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let current = '';
+            words.forEach(word => {
+                if ((current + ' ' + word).trim().length <= 16) {
+                    current = (current + ' ' + word).trim();
+                } else {
+                    if (current) lines.push(current);
+                    current = word;
+                }
+            });
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        const bioButtons = document.querySelectorAll('.bio-tab-btn');
+        const bioContent = document.getElementById('bio-stage-content');
+        const bioIndicator = document.getElementById('bio-step-indicator');
+
+        bioButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-stage'), 10);
+                bioButtons.forEach(b => {
+                    b.classList.remove('bg-[#1e3a5f]', 'text-white');
+                    b.classList.add('bg-stone-100', 'text-stone-700');
+                });
+                btn.classList.remove('bg-stone-100', 'text-stone-700');
+                btn.classList.add('bg-[#1e3a5f]', 'text-white');
+
+                const stage = bioStages[idx];
+                bioContent.innerHTML = `
+                    <span class="font-sans-ui text-xs font-bold uppercase tracking-wider text-amber-800">${stage.badge}</span>
+                    <h3 class="text-xl font-bold text-[#1e3a5f]">${stage.title}</h3>
+                    <p class="text-stone-700 leading-relaxed">${stage.p1}</p>
+                    <p class="text-stone-700 leading-relaxed">${stage.p2}</p>
+                `;
+                bioIndicator.textContent = `${idx + 1} / 4`;
+            });
+        });
+
+        const mapNodes = document.querySelectorAll('.map-node');
+        const locDetail = document.getElementById('location-detail');
+
+        mapNodes.forEach(node => {
+            node.addEventListener('click', () => {
+                mapNodes.forEach(n => n.classList.remove('active'));
+                node.classList.add('active');
+                const key = node.getAttribute('data-loc');
+                const info = locationsData[key];
+                locDetail.innerHTML = `
+                    <div class="font-sans-ui text-xs uppercase tracking-wider text-amber-300 font-semibold">${info.tag}</div>
+                    <h4 class="text-lg font-bold mt-1">${info.title}</h4>
+                    <p class="text-sm text-stone-200 mt-2 leading-relaxed">${info.desc}</p>
+                `;
+            });
+        });
+
+        const netGrid = document.getElementById('network-grid');
+        const netFilters = document.querySelectorAll('.net-filter-btn');
+
+        function renderNetwork(filter) {
+            const filtered = filter === 'all'
+                ? networkPeople
+                : networkPeople.filter(p => p.category === filter);
+
+            netGrid.innerHTML = filtered.map(person => `
+                <article class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between hover:border-amber-700 transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                                person.category === 'realeza' ? 'bg-blue-50 text-[#1e3a5f]' :
+                                person.category === 'puerto' ? 'bg-amber-50 text-amber-800' :
+                                'bg-stone-100 text-stone-700'
+                            }">${person.catLabel}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-[#1e3a5f]">${person.name}</h3>
+                        <div class="text-xs font-semibold text-amber-800 mt-0.5">${person.role}</div>
+                        <p class="text-xs text-stone-600 mt-3 leading-relaxed">${person.desc}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        renderNetwork('all');
+
+        netFilters.forEach(btn => {
+            btn.addEventListener('click', () => {
+                netFilters.forEach(b => {
+                    b.classList.remove('bg-[#1e3a5f]', 'text-white');
+                    b.classList.add('bg-stone-200', 'text-stone-700');
+                });
+                btn.classList.remove('bg-stone-200', 'text-stone-700');
+                btn.classList.add('bg-[#1e3a5f]', 'text-white');
+                renderNetwork(btn.getAttribute('data-filter'));
+            });
+        });
+
+        const forcesCtx = document.getElementById('forcesChart').getContext('2d');
+        const invasionData = {
+            labels: ['Soldados Franceses (Cien Mil Hijos)', 'Voluntarios Realistas Españoles'].map(wrapLabel),
+            datasets: [{
+                data: [95000, 30000],
+                backgroundColor: ['#1e3a5f', '#b45309'],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        };
+        const garrisonData = {
+            labels: ['Soldados Acantonados en El Puerto', 'Oficiales Franceses Destinados'].map(wrapLabel),
+            datasets: [{
+                data: [3000, 800],
+                backgroundColor: ['#1e3a5f', '#d97706'],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        };
+
+        const forcesChart = new Chart(forcesCtx, {
+            type: 'doughnut',
+            data: invasionData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { family: 'system-ui', size: 12 }, color: '#374151' }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                return ` ${ctx.parsed.toLocaleString('es-ES')} efectivos`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const btnInvasion = document.getElementById('btn-chart-invasion');
+        const btnGarrison = document.getElementById('btn-chart-garrison');
+        const forcesDesc = document.getElementById('chart-forces-desc');
+
+        btnInvasion.addEventListener('click', () => {
+            btnInvasion.classList.add('bg-[#1e3a5f]', 'text-white');
+            btnInvasion.classList.remove('text-stone-700');
+            btnGarrison.classList.remove('bg-[#1e3a5f]', 'text-white');
+            btnGarrison.classList.add('text-stone-700');
+            forcesDesc.textContent = 'Fuerza expedicionaria total que cruzó el río Bidasoa el 7 de abril de 1823 bajo el mando supremo del duque de Angulema.';
+            forcesChart.data = invasionData;
+            forcesChart.update();
+        });
+
+        btnGarrison.addEventListener('click', () => {
+            btnGarrison.classList.add('bg-[#1e3a5f]', 'text-white');
+            btnGarrison.classList.remove('text-stone-700');
+            btnInvasion.classList.remove('bg-[#1e3a5f]', 'text-white');
+            btnInvasion.classList.add('text-stone-700');
+            forcesDesc.textContent = 'Contingente permanente francés que permaneció acantonado en El Puerto de Santa María durante cinco años (1823–1828).';
+            forcesChart.data = garrisonData;
+            forcesChart.update();
+        });
+
+        const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+        new Chart(timelineCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'Jun 1823 Vanguardia',
+                    'Jul–Oct 1823 Cuartel General',
+                    '1824–1827 Ocupación Estable',
+                    '1828 Retirada Final'
+                ].map(wrapLabel),
+                datasets: [{
+                    label: 'Efectivos en El Puerto (estimación mínima)',
+                    data: [3000, 8500, 3800, 0],
+                    backgroundColor: ['#64748b', '#b45309', '#1e3a5f', '#cbd5e1'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                if (ctx.parsed.y === 0) return ' Evacuación completa en 1828';
+                                return ` ~${ctx.parsed.y.toLocaleString('es-ES')} efectivos militares`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            font: { family: 'system-ui', size: 11 },
+                            callback: val => val.toLocaleString('es-ES')
+                        },
+                        grid: { color: '#f3f4f6' }
+                    },
+                    x: {
+                        ticks: { font: { family: 'system-ui', size: 11 } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
