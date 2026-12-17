@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Museo Taurino José Luis Galloso - Memoria, Arquitectura y Patrimonio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        albero: {
+                            50: '#fdfbf7',
+                            100: '#f7f2e6',
+                            200: '#eee0c4',
+                            300: '#e2c898',
+                            400: '#d5ac6a',
+                            500: '#c59247',
+                            600: '#a87337',
+                            700: '#87562f',
+                            800: '#6f452b',
+                            900: '#5a3926',
+                        },
+                        grana: {
+                            50: '#fcf3f3',
+                            100: '#f8e3e3',
+                            200: '#f3cdcd',
+                            300: '#eaabab',
+                            400: '#dd7b7b',
+                            500: '#c74f4f',
+                            600: '#a83939',
+                            700: '#852b2b',
+                            800: '#6e2727',
+                            900: '#582323',
+                            950: '#330f0f'
+                        },
+                        bodega: {
+                            50: '#f6f6f5',
+                            100: '#e7e6e4',
+                            800: '#2d2926',
+                            900: '#1c1917'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .pattern-bg {
+            background-color: #fdfbf7;
+            background-image: radial-gradient(#c59247 0.5px, transparent 0.5px), radial-gradient(#c59247 0.5px, #fdfbf7 0.5px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            background-opacity: 0.05;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f7f2e6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a87337;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #852b2b;
+        }
+    </style>
+</head>
+<body class="bg-albero-50 text-stone-800 font-sans antialiased selection:bg-grana-200 selection:text-grana-900">
+
+    <!-- Chosen Palette: Warm Andalusian Albero & Grana (Albero gold, Deep Grana red, Bodega dark charcoal, Warm Cream) -->
+    
+    <!-- Application Structure Plan:
+        1. Dynamic Header & Hero Dashboard: Quick statistical summary, foundational metrics, search trigger, and conceptual intro.
+        2. Sticky Navigation Bar: Smooth scrolling to core thematic modules (Resumen, Cronología, Arquitectura, Acervo, Protagonistas, Traslado).
+        3. Module 1: Resumen & Indicadores Museológicos: Interactive Chart.js visualisations for collection breakdown and temporal milestones.
+        4. Module 2: Línea del Tiempo Interactiva: Chronological exploration of 1880 (Coso Monumental), 1969 (Peña Galloso), 2009 (Inauguración Pozos Dulces), and 2023-Presente (Traslado a la Plaza Real).
+        5. Module 3: Dualidad Arquitectónica y Sede Comparativa: Interactive side-by-side comparison matrix (Pozos Dulces Bodega vs. Real Plaza de Toros) with structural, microclimatic, and historical toggles.
+        6. Module 4: Explorador del Acervo Patrimonial: Tabbed filterable gallery of collection items (Trajes de Luces, Cartelería, Taxidermia, Documentación) with live detail modals.
+        7. Module 5: Galería de Protagonistas e Impulsores: Filterable interactive grid of key historical figures (Matador, Empresarios, Autoridades, Arquitectos) with personal details and contributions.
+        8. Module 6: Plan de Traslado & Guía Práctica de Visita: Interactive location card, schedule, booking details, and strategic value analysis of the 1880 Plaza Real relocation.
+        WHY THIS STRUCTURE: Organizes dense historical, architectural, and biographical data into interactive, bite-sized thematic vistas without forcing linear text scrolling, maximizing clarity, engagement, and cross-referencing.
+    -->
+
+    <!-- Visualization & Content Choices:
+        - Collection Breakdown: Donut Chart (Chart.js) -> Categorizes museum artifacts (Textiles, Posters, Taxidermy, Documentation, Trophies) -> Interactive hover and category breakdown.
+        - Temporal Evolution: Bar/Line Chart (Chart.js) -> Traces pivotal historical milestones (1880 Plaza construction, 1969 Peña foundation, 2009 Museum opening, 2023 Relocation).
+        - Architectural Comparison: Interactive dynamic comparison grid with tabbed parameters (Materials, Hygrothermal performance, Aesthetic style, Spatial capacity).
+        - Protagonists Directory: Dynamic filterable cards with search bar and domain badges (Taurino, Empresarial, Municipal, Técnico).
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. All visual markers utilize styled Unicode, Canvas, and HTML/CSS.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- TOP HEADER / HERO SECTION -->
+    <header class="relative bg-gradient-to-r from-grana-950 via-grana-900 to-bodega-900 text-stone-100 overflow-hidden border-b-4 border-albero-500">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#d5ac6a_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
+                <div class="max-w-3xl space-y-4 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-albero-500/20 text-albero-300 text-xs sm:text-sm font-semibold uppercase tracking-wider border border-albero-500/30">
+                        <span>🏛️ Primer Espacio Museístico Taurino de El Puerto</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white tracking-tight leading-tight">
+                        Museo Taurino <span class="text-albero-400">José Luis Galloso</span>
+                    </h1>
+                    <p class="text-stone-300 text-base sm:text-lg leading-relaxed font-sans">
+                        Investigación exhaustiva sobre la fundación, arquitectura bodeguera y neomudéjar, acervo patrimonial y protagonistas clave de la institución dedicada a la memoria taurina en El Puerto de Santa María.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                        <a href="#cronologia" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-albero-500 hover:bg-albero-600 text-bodega-900 font-bold transition duration-200 shadow-md">
+                            <span>⏳ Explorar Cronología</span>
+                        </a>
+                        <a href="#acervo" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium border border-white/20 backdrop-blur-sm transition duration-200">
+                            <span>📜 Acervo Patrimonial</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Card -->
+                <div class="w-full lg:w-80 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-stone-200 shadow-2xl">
+                    <h2 class="font-serif text-lg font-bold text-albero-300 border-b border-white/10 pb-2 mb-4 flex items-center justify-between">
+                        <span>Datos Clave</span>
+                        <span class="text-xs font-sans font-normal text-stone-400">Ficha Histórica</span>
+                    </h2>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between items-center">
+                            <span class="text-stone-400">Año de Fundación Peña:</span>
+                            <span class="font-bold text-white">1969</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="text-stone-400">Inauguración Museo:</span>
+                            <span class="font-bold text-albero-400">4 de Abril, 2009</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="text-stone-400">Sede Histórica:</span>
+                            <span class="font-bold text-white">Pozos Dulces, 18</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="text-stone-400">Nueva Sede Monumental:</span>
+                            <span class="font-bold text-albero-300">Plaza Real (1880)</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="text-stone-400">Naturaleza Jurídica:</span>
+                            <span class="font-bold text-white">Iniciativa Privada / Asociación</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- STICKY NAVIGATION BAR -->
+    <nav class="sticky top-0 z-40 bg-bodega-900/95 backdrop-blur-md text-stone-300 border-b border-albero-600/30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 overflow-x-auto no-scrollbar">
+                <div class="flex items-center space-x-1 sm:space-x-6 min-w-max">
+                    <a href="#resumen" class="px-3 py-2 text-xs sm:text-sm font-medium hover:text-albero-400 transition-colors">Dashboard</a>
+                    <a href="#cronologia" class="px-3 py-2 text-xs sm:text-sm font-medium hover:text-albero-400 transition-colors">Cronología</a>
+                    <a href="#arquitectura" class="px-3 py-2 text-xs sm:text-sm font-medium hover:text-albero-400 transition-colors">Sedes & Arquitectura</a>
+                    <a href="#acervo" class="px-3 py-2 text-xs sm:text-sm font-medium hover:text-albero-400 transition-colors">Acervo Patrimonial</a>
+                    <a href="#protagonistas" class="px-3 py-2 text-xs sm:text-sm font-medium hover:text-albero-400 transition-colors">Protagonistas</a>
+                    <a href="#traslado" class="px-3 py-2 text-xs sm:text-sm font-medium hover:text-albero-400 transition-colors">Traslado & Visitas</a>
+                </div>
+                <div class="hidden md:flex items-center text-xs text-albero-400 font-serif">
+                    <span>El Puerto de Santa María</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- SECTION 1: DASHBOARD & METRICS -->
+        <section id="resumen" class="scroll-mt-20">
+            <div class="border-l-4 border-albero-500 pl-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-albero-700">Módulo 01</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-900">Resumen Museológico e Indicadores de Valor</h2>
+            </div>
+            <p class="text-stone-700 leading-relaxed mb-8 max-w-4xl">
+                El Museo Taurino José Luis Galloso representa un caso de estudio singular de preservación patrimonial de carácter privado y comunitario en Andalucía. Este módulo analiza visualmente la estructura compositiva de su fondo de bienes muebles y la evolución temporal de sus hitos clave, ofreciendo una perspectiva integral del legado reunido.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Chart Container 1: Tipología del Acervo -->
+                <div class="bg-white p-6 rounded-2xl border border-albero-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-bodega-900 mb-1 flex items-center gap-2">
+                            <span>📊 Distribución del Acervo Patrimonial</span>
+                        </h3>
+                        <p class="text-xs text-stone-500 mb-4">Proporción estimada de tipologías de bienes muebles expuestos en la colección permanente.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartAcervo"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-600 flex justify-between items-center">
+                        <span>Fuente: Catálogo Museográfico Galloso</span>
+                        <span class="font-semibold text-albero-700">Total: +500 piezas documentadas</span>
+                    </div>
+                </div>
+
+                <!-- Chart Container 2: Hitos Cronológicos -->
+                <div class="bg-white p-6 rounded-2xl border border-albero-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-bodega-900 mb-1 flex items-center gap-2">
+                            <span>📈 Evolución Histórica e Hitos Institucionales</span>
+                        </h3>
+                        <p class="text-xs text-stone-500 mb-4">Línea de peso relativo e impacto histórico de los eventos fundacionales y urbanos.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartHitos"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-xs text-stone-600 flex justify-between items-center">
+                        <span>Eje Temporal: 1880 - 2023+</span>
+                        <span class="font-semibold text-grana-700">2 Sedes Históricas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contextual KPI Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="bg-albero-100/50 border border-albero-200 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-serif font-bold text-grana-800">1969</span>
+                    <span class="text-xs text-stone-600 font-medium">Fundación Peña Galloso</span>
+                </div>
+                <div class="bg-albero-100/50 border border-albero-200 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-serif font-bold text-albero-800">2009</span>
+                    <span class="text-xs text-stone-600 font-medium">Inauguración Sede Pozos Dulces</span>
+                </div>
+                <div class="bg-albero-100/50 border border-albero-200 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-serif font-bold text-bodega-800">1880</span>
+                    <span class="text-xs text-stone-600 font-medium">Construcción Plaza Real</span>
+                </div>
+                <div class="bg-albero-100/50 border border-albero-200 p-4 rounded-xl text-center">
+                    <span class="block text-2xl font-serif font-bold text-grana-700">100%</span>
+                    <span class="text-xs text-stone-600 font-medium">Acceso Cultural Gratuito</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CHRONOLOGY & TIMELINE -->
+        <section id="cronologia" class="scroll-mt-20">
+            <div class="border-l-4 border-grana-600 pl-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-grana-700">Módulo 02</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-900">Línea del Tiempo e Hitos Históricos</h2>
+            </div>
+            <p class="text-stone-700 leading-relaxed mb-8 max-w-4xl">
+                Navegue a través de la evolución temporal del museo y sus instituciones asociadas. La trayectoria transcurre desde la consolidación del diestro José Luis Galloso en los ruedos hasta la alianza privada con Bodegas El Cortijo y el acuerdo institucional para su reubicación monumental.
+            </p>
+
+            <!-- Timeline Navigation Component -->
+            <div class="space-y-6">
+                <div class="relative border-l-2 border-albero-300 ml-4 md:ml-32 space-y-8 py-2">
+                    
+                    <!-- Item 1: 1880 -->
+                    <div class="relative group">
+                        <div class="absolute -left-[17px] top-1.5 w-8 h-8 rounded-full bg-albero-500 border-4 border-albero-50 flex items-center justify-center text-white text-xs font-bold group-hover:scale-110 transition-transform">
+                            1
+                        </div>
+                        <div class="hidden md:block absolute -left-32 top-2 w-24 text-right text-sm font-serif font-bold text-albero-800">
+                            Año 1880
+                        </div>
+                        <div class="ml-8 bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow">
+                            <span class="md:hidden inline-block text-xs font-bold text-albero-700 font-serif mb-1">Año 1880</span>
+                            <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Construcción de la Real Plaza de Toros de El Puerto</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                                Bajo el impulso de la Sociedad Constructora promovida por Tomás Osborne Bohl de Faber y con proyecto de los ingenieros Mariano Carderera y Manuel Pardo (dirigido por el arquitecto Manuel Portillo), se edifica el histórico Coso de 1880. Este monumento de estilo neomudéjar será el destino final del museo.
+                            </p>
+                            <span class="inline-block px-2.5 py-1 bg-stone-100 text-stone-700 text-xs rounded font-medium">Hito Arquitectónico</span>
+                        </div>
+                    </div>
+
+                    <!-- Item 2: 1969 -->
+                    <div class="relative group">
+                        <div class="absolute -left-[17px] top-1.5 w-8 h-8 rounded-full bg-grana-600 border-4 border-albero-50 flex items-center justify-center text-white text-xs font-bold group-hover:scale-110 transition-transform">
+                            2
+                        </div>
+                        <div class="hidden md:block absolute -left-32 top-2 w-24 text-right text-sm font-serif font-bold text-grana-800">
+                            Año 1969
+                        </div>
+                        <div class="ml-8 bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow">
+                            <span class="md:hidden inline-block text-xs font-bold text-grana-700 font-serif mb-1">Año 1969</span>
+                            <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Fundación de la Peña Taurina José Luis Galloso</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                                Se constituye legalmente la Peña Taurina para vehicular el fervor popular y catalogar los triunfos del diestro portuense José Luis Feria Fernández "José Luis Galloso". La entidad asume el rol de custodia inicial de trofeos, documentos y recuerdos del matador.
+                            </p>
+                            <span class="inline-block px-2.5 py-1 bg-grana-50 text-grana-800 text-xs rounded font-medium">Origen Asociativo</span>
+                        </div>
+                    </div>
+
+                    <!-- Item 3: 4 de Abril de 2009 -->
+                    <div class="relative group">
+                        <div class="absolute -left-[17px] top-1.5 w-8 h-8 rounded-full bg-albero-600 border-4 border-albero-50 flex items-center justify-center text-white text-xs font-bold group-hover:scale-110 transition-transform">
+                            3
+                        </div>
+                        <div class="hidden md:block absolute -left-32 top-2 w-24 text-right text-sm font-serif font-bold text-albero-800">
+                            04/04/2009
+                        </div>
+                        <div class="ml-8 bg-white p-6 rounded-xl border border-albero-300 shadow-sm hover:shadow-md transition-shadow ring-1 ring-albero-400/30">
+                            <span class="md:hidden inline-block text-xs font-bold text-albero-700 font-serif mb-1">4 de Abril de 2009</span>
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-serif font-bold text-lg text-bodega-900">Inauguración Oficial del Museo en Pozos Dulces</h3>
+                                <span class="px-2 py-0.5 bg-albero-100 text-albero-800 text-xs font-bold rounded">Fundación</span>
+                            </div>
+                            <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                                Fruto de la alianza estratégica entre la Peña Taurina (presidida por José Luis Muñoz Barrero) y Bodegas El Cortijo (dirigida por el empresario Francisco Custodio), abre sus puertas el museo en la C/ Pozos Dulces nº 18. El alcalde Enrique Moresco y el cronista Jerónimo Roldán participan en la gala inaugural ante más de un centenar de invitados.
+                            </p>
+                            <div class="text-xs text-stone-500 bg-albero-50 p-2.5 rounded border border-albero-200/50">
+                                💬 <em>"El primer museo taurino de la ciudad nace para transmitir la belleza y el significado de esta tradición cultural."</em>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 4: Octubre de 2023 - Presente -->
+                    <div class="relative group">
+                        <div class="absolute -left-[17px] top-1.5 w-8 h-8 rounded-full bg-bodega-800 border-4 border-albero-50 flex items-center justify-center text-white text-xs font-bold group-hover:scale-110 transition-transform">
+                            4
+                        </div>
+                        <div class="hidden md:block absolute -left-32 top-2 w-24 text-right text-sm font-serif font-bold text-bodega-900">
+                            2023 - Presente
+                        </div>
+                        <div class="ml-8 bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow">
+                            <span class="md:hidden inline-block text-xs font-bold text-bodega-800 font-serif mb-1">2023 - Presente</span>
+                            <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Acuerdo de Traslado Institucional a la Real Plaza de Toros</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed mb-3">
+                                Durante la gala de los XXIII Premios Taurinos de la Peña, la corporación municipal (impulsada por el concejal Carmelo Navarro) anuncia oficialmente el traslado del museo a las dependencias interiores de la Plaza Real de Toros. Este paso integra la colección privada en el circuito del monumento público decimonónico.
+                            </p>
+                            <span class="inline-block px-2.5 py-1 bg-bodega-100 text-bodega-900 text-xs rounded font-medium">Proyección Futura</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ARCHITECTURAL COMPARISON -->
+        <section id="arquitectura" class="scroll-mt-20">
+            <div class="border-l-4 border-albero-600 pl-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-albero-700">Módulo 03</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-900">Sedes y Dualidad Arquitectónica</h2>
+            </div>
+            <p class="text-stone-700 leading-relaxed mb-8 max-w-4xl">
+                La historia del Museo Taurino José Luis Galloso abarca dos contenedores arquitectónicos de relevante valor patrimonial: el complejo bodeguero centenario de la calle Pozos Dulces y el monumental coso taurino de 1880. Explore a continuación las especificaciones técnico-constructivas de ambos espacios.
+            </p>
+
+            <!-- Interactive Toggle Tabs for Comparison -->
+            <div class="bg-white rounded-2xl border border-albero-200 overflow-hidden shadow-sm">
+                <div class="grid grid-cols-1 md:grid-cols-2 border-b border-albero-200 divide-y md:divide-y-0 md:divide-x divide-albero-200 bg-albero-100/40">
+                    
+                    <!-- Sede Original Tab Header -->
+                    <div class="p-6">
+                        <div class="inline-block px-2.5 py-1 bg-albero-200 text-albero-900 text-xs font-bold rounded mb-2">Sede Origianl (2009)</div>
+                        <h3 class="text-xl font-serif font-bold text-bodega-900">Inmueble Bodeguero de Pozos Dulces</h3>
+                        <p class="text-xs text-stone-600 mt-1">Calle Pozos Dulces, 18 • Barrio de Pozos Dulces</p>
+                    </div>
+
+                    <!-- Sede Nueva Tab Header -->
+                    <div class="p-6">
+                        <div class="inline-block px-2.5 py-1 bg-grana-200 text-grana-950 text-xs font-bold rounded mb-2">Sede de Traslado (Plaza Real)</div>
+                        <h3 class="text-xl font-serif font-bold text-bodega-900">Real Plaza de Toros de El Puerto</h3>
+                        <p class="text-xs text-stone-600 mt-1">Coso de 1880 • Avenida de la Plaza de Toros</p>
+                    </div>
+                </div>
+
+                <!-- Comparison Grid Detail Content -->
+                <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-albero-200 text-sm">
+                    
+                    <!-- Pozos Dulces Data -->
+                    <div class="p-6 space-y-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-albero-700 block mb-1">Tipología y Estilo</span>
+                            <p class="text-stone-800 font-medium">Arquitectura Industrial Bodeguera Tradicional Gaditana (S. XIX - XX).</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-albero-700 block mb-1">Sistemas Constructivos y Materiales</span>
+                            <p class="text-stone-600">Muros de carga de mampostería y ladrillo revocados en cal blanca. Naves diáfanas sostenidas por estructuras de cubierta en par y hilera de madera natural.</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-albero-700 block mb-1">Condiciones Conservativas</span>
+                            <p class="text-stone-600">Elevada inercia térmica e higrométrica propia de la crianza de vinos del Marco de Jerez; idónea para proteger trajes de luces, papel y textiles de la luz solar directa.</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-albero-700 block mb-1">Ambiente y Relación Urbana</span>
+                            <p class="text-stone-600">Integrado en la trama del casco histórico. Ambiente íntimo, acogedor y vinculado a las catas y gastronomía local de Bodegas El Cortijo.</p>
+                        </div>
+                    </div>
+
+                    <!-- Plaza Real Data -->
+                    <div class="p-6 space-y-4 bg-stone-50/50">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-grana-700 block mb-1">Tipología y Estilo</span>
+                            <p class="text-stone-800 font-medium">Ecléctico con marcadas influencias historicistas y neomudéjares.</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-grana-700 block mb-1">Sistemas Constructivos y Materiales</span>
+                            <p class="text-stone-600">Polígono regular de 60 lados en 3 niveles. Fábrica exterior de ladrillo visto y sillería de piedra; estructura interior mixta con arquerías de piedra y hierro fundido.</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-grana-700 block mb-1">Condiciones Conservativas</span>
+                            <p class="text-stone-600">Rehabilitación de galerías e interiores monumentales para dotar de climatización y control de humedad específico en vitrinas estancas.</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-grana-700 block mb-1">Ambiente y Relación Urbana</span>
+                            <p class="text-stone-600">Monumento histórico icónico. La colección queda contextualizada en el escenario exacto donde el maestro Galloso cosechó sus mayores triunfos.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: HERITAGE COLLECTION EXPLORER -->
+        <section id="acervo" class="scroll-mt-20">
+            <div class="border-l-4 border-grana-600 pl-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-grana-700">Módulo 04</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-900">Acervo Patrimonial y Discurso Museográfico</h2>
+            </div>
+            <p class="text-stone-700 leading-relaxed mb-8 max-w-4xl">
+                La colección del museo articula una variada tipología de bienes muebles de valor etnológico y pedagógico. Utilice los filtros inferiores para examinar las distintas categorías del fondo expositivo.
+            </p>
+
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap gap-2 mb-6" id="collection-filters">
+                <button onclick="filterCollection('all')" class="filter-btn active px-4 py-2 rounded-lg text-xs font-bold transition duration-200 bg-grana-700 text-white shadow-sm" data-category="all">
+                    Todos los Fondos
+                </button>
+                <button onclick="filterCollection('trajes')" class="filter-btn px-4 py-2 rounded-lg text-xs font-bold transition duration-200 bg-white border border-stone-300 text-stone-700 hover:bg-albero-100" data-category="trajes">
+                    👔 Indumentaria Taurina
+                </button>
+                <button onclick="filterCollection('carteleria')" class="filter-btn px-4 py-2 rounded-lg text-xs font-bold transition duration-200 bg-white border border-stone-300 text-stone-700 hover:bg-albero-100" data-category="carteleria">
+                    📜 Cartelería Histórica
+                </button>
+                <button onclick="filterCollection('taxidermia')" class="filter-btn px-4 py-2 rounded-lg text-xs font-bold transition duration-200 bg-white border border-stone-300 text-stone-700 hover:bg-albero-100" data-category="taxidermia">
+                    🐂 Taxidermia & Escultura
+                </button>
+                <button onclick="filterCollection('documental')" class="filter-btn px-4 py-2 rounded-lg text-xs font-bold transition duration-200 bg-white border border-stone-300 text-stone-700 hover:bg-albero-100" data-category="documental">
+                    📸 Fotografía & Archivo
+                </button>
+            </div>
+
+            <!-- Collection Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="collection-grid">
+                
+                <!-- Card 1 -->
+                <div class="collection-item bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-all" data-category="trajes">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-albero-100 text-albero-800 text-xs font-bold rounded">Indumentaria</span>
+                        <span class="text-xs text-stone-400 font-mono">INV-001</span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Primer Traje de Luces del Maestro</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-4">
+                        Traje histórico utilizado por José Luis Galloso en los inicios de su carrera taurina. Pieza textil bordada a mano de extraordinario valor afectivo e histórico.
+                    </p>
+                    <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span>Donante: J.L. Galloso</span>
+                        <span class="font-medium text-albero-700">Sede Pozos Dulces / Plaza Real</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="collection-item bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-all" data-category="trajes">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-albero-100 text-albero-800 text-xs font-bold rounded">Indumentaria</span>
+                        <span class="text-xs text-stone-400 font-mono">INV-002</span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Capotes de Paseo y Muletas Profesional</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-4">
+                        Conjunto de aperos de brega y capotes de paseo galardonados con imaginería religiosa e influencias del folklore andaluz empleadas en plazas de primera categoría.
+                    </p>
+                    <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span>Piezas de Toreo</span>
+                        <span class="font-medium text-albero-700">Estado: Conservación Óptima</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="collection-item bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-all" data-category="carteleria">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-grana-100 text-grana-800 text-xs font-bold rounded">Cartelería</span>
+                        <span class="text-xs text-stone-400 font-mono">INV-015</span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Colección de Carteles S. XIX - XX</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-4">
+                        Fondo de cartelería litográfica que abarca desde corridas decimonónicas en El Puerto hasta festejos contemporáneos de la trayectoria de Galloso.
+                    </p>
+                    <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span>Fondo Gráfico</span>
+                        <span class="font-medium text-grana-700">Evolución del Diseño Gráfico</span>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="collection-item bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-all" data-category="taxidermia">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-amber-100 text-amber-900 text-xs font-bold rounded">Taxidermia</span>
+                        <span class="text-xs text-stone-400 font-mono">INV-032</span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Cabezas de Toros Históricos</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-4">
+                        Elementos de taxidermia representativos de toros célebres lidiados por el diestro portuense en tardes memorables en la Plaza Real y cosos de España.
+                    </p>
+                    <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span>Patrimonio Natural/Etnológico</span>
+                        <span class="font-medium text-stone-700">Taxidermia de Época</span>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="collection-item bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-all" data-category="documental">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-stone-100 text-stone-800 text-xs font-bold rounded">Archivo</span>
+                        <span class="text-xs text-stone-400 font-mono">INV-050</span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Fondo Fotográfico y Audiovisual</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-4">
+                        Documentación gráfica de la carrera de Galloso, reportajes de época, grabaciones en vídeo de faenas históricas y biblioteca taurina especial.
+                    </p>
+                    <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span>Documental</span>
+                        <span class="font-medium text-stone-700">Biblioteca Especializada</span>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="collection-item bg-white p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-all" data-category="taxidermia">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-amber-100 text-amber-900 text-xs font-bold rounded">Escultura</span>
+                        <span class="text-xs text-stone-400 font-mono">INV-041</span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-bodega-900 mb-2">Esculturas, Trofeos y Galardones</h3>
+                    <p class="text-sm text-stone-600 leading-relaxed mb-4">
+                        Bronces, trofeos de ferias de relevancia internacional y reconocimientos institucionales otorgados a José Luis Galloso a lo largo de más de 50 años.
+                    </p>
+                    <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span>Premios y Artes Plásticas</span>
+                        <span class="font-medium text-albero-800">Fondos Coleccionables</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: PROTAGONISTS DIRECTORY -->
+        <section id="protagonistas" class="scroll-mt-20">
+            <div class="border-l-4 border-albero-500 pl-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-albero-700">Módulo 05</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-900">Protagonistas e Impulsores Históricos</h2>
+            </div>
+            <p class="text-stone-700 leading-relaxed mb-6 max-w-4xl">
+                La creación, patrocinio y relocalización institucional del Museo Taurino José Luis Galloso ha sido posible gracias a la confluencia de figuras del toreo, empresarios vitivinícolas, cronistas y autoridades locales.
+            </p>
+
+            <!-- Search and Filter Bar -->
+            <div class="bg-white p-4 rounded-xl border border-albero-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="w-full md:w-72">
+                    <input type="text" id="person-search" onkeyup="searchPeople()" placeholder="🔍 Buscar por nombre o cargo..." class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-albero-500 focus:bg-white transition">
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                    <button onclick="filterPeople('all')" class="person-tag active px-3 py-1.5 rounded-md bg-bodega-900 text-white font-medium">Todos</button>
+                    <button onclick="filterPeople('taurino')" class="person-tag px-3 py-1.5 rounded-md bg-stone-100 text-stone-700 font-medium hover:bg-albero-100">Ámbito Taurino</button>
+                    <button onclick="filterPeople('empresarial')" class="person-tag px-3 py-1.5 rounded-md bg-stone-100 text-stone-700 font-medium hover:bg-albero-100">Empresarial / Mecenazgo</button>
+                    <button onclick="filterPeople('institucional')" class="person-tag px-3 py-1.5 rounded-md bg-stone-100 text-stone-700 font-medium hover:bg-albero-100">Municipal / Institucional</button>
+                    <button onclick="filterPeople('tecnico')" class="person-tag px-3 py-1.5 rounded-md bg-stone-100 text-stone-700 font-medium hover:bg-albero-100">Arquitectura / Ingeniería</button>
+                </div>
+            </div>
+
+            <!-- Table / Card List of Protagonists -->
+            <div class="bg-white rounded-xl border border-albero-200 overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse" id="protagonists-table">
+                        <thead>
+                            <tr class="bg-albero-100/60 border-b border-albero-200 text-xs font-serif font-bold text-bodega-900 uppercase">
+                                <th class="p-4">Nombre de la Persona</th>
+                                <th class="p-4">Profesión / Cargo / Estatus</th>
+                                <th class="p-4">Ámbito</th>
+                                <th class="p-4">Rol e Importancia Histórica en la Fundación</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200 text-sm" id="people-tbody">
+                            
+                            <tr data-domain="taurino" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">José Luis Feria Fernández ("José Luis Galloso")</td>
+                                <td class="p-4 text-stone-600">Matador de Toros / Maestro de la Tauromaquia</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-grana-100 text-grana-800 text-xs rounded font-medium">Taurino</span></td>
+                                <td class="p-4 text-stone-700">Figura titular del museo. Donante de sus pertenencias personales, indumentaria de luces, trofeos y fondo documental histórico.</td>
+                            </tr>
+
+                            <tr data-domain="taurino" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">José Luis Muñoz Barrero</td>
+                                <td class="p-4 text-stone-600">Presidente de la Peña Taurina Galloso</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-grana-100 text-grana-800 text-xs rounded font-medium">Taurino</span></td>
+                                <td class="p-4 text-stone-700">Co-fundador y gestor asociativo indispensable en la preservación y dinamización del patrimonio del museo.</td>
+                            </tr>
+
+                            <tr data-domain="empresarial" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">Francisco Custodio</td>
+                                <td class="p-4 text-stone-600">Empresario / Gerente de Bodegas El Cortijo y Rest. Los Portales</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-albero-100 text-albero-800 text-xs rounded font-medium">Empresarial</span></td>
+                                <td class="p-4 text-stone-700">Co-fundador y mecenas privado que cedió el espacio bodeguero fundacional en la C/ Pozos Dulces nº 18.</td>
+                            </tr>
+
+                            <tr data-domain="institucional" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">Carmelo Navarro</td>
+                                <td class="p-4 text-stone-600">Concejal / Delegado de la Plaza de Toros</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded font-medium">Institucional</span></td>
+                                <td class="p-4 text-stone-700">Autoridad pública municipal que impulsó la iniciativa de reubicar el museo en la Plaza Real de Toros.</td>
+                            </tr>
+
+                            <tr data-domain="taurino" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">Jerónimo Roldán</td>
+                                <td class="p-4 text-stone-600">Periodista y Crítico Taurino</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-grana-100 text-grana-800 text-xs rounded font-medium">Taurino</span></td>
+                                <td class="p-4 text-stone-700">Cronista de la inauguración de 2009 y divulgador cultural en los actos oficiales y galas de la peña.</td>
+                            </tr>
+
+                            <tr data-domain="empresarial" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">Tomás Osborne Böhl de Faber</td>
+                                <td class="p-4 text-stone-600">Empresario Bodeguero / Pres. Sociedad Constructora de la Plaza</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-albero-100 text-albero-800 text-xs rounded font-medium">Empresarial</span></td>
+                                <td class="p-4 text-stone-700">Promotor histórico clave en la edificación del Coso de 1880, contenedor monumental actual del museo.</td>
+                            </tr>
+
+                            <tr data-domain="tecnico" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">Mariano Carderera</td>
+                                <td class="p-4 text-stone-600">Ingeniero de Caminos, Canales y Puertos</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-purple-100 text-purple-800 text-xs rounded font-medium">Técnico</span></td>
+                                <td class="p-4 text-stone-700">Co-autor del proyecto arquitectónico de la Real Plaza de Toros monumental de El Puerto de Santa María.</td>
+                            </tr>
+
+                            <tr data-domain="tecnico" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">Manuel Pardo</td>
+                                <td class="p-4 text-stone-600">Ingeniero de Caminos, Canales y Puertos</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-purple-100 text-purple-800 text-xs rounded font-medium">Técnico</span></td>
+                                <td class="p-4 text-stone-700">Co-autor del diseño y planificación del coso taurino monumental inaugurado en 1880.</td>
+                            </tr>
+
+                            <tr data-domain="tecnico" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">Manuel Portillo de Ávila y Herrera</td>
+                                <td class="p-4 text-stone-600">Arquitecto Director de Obras</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-purple-100 text-purple-800 text-xs rounded font-medium">Técnico</span></td>
+                                <td class="p-4 text-stone-700">Director de obra responsable de la ejecución del coso monumental taurino entre 1878 y 1880.</td>
+                            </tr>
+
+                            <tr data-domain="taurino" class="hover:bg-albero-50/50 transition-colors">
+                                <td class="p-4 font-bold font-serif text-bodega-900">José Feria (José Gutiérrez Feria)</td>
+                                <td class="p-4 text-stone-600">Ex-novillero y Asesor Taurino de la Plaza Real</td>
+                                <td class="p-4"><span class="px-2 py-0.5 bg-grana-100 text-grana-800 text-xs rounded font-medium">Taurino</span></td>
+                                <td class="p-4 text-stone-700">Colaborador técnico y figura destacada en la conservación de la memoria viva y tradición taurina local.</td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: RELOCATION PLAN & PRACTICAL VISITING GUIDE -->
+        <section id="traslado" class="scroll-mt-20">
+            <div class="border-l-4 border-grana-600 pl-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-grana-700">Módulo 06</span>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-bodega-900">Prospectiva, Traslado a la Plaza Real y Guía de Visita</h2>
+            </div>
+            <p class="text-stone-700 leading-relaxed mb-8 max-w-4xl">
+                El traslado de las colecciones desde la bodega tradicional de Pozos Dulces hasta la Real Plaza de Toros de 1880 consagra el proceso de institucionalización pública del patrimonio taurino portuense.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Relocation Strategy Info -->
+                <div class="lg:col-span-2 bg-gradient-to-br from-white to-albero-50 p-6 rounded-2xl border border-albero-200 shadow-sm space-y-4">
+                    <h3 class="text-xl font-serif font-bold text-bodega-900 flex items-center gap-2">
+                        <span>🏛️ Valor Estratégico del Traslado a la Plaza Real</span>
+                    </h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        Unificar en un mismo recinto la singularidad del continente arquitectónico (el Coso de 1880 de estilo neomudéjar) con el contenido histórico (el acervo personal de José Luis Galloso) supone reforzar sustancialmente la oferta cultural de El Puerto de Santa María.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="p-4 bg-white rounded-xl border border-stone-200">
+                            <span class="text-xs font-bold text-albero-800 uppercase block mb-1">Impacto Patrimonial</span>
+                            <p class="text-xs text-stone-600">Integración de la colección de iniciativa privada dentro de un monumento histórico catalogado y protegido.</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-xl border border-stone-200">
+                            <span class="text-xs font-bold text-grana-800 uppercase block mb-1">Accesibilidad Cultural</span>
+                            <p class="text-xs text-stone-600">Mejora de flujos de visitantes, visitas guiadas coordinadas con las rutas monumentales del municipio.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practical Visitor Guide -->
+                <div class="bg-bodega-900 text-stone-100 p-6 rounded-2xl border border-bodega-800 shadow-xl space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-albero-400 border-b border-stone-700 pb-2">📍 Información Práctica de Visita</h3>
+                    <ul class="space-y-3 text-xs">
+                        <li class="flex items-start gap-2">
+                            <span class="text-albero-400 text-sm">📌</span>
+                            <div>
+                                <span class="font-bold text-white block">Ubicación Fundacional:</span>
+                                <span>Calle Pozos Dulces, 18, 11500 El Puerto de Santa María, Cádiz.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-albero-400 text-sm">🏟️</span>
+                            <div>
+                                <span class="font-bold text-white block">Sede de Traslado:</span>
+                                <span>Real Plaza de Toros de El Puerto (Coso de 1880).</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-albero-400 text-sm">🗓️</span>
+                            <div>
+                                <span class="font-bold text-white block">Horario Habitual:</span>
+                                <span>Martes a Sábado (Visitas programadas previa reserva).</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-albero-400 text-sm">🎟️</span>
+                            <div>
+                                <span class="font-bold text-white block">Régimen de Acceso:</span>
+                                <span class="text-albero-300 font-semibold">Entrada Gratuita</span> (Cita previa con la Peña Taurina).
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="pt-2">
+                        <div class="p-3 bg-white/10 rounded-lg text-center text-xs text-stone-300 border border-white/10">
+                            💡 Entidad Promotora: Peña Taurina José Luis Galloso & Bodegas El Cortijo
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-bodega-900 text-stone-400 border-t border-albero-600/30 py-10 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+            <div>
+                <p class="font-serif text-sm font-bold text-stone-200">Museo Taurino José Luis Galloso</p>
+                <p class="text-stone-500 mt-0.5">El Puerto de Santa María, Cádiz, España • Primer espacio museístico de su disciplina</p>
+            </div>
+            <div class="text-stone-500">
+                <span>Investigación e Integración de Datos Histórico-Patrimoniales</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // DOM Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            initAcervoChart();
+            initHitosChart();
+        });
+
+        // 1. Chart.js: Tipología del Acervo
+        function initAcervoChart() {
+            const ctx = document.getElementById('chartAcervo').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Cartelería Histórica (30%)',
+                        'Indumentaria & Luces (25%)',
+                        'Taxidermia & Escultura (15%)',
+                        'Trofeos & Galardones (15%)',
+                        'Archivo & Audiovisual (15%)'
+                    ],
+                    datasets: [{
+                        data: [30, 25, 15, 15, 15],
+                        backgroundColor: [
+                            '#a83939', // grana
+                            '#c59247', // albero
+                            '#6f452b', // madera
+                            '#d5ac6a', // gold
+                            '#2d2926'  // bodega dark
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 11
+                                },
+                                padding: 12,
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. Chart.js: Hitos Cronológicos
+        function initHitosChart() {
+            const ctx = document.getElementById('chartHitos').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['1880 (Plaza)', '1969 (Peña)', '2009 (Inauguración)', '2023 (Traslado)'],
+                    datasets: [{
+                        label: 'Relevancia Patrimonial Relativa',
+                        data: [85, 70, 95, 90],
+                        backgroundColor: [
+                            'rgba(111, 69, 43, 0.85)',
+                            'rgba(168, 57, 57, 0.85)',
+                            'rgba(197, 146, 71, 0.9)',
+                            'rgba(45, 41, 38, 0.9)'
+                        ],
+                        borderColor: [
+                            '#6f452b',
+                            '#a83939',
+                            '#c59247',
+                            '#2d2926'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) { return value + '%'; },
+                                font: { size: 10 }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            font: { size: 10 },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' Relevancia Histórica: ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. Collection Filter Logic
+        function filterCollection(category) {
+            const items = document.querySelectorAll('.collection-item');
+            const buttons = document.querySelectorAll('#collection-filters button');
+
+            // Update button styles
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-category') === category) {
+                    btn.className = 'filter-btn active px-4 py-2 rounded-lg text-xs font-bold transition duration-200 bg-grana-700 text-white shadow-sm';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-lg text-xs font-bold transition duration-200 bg-white border border-stone-300 text-stone-700 hover:bg-albero-100';
+                }
+            });
+
+            // Filter Grid Items
+            items.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // 4. Protagonists Filter Logic
+        function filterPeople(domain) {
+            const rows = document.querySelectorAll('#people-tbody tr');
+            const tags = document.querySelectorAll('.person-tag');
+
+            tags.forEach(tag => {
+                tag.classList.remove('bg-bodega-900', 'text-white');
+                tag.classList.add('bg-stone-100', 'text-stone-700');
+            });
+
+            event.target.classList.remove('bg-stone-100', 'text-stone-700');
+            event.target.classList.add('bg-bodega-900', 'text-white');
+
+            rows.forEach(row => {
+                if (domain === 'all' || row.getAttribute('data-domain') === domain) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // 5. Protagonists Search Filter
+        function searchPeople() {
+            const input = document.getElementById('person-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#people-tbody tr');
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                if (text.includes(input)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

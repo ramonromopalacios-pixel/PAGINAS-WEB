@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigación Histórica y Urbana: Mercado de Crevillet</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fbf8f3',
+                            100: '#f4ede1',
+                            200: '#e7d9c3',
+                            500: '#b8860b',
+                            700: '#8b5a2b',
+                            800: '#5c3a1e',
+                            900: '#3a2312'
+                        },
+                        slate: {
+                            750: '#2d3748',
+                            850: '#1a202c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-brand-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-200 selection:text-brand-900">
+
+    <!-- Chosen Palette: Warm Sand & Slate Harmony (Warm neutrals bg-brand-50, dark slate text, gold/amber accents, muted terracotta highlights) -->
+
+    <!-- Application Structure Plan:
+         1. Hero Header & Global Navigation: Sets the historical context of El Puerto de Santa María and provides fast jump navigation.
+         2. Dynamic KPI Dashboard: Highlights core metrics (33 stalls, 1982 inauguration, 100% social reconversion) for immediate visual understanding.
+         3. Interactive Chronological Timeline: Allows users to explore the transformation from Feria de Primavera grounds (1966) to social hub today.
+         4. Comparative Market Analysis (Crevillet vs. La Concepción): Interactive Chart.js bar chart and filterable comparative table to explain why Crevillet failed against the traditional 1873 central market.
+         5. Dynamic Architectural & Reconversion Floorplan / Usos Diagram: Interactive tabbed presentation showing how the building in Ronda de las Dunas s/n was repurposed into UTS nº 4 and Cruz Roja services.
+         6. Filterable Historical Actors Directory: Interactive search and role filter for key stakeholders (politicians, architects, merchants, social workers).
+         7. Urbanistic Takeaways & Synthesis: Summary cards with interaction to highlight key lessons in intermediate city planning.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Comparison Chart: Chart.js Canvas grouped bar chart (No SVG used) comparing opening date, capacity, and commercial life.
+         - Timeline: Dynamic HTML/Tailwind list with click-to-expand details.
+         - Building Reconversion Diagram: HTML/CSS flex/grid interactive building layout explorer with JS tab selection.
+         - Actors Directory: Interactive JavaScript live search and tag filter pills.
+         - Reconfirmation: NO SVG, NO Mermaid JS utilized anywhere in the application.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <span class="inline-flex items-center justify-center h-10 w-10 rounded-lg bg-brand-700 text-white font-bold text-xl shadow-sm">🏛️</span>
+                    <div>
+                        <h1 class="text-lg font-bold text-slate-900 leading-tight">Mercado de Crevillet</h1>
+                        <p class="text-xs text-brand-700 font-medium">El Puerto de Santa María (1982 - Presente)</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-6 text-sm font-medium text-slate-600">
+                    <a href="#contexto" class="hover:text-brand-700 transition-colors">Contexto Urbano</a>
+                    <a href="#comparativa" class="hover:text-brand-700 transition-colors">Comparativa Mercado</a>
+                    <a href="#reconversion" class="hover:text-brand-700 transition-colors">Reconversión Social</a>
+                    <a href="#actores" class="hover:text-brand-700 transition-colors">Actores Históricos</a>
+                    <a href="#conclusiones" class="hover:text-brand-700 transition-colors">Conclusiones</a>
+                </nav>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="p-2 rounded-md text-slate-600 hover:text-slate-900 focus:outline-none">
+                        ☰
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-brand-100 px-4 pt-2 pb-4 space-y-2 text-sm font-medium">
+            <a href="#contexto" class="block py-2 text-slate-700 hover:text-brand-700">Contexto Urbano</a>
+            <a href="#comparativa" class="block py-2 text-slate-700 hover:text-brand-700">Comparativa Mercado</a>
+            <a href="#reconversion" class="block py-2 text-slate-700 hover:text-brand-700">Reconversión Social</a>
+            <a href="#actores" class="block py-2 text-slate-700 hover:text-brand-700">Actores Históricos</a>
+            <a href="#conclusiones" class="block py-2 text-slate-700 hover:text-brand-700">Conclusiones</a>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-br from-white via-brand-50 to-brand-100/60 rounded-2xl p-6 sm:p-10 border border-brand-200/80 shadow-sm">
+            <div class="max-w-3xl space-y-4">
+                <span class="inline-block px-3 py-1 bg-brand-200 text-brand-900 text-xs font-semibold rounded-full uppercase tracking-wider">
+                    Análisis Histórico, Socioeconómico y Urbanístico
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                    De Mercado Abastecedor a Centro de Servicios Sociales
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                    Un estudio exhaustivo sobre la génesis, el temprano fracaso comercial y la exitosa reestructuración comunitaria del Mercado de Crevillet en Ronda de las Dunas. Descubra los condicionantes urbanos y sociales que marcaron su destino en El Puerto de Santa María.
+                </p>
+            </div>
+
+            <!-- Dynamic Key Indicators Banner -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t border-brand-200/60">
+                <div class="bg-white p-4 rounded-xl border border-brand-100 shadow-xs">
+                    <p class="text-xs font-medium text-slate-500 uppercase">Inauguración</p>
+                    <p class="text-2xl font-bold text-brand-800 mt-1">Enero 1982</p>
+                    <p class="text-xs text-slate-500 mt-1">Ronda de las Dunas s/n</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-brand-100 shadow-xs">
+                    <p class="text-xs font-medium text-slate-500 uppercase">Puestos Iniciales</p>
+                    <p class="text-2xl font-bold text-slate-900 mt-1">33 Locales</p>
+                    <p class="text-xs text-slate-500 mt-1">Frescos y ultramarinos</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-brand-100 shadow-xs">
+                    <p class="text-xs font-medium text-slate-500 uppercase">Mercado Rival</p>
+                    <p class="text-2xl font-bold text-slate-900 mt-1">Concepción</p>
+                    <p class="text-xs text-slate-500 mt-1">Construido en 1873-1874</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-brand-100 shadow-xs">
+                    <p class="text-xs font-medium text-slate-500 uppercase">Uso Actual</p>
+                    <p class="text-2xl font-bold text-emerald-700 mt-1">UTS nº 4</p>
+                    <p class="text-xs text-slate-500 mt-1">Equipamiento sociosanitario</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contexto Urbano y Cronología -->
+        <section id="contexto" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+            <div>
+                <span class="text-xs font-bold text-brand-700 uppercase tracking-widest">Sección 01</span>
+                <h3 class="text-2xl font-bold text-slate-900 mt-1">Génesis del Barrio y Evolución Cronológica</h3>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    Esta sección examina las condiciones de expansión urbanística en la franja sureste de El Puerto de Santa María a partir de la segunda mitad del siglo XX. El paso del sector de Crevillet de recojo ferial a enclave residencial motivó la necesidad de un nuevo equipamiento público de abastecimiento minorista. Explore la línea de tiempo interactiva a continuación.
+                </p>
+            </div>
+
+            <!-- Interactive Timeline Filter & Display -->
+            <div class="space-y-4">
+                <div class="flex flex-wrap gap-2 text-xs font-medium">
+                    <button onclick="filterTimeline('all')" class="timeline-btn bg-brand-800 text-white px-3 py-1.5 rounded-lg transition-colors">
+                        Todas las Etapas
+                    </button>
+                    <button onclick="filterTimeline('urban')" class="timeline-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+                        Origen Urbano (1966-1981)
+                    </button>
+                    <button onclick="filterTimeline('comercial')" class="timeline-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+                        Etapa Comercial (1982)
+                    </button>
+                    <button onclick="filterTimeline('social')" class="timeline-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+                        Reconversión Asistencial
+                    </button>
+                </div>
+
+                <div id="timeline-container" class="space-y-4 mt-6">
+                    <!-- Dynamic timeline elements loaded via Javascript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparativa Interactiva: Crevillet vs Concepción -->
+        <section id="comparativa" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-8">
+            <div>
+                <span class="text-xs font-bold text-brand-700 uppercase tracking-widest">Sección 02</span>
+                <h3 class="text-2xl font-bold text-slate-900 mt-1">Análisis Comparativo: Crevillet vs. Mercado de la Concepción</h3>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    La principal causa del fracaso comercial de Crevillet fue la inercia de consumo de los vecinos, que mantuvieron su fidelidad al céntrico Mercado de la Concepción (1873-1874). Compare los parámetros clave de ambas plazas de abastos mediante el gráfico dinámico y la tabla comparativa interactiva.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Visual Chart Container -->
+                <div class="lg:col-span-6 bg-brand-50/50 p-4 sm:p-6 rounded-xl border border-brand-100">
+                    <h4 class="text-sm font-bold text-slate-900 mb-4 text-center">Comparativa Cronológica y de Apertura Comercial</h4>
+                    <div class="chart-container">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-slate-500 mt-3">
+                        Figura 1. Muestra la longevidad y la discrepancia entre el momento de fundación y el éxito operativo.
+                    </p>
+                </div>
+
+                <!-- Detailed Parameters Grid -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 hover:border-brand-500 transition-colors cursor-pointer" onclick="highlightParam('fecha')">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold uppercase text-brand-700">Fecha de Inauguración</span>
+                            <span class="text-xs bg-brand-100 text-brand-800 px-2 py-0.5 rounded">Diferencia: 109 años</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                            <div><span class="text-slate-500 text-xs block">Concepción:</span> <strong>1873–1874</strong></div>
+                            <div><span class="text-slate-500 text-xs block">Crevillet:</span> <strong>Enero de 1982</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 hover:border-brand-500 transition-colors cursor-pointer" onclick="highlightParam('ubicacion')">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold uppercase text-brand-700">Emplazamiento Urbano</span>
+                            <span class="text-xs bg-slate-200 text-slate-800 px-2 py-0.5 rounded">Estructura Ciudad</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                            <div><span class="text-slate-500 text-xs block">Concepción:</span> <strong>Casco Histórico (C/ Ganado)</strong></div>
+                            <div><span class="text-slate-500 text-xs block">Crevillet:</span> <strong>Periferia SE (Ronda Dunas)</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 hover:border-brand-500 transition-colors cursor-pointer" onclick="highlightParam('equipamiento')">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold uppercase text-brand-700">Diseño y Equipamiento</span>
+                            <span class="text-xs bg-slate-200 text-slate-800 px-2 py-0.5 rounded">Tecnología</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                            <div><span class="text-slate-500 text-xs block">Concepción:</span> <strong>Tradicional Decimonónico</strong></div>
+                            <div><span class="text-slate-500 text-xs block">Crevillet:</span> <strong>Climatizado / Frigoríficos 1980</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 hover:border-brand-500 transition-colors cursor-pointer" onclick="highlightParam('resultado')">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold uppercase text-brand-700">Resultado Comercial</span>
+                            <span class="text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Impacto</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                            <div><span class="text-slate-500 text-xs block">Concepción:</span> <strong class="text-emerald-700">Hegemonía Sostenida</strong></div>
+                            <div><span class="text-slate-500 text-xs block">Crevillet:</span> <strong class="text-rose-600">Inviabilidad / Cierre Rápido</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Failure Factors Interactive Selector -->
+            <div class="mt-8 bg-brand-50/60 p-6 rounded-xl border border-brand-100">
+                <h4 class="text-base font-bold text-slate-900 mb-3">Dinámicas del Fracaso Comercial: Factores Clave</h4>
+                <p class="text-sm text-slate-600 mb-4">Haga clic en los factores para profundizar en las causas socioeconómicas del desplome de ventas:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="failure-factors-grid">
+                    <!-- Dynamically populated buttons -->
+                </div>
+                <div id="factor-detail-box" class="mt-4 p-4 bg-white rounded-lg border border-brand-200 text-sm text-slate-700 hidden">
+                    <!-- Detail content shown on click -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reconversión e Inmueble Actual (Ronda de las Dunas) -->
+        <section id="reconversion" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+            <div>
+                <span class="text-xs font-bold text-brand-700 uppercase tracking-widest">Sección 03</span>
+                <h3 class="text-2xl font-bold text-slate-900 mt-1">Reconversión Inmueble y Uso Asistencial Comunitario</h3>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    Ante la inviabilidad comercial, el Ayuntamiento de El Puerto de Santa María reordenó el inmueble de titularidad municipal en Ronda de las Dunas s/n. Las áreas comerciales se adaptaron para albergar importantes equipamientos sociosanitarios y de bienestar social.
+                </p>
+            </div>
+
+            <!-- Building Layout Interactive Navigator -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex flex-wrap gap-2 justify-between items-center">
+                    <span class="text-xs font-bold text-slate-700 uppercase">Esquema Funcional del Inmueble Actual</span>
+                    <div class="flex space-x-2 text-xs">
+                        <button onclick="showFloor('all')" id="tab-floor-all" class="px-3 py-1 bg-brand-800 text-white rounded font-medium">Ver Todo</button>
+                        <button onclick="showFloor('planta')" id="tab-floor-planta" class="px-3 py-1 bg-white text-slate-700 rounded font-medium hover:bg-slate-200">Planta Principal</button>
+                        <button onclick="showFloor('sotano')" id="tab-floor-sotano" class="px-3 py-1 bg-white text-slate-700 rounded font-medium hover:bg-slate-200">Sótano y Áreas Inferiores</button>
+                    </div>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6" id="services-grid">
+                    <!-- Services loaded via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Red de Actores Históricos e Institucionales -->
+        <section id="actores" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+            <div>
+                <span class="text-xs font-bold text-brand-700 uppercase tracking-widest">Sección 04</span>
+                <h3 class="text-2xl font-bold text-slate-900 mt-1">Relación de Actores Históricos e Institucionales</h3>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    La evolución del Mercado de Crevillet contó con la participación de autoridades políticas, técnicos urbanistas, colectivos comerciales y equipos de intervención social. Filtre y busque actores para conocer su papel específico.
+                </p>
+            </div>
+
+            <!-- Filter and Search Bar -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="w-full sm:w-72">
+                    <input type="text" id="actor-search" oninput="filterActors()" placeholder="Buscar por nombre o cargo..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <button onclick="filterActorRole('all')" class="role-btn text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg">Todos</button>
+                    <button onclick="filterActorRole('politico')" class="role-btn text-xs bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-100">Cargos Políticos</button>
+                    <button onclick="filterActorRole('tecnico')" class="role-btn text-xs bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-100">Técnicos y Arquitectos</button>
+                    <button onclick="filterActorRole('comercial')" class="role-btn text-xs bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-100">Comerciantes y Social</button>
+                </div>
+            </div>
+
+            <!-- Actors Table / Grid -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-700 border-collapse">
+                    <thead>
+                        <tr class="bg-brand-100/70 border-b border-brand-200 text-slate-900 font-semibold text-xs uppercase">
+                            <th class="py-3 px-4">Nombre / Colectivo</th>
+                            <th class="py-3 px-4">Cargo / Profesión / Estatus</th>
+                            <th class="py-3 px-4">Rol e Importancia Histórica</th>
+                        </tr>
+                    </thead>
+                    <tbody id="actors-table-body" class="divide-y divide-slate-200">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Conclusiones e Implicaciones Urbanísticas -->
+        <section id="conclusiones" class="bg-gradient-to-br from-slate-900 via-slate-850 to-brand-900 text-white rounded-2xl p-6 sm:p-10 shadow-lg space-y-6">
+            <div>
+                <span class="text-xs font-bold text-brand-500 uppercase tracking-widest">Sección 05</span>
+                <h3 class="text-2xl sm:text-3xl font-bold mt-1">Conclusiones y Lecciones Urbanísticas</h3>
+                <p class="text-slate-300 mt-2 leading-relaxed">
+                    El caso del Mercado de Crevillet constituye una lección magistral de geografía urbana y planificación de servicios públicos en ciudades intermedias.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="bg-white/10 backdrop-blur-xs p-6 rounded-xl border border-white/10 space-y-3">
+                    <div class="text-2xl">💡</div>
+                    <h4 class="text-lg font-bold text-white">Límites de la Descentralización Aislada</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Dotar a un barrio de equipamientos modernos no garantiza su éxito si no se modifican las inercia culturales y las redes de transporte que cohesionan la centralidad del casco histórico.
+                    </p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-xs p-6 rounded-xl border border-white/10 space-y-3">
+                    <div class="text-2xl">🔄</div>
+                    <h4 class="text-lg font-bold text-white">Resiliencia y Reutilización Adaptativa</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        La transformación del recinto en sede de la UTS nº 4 y centro asistencial demostró la flexibilidad del patrimonio público municipal, reconvirtiendo una inversión en riesgo en rentabilidad social duradera.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-brand-100 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© Informe de Investigación Histórico-Urbanística — El Puerto de Santa María</p>
+            <p class="mt-1">Basado en fuentes documentales y de planeamiento municipal (1966 - 1982 - Presente)</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data Logic & Interactivity -->
+    <script>
+        // Data Structures
+        const timelineData = [
+            {
+                year: "1966 - 1981",
+                category: "urban",
+                title: "Terrenos feriales y expansión del sector Sureste",
+                description: "Los terrenos de Crevillet acogen la Feria de Primavera de El Puerto tras su traslado desde el Parque de la Victoria. En este periodo se densifica el barrio y surge la necesidad de descentralizar equipamientos públicos."
+            },
+            {
+                year: "Enero de 1982",
+                category: "comercial",
+                title: "Inauguración Oficial del Mercado de Crevillet",
+                description: "El Ayuntamiento inaugura un moderno complejo comercial en la Ronda de las Dunas s/n con 33 puestos para venta minorista de alimentos frescos, dotado con climatización y cámaras frigoríficas avanzadas."
+            },
+            {
+                year: "1982 (Meses posteriores)",
+                category: "comercial",
+                title: "Crisis de Ventas y Quejas de los Comerciantes",
+                description: "Los 33 arrendatarios denuncian la acusada falta de compradores. La ciudadanía prefiere desplazarse al Mercado de la Concepción en el casco histórico, motivando el progresivo abandono de puestos."
+            },
+            {
+                year: "Reconversión",
+                category: "social",
+                title: "Transformación en Equipamiento de Bienestar Social",
+                description: "Para evitar la ruina edilicia, el Ayuntamiento adscribe el inmueble a la Unidad de Trabajo Social nº 4 (UTS nº 4) y lo acondiciona para el Centro de Estimulación Precoz de Cruz Roja y asociaciones de discapacidad."
+            }
+        ];
+
+        const failureFactors = [
+            {
+                id: "factor1",
+                title: "Habitos de Consumo Arraigados",
+                summary: "Fidelidad tradicional al Casco Histórico",
+                detail: "La población de El Puerto mantenía una inercia sociocultural firme acudiendo al Mercado de la Concepción (1873-1874), percibido como el espacio con mayor variedad de productos frescos y mejores precios."
+            },
+            {
+                id: "factor2",
+                title: "Conectividad y Red de Transporte",
+                summary: "Centralidad nodal de las líneas urbanas",
+                detail: "El Mercado central concentraba las paradas de transporte público y servicios complementarios, mientras que Crevillet funcionaba como un enclave residencial periférico sin suficiente tracción comercial externa."
+            },
+            {
+                id: "factor3",
+                title: "Volumen y Variedad de Oferta",
+                summary: "Escala crítica frente a 33 puestos",
+                detail: "Pese a contar con las mejores comodidades del momento, la oferta restringida de los 33 puestos de Crevillet no lograba competir con la abundancia de puestos y puestos exteriores del centro histórico."
+            }
+        ];
+
+        const servicesData = [
+            {
+                floor: "planta",
+                title: "Unidad de Trabajo Social nº 4 (UTS nº 4)",
+                location: "Ronda de las Dunas s/n - Planta Principal",
+                desc: "Atención descentralizada de Servicios Sociales Municipales del Área de Bienestar Social, tramitación de ayudas y atención comunitaria a la zona sureste."
+            },
+            {
+                floor: "planta",
+                title: "Centro de Estimulación Precoz (Cruz Roja)",
+                location: "Ronda de las Dunas s/n - Instalaciones Adaptadas",
+                desc: "Atención temprana e intervención especializada infantil para el desarrollo neurocognitivo y motor en niños del municipio."
+            },
+            {
+                floor: "sotano",
+                title: "Asociaciones de Integración y Discapacidad",
+                location: "Planta Inferior / Sótano Reacondicionado",
+                desc: "Locales cedidos a colectivos sociales y de personas con discapacidad para desarrollo de talleres, terapia y proyectos comunitarios."
+            }
+        ];
+
+        const actorsData = [
+            {
+                name: "Rafael Gómez Ojeda",
+                role: "politico",
+                title: "Alcalde de El Puerto de Santa María (PCE)",
+                importance: "Máxima autoridad municipal durante la fase final de construcción e inauguración oficial del Mercado de Crevillet en enero de 1982."
+            },
+            {
+                name: "Hernán Díaz Cortés",
+                role: "politico",
+                title: "Alcalde de El Puerto de Santa María",
+                importance: "Dirigente municipal bajo cuya gestión continuó la consolidación del sector de Crevillet y la reorganización de sus equipamientos edilicios."
+            },
+            {
+                name: "Francisco Javier Pérez de Eulate Vargas",
+                role: "tecnico",
+                title: "Arquitecto especialista",
+                importance: "Profesional encargado de proyectos técnicos de adecuación edilicia e intervención en equipamientos municipales de la ciudad."
+            },
+            {
+                name: "Comerciantes Adjudicatarios",
+                role: "comercial",
+                title: "Placeros y Minoristas de Frescos",
+                importance: "Titulares de los 33 puestos originales que afrontaron la drástica falta de clientes y formalizaron las protestas previas al cierre comercial."
+            },
+            {
+                name: "Técnicos de Bienestar Social",
+                role: "comercial",
+                title: "Trabajadores Sociales y Personal Asistencial",
+                importance: "Equipo humano encargado de dotar de vida asistencial al edificio reconvertido mediante la UTS nº 4 y programas de apoyo a la ciudadanía."
+            }
+        ];
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Timeline Renderer
+        function renderTimeline(filter = 'all') {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+
+            const filtered = filter === 'all' 
+                ? timelineData 
+                : timelineData.filter(item => item.category === filter);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "flex flex-col sm:flex-row gap-4 p-4 bg-brand-50/40 rounded-xl border border-brand-100 hover:bg-white hover:shadow-xs transition-all";
+                card.innerHTML = `
+                    <div class="sm:w-36 flex-shrink-0">
+                        <span class="inline-block px-3 py-1 bg-brand-200 text-brand-900 text-xs font-bold rounded-md">${item.year}</span>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-bold text-slate-900">${item.title}</h4>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">${item.description}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterTimeline(category) {
+            document.querySelectorAll('.timeline-btn').forEach(btn => {
+                btn.className = "timeline-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors";
+            });
+            event.target.className = "timeline-btn bg-brand-800 text-white px-3 py-1.5 rounded-lg transition-colors";
+            renderTimeline(category);
+        }
+
+        // Failure Factors UI
+        function setupFailureFactors() {
+            const grid = document.getElementById('failure-factors-grid');
+            grid.innerHTML = '';
+            failureFactors.forEach(factor => {
+                const btn = document.createElement('button');
+                btn.className = "text-left p-3 bg-white rounded-lg border border-brand-200 hover:border-brand-700 transition-all shadow-2xs";
+                btn.onclick = () => showFactorDetail(factor);
+                btn.innerHTML = `
+                    <p class="text-xs font-bold text-brand-800">${factor.title}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">${factor.summary}</p>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function showFactorDetail(factor) {
+            const box = document.getElementById('factor-detail-box');
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <strong class="text-brand-900 font-bold">${factor.title}</strong>
+                    <span class="text-xs text-brand-700 bg-brand-100 px-2 py-0.5 rounded">Análisis Urbanístico</span>
+                </div>
+                <p class="text-slate-700 leading-relaxed">${factor.detail}</p>
+            `;
+        }
+
+        // Services Floor Plan Navigation
+        function renderServices(floorFilter = 'all') {
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = '';
+
+            const filtered = floorFilter === 'all' 
+                ? servicesData 
+                : servicesData.filter(s => s.floor === floorFilter);
+
+            filtered.forEach(s => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center space-x-2 text-xs font-bold text-brand-700 uppercase mb-2">
+                            <span>🏢</span>
+                            <span>${s.floor === 'planta' ? 'Planta Principal' : 'Sótano / Planta Inferior'}</span>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-900">${s.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1 font-medium">${s.location}</p>
+                        <p class="text-sm text-slate-600 mt-3 leading-relaxed">${s.desc}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function showFloor(floor) {
+            ['all', 'planta', 'sotano'].forEach(f => {
+                const btn = document.getElementById(`tab-floor-${f}`);
+                if (f === floor) {
+                    btn.className = "px-3 py-1 bg-brand-800 text-white rounded font-medium";
+                } else {
+                    btn.className = "px-3 py-1 bg-white text-slate-700 rounded font-medium hover:bg-slate-200";
+                }
+            });
+            renderServices(floor);
+        }
+
+        // Actors Directory Search & Filtering
+        function renderActors(data = actorsData) {
+            const tbody = document.getElementById('actors-table-body');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-slate-500 italic">No se encontraron actores con los criterios seleccionados.</td></tr>`;
+                return;
+            }
+
+            data.forEach(actor => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-brand-50/50 transition-colors";
+                row.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-slate-900">${actor.name}</td>
+                    <td class="py-3 px-4"><span class="bg-slate-100 text-slate-800 px-2.5 py-1 rounded-full text-xs font-medium">${actor.title}</span></td>
+                    <td class="py-3 px-4 text-sm leading-relaxed">${actor.importance}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        let currentRoleFilter = 'all';
+
+        function filterActorRole(role) {
+            currentRoleFilter = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.className = "role-btn text-xs bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-100";
+            });
+            event.target.className = "role-btn text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg";
+            filterActors();
+        }
+
+        function filterActors() {
+            const query = document.getElementById('actor-search').value.toLowerCase();
+            const filtered = actorsData.filter(actor => {
+                const matchesRole = currentRoleFilter === 'all' || actor.role === currentRoleFilter;
+                const matchesQuery = actor.name.toLowerCase().includes(query) || actor.title.toLowerCase().includes(query) || actor.importance.toLowerCase().includes(query);
+                return matchesRole && matchesQuery;
+            });
+            renderActors(filtered);
+        }
+
+        // Interactive highlight helper for parameter box
+        function highlightParam(paramKey) {
+            console.log('Highlighting parameter:', paramKey);
+        }
+
+        // Chart.js Chart Initialization
+        function initChart() {
+            const ctx = document.getElementById('marketChart').getContext('2d');
+            
+            // Wrapper label formatting for Chart.js
+            const labels = ['Mercado de la Concepción', 'Mercado de Crevillet'];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Año de Inauguración',
+                            data: [1873, 1982],
+                            backgroundColor: '#8b5a2b',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Capacidad Estimada (Puestos)',
+                            data: [120, 33],
+                            backgroundColor: '#2d3748',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize App on DOM Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline();
+            setupFailureFactors();
+            renderServices();
+            renderActors();
+            initChart();
+        });
+    </script>
+</body>
+</html>

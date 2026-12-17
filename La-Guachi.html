@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalina Santos «La Guachi» | Archivo Biográfico Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAF7F2;
+            color: #1E293B;
+        }
+        h1, h2, h3, .font-serif-display {
+            font-family: 'Merriweather', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 290px;
+            max-height: 360px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 330px;
+            }
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.08);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-red-100 selection:text-red-900">
+    <!-- Chosen Palette: Caliza y Clavel Portuense (Warm Sand #FAF7F2 background, Crisp White #FFFFFF cards, Deep Slate #1E293B typography, Crimson Carnation/Crab-shell #B91C1C primary accent, Atlantic Sky #0369A1 secondary accent) -->
+    <!-- Application Structure Plan: Designed a four-pillar thematic exploratory dashboard rather than a static linear essay. Pillar 1 ("Filiación y Rigor Documental") separates verified historical facts from oral gaps and homonym risks, paired with a quantitative epistemic audit chart. Pillar 2 ("Estampa y Escenarios") lets users toggle between the two historical visual depictions (red vs. light-blue shawl) and explore her urban routes and active decades. Pillar 3 ("Tradición Oral y Contraste") interactively juxtaposes famous anecdotes (Franco, Terry estate, Joselito) against eyewitness rectifications. Pillar 4 ("El Puerto y Red de Vínculos") integrates a chronological legacy tracker with a filterable directory of key figures and institutions. This structure prioritizes critical historical literacy and active discovery. -->
+    <!-- Visualization & Content Choices: 1. Biographical Epistemic Status (Chart.js Doughnut) -> Goal: Inform on source rigor -> Shows proportion of verified facts vs. oral hypotheses vs. undocumented gaps -> Interactive tooltips & category filtering. 2. Chronological Presence & Memorialization Index (Chart.js Bar Combo) -> Goal: Change over time -> Visualizes her active street presence (1920s-1950s) vs. posthumous institutional tributes (1975-present) -> Dynamic detail readout on hover. 3. Interactive Iconography Comparator (HTML/CSS/Tailwind + Unicode) -> Goal: Compare -> Toggles visual attire attributes between oral memory and Jerez mirror -> No SVG used. 4. Filterable Network & Anecdote Cards (Vanilla JS + Tailwind Grid) -> Goal: Organize & Relate -> Enables instant filtering by domain (Comercio, Arte, Cronistas, Sociedad) and verification status. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-3">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-red-700">
+                        <span>Archivo Costumbrista</span>
+                        <span>•</span>
+                        <span>El Puerto de Santa María</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+                        Catalina Santos «La Guachi»
+                    </h1>
+                </div>
+                <nav class="flex flex-wrap gap-2 sm:gap-5 text-sm font-medium text-slate-600" aria-label="Navegación principal">
+                    <a href="#filiacion" class="py-1.5 px-2 hover:text-red-700 transition-colors">1. Datos y Rigor</a>
+                    <a href="#trayectoria" class="py-1.5 px-2 hover:text-red-700 transition-colors">2. Estampa y Rutas</a>
+                    <a href="#anecdotas" class="py-1.5 px-2 hover:text-red-700 transition-colors">3. Tradición Oral</a>
+                    <a href="#vinculos" class="py-1.5 px-2 hover:text-red-700 transition-colors">4. El Puerto y Vínculos</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+
+        <section class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-10 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+                        <span>🦐</span> Primera marisquera conocida de la ciudad
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+                        Historia, memoria oral y huella urbana de un icono popular del siglo XX
+                    </h2>
+                    <p class="text-slate-600 leading-relaxed text-base">
+                        Catalina Santos, inmortalizada bajo el apodo de <strong>«La Guachi»</strong>, encarna la estampa más genuina de la venta ambulante y el pregón marinero en El Puerto de Santa María. Este dossier interactivo sintetiza con rigor historiográfico los datos biográficos acreditados, las lagunas documentales existentes, su caracterización física y su perdurable vínculo con la identidad gastronómica y cultural portuense.
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+                            <div class="text-xs text-slate-500 font-medium">Oficio</div>
+                            <div class="text-sm font-bold text-slate-900 mt-0.5">Marisquera y pregonera</div>
+                        </div>
+                        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+                            <div class="text-xs text-slate-500 font-medium">Origen del apodo</div>
+                            <div class="text-sm font-bold text-slate-900 mt-0.5">«Guachindonga» (Cuba)</div>
+                        </div>
+                        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+                            <div class="text-xs text-slate-500 font-medium">Época recordada</div>
+                            <div class="text-sm font-bold text-slate-900 mt-0.5">Años 1920 a 1950</div>
+                        </div>
+                        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+                            <div class="text-xs text-slate-500 font-medium">Homenajes clave</div>
+                            <div class="text-sm font-bold text-slate-900 mt-0.5">Cervecería (1975) y Calle</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-4 bg-stone-50 rounded-xl border border-stone-200 p-5 space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Guía de lectura crítica</div>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Dado que la biografía de Catalina Santos procede fundamentalmente de crónicas memorialísticas (como <em>Gente del Puerto</em>) y testimonios vecinales, esta aplicación clasifica cada dato según su nivel de certeza:
+                    </p>
+                    <ul class="space-y-2 text-xs font-medium">
+                        <li class="flex items-center gap-2 text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                            <span>●</span> <strong>Acreditado:</strong> Constancia en crónicas, toponimia o comercio.
+                        </li>
+                        <li class="flex items-center gap-2 text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+                            <span>●</span> <strong>Tradición oral / Divergente:</strong> Versiones vecinales sin partida.
+                        </li>
+                        <li class="flex items-center gap-2 text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                            <span>●</span> <strong>Laguna documental:</strong> Dato no registrado históricamente.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="filiacion" class="space-y-6 scroll-mt-24">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl font-bold text-slate-900">1. Datos personales y filiación biográfica</h2>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    El análisis riguroso de las fuentes locales revela que Catalina Santos carece de partidas registrales publicadas sobre su nacimiento, entorno familiar o defunción. Explore cada ficha biográfica y examine en el gráfico adjunto el balance documental de su expediente histórico.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex flex-wrap gap-2" id="bio-filters">
+                        <button type="button" data-filter="all" class="bio-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors">
+                            Todos los campos (6)
+                        </button>
+                        <button type="button" data-filter="laguna" class="bio-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-stone-300 hover:bg-stone-100 transition-colors">
+                            Lagunas documentales
+                        </button>
+                        <button type="button" data-filter="acreditado" class="bio-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-stone-300 hover:bg-stone-100 transition-colors">
+                            Hechos acreditados
+                        </button>
+                    </div>
+
+                    <div id="bio-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+                    <div class="bg-red-50 border-l-4 border-red-700 p-4 rounded-r-xl">
+                        <div class="flex items-start gap-3">
+                            <span class="text-lg">⚠️</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-red-950">Nota de rigor histórico: Distinción de homonimia</h3>
+                                <p class="text-xs text-red-900 mt-1 leading-relaxed">
+                                    No debe confundirse a «La Guachi» con una vecina homónima llamada <strong>Catalina Santos</strong> —viuda de un marinero y colaboradora de la Hermandad del Carmen—, distinguida en noviembre de 2025 como «Familia del Mar». Las crónicas de dicho reconocimiento no la vinculan en ningún momento con el apodo «La Guachi» ni con el oficio marisquero.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Auditoría del estado documental</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">
+                            Distribución de los parámetros biográficos fundamentales según la disponibilidad de fuentes primarias o testimoniales.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="epistemicChart"></canvas>
+                    </div>
+                    <div id="epistemic-detail" class="mt-4 p-3 bg-stone-50 rounded-xl border border-stone-200 text-xs text-slate-600">
+                        Pulse sobre un segmento del gráfico para consultar qué aspectos biográficos cuentan con respaldo documental y cuáles permanecen abiertos.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="trayectoria" class="space-y-6 scroll-mt-24">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl font-bold text-slate-900">2. Historia de su vida, estampa visual y rutas</h2>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    Su presencia cotidiana definió el paisaje sonoro y visual de El Puerto de Santa María. En esta sección puede comparar las dos representaciones iconográficas conservadas de su indumentaria, explorar sus escenarios de venta y analizar la cronología de su actividad y posterior recuerdo.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-100 pb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Comparador de su estampa visual</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Contraste entre el testimonio portuense y el espejo de Jerez</p>
+                        </div>
+                        <div class="inline-flex rounded-lg bg-stone-100 p-1 border border-stone-200">
+                            <button type="button" id="btn-estampa-puerto" class="px-3 py-1.5 rounded-md text-xs font-bold bg-white text-red-800 shadow-sm transition-all">
+                                Memoria Portuense
+                            </button>
+                            <button type="button" id="btn-estampa-jerez" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                                Espejo de Jerez
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="estampa-display" class="rounded-xl p-5 border transition-colors bg-red-50/40 border-red-200">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div id="estampa-badge" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl bg-red-700 text-white shadow-sm shrink-0">
+                                🌺
+                            </div>
+                            <div>
+                                <div id="estampa-source" class="text-xs font-bold uppercase tracking-wider text-red-700">
+                                    Recuerdos de Antonio Gutiérrez Ruiz (años 1920)
+                                </div>
+                                <h4 id="estampa-title" class="text-lg font-bold text-slate-900">
+                                    Atuendo blanco con mantoncillo encarnado
+                                </h4>
+                            </div>
+                        </div>
+                        <ul id="estampa-traits" class="space-y-2.5 text-sm text-slate-700"></ul>
+                    </div>
+
+                    <div class="bg-stone-50 rounded-xl p-4 border border-stone-200">
+                        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
+                            🗣️ Etimología de «La Guachi»
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Un ciudadano cubano solía llamarla <strong>«guachindonga»</strong> —vocablo empleado en Cuba con el significado de «guapa»—. Por economía del lenguaje, el trato derivó en el diminutivo afectuoso <strong>«mi guachi»</strong>, sobrenombre que adoptó toda la ciudad.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Escenarios de pregón y cronología</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Seleccione un enclave urbano para conocer cómo ejercía su oficio con el canasto de mimbre lleno de langostinos y bocas de cangrejo.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="route-buttons">
+                        <button type="button" data-route="estacion" class="route-btn p-2.5 rounded-xl border text-center transition-all bg-red-50 border-red-300 text-red-900 font-bold text-xs">
+                            <div class="text-lg mb-1">🚂</div>
+                            Estación Tren
+                        </button>
+                        <button type="button" data-route="toros" class="route-btn p-2.5 rounded-xl border border-stone-200 text-center transition-all bg-white hover:bg-stone-50 text-slate-700 font-semibold text-xs">
+                            <div class="text-lg mb-1">🐂</div>
+                            Plaza de Toros
+                        </button>
+                        <button type="button" data-route="playas" class="route-btn p-2.5 rounded-xl border border-stone-200 text-center transition-all bg-white hover:bg-stone-50 text-slate-700 font-semibold text-xs">
+                            <div class="text-lg mb-1">🏖️</div>
+                            Playas y Calles
+                        </button>
+                        <button type="button" data-route="pregon" class="route-btn p-2.5 rounded-xl border border-stone-200 text-center transition-all bg-white hover:bg-stone-50 text-slate-700 font-semibold text-xs">
+                            <div class="text-lg mb-1">🎶</div>
+                            El Pregón
+                        </button>
+                    </div>
+
+                    <div id="route-detail-box" class="bg-stone-50 rounded-xl p-4 border border-stone-200 text-sm text-slate-700 leading-relaxed min-h-[105px]"></div>
+
+                    <div>
+                        <div class="text-xs font-bold text-slate-700 mb-2">
+                            Marco temporal: Actividad ambulante vs. Reconocimiento póstumo
+                        </div>
+                        <div class="chart-container" style="height: 200px; max-height: 220px;">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="anecdotas" class="space-y-6 scroll-mt-24">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl font-bold text-slate-900">3. Tradición oral, anécdotas y contraste crítico</h2>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    La popularidad de Catalina Santos generó relatos transmitidos oralmente en tertulias y hemerotecas locales. Pulse sobre cada episodio para examinar tanto el relato popular como las precisiones o desmentidos aportados por testigos directos.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="anecdotes-container"></div>
+        </section>
+
+        <section id="vinculos" class="space-y-8 scroll-mt-24">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl font-bold text-slate-900">4. Vínculos con El Puerto y personas relacionadas</h2>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    Aunque no se conservan nombres de familiares directos, su trayectoria estuvo estrechamente ligada a empresarios, bodegas, artistas y cronistas que fijaron su memoria en el callejero, la hostelería y la literatura local.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+                <h3 class="text-lg font-bold text-slate-900 mb-4">Hitos de su permanencia en El Puerto de Santa María</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">1975</span>
+                        <h4 class="font-bold text-slate-900 text-sm">Cervecería «La Guachi»</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Romerijo inaugura su primera cervecería céntrica en la actual Ribera del Marisco con su nombre, exhibiendo una fotografía suya en color y conservando una estatuilla en sus instalaciones.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded text-xs font-bold bg-sky-100 text-sky-800">Publicidad Osborne</span>
+                        <h4 class="font-bold text-slate-900 text-sm">Fino Coquinero y Espejo</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Bodegas Osborne encarga al pintor Fernando Toro Ramírez su retrato con el muelle portuense al fondo. Aunque no hubo acuerdo final, la estampa perdura en el espejo del Bar La Moderna (Jerez).
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800">Inicios años 1980</span>
+                        <h4 class="font-bold text-slate-900 text-sm">Avenida en Valdelagrana</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            El Ayuntamiento rotula con su nombre la primera avenida de Valdelagrana que desemboca en la playa —sustituyendo la denominación de María Ana Mateo, viuda de Terry—.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">1989 - Actualidad</span>
+                        <h4 class="font-bold text-slate-900 text-sm">Carnaval, Poesía y Arte</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Inmortalizada en una décima de Manuel Sánchez «Zutanito», en el pregón de Carnaval de 1989 por Macaria caracterizada como ella, en ilustraciones de Isabel Morillo y comercios locales.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <h3 class="text-lg font-bold text-slate-900">Relación de las personas más vinculadas a su vida y memoria</h3>
+                    <div class="flex flex-wrap gap-2" id="people-filters">
+                        <button type="button" data-role="all" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">
+                            Todas (8)
+                        </button>
+                        <button type="button" data-role="comercio" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-stone-300 hover:bg-stone-100">
+                            Comercio y Bodegas
+                        </button>
+                        <button type="button" data-role="sociedad" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-stone-300 hover:bg-stone-100">
+                            Sociedad y Apodo
+                        </button>
+                        <button type="button" data-role="memoria" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-stone-300 hover:bg-stone-100">
+                            Cronistas y Cultura
+                        </button>
+                    </div>
+                </div>
+
+                <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-stone-200 mt-16 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div>
+                <strong>Síntesis Biográfica e Historiográfica:</strong> Catalina Santos «La Guachi» (El Puerto de Santa María).
+            </div>
+            <div>
+                Basado en crónicas hemerográficas y memorialísticas locales (<em>Gente del Puerto</em> y archivos costumbristas).
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const bioData = [
+            {
+                field: "Fecha de nacimiento",
+                value: "No registrada (día, mes ni año)",
+                status: "laguna",
+                badge: "Laguna documental",
+                detail: "Las fuentes no coinciden en un marco único: Antonio Gutiérrez Ruiz la recuerda ya anciana en los años 1920, mientras otras reseñas sitúan su apogeo en los años 40 y 50."
+            },
+            {
+                field: "Lugar de nacimiento",
+                value: "Sin partida acreditada (3 hipótesis)",
+                status: "laguna",
+                badge: "Versiones divergentes",
+                detail: "Un testimonio vecinal afirma que era jerezana; otras crónicas la consideran vecina histórica portuense y una consulta ciudadana sugiere la Plaza de la Herrería de El Puerto."
+            },
+            {
+                field: "Familia y filiación",
+                value: "Sin datos documentales",
+                status: "laguna",
+                badge: "Laguna documental",
+                detail: "No constan registros sobre sus padres, estado civil o descendencia. Sin conocerse su adscripción étnica, estuvo muy identificada con el entorno gitano y popular local."
+            },
+            {
+                field: "Estudios",
+                value: "Sin formación académica registrada",
+                status: "laguna",
+                badge: "Laguna documental",
+                detail: "No existe constancia de estudios reglados en las crónicas biográficas disponibles sobre su figura."
+            },
+            {
+                field: "Profesión",
+                value: "Vendedora ambulante y pregonera de mariscos",
+                status: "acreditado",
+                badge: "Acreditado",
+                detail: "Considerada en la memoria portuense como la primera marisquera conocida de la ciudad. Vendía langostinos y bocas de cangrejo en canasto de mimbre."
+            },
+            {
+                field: "Fecha y lugar de fallecimiento",
+                value: "Fecha exacta y lugar desconocidos",
+                status: "laguna",
+                badge: "Laguna documental",
+                detail: "Ya había fallecido con anterioridad a las reseñas contemporáneas —en 2008 se la menciona como «la desaparecida Catalina Santos»—, tras recibir homenajes desde 1975 y los años 80."
+            }
+        ];
+
+        const estampaModes = {
+            puerto: {
+                bgClass: "bg-red-50/50 border-red-200",
+                badgeBg: "bg-red-700",
+                icon: "🌺",
+                sourceColor: "text-red-700",
+                source: "Testimonio presencial de Antonio Gutiérrez Ruiz (años 1920)",
+                title: "Indumentaria blanca y mantoncillo rojo",
+                traits: [
+                    "<strong>Rostro y tez:</strong> Piel muy oscura («renegra como el Piyayo») y surcada de arrugas curtidas por el sol costero.",
+                    "<strong>Vestimenta pulcra:</strong> Ropa blanca siempre impecable e «impoluta», pese al trasiego del oficio marisquero.",
+                    "<strong>Complemento textil:</strong> Mantoncillo rojo con flecos cruzado sobre los hombros, a juego con el color de las bocas de cangrejo de su cesta.",
+                    "<strong>Peinado tradicional:</strong> Cabello encanecido recogido en un moño («roete») adornado con un clavel rojo reventón."
+                ]
+            },
+            jerez: {
+                bgClass: "bg-sky-50/60 border-sky-200",
+                badgeBg: "bg-sky-700",
+                icon: "🪞",
+                sourceColor: "text-sky-700",
+                source: "Retrato de Fernando Toro Ramírez / Espejo Bar La Moderna (Jerez)",
+                title: "Iconografía publicitaria con mantoncillo celeste",
+                traits: [
+                    "<strong>Soporte artístico:</strong> Espejo publicitario encargado originalmente por Bodegas Osborne para promocionar su Fino Coquinero.",
+                    "<strong>Variación cromática:</strong> A diferencia de la memoria oral portuense que recuerda el mantón encarnado, el retrato la representa luciendo un <strong>mantoncillo celeste</strong>.",
+                    "<strong>Escenografía:</strong> Aparece retratada junto a una botella de Fino Coquinero con el muelle de El Puerto de Santa María al fondo.",
+                    "<strong>Conservación:</strong> Aunque no hubo acuerdo económico final entre la bodega y el pintor, la pieza se conserva en el histórico Bar La Moderna de Jerez."
+                ]
+            }
+        };
+
+        const routeData = {
+            estacion: {
+                title: "Estación de Ferrocarril de El Puerto",
+                text: "Punto estratégico de paso de viajeros. Cuando los trenes detenían su marcha en el andén portuense, los turistas y viajeros extranjeros solían asomarse con curiosidad a las ventanillas de los vagones para escuchar los pregones de vendedoras como La Guachi."
+            },
+            toros: {
+                title: "Aledaños de la Plaza de Toros",
+                text: "Durante las jornadas taurinas acudía con su canasto de mimbre rebosante de marisco cocido para atender al público antes y después de los festejos, integrándose en el ambiente festivo de la Plaza Real."
+            },
+            playas: {
+                title: "Playas y calles del casco urbano",
+                text: "Recorría a pie las calles céntricas y las playas portuenses cargando su canasta con langostinos y bocas de cangrejo que previamente adquiría en el establecimiento de Mariscos Romerijo."
+            },
+            pregon: {
+                title: "La cancioncilla y el arte de vender",
+                text: "Atraía a vecinos y forasteros entonando una cancioncilla alegre a modo de pregón. Aunque en su vejez apenas le quedaba hilo de voz, suplía esa merma física con gracia, simpatía y gran capacidad de persuasión comercial."
+            }
+        };
+
+        const anecdotesData = [
+            {
+                id: "franco-marisco",
+                tag: "Anécdota célebre",
+                tagStyle: "bg-amber-100 text-amber-900",
+                title: "El encuentro con Francisco Franco en la finca Terry",
+                oralVersion: "Un testigo presencial relató que, en los descansos de las batidas de caza en la finca portuense de la familia Terry, La Guachi acercaba su cesta a Franco. Tras tomar este un par de langostinos, ella le espetó: «Sírvase uno más, no importa, yo conocí a un gallego que se tragó 15 y no murió de una indigestión, sino de viejo».",
+                critique: "Existe una variante oral paralela que sustituye el cesto de langostinos por un barril de aceitunas, manteniendo idéntica réplica humorística hacia el jefe del Estado."
+            },
+            {
+                id: "cocina-terry",
+                tag: "Rectificación testigo",
+                tagStyle: "bg-emerald-100 text-emerald-900",
+                title: "¿Cocinaba tortillas de camarones en casa de Fernando Terry?",
+                oralVersion: "Un comentarista en foros locales aseguró que Catalina Santos entraba en la vivienda de Fernando Terry para preparar tortillas de camarones durante las visitas cinegéticas de Franco.",
+                critique: "Desmentido por un testigo directo: La Guachi jamás entró en esa cocina, pues el servicio gastronómico de aquellas jornadas corría a cargo de los restaurantes madrileños Cortés y Jockey o del Parador Fuentebravía."
+            },
+            {
+                id: "joselito",
+                tag: "Conjetura oral",
+                tagStyle: "bg-slate-200 text-slate-800",
+                title: "¿Inspiró el famoso dicho de Joselito «El Gallo»?",
+                oralVersion: "Un lector planteó la hipótesis de si sus pregones marisqueros en los días de corrida en El Puerto pudieron inspirar la célebre frase taurina atribuida a Joselito «El Gallo».",
+                critique: "Las crónicas subrayan que esta vinculación no pasa de ser una mera conjetura oral sin respaldo documental ni testimonio histórico que la confirme."
+            }
+        ];
+
+        const peopleData = [
+            {
+                name: "José Antonio Romero Zarazaga",
+                role: "comercio",
+                roleLabel: "Comercio / Romerijo",
+                summary: "Fundador del Grupo Romerijo (nacido en Sanlúcar de Barrameda en 1923). Surtía de marisco a La Guachi y le profesaba gran estima; en 1975 bautizó su primera cervecería céntrica con su nombre."
+            },
+            {
+                name: "Fernando Toro Ramírez",
+                role: "comercio",
+                roleLabel: "Arte y Publicidad",
+                summary: "Pintor encargado por Bodegas Osborne de retratar a Catalina Santos junto a una botella de Fino Coquinero. Su obra dio origen al espejo publicitario del Bar La Moderna de Jerez."
+            },
+            {
+                name: "Bodegas Osborne",
+                role: "comercio",
+                roleLabel: "Bodega Portuense",
+                summary: "Centenaria firma de El Puerto que eligió la estampa popular de La Guachi como imagen promocional para su Fino Coquinero con el muelle local de fondo."
+            },
+            {
+                name: "El ciudadano cubano",
+                role: "sociedad",
+                roleLabel: "Origen del Apodo",
+                summary: "Visitante de identidad no registrada que la llamaba «guachindonga» («guapa» en Cuba) y acuñó el diminutivo «mi guachi», origen de su sobrenombre universal."
+            },
+            {
+                name: "Familia Terry y Francisco Franco",
+                role: "sociedad",
+                roleLabel: "Contexto Social",
+                summary: "La finca portuense de los Terry (con menciones a Fernando Terry) fue el escenario de las anécdotas más célebres de La Guachi junto a Francisco Franco durante las cacerías."
+            },
+            {
+                name: "Antonio Gutiérrez Ruiz",
+                role: "memoria",
+                roleLabel: "Investigador y Testigo",
+                summary: "Investigador portuense cuyos recuerdos de infancia en los años 1920 permitieron fijar con precisión la descripción física e indumentaria impecable de La Guachi."
+            },
+            {
+                name: "Manuel Sánchez «Zutanito» y Nono Romero",
+                role: "memoria",
+                roleLabel: "Poesía y Semblanza",
+                summary: "Zutanito le dedicó una décima poética glosando su pregón, mientras que Nono Romero Sánchez redactó una semblanza recordando su simpatía y gracia comercial."
+            },
+            {
+                name: "Macaria e Isabel Morillo",
+                role: "memoria",
+                roleLabel: "Carnaval e Ilustración",
+                summary: "Macaria pronunció el pregón del Carnaval de El Puerto de 1989 caracterizada como La Guachi; la artista local Isabel Morillo ha mantenido viva su imagen en ilustraciones contemporáneas."
+            }
+        ];
+
+        function wrapLabel(str, maxLen = 16) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let current = '';
+            words.forEach(word => {
+                if ((current + ' ' + word).trim().length <= maxLen) {
+                    current = (current + ' ' + word).trim();
+                } else {
+                    if (current) lines.push(current);
+                    current = word;
+                }
+            });
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        function renderBioCards(filter = 'all') {
+            const grid = document.getElementById('bio-cards-grid');
+            const filtered = filter === 'all' ? bioData : bioData.filter(item => item.status === filter);
+            grid.innerHTML = filtered.map(item => {
+                const badgeStyle = item.status === 'acreditado'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200';
+                return `
+                    <article class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm card-hover flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">${item.field}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeStyle}">${item.badge}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">${item.value}</h4>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${item.detail}</p>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function setEstampa(mode) {
+            const data = estampaModes[mode];
+            const box = document.getElementById('estampa-display');
+            const badge = document.getElementById('estampa-badge');
+            const source = document.getElementById('estampa-source');
+            const title = document.getElementById('estampa-title');
+            const traits = document.getElementById('estampa-traits');
+            const btnPuerto = document.getElementById('btn-estampa-puerto');
+            const btnJerez = document.getElementById('btn-estampa-jerez');
+
+            box.className = `rounded-xl p-5 border transition-colors ${data.bgClass}`;
+            badge.className = `w-16 h-16 rounded-2xl flex items-center justify-center text-3xl text-white shadow-sm shrink-0 ${data.badgeBg}`;
+            badge.textContent = data.icon;
+            source.className = `text-xs font-bold uppercase tracking-wider ${data.sourceColor}`;
+            source.textContent = data.source;
+            title.textContent = data.title;
+            traits.innerHTML = data.traits.map(t => `<li class="flex items-start gap-2"><span>•</span><span>${t}</span></li>`).join('');
+
+            if (mode === 'puerto') {
+                btnPuerto.className = "px-3 py-1.5 rounded-md text-xs font-bold bg-white text-red-800 shadow-sm transition-all";
+                btnJerez.className = "px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+            } else {
+                btnJerez.className = "px-3 py-1.5 rounded-md text-xs font-bold bg-white text-sky-800 shadow-sm transition-all";
+                btnPuerto.className = "px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+            }
+        }
+
+        function setRoute(key) {
+            const info = routeData[key];
+            const detailBox = document.getElementById('route-detail-box');
+            detailBox.innerHTML = `
+                <div class="font-bold text-slate-900 text-sm mb-1">${info.title}</div>
+                <p class="text-xs text-slate-600 leading-relaxed">${info.text}</p>
+            `;
+            document.querySelectorAll('.route-btn').forEach(btn => {
+                if (btn.dataset.route === key) {
+                    btn.className = "route-btn p-2.5 rounded-xl border text-center transition-all bg-red-50 border-red-300 text-red-900 font-bold text-xs";
+                } else {
+                    btn.className = "route-btn p-2.5 rounded-xl border border-stone-200 text-center transition-all bg-white hover:bg-stone-50 text-slate-700 font-semibold text-xs";
+                }
+            });
+        }
+
+        function renderAnecdotes() {
+            const container = document.getElementById('anecdotes-container');
+            container.innerHTML = anecdotesData.map(item => `
+                <article class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${item.tagStyle}">
+                            ${item.tag}
+                        </span>
+                        <h3 class="text-base font-bold text-slate-900 leading-snug">${item.title}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong class="text-slate-800">Relato oral:</strong> ${item.oralVersion}
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-stone-100">
+                        <button type="button" onclick="toggleCritique('${item.id}')" class="text-xs font-bold text-red-700 hover:text-red-900 flex items-center gap-1">
+                            <span>🔍 Ver contraste historiográfico</span>
+                        </button>
+                        <div id="critique-${item.id}" class="hidden mt-2 p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-slate-700 leading-relaxed">
+                            ${item.critique}
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        window.toggleCritique = function(id) {
+            const el = document.getElementById(`critique-${id}`);
+            el.classList.toggle('hidden');
+        };
+
+        function renderPeople(role = 'all') {
+            const grid = document.getElementById('people-grid');
+            const filtered = role === 'all' ? peopleData : peopleData.filter(p => p.role === role);
+            grid.innerHTML = filtered.map(person => `
+                <article class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm card-hover flex flex-col justify-between space-y-3">
+                    <div>
+                        <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-stone-100 text-slate-700 border border-stone-200 mb-2">
+                            ${person.roleLabel}
+                        </span>
+                        <h4 class="text-sm font-bold text-slate-900">${person.name}</h4>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">${person.summary}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function initCharts() {
+            const epistemicCtx = document.getElementById('epistemicChart').getContext('2d');
+            const epistemicLabels = [
+                'Lagunas registrales (Nacimiento, Familia, Estudios, Muerte)',
+                'Hechos acreditados (Oficio, Romerijo, Callejero, Osborne)',
+                'Tradición oral y versiones divergentes (Origen, Anécdotas)'
+            ];
+            const epistemicDescriptions = [
+                '4 parámetros sin partida registral: fecha exacta de nacimiento, lugar exacto de nacimiento, filiación familiar/estudios y fecha/lugar de defunción.',
+                '4 hechos plenamente constatados: su oficio de marisquera/pregonera, su vínculo con Romerijo (1975), su avenida en Valdelagrana y el retrato encargado por Osborne.',
+                'Elementos de transmisión oral: su posible origen jerezano o en la Plaza de la Herrería, el origen cubano de su apodo y sus réplicas en la finca Terry.'
+            ];
+
+            new Chart(epistemicCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: epistemicLabels.map(l => wrapLabel(l, 22)),
+                    datasets: [{
+                        data: [4, 4, 3],
+                        backgroundColor: ['#94A3B8', '#059669', '#D97706'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11, family: 'Plus Jakarta Sans' },
+                                color: '#334155'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(items) {
+                                    return epistemicLabels[items[0].dataIndex];
+                                },
+                                label: function(context) {
+                                    return ` Indicadores identificados: ${context.parsed}`;
+                                }
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            document.getElementById('epistemic-detail').innerHTML = `<strong>Detalle seleccionado:</strong> ${epistemicDescriptions[idx]}`;
+                        }
+                    }
+                }
+            });
+
+            const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+            const decadeLabels = ['1920s', '1930s', '1940s', '1950s', '1975', '1980s', '1989-Hoy'];
+            new Chart(timelineCtx, {
+                type: 'bar',
+                data: {
+                    labels: decadeLabels,
+                    datasets: [
+                        {
+                            label: 'Presencia activa en calles (testimonios)',
+                            data: [80, 65, 95, 90, 0, 0, 0],
+                            backgroundColor: '#B91C1C',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Homenajes institucionales y culturales',
+                            data: [0, 0, 0, 0, 85, 90, 95],
+                            backgroundColor: '#0369A1',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            display: false,
+                            max: 110
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11, family: 'Plus Jakarta Sans' }, color: '#475569' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 10,
+                                font: { size: 10, family: 'Plus Jakarta Sans' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    const notes = {
+                                        '1920s': 'Recuerdos de infancia de Antonio Gutiérrez Ruiz (ya anciana)',
+                                        '1930s': 'Continuidad de venta ambulante costumbrista',
+                                        '1940s': 'Apogeo en crónicas populares y estación de tren',
+                                        '1950s': 'Apogeo en memorias de posguerra y plaza de toros',
+                                        '1975': 'Inauguración Cervecería La Guachi (Romerijo)',
+                                        '1980s': 'Rotulación de Avenida La Guachi en Valdelagrana',
+                                        '1989-Hoy': 'Pregón de Carnaval (1989), poesía, ilustración y comercio'
+                                    };
+                                    return notes[ctx.label] || ctx.dataset.label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBioCards('all');
+            setEstampa('puerto');
+            setRoute('estacion');
+            renderAnecdotes();
+            renderPeople('all');
+            initCharts();
+
+            document.querySelectorAll('.bio-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.bio-filter-btn').forEach(b => {
+                        b.className = "bio-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-stone-300 hover:bg-stone-100 transition-colors";
+                    });
+                    btn.className = "bio-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors";
+                    renderBioCards(btn.dataset.filter);
+                });
+            });
+
+            document.getElementById('btn-estampa-puerto').addEventListener('click', () => setEstampa('puerto'));
+            document.getElementById('btn-estampa-jerez').addEventListener('click', () => setEstampa('jerez'));
+
+            document.querySelectorAll('.route-btn').forEach(btn => {
+                btn.addEventListener('click', () => setRoute(btn.dataset.route));
+            });
+
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.role-btn').forEach(b => {
+                        b.className = "role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-stone-300 hover:bg-stone-100";
+                    });
+                    btn.className = "role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white";
+                    renderPeople(btn.dataset.role);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
