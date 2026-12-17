@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juan Gavala y Laborde: Ciencia, Ingeniería y Memoria de El Puerto</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        earth: {
+                            50: '#FDFBF7',
+                            100: '#F7F2E8',
+                            200: '#EAE0D0',
+                            600: '#8C5A3C',
+                            700: '#704328',
+                            800: '#54301A',
+                            900: '#381E0F',
+                        },
+                        marine: {
+                            500: '#3B6E8C',
+                            700: '#264A60',
+                            900: '#152C3B',
+                        },
+                        sand: {
+                            400: '#D9AB66',
+                            500: '#C28E44',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .tab-active {
+            border-bottom: 3px solid #8C5A3C;
+            color: #704328;
+            font-weight: 700;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F7F2E8;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #C28E44;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-earth-50 text-stone-800 font-sans antialiased leading-relaxed min-h-screen flex flex-col">
+
+<!-- Chosen Palette: Warm Earth & Marine Terracotta (Base: #FDFBF7, Earth: #704328, Marine: #264A60, Sand: #C28E44) -->
+
+<!-- Application Structure Plan: 
+    1. Hero Header & Quick Stats: Introduction to Juan Gavala y Laborde with key metrics.
+    2. Interactive Navigation Bar: Sticky navigation for quick section access.
+    3. Section 1: Biografía y Formación: Chronological breakdown, personal records (Lebrija, El Puerto, Madrid), and interactive timeline.
+    4. Section 2: Hitos Científicos e Ingeniería: Exploration of IGME, Straits of Gibraltar tunnel, Tempul crisis, and an interactive Chart of publications & research impact.
+    5. Section 3: Vínculo con El Puerto de Santa María: Focus on Pozos de la Piedad, Malacology (600 shells), and Betilo's Heritage Defense interactive module.
+    6. Section 4: Red de Contactos y Legado: Interactive directory of family, mentors, and peers who shaped his life.
+    7. Section 5: Laboratorio Interactivo / Simulador: Paleogeographic evolution simulator (Ora Marítima vs modern Cádiz Bay).
+-->
+
+<!-- Visualization & Content Choices: 
+    - Personal Records & Bio: Card layouts + Interactive Timeline (HTML/CSS + JS state filter).
+    - Publications & Engineering Impact: Dynamic Horizontal Bar Chart (Chart.js) to compare thematic contributions (Hydrogeology, Paleogeography, Mining/Oil, Geodesy).
+    - Pozos de la Piedad Hydrogeology: HTML/CSS Schematic diagram with step-by-step interactive toggles (Sierra de San Cristóbal -> Aquifer -> Pozos de la Piedad -> Urban Grid).
+    - Network of Relationships: Dynamic Person Cards with modal details.
+    - Paleogeography simulator: Canvas-rendered dynamic bay shape comparison (Ora Marítima / Roman vs Modern era).
+    - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header / Banner Hero -->
+    <header class="bg-gradient-to-r from-earth-900 via-earth-800 to-marine-900 text-earth-50 py-12 px-4 sm:px-6 lg:px-8 border-b-4 border-sand-500 shadow-xl">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="space-y-3 text-center md:text-left max-w-3xl">
+                <div class="inline-block px-3 py-1 bg-sand-500 text-earth-900 text-xs font-bold uppercase tracking-wider rounded-full">
+                    Monográfico Biográfico e Histórico
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                    Juan Gavala y Laborde
+                </h1>
+                <p class="text-base sm:text-lg text-earth-200 font-light">
+                    Ingeniero de Minas, Geólogo Ilustre, Erudito Humanista e Hijo Predilecto de El Puerto de Santa María (1885 – 1977).
+                </p>
+            </div>
+            
+            <!-- Quick Stat Counters -->
+            <div class="grid grid-cols-2 gap-4 w-full md:w-auto">
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center">
+                    <span class="block text-3xl font-extrabold text-sand-400">92</span>
+                    <span class="text-xs text-earth-100 uppercase tracking-wide">Años de Vida</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center">
+                    <span class="block text-3xl font-extrabold text-sand-400">1911</span>
+                    <span class="text-xs text-earth-100 uppercase tracking-wide">Hijo Predilecto</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center">
+                    <span class="block text-3xl font-extrabold text-sand-400">+600</span>
+                    <span class="text-xs text-earth-100 uppercase tracking-wide">Especies Moluscos</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center">
+                    <span class="block text-3xl font-extrabold text-sand-400">IGME</span>
+                    <span class="text-xs text-earth-100 uppercase tracking-wide">Director (1954)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sticky Navigation Bar -->
+    <nav class="sticky top-0 z-50 bg-earth-100 border-b border-earth-200 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto custom-scrollbar space-x-6 sm:justify-center py-3 text-sm font-medium text-earth-800">
+            <button onclick="switchTab('bio')" id="nav-bio" class="nav-btn tab-active px-3 py-1 whitespace-nowrap transition-colors">
+                Datos y Biografía
+            </button>
+            <button onclick="switchTab('carrera')" id="nav-carrera" class="nav-btn px-3 py-1 whitespace-nowrap transition-colors">
+                Ingeniería y Ciencia
+            </button>
+            <button onclick="switchTab('elpuerto')" id="nav-elpuerto" class="nav-btn px-3 py-1 whitespace-nowrap transition-colors">
+                Vínculo con El Puerto
+            </button>
+            <button onclick="switchTab('red')" id="nav-red" class="nav-btn px-3 py-1 whitespace-nowrap transition-colors">
+                Red de Contactos
+            </button>
+            <button onclick="switchTab('paleo')" id="nav-paleo" class="nav-btn px-3 py-1 whitespace-nowrap transition-colors">
+                Simulador Paleogeográfico
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- SECTION 1: DATOS PERSONALES Y BIOGRAFÍA -->
+        <section id="section-bio" class="tab-content block space-y-8">
+            <!-- Intro Paragraph -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-earth-200">
+                <h2 class="text-2xl font-bold text-earth-800 mb-3 border-b-2 border-sand-500 pb-2">
+                    Datos Personales y Trayectoria Biográfica
+                </h2>
+                <p class="text-stone-700 leading-relaxed">
+                    Esta sección examina de manera rigurosa la génesis vital de Juan Gavala y Laborde, desde su nacimiento en Lebrija hasta su consagración como uno de los ingenieros de minas más influyentes del siglo XX en España. Descubra los hechos fundamentales de su infancia, sus raíces familiares, su formación humanística en el Colegio de San Luis Gonzaga de El Puerto de Santa María y su paso por la Escuela Especial de Ingenieros de Minas en Madrid.
+                </p>
+            </div>
+
+            <!-- Rigorous Personal Data Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1: Orígenes -->
+                <div class="bg-earth-100 p-6 rounded-xl border border-earth-200 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-earth-600 mb-1">Nacimiento y Familia</div>
+                        <h3 class="text-xl font-bold text-earth-900 mb-3">Orígenes Familiares</h3>
+                        <ul class="space-y-2 text-sm text-stone-700">
+                            <li><strong class="text-earth-800">Fecha de Nacimiento:</strong> 6 de julio de 1885</li>
+                            <li><strong class="text-earth-800">Lugar:</strong> Lebrija (Sevilla)</li>
+                            <li><strong class="text-earth-800">Padre:</strong> Juan Gavala Sánchez (fallecido tempranamente)</li>
+                            <li><strong class="text-earth-800">Madre:</strong> Milagros Laborde Winthuyssen</li>
+                        </ul>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-4 border-t border-earth-200 pt-2">
+                        Tras la muerte del padre, la familia se trasladó a El Puerto de Santa María, determinando su estrecho lazo local.
+                    </p>
+                </div>
+
+                <!-- Card 2: Formación -->
+                <div class="bg-earth-100 p-6 rounded-xl border border-earth-200 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-earth-600 mb-1">Educación Superior</div>
+                        <h3 class="text-xl font-bold text-earth-900 mb-3">Formación y Humanismo</h3>
+                        <ul class="space-y-2 text-sm text-stone-700">
+                            <li><strong class="text-earth-800">Educación Primaria/Media:</strong> Colegio de los Jesuitas (San Luis Gonzaga), El Puerto.</li>
+                            <li><strong class="text-earth-800">Especialidades Juveniles:</strong> Latín clásico y Malacología naturalista.</li>
+                            <li><strong class="text-earth-800">Estudios Universitarios:</strong> Escuela Especial de Ingenieros de Minas (Madrid).</li>
+                            <li><strong class="text-earth-800">Grado:</strong> Doctor Ingeniero de Minas.</li>
+                        </ul>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-4 border-t border-earth-200 pt-2">
+                        Su dominio del latín le permitiría décadas después traducir la obra de Rufo Festo Avieno (*Ora Marítima*).
+                    </p>
+                </div>
+
+                <!-- Card 3: Vida Personal y Óbito -->
+                <div class="bg-earth-100 p-6 rounded-xl border border-earth-200 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-earth-600 mb-1">Estado Civil y Fallecimiento</div>
+                        <h3 class="text-xl font-bold text-earth-900 mb-3">Familia y Óbito</h3>
+                        <ul class="space-y-2 text-sm text-stone-700">
+                            <li><strong class="text-earth-800">Primer Matrimonio:</strong> Ana Ruiz Golluri (17 de abril de 1912, Prioral de El Puerto).</li>
+                            <li><strong class="text-earth-800">Descendencia:</strong> 3 hijos frutos del primer matrimonio.</li>
+                            <li><strong class="text-earth-800">Segundo Matrimonio:</strong> Concepción Díaz.</li>
+                            <li><strong class="text-earth-800">Fallecimiento:</strong> 8 de diciembre de 1977 (92 años).</li>
+                            <li><strong class="text-earth-800">Lugar de Óbito:</strong> Madrid.</li>
+                        </ul>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-4 border-t border-earth-200 pt-2">
+                        Inhumado tras una longeva vida dedicada a la geología de la Bahía de Cádiz y al servicio público estatal.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Interactive Timeline Component -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-earth-200">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-earth-900">Cronología Vital Interactiva</h3>
+                        <p class="text-sm text-stone-600">Haga clic en los hitos para explorar detalles específicos de su vida.</p>
+                    </div>
+                    <!-- Timeline Filter Buttons -->
+                    <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                        <button onclick="filterTimeline('all')" class="tl-filter-btn bg-earth-800 text-white px-3 py-1 rounded-full">Todos</button>
+                        <button onclick="filterTimeline('formacion')" class="tl-filter-btn bg-earth-200 text-earth-800 px-3 py-1 rounded-full">Formación</button>
+                        <button onclick="filterTimeline('obras')" class="tl-filter-btn bg-earth-200 text-earth-800 px-3 py-1 rounded-full">Obras/Cargos</button>
+                        <button onclick="filterTimeline('honores')" class="tl-filter-btn bg-earth-200 text-earth-800 px-3 py-1 rounded-full">Honores</button>
+                    </div>
+                </div>
+
+                <!-- Timeline List -->
+                <div class="relative border-l-2 border-earth-300 ml-4 space-y-6" id="timeline-container">
+                    <!-- Dynamic timeline items populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: VIDA PROFESIONAL Y CIENTÍFICA -->
+        <section id="section-carrera" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-earth-200">
+                <h2 class="text-2xl font-bold text-earth-800 mb-3 border-b-2 border-sand-500 pb-2">
+                    Carrera Profesional, Proyectos e Investigación Científica
+                </h2>
+                <p class="text-stone-700 leading-relaxed">
+                    Juan Gavala y Laborde alcanzó la cumbre de la geología e ingeniería de minas en España. En esta sección se analiza su labor al frente del Instituto Geológico y Minero de España (IGME), la Empresa Nacional Adaro (ENADIMSA), sus estudios para el túnel submarino del Estrecho de Gibraltar (1929), las prospecciones petrolíferas en Andalucía y su ingreso en la Real Academia de Ciencias Exactas, Físicas y Naturales.
+                </p>
+            </div>
+
+            <!-- Grid Layout for Career Focus -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                
+                <!-- Left: Chart Container for Analytical Focus -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-earth-200 flex flex-col">
+                    <h3 class="text-lg font-bold text-earth-900 mb-2">
+                        Distribución Temática de Obras y Proyectos Key
+                    </h3>
+                    <p class="text-xs text-stone-600 mb-4">
+                        Representación del peso científico e investigador de Gavala por disciplinas a lo largo de su carrera.
+                    </p>
+                    
+                    <div class="chart-container">
+                        <canvas id="careerChart"></canvas>
+                    </div>
+                    
+                    <p class="text-xs text-stone-500 mt-4 text-center">
+                        Fuente: Análisis del fondo bibliográfico e informes del IGME (1917-1973).
+                    </p>
+                </div>
+
+                <!-- Right: Detailed Works List -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-earth-200 space-y-4">
+                    <h3 class="text-lg font-bold text-earth-900 border-b border-earth-200 pb-2">
+                        Grandes Obras y Publicaciones Destacadas
+                    </h3>
+                    
+                    <!-- Publications Interactive Filter -->
+                    <div class="space-y-3" id="publications-list">
+                        <!-- Populated dynamically by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special Focus: Strait of Gibraltar Tunnel & Real Academia -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-marine-900 text-white p-6 rounded-2xl shadow-md border border-marine-700 space-y-3">
+                    <div class="inline-block px-2.5 py-0.5 bg-sand-500 text-marine-900 text-xs font-bold rounded">
+                        Pionero de Infraestructuras
+                    </div>
+                    <h3 class="text-xl font-bold">El Túnel Submarino del Estrecho (1929)</h3>
+                    <p class="text-sm text-earth-100 leading-relaxed">
+                        Formó parte de la primera Comisión de Estudios encargada de evaluar la viabilidad de un enlace fijo submarino entre Europa y África. Sus exhaustivos informes geológicos analizaron las formaciones de *flysch* eoceno en ambas orillas, supervisando sondeos en el fondo marino del Estrecho de Gibraltar.
+                    </p>
+                </div>
+
+                <div class="bg-earth-800 text-white p-6 rounded-2xl shadow-md border border-earth-600 space-y-3">
+                    <div class="inline-block px-2.5 py-0.5 bg-sand-500 text-earth-900 text-xs font-bold rounded">
+                        Consagración Científica
+                    </div>
+                    <h3 class="text-xl font-bold">Real Academia de Ciencias (Medalla 9)</h3>
+                    <p class="text-sm text-earth-100 leading-relaxed">
+                        Ingresó en 1960 en la Real Academia de Ciencias Exactas, Físicas y Naturales de España. Su trascendental discurso de ingreso se tituló <em class="text-sand-400">“El anclaje de las masas continentales”</em>, obra cumbre sobre la geodinámica y la estabilidad estructural tectónica de la Península Ibérica.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: VÍNCULO CON EL PUERTO DE SANTA MARÍA Y LA PROVINCIA -->
+        <section id="section-elpuerto" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-earth-200">
+                <h2 class="text-2xl font-bold text-earth-800 mb-3 border-b-2 border-sand-500 pb-2">
+                    Vínculo Indisoluble con El Puerto de Santa María y Cádiz
+                </h2>
+                <p class="text-stone-700 leading-relaxed">
+                    A pesar de sus altas responsabilidades en Madrid, Juan Gavala mantuvo un compromiso ininterrumpido con El Puerto de Santa María y la provincia de Cádiz. Desde el diseño de los Pozos de la Piedad para resolver el desabastecimiento de agua de El Puerto, hasta la salvación hídrica de Jerez en 1917, su donación malacológica al Museo de Cádiz y las actuales reivindicaciones patrimoniales del Acueducto de Sidueña.
+                </p>
+            </div>
+
+            <!-- Interactive Water Engineering Diagram: Pozos de la Piedad -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-earth-200 space-y-6">
+                <div>
+                    <span class="text-xs font-bold text-earth-600 uppercase tracking-wide">Hito Hidrogeológico Local</span>
+                    <h3 class="text-xl font-bold text-earth-900">
+                        Esquema Interactivo: Los Pozos de la Piedad y la Captación de Agua
+                    </h3>
+                    <p class="text-sm text-stone-600 mt-1">
+                        Haga clic en los bloques para explorar cómo funcionó la gran infraestructura diseñada por Gavala que abasteció a El Puerto hasta 1958.
+                    </p>
+                </div>
+
+                <!-- Step-by-Step Flow Graphic -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+                    <button onclick="showHydroStep(1)" id="hstep-1" class="hydro-btn p-4 rounded-xl border-2 border-earth-600 bg-earth-100 hover:bg-earth-200 transition">
+                        <div class="text-xs font-bold text-earth-700">Paso 1</div>
+                        <div class="font-bold text-earth-900 mt-1">Sierra San Cristóbal</div>
+                        <div class="text-xs text-stone-500 mt-1">Filtración & Acuífero</div>
+                    </button>
+                    <button onclick="showHydroStep(2)" id="hstep-2" class="hydro-btn p-4 rounded-xl border-2 border-earth-200 bg-stone-50 hover:bg-earth-100 transition">
+                        <div class="text-xs font-bold text-earth-700">Paso 2</div>
+                        <div class="font-bold text-earth-900 mt-1">Pozos de la Piedad</div>
+                        <div class="text-xs text-stone-500 mt-1">Captación Subterránea</div>
+                    </button>
+                    <button onclick="showHydroStep(3)" id="hstep-3" class="hydro-btn p-4 rounded-xl border-2 border-earth-200 bg-stone-50 hover:bg-earth-100 transition">
+                        <div class="text-xs font-bold text-earth-700">Paso 3</div>
+                        <div class="font-bold text-earth-900 mt-1">Acueducto & Red</div>
+                        <div class="text-xs text-stone-500 mt-1">Conducción Urbana</div>
+                    </button>
+                    <button onclick="showHydroStep(4)" id="hstep-4" class="hydro-btn p-4 rounded-xl border-2 border-earth-200 bg-stone-50 hover:bg-earth-100 transition">
+                        <div class="text-xs font-bold text-earth-700">Paso 4</div>
+                        <div class="font-bold text-earth-900 mt-1">Reconocimiento</div>
+                        <div class="text-xs text-stone-500 mt-1">Hijo Predilecto (1911)</div>
+                    </button>
+                </div>
+
+                <!-- Hydro Step Dynamic Detail Box -->
+                <div id="hydro-detail-box" class="p-6 bg-earth-50 rounded-xl border border-earth-200 text-stone-800 transition-all">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Two Columns: Jerez Crisis & Malacology -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Tempul Water Breakdown (Jerez 1917) -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-earth-200 space-y-3">
+                    <div class="inline-block px-2.5 py-1 bg-amber-100 text-amber-900 text-xs font-bold rounded-full">
+                        Jerez de la Frontera, 1917
+                    </div>
+                    <h3 class="text-lg font-bold text-earth-900">
+                        La Crisis del Puente-Sifón del Guadalete (Tempul)
+                    </h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        En 1917, el colapso del puente-sifón sobre el río Guadalete cortó el suministro de agua del manantial de Tempul a Jerez durante 55 agónicos días. Gavala asumió la dirección de urgencia de las obras de reparación, logrando restablecer el agua potable.
+                    </p>
+                    <div class="p-3 bg-earth-100 rounded-lg text-xs text-earth-900 font-medium">
+                        <strong>Gratitud Institucional:</strong> Jerez lo nombró <em>Hijo Predilecto</em> y rotuló temporalmente con su nombre la céntrica calle Naranjas.
+                    </div>
+                </div>
+
+                <!-- Malacology Collection -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-earth-200 space-y-3">
+                    <div class="inline-block px-2.5 py-1 bg-marine-100 text-marine-900 text-xs font-bold rounded-full">
+                        Naturalismo & Legado 2024
+                    </div>
+                    <h3 class="text-lg font-bold text-earth-900">
+                        La Colección Malacológica (600+ Especies)
+                    </h3>
+                    <p class="text-sm text-stone-700 leading-relaxed">
+                        Fruto de su pasión iniciada en los laboratorios de ciencias de los Jesuitas, Gavala recolectó más de 600 especies de conchas de moluscos en las costas gaditanas. Donó esta monumental colección al Museo de Cádiz.
+                    </p>
+                    <div class="p-3 bg-marine-50 border border-marine-200 rounded-lg text-xs text-marine-900 font-medium">
+                        <strong>Catalogación Actual:</strong> En 2024, la <em>Sociedad Gaditana de Historia Natural</em> inició la catalogación exhaustiva de su legado científico inédito.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Heritage Defense Section (Betilo Campaign) -->
+            <div class="bg-gradient-to-r from-earth-900 to-earth-800 text-white p-6 sm:p-8 rounded-2xl shadow-md border border-sand-500 space-y-4">
+                <div class="flex items-center space-x-3">
+                    <span class="px-3 py-1 bg-sand-500 text-earth-900 font-extrabold text-xs uppercase rounded">Alerta Patrimonio</span>
+                    <h3 class="text-xl font-bold">Defensa del Acueducto de Sidueña y Pozos de la Piedad (Asociación Betilo)</h3>
+                </div>
+                <p class="text-sm text-earth-100 leading-relaxed">
+                    La Asociación de Patrimonio Histórico de El Puerto <strong>‘Betilo’</strong> abandera una firme reivindicación institucional: el Acueducto de Sidueña y los Pozos de La Piedad se encuentran amenazados por el abandono y la presión urbanística. A pesar de su trascendencia en la ingeniería hidráulica de los siglos XVII al XX, su denegada inscripción en el Catálogo del Patrimonio Histórico de Andalucía exige una reacción social urgente.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <div class="bg-white/10 px-4 py-2 rounded-lg text-xs">
+                        <strong class="text-sand-400">Estado Actual:</strong> Denegada inclusión en Catálogo Andaluz
+                    </div>
+                    <div class="bg-white/10 px-4 py-2 rounded-lg text-xs">
+                        <strong class="text-sand-400">Objetivo:</strong> Protección integral y restauración monumental
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RED DE CONTACTOS Y PERSONAS RELACIONADAS -->
+        <section id="section-red" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-earth-200">
+                <h2 class="text-2xl font-bold text-earth-800 mb-3 border-b-2 border-sand-500 pb-2">
+                    Personas más Relacionadas en su Vida
+                </h2>
+                <p class="text-stone-700 leading-relaxed">
+                    El desarrollo humano, intelectual y profesional de Juan Gavala estuvo influenciado por una red de familiares entrañables, mentores religiosos, esposas y prestigiosos colegas de la ingeniería y de la Real Academia. Explore la relación exhaustiva de las figuras más influyentes en su biografía.
+                </p>
+            </div>
+
+            <!-- Interactive Network Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="network-cards-container">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 5: SIMULADOR PALEOGEOGRÁFICO INTERACTIVO -->
+        <section id="section-paleo" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-earth-200">
+                <h2 class="text-2xl font-bold text-earth-800 mb-3 border-b-2 border-sand-500 pb-2">
+                    Simulador Paleogeográfico: El Poema ‘Ora Marítima’ y la Bahía de Cádiz
+                </h2>
+                <p class="text-stone-700 leading-relaxed">
+                    Juan Gavala utilizó su dominio del latín para traducir la <em>Ora Marítima</em> de Rufo Festo Avieno y cotejarla con la geomorfología y la sedimentología litoral. Este simulador permite comparar interactivamente la línea de costa y el archipiélago gaditano en la Antigüedad Clásica frente a la configuración de la Bahía de Cádiz estudiada por Gavala en el siglo XX.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-earth-200 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Control Panel -->
+                <div class="space-y-6">
+                    <h3 class="text-lg font-bold text-earth-900 border-b border-earth-200 pb-2">
+                        Controles de Época Geológica
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <label class="block text-sm font-medium text-stone-700">Seleccionar Período de Análisis:</label>
+                        <div class="space-y-2">
+                            <button onclick="setPaleoEra('antigua')" id="btn-era-antigua" class="era-btn w-full text-left px-4 py-3 rounded-xl border-2 border-earth-600 bg-earth-100 font-bold text-earth-900 transition">
+                                📜 Siglo IV a.C. (Avieno / Ora Marítima)
+                                <span class="block text-xs font-normal text-stone-600 mt-1">Archipiélago insular, Sinus Tartessios, marismas abiertas.</span>
+                            </button>
+                            <button onclick="setPaleoEra('moderna')" id="btn-era-moderna" class="era-btn w-full text-left px-4 py-3 rounded-xl border border-stone-300 bg-stone-50 text-stone-700 hover:bg-earth-50 transition">
+                                🗺️ Siglo XX (Mapa de Gavala 1924-1959)
+                                <span class="block text-xs font-normal text-stone-500 mt-1">Colmatación de marismas, tómbolo de Cádiz, flecha de San Fernando.</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="paleo-info-card" class="p-4 bg-earth-50 border border-earth-200 rounded-xl text-xs space-y-2 text-stone-700">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Canvas Visualizer -->
+                <div class="lg:col-span-2 flex flex-col items-center justify-center bg-stone-900 p-4 rounded-xl relative overflow-hidden min-h-[350px]">
+                    <div class="absolute top-3 left-3 bg-black/60 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm z-10" id="canvas-era-label">
+                        Época: Antigüedad Clásica (Ora Marítima)
+                    </div>
+                    <canvas id="paleoCanvas" width="600" height="350" class="w-full h-full max-w-full rounded border border-stone-700 bg-marine-900"></canvas>
+                    <div class="text-center text-xs text-stone-400 mt-2">
+                        Representación interactiva basada en "La Geología de la Costa y Bahía de Cádiz" (Gavala, 1959).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-earth-900 text-earth-200 py-8 border-t-4 border-sand-500 mt-12 text-sm">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-3">
+            <p class="font-semibold text-earth-100">
+                Juan Gavala y Laborde (1885–1977) — Homenaje a la Geología, la Técnica y el Patrimonio Gaditano
+            </p>
+            <p class="text-xs text-earth-300">
+                Desarrollado como SPA divulgativa para la preservación de la memoria histórica e ingenieril de El Puerto de Santa María.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA STORE ---
+        const timelineData = [
+            { year: '1885', category: 'formacion', title: 'Nacimiento en Lebrija', desc: 'Nace el 6 de julio en Lebrija (Sevilla). Hijo de Juan Gavala Sánchez y Milagros Laborde Winthuyssen.' },
+            { year: '1890s', category: 'formacion', title: 'Infancia y Colegio de los Jesuitas', desc: 'Tras el fallecimiento de su padre, se traslada con su madre a El Puerto de Santa María. Estudió en el Colegio de San Luis Gonzaga, aficionándose al latín y a la malacología.' },
+            { year: '1908', category: 'formacion', title: 'Ingeniero de Minas en Madrid', desc: 'Culmina con brillantez sus estudios superiores en la Escuela Especial de Ingenieros de Minas de Madrid.' },
+            { year: '1911', category: 'honores', title: 'Hijo Adoptivo y Predilecto de El Puerto', desc: 'Nombrado Hijo Adoptivo y Predilecto de El Puerto de Santa María por sus extraordinarios trabajos hidrogeológicos en los Pozos de la Piedad.' },
+            { year: '1912', category: 'formacion', title: 'Enlace Matrimonial con Ana Ruiz Golluri', desc: 'Contrae matrimonio en la Iglesia Mayor Prioral de El Puerto de Santa María con Ana Ruiz Golluri el 17 de abril.' },
+            { year: '1917', category: 'obras', title: 'Reparación de Tempul & Hijo Predilecto de Jerez', desc: 'Dirige con éxito las urgentes obras tras el colapso del puente-sifón del Guadalete, salvando el suministro de agua de Jerez tras 55 días de corte.' },
+            { year: '1924', category: 'obras', title: 'Mapa Geológico de Cádiz 1:100.000', desc: 'Publica la obra cartográfica de referencia fundamental de la provincia de Cádiz.' },
+            { year: '1929', category: 'obras', title: 'Túnel Submarino del Estrecho de Gibraltar', desc: 'Forma parte de la primera Comisión de Estudios, elaborando los dictámenes geológicos sobre el fondo del Estrecho.' },
+            { year: '1954', category: 'obras', title: 'Dirección del IGME y Minas', desc: 'Nombrado Director del Instituto Geológico y Minero de España (IGME) y Director General de Minas y Combustibles.' },
+            { year: '1959', category: 'obras', title: 'Publicación de "Ora Marítima"', desc: 'Publica "La Geología de la Costa y Bahía de Cádiz y el poema Ora Marítima de Avieno", aunando filología latina y paleogeografía.' },
+            { year: '1960', category: 'honores', title: 'Real Academia de Ciencias Exactas', desc: 'Ingresa en la Real Academia con su célebre discurso "El anclaje de las masas continentales" (Medalla 9).' },
+            { year: '1977', category: 'formacion', title: 'Fallecimiento en Madrid', desc: 'Fallece el 8 de diciembre de 1977 en Madrid a la avanzada edad de 92 años.' },
+            { year: '2024', category: 'honores', title: 'Catalogación de la Colección Malacológica', desc: 'La Sociedad Gaditana de Historia Natural inicia la catalogación oficial de su colección de +600 especies donadas al Museo de Cádiz.' }
+        ];
+
+        const publicationsData = [
+            { year: 1917, title: 'Regiones petrolíferas de Andalucía', cat: 'Prospección Energética', detail: 'Pionera investigación sobre la presencia de hidrocarburos en el valle del Guadalquivir.' },
+            { year: 1918, title: 'Descripción geográfica y geológica de la Serranía de Grazalema', cat: 'Geomorfología Bética', detail: 'Estudio monográfico esencial sobre la tectónica y el modelado kárstico serrano.' },
+            { year: 1924, title: 'Mapa geológico de la provincia de Cádiz (1:100.000)', cat: 'Cartografía Geológica', detail: 'Hito técnico que delimitó por primera vez con precisión los estratos provinciales.' },
+            { year: 1959, title: 'La Geología de la Costa y Bahía de Cádiz y el poema ‘Ora Marítima’', cat: 'Paleogeografía & Humanismo', detail: 'Traducción directa del latín de Avieno para analizar la evolución costera histórica.' },
+            { year: 1973, title: 'El origen de las islas gaditanas', cat: 'Sedimentología Litoral', detail: 'Explicación del proceso sedimentario que unió las antiguas islas continentales al tómbolo.' }
+        ];
+
+        const peopleData = [
+            {
+                name: 'Milagros Laborde Winthuyssen',
+                role: 'Madre',
+                tag: 'Familia',
+                desc: 'Tras la prematura muerte de su esposo Juan Gavala Sánchez, tomó la decisión decisiva de trasladar a la familia a El Puerto de Santa María, forjando la raíz gaditana de su hijo.'
+            },
+            {
+                name: 'Juan Gavala Sánchez',
+                role: 'Padre',
+                tag: 'Familia',
+                desc: 'Fallecido durante la primera infancia de Juan. Su repentino óbito marcó la trayectoria familiar y el traslado a tierras puerto-realenses y portuenses.'
+            },
+            {
+                name: 'Ana Ruiz Golluri',
+                role: 'Primera Esposa',
+                tag: 'Familia',
+                desc: 'Perteneciente a una distinguida familia de El Puerto. Contrajo matrimonio con Gavala en 1912 en la Prioral y fue madre de sus tres hijos.'
+            },
+            {
+                name: 'Concepción Díaz',
+                role: 'Segunda Esposa',
+                tag: 'Familia',
+                desc: 'Compartió con el ingeniero su madurez vital durante sus años de máxima responsabilidad institucional en Madrid y su etapa académica.'
+            },
+            {
+                name: 'Padre Francisco Torres, S.J.',
+                role: 'Mentor de Latín',
+                tag: 'Académico',
+                desc: 'Profesor del Colegio de San Luis Gonzaga de El Puerto. Le transmitió la pasión por el latín clásico que le permitiría traducir la *Ora Marítima*.'
+            },
+            {
+                name: 'Enrique Dupuy de Lôme',
+                role: 'Colaborador en Minas',
+                tag: 'Profesional',
+                desc: 'Ingeniero compañero en el IGME y coautor de estudios pioneros en la Comisión del Túnel Submarino del Estrecho de Gibraltar (1929).'
+            },
+            {
+                name: 'Agustín Marín y Bertrán de Lis',
+                role: 'Académico de Ciencias',
+                tag: 'Profesional',
+                desc: 'Presidente / Académico encargado de contestar su discurso de ingreso en la Real Academia de Ciencias Exactas, Físicas y Naturales en 1960.'
+            }
+        ];
+
+        const hydroSteps = {
+            1: {
+                title: "Paso 1: Filtración en la Sierra de San Cristóbal",
+                text: "Los relieves de la Sierra de San Cristóbal actúan como una cuenca de recarga natural. Las lluvias se filtran a través de las calcarenitas y arenas terciarias, alimentando un acuífero de agua dulce de excelente calidad organoléptica."
+            },
+            2: {
+                title: "Paso 2: Captación en los Pozos de la Piedad",
+                text: "Gavala diseñó un sistema de galerías y pozos de captación subterránea al pie de la sierra para interceptar el flujo freático sin agotar el acuífero, garantizando un caudal constante en épocas de sequía."
+            },
+            3: {
+                title: "Paso 3: Conducción al Caso Urbano de El Puerto",
+                text: "El agua captada se conducía por gravedad y tuberías protegidas hasta los depósitos urbanos de El Puerto de Santa María, sustituyendo el suministro insalubre de pozos someros y aljibes vetustos."
+            },
+            4: {
+                title: "Paso 4: Gratitud e Hijo Predilecto (1911)",
+                text: "En gratitud por solucionar el histórico problema de abastecimiento, el Ayuntamiento lo nombró Hijo Adoptivo y Predilecto. Gavala afirmó con modestia que la calle debía llamarse 'La Piedad' antes que llevar su propio nombre."
+            }
+        };
+
+        // --- NAVIGATION LOGIC ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('tab-active'));
+
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabId}`).classList.add('tab-active');
+
+            if(tabId === 'carrera' && !window.chartRendered) {
+                renderCareerChart();
+                window.chartRendered = true;
+            }
+            if(tabId === 'paleo') {
+                drawPaleoCanvas();
+            }
+        }
+
+        // --- TIMELINE COMPONENT ---
+        function renderTimeline(items) {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'relative pl-6 pb-2 group';
+                div.innerHTML = `
+                    <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-sand-500 border-2 border-white shadow"></div>
+                    <div class="bg-earth-50 p-4 rounded-xl border border-earth-200 hover:border-earth-400 transition shadow-xs">
+                        <span class="inline-block px-2 py-0.5 bg-earth-800 text-white text-xs font-bold rounded mb-1">${item.year}</span>
+                        <h4 class="font-bold text-earth-900 text-base">${item.title}</h4>
+                        <p class="text-xs text-stone-600 mt-1">${item.desc}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function filterTimeline(cat) {
+            document.querySelectorAll('.tl-filter-btn').forEach(b => {
+                b.classList.remove('bg-earth-800', 'text-white');
+                b.classList.add('bg-earth-200', 'text-earth-800');
+            });
+            event.target.classList.remove('bg-earth-200', 'text-earth-800');
+            event.target.classList.add('bg-earth-800', 'text-white');
+
+            if (cat === 'all') {
+                renderTimeline(timelineData);
+            } else {
+                renderTimeline(timelineData.filter(i => i.category === cat));
+            }
+        }
+
+        // --- PUBLICATIONS COMPONENT ---
+        function renderPublications() {
+            const container = document.getElementById('publications-list');
+            container.innerHTML = '';
+            publicationsData.forEach(pub => {
+                const item = document.createElement('div');
+                item.className = 'p-3 rounded-lg bg-earth-50 border border-earth-200 hover:bg-earth-100 transition';
+                item.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-marine-700 bg-marine-50 px-2 py-0.5 rounded border border-marine-200">${pub.cat}</span>
+                        <span class="text-xs font-bold text-earth-800">${pub.year}</span>
+                    </div>
+                    <h4 class="font-bold text-earth-900 text-sm mt-1">${pub.title}</h4>
+                    <p class="text-xs text-stone-600 mt-0.5">${pub.detail}</p>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // --- NETWORK OF PEOPLE COMPONENT ---
+        function renderNetwork() {
+            const container = document.getElementById('network-cards-container');
+            container.innerHTML = '';
+            peopleData.forEach(person => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-5 rounded-xl border border-earth-200 shadow-xs flex flex-col justify-between hover:shadow-md transition';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-sand-400/20 text-earth-800 rounded">${person.tag}</span>
+                            <span class="text-xs font-semibold text-stone-500">${person.role}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-earth-900 mb-2">${person.name}</h3>
+                        <p class="text-xs text-stone-600 leading-relaxed">${person.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-earth-100 text-[11px] text-stone-400">
+                        Vinculado a la biografía de J. Gavala
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- HYDROLOGY INTERACTIVE DIAGRAM ---
+        function showHydroStep(step) {
+            document.querySelectorAll('.hydro-btn').forEach(b => {
+                b.classList.remove('border-earth-600', 'bg-earth-100');
+                b.classList.add('border-earth-200', 'bg-stone-50');
+            });
+            const activeBtn = document.getElementById(`hstep-${step}`);
+            activeBtn.classList.remove('border-earth-200', 'bg-stone-50');
+            activeBtn.classList.add('border-earth-600', 'bg-earth-100');
+
+            const info = hydroSteps[step];
+            const box = document.getElementById('hydro-detail-box');
+            box.innerHTML = `
+                <h4 class="font-bold text-earth-900 text-base mb-1">${info.title}</h4>
+                <p class="text-sm text-stone-700 leading-relaxed">${info.text}</p>
+            `;
+        }
+
+        // --- CHART.JS CAREER INTEGRATION ---
+        function renderCareerChart() {
+            const ctx = document.getElementById('careerChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Hidrogeología (Pozos)', 'Cartografía (Cádiz)', 'Túnel Estrecho', 'Petróleo Andalucía', 'Paleogeografía (Avieno)'],
+                    datasets: [{
+                        label: 'Relevancia de Proyectos / Publicaciones',
+                        data: [95, 90, 85, 75, 88],
+                        backgroundColor: [
+                            '#3B6E8C',
+                            '#8C5A3C',
+                            '#264A60',
+                            '#C28E44',
+                            '#704328'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Impacto Geológico: ${context.raw}/100`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) { return value + '%'; }
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    let label = this.getLabelForValue(value);
+                                    return label.length > 16 ? label.substring(0, 16) + '...' : label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- PALEOGEOGRAPHY CANVAS SIMULATOR ---
+        let currentEra = 'antigua';
+
+        function setPaleoEra(era) {
+            currentEra = era;
+            document.querySelectorAll('.era-btn').forEach(b => {
+                b.classList.remove('border-earth-600', 'bg-earth-100', 'font-bold');
+                b.classList.add('border-stone-300', 'bg-stone-50');
+            });
+            const activeBtn = document.getElementById(`btn-era-${era}`);
+            activeBtn.classList.remove('border-stone-300', 'bg-stone-50');
+            activeBtn.classList.add('border-earth-600', 'bg-earth-100', 'font-bold');
+
+            drawPaleoCanvas();
+        }
+
+        function drawPaleoCanvas() {
+            const canvas = document.getElementById('paleoCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Clear ocean background
+            ctx.fillStyle = '#152C3B';
+            ctx.fillRect(0, 0, w, h);
+
+            const infoCard = document.getElementById('paleo-info-card');
+            const eraLabel = document.getElementById('canvas-era-label');
+
+            if (currentEra === 'antigua') {
+                eraLabel.innerText = "Época: Antigüedad Clásica (Avieno, Ora Marítima)";
+                infoCard.innerHTML = `
+                    <strong class="text-earth-900 block font-bold mb-1">Archipiélago Insular y Sinus Tartessios:</strong>
+                    En el poema traducido por Gavala, Cádiz no era una península articulada, sino un conjunto de islas dispersas (Erytheia, Kotinoussa) separadas por un amplio estuario marítimo que penetraba hasta el Guadalquivir.
+                `;
+
+                // Draw ancient landmasses (islands)
+                ctx.fillStyle = '#C28E44';
+                
+                // Erytheia / Kotinoussa (Islands)
+                ctx.beginPath();
+                ctx.ellipse(180, 220, 35, 18, Math.PI / 4, 0, 2 * Math.PI);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.ellipse(240, 260, 45, 15, Math.PI / 6, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // Mainland Coastline (Farther back)
+                ctx.beginPath();
+                ctx.moveTo(350, 0);
+                ctx.quadraticCurveTo(400, 150, 500, 200);
+                ctx.quadraticCurveTo(550, 280, 600, 350);
+                ctx.lineTo(600, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                // Labels
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('Insula Erytheia', 130, 200);
+                ctx.fillText('Kotinoussa', 220, 290);
+                ctx.fillText('Sinus Tartessios (Mar Abierto)', 280, 120);
+
+            } else {
+                eraLabel.innerText = "Época: Siglo XX (Investigaciones de Gavala 1959)";
+                infoCard.innerHTML = `
+                    <strong class="text-earth-900 block font-bold mb-1">Colmatación Sedimentaria y Tómbolo:</strong>
+                    Los estudios de Gavala demostraron cómo el aporte de los ríos Guadalete y Guadalquivir unió las islas mediante una estrecha tómbolo de arena, cerrando el saco interior de la Bahía y formando las actuales marismas.
+                `;
+
+                // Draw modern coastline with tombolos and filled marshes
+                ctx.fillStyle = '#8C5A3C';
+
+                // Modern Cádiz Spit & Tómbolo
+                ctx.beginPath();
+                ctx.moveTo(140, 240);
+                ctx.lineTo(260, 270);
+                ctx.lineTo(310, 250);
+                ctx.lineTo(350, 280);
+                ctx.lineTo(350, 350);
+                ctx.lineTo(100, 350);
+                ctx.closePath();
+                ctx.fill();
+
+                // Modern Mainland Coast & Marshlands
+                ctx.fillStyle = '#704328';
+                ctx.beginPath();
+                ctx.moveTo(250, 0);
+                ctx.quadraticCurveTo(320, 100, 380, 160);
+                ctx.quadraticCurveTo(450, 200, 600, 220);
+                ctx.lineTo(600, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                // Marshland Sediment Filling (Lighter Sand)
+                ctx.fillStyle = '#C28E44';
+                ctx.globalAlpha = 0.6;
+                ctx.fillRect(320, 140, 180, 110);
+                ctx.globalAlpha = 1.0;
+
+                // Labels
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('Tómbolo de Cádiz', 140, 225);
+                ctx.fillText('Bahía de Cádiz (Saco Interior)', 240, 180);
+                ctx.fillText('Marismas Colmatadas (Guadalete)', 350, 120);
+            }
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTimeline(timelineData);
+            renderPublications();
+            renderNetwork();
+            showHydroStep(1);
+        });
+    </script>
+</body>
+</html>

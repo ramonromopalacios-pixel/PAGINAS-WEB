@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joaquín Sánchez Rodríguez | Biografía Interactiva y Vínculos con El Puerto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+        .tab-active {
+            background-color: #15803d;
+            color: #ffffff;
+            border-color: #15803d;
+        }
+        .stage-active {
+            border-left-width: 4px;
+            border-left-color: #15803d;
+            background-color: #f0fdf4;
+        }
+        .place-active {
+            background-color: #15803d;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-[#FAF8F5] text-slate-800 font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+<!-- Chosen Palette: Calma Portuense y Herencia Verdiblanca (Fondo neutro cálido #FAF8F5, tarjetas blanco puro #FFFFFF, texto pizarra oscuro #1E293B, acento principal verde Real Betis #15803D y acento secundario ocre/ámbar cálido #B45309). -->
+
+<!-- Application Structure Plan: Se ha diseñado una Arquitectura de Información temática en cuatro bloques explorables dentro de una única página (SPA): (1) Perfil Biográfico y Datos Personales en redacción narrativa con selector de dimensiones vitales; (2) Explorador Interactivo de Trayectoria Deportiva y Estadísticas que combina una línea temporal clicable con gráficos dinámicos en Canvas para analizar sus 23 temporadas; (3) Geografía Íntima de El Puerto de Santa María mediante un recorrido interactivo por los lugares clave de su identidad portuense; y (4) Directorio Filtrable de Personas Clave dividido por vínculos familiares, deportivos y directivos. Esta estructura supera el orden lineal del informe original al permitir tanto la lectura rigurosa solicitada como el análisis comparado y el filtrado rápido. -->
+
+<!-- Visualization & Content Choices: 
+1. Resumen de Hitos Vitales y Récords -> Objetivo: Informar -> Tarjetas KPI estructuradas con HTML/Tailwind -> Lectura inmediata -> Claridad visual de cifras históricas (528 partidos Betis, 622 LaLiga).
+2. Datos Personales y Biografía -> Objetivo: Informar y Contextualizar -> Redacción estructurada con pestañas interactivas (Identidad y Familia, Formación y Profesión, Actualidad y Legado) -> Cambio dinámico de bloques textuales -> Mantiene el rigor narrativo sin saturar la pantalla.
+3. Trayectoria por Clubes y Selección -> Objetivo: Comparar y Mostrar Evolución -> Selector interactivo de etapas + Gráfico de Barras Horizontales (Partidos y Goles por equipo) y Gráfico de Anillo (Distribución de encuentros oficiales) -> Clic en etapa actualiza ficha técnica y resalta datos -> Chart.js (Canvas) con etiquetas ajustadas y tooltips detallados.
+4. Vínculos con El Puerto de Santa María -> Objetivo: Organizar espacial y emocionalmente -> Selector interactivo de 6 enclaves portuenses + Ficha de detalle contextual -> Clic en cada enclave despliega su historia y relación familiar -> HTML/CSS/JS sin SVG ni imágenes externas.
+5. Personas más relacionadas -> Objetivo: Organizar y Filtrar -> Cuadrícula de tarjetas con filtro por categoría (Todos, Familia, Entrenadores/Dirigentes, Compañeros/Mentores) y buscador en tiempo real -> Filtrado instantáneo en JS -> Facilita explorar su círculo íntimo y profesional.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 z-50 bg-[#FAF8F5]/95 backdrop-blur border-b border-stone-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-700 text-white font-bold text-lg shadow-sm">17</span>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Joaquín Sánchez Rodríguez</h1>
+                        <p class="text-xs text-stone-600">Biografía rigurosa, trayectoria y raíces en El Puerto de Santa María</p>
+                    </div>
+                </div>
+                <nav aria-label="Navegación principal" class="flex flex-wrap gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+                    <a href="#datos-personales" class="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">Datos Personales</a>
+                    <a href="#trayectoria" class="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">Trayectoria y Datos</a>
+                    <a href="#el-puerto" class="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">El Puerto</a>
+                    <a href="#personas-clave" class="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">Personas Clave</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+        <section class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                        <span>⚽</span>
+                        <span>Hijo Predilecto de El Puerto de Santa María · Leyenda del Real Betis</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        De las plazoletas de Fermesa a la historia del fútbol español
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Esta aplicación interactiva reúne y estructura la investigación biográfica sobre <strong>Joaquín Sánchez Rodríguez</strong> (El Puerto de Santa María, 1981). Explore su filiación familiar y datos personales en formato narrativo, analice estadísticamente sus 23 temporadas como futbolista profesional, recorra los lugares portuenses que forjaron su carácter y consulte el mapa de personas determinantes en su vida.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+                    <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3.5 text-center">
+                        <div class="text-2xl font-extrabold text-emerald-700">528</div>
+                        <div class="text-xs font-medium text-stone-600 mt-0.5">Partidos en el Betis (Récord)</div>
+                    </div>
+                    <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3.5 text-center">
+                        <div class="text-2xl font-extrabold text-emerald-700">622</div>
+                        <div class="text-xs font-medium text-stone-600 mt-0.5">Partidos en Primera (Récord)</div>
+                    </div>
+                    <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3.5 text-center">
+                        <div class="text-2xl font-extrabold text-amber-700">3</div>
+                        <div class="text-xs font-medium text-stone-600 mt-0.5">Copas del Rey (2005, 08, 22)</div>
+                    </div>
+                    <div class="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3.5 text-center">
+                        <div class="text-2xl font-extrabold text-slate-800">51</div>
+                        <div class="text-xs font-medium text-stone-600 mt-0.5">Internacionalidades España</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="datos-personales" class="space-y-6 scroll-mt-24">
+            <div class="space-y-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">01 · Perfil Biográfico Riguroso</span>
+                <h2 class="text-2xl font-bold text-slate-900">Datos Personales y Contexto Familiar</h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    En esta sección se presentan, en formato de redacción estructurada, los datos vitales exactos de Joaquín Sánchez: su nacimiento en Cádiz, su extensa familia vinculada a la mar y la hostelería portuense, su formación académica, su carrera profesional y su situación vital actual tras colgar las botas. Utilice las pestañas para alternar entre los distintos ámbitos personales o visualizar la redacción completa.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="flex flex-wrap border-b border-stone-200 bg-stone-50/70 p-2 gap-2" role="tablist">
+                    <button type="button" data-personal-tab="completo" class="personal-tab-btn tab-active px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-transparent transition">
+                        📄 Redacción Completa
+                    </button>
+                    <button type="button" data-personal-tab="nacimiento" class="personal-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-stone-200 hover:bg-emerald-50 transition">
+                        🎂 Nacimiento y Familia
+                    </button>
+                    <button type="button" data-personal-tab="formacion" class="personal-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-stone-200 hover:bg-emerald-50 transition">
+                        🎓 Estudios y Profesión
+                    </button>
+                    <button type="button" data-personal-tab="estado" class="personal-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-stone-200 hover:bg-emerald-50 transition">
+                        🌿 Estado Vital y Actualidad
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                    <div id="personal-narrative-box" class="lg:col-span-2 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                    </div>
+
+                    <aside class="bg-[#FAF8F5] rounded-xl border border-stone-200 p-5 space-y-4">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 border-b border-stone-200 pb-2">Síntesis de Ficha Civil</h3>
+                        <dl class="space-y-3 text-xs sm:text-sm">
+                            <div>
+                                <dt class="text-stone-500 font-medium">Nombre completo</dt>
+                                <dd class="font-semibold text-slate-900">Joaquín Sánchez Rodríguez</dd>
+                            </div>
+                            <div>
+                                <dt class="text-stone-500 font-medium">Fecha y lugar de nacimiento</dt>
+                                <dd class="font-semibold text-slate-900">21 de julio de 1981 · El Puerto de Santa María (Cádiz, España)</dd>
+                            </div>
+                            <div>
+                                <dt class="text-stone-500 font-medium">Padres y hermanos</dt>
+                                <dd class="font-semibold text-slate-900">Hijo de Aurelio Sánchez y Ana Rodríguez; menor de 8 hermanos</dd>
+                            </div>
+                            <div>
+                                <dt class="text-stone-500 font-medium">Matrimonio e hijas</dt>
+                                <dd class="font-semibold text-slate-900">Susana Saborido (casados el 8/07/2005); Daniela (2006) y Salma (2010)</dd>
+                            </div>
+                            <div>
+                                <dt class="text-stone-500 font-medium">Estudios</dt>
+                                <dd class="font-semibold text-slate-900">Colegio SAFA San Luis (El Puerto de Santa María)</dd>
+                            </div>
+                            <div>
+                                <dt class="text-stone-500 font-medium">Profesión</dt>
+                                <dd class="font-semibold text-slate-900">Exfutbolista profesional (extremo derecho); Consejero del Real Betis y comunicador</dd>
+                            </div>
+                            <div>
+                                <dt class="text-stone-500 font-medium">Fallecimiento</dt>
+                                <dd class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-semibold text-xs mt-0.5">
+                                    <span>●</span> No se ha producido (vivo, 45 años)
+                                </dd>
+                            </div>
+                        </dl>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <section id="trayectoria" class="space-y-6 scroll-mt-24">
+            <div class="space-y-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">02 · Historia Deportiva y Rendimiento</span>
+                <h2 class="text-2xl font-bold text-slate-900">Trayectoria Profesional y Selección Española</h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Desde su ingreso en la cantera bética en 1997 hasta su retirada en junio de 2023, Joaquín construyó una de las carreras más longevas y carismáticas del fútbol europeo. Seleccione cualquiera de las etapas en el panel izquierdo para leer el relato exhaustivo de cada ciclo, y observe en los gráficos de la derecha la distribución de sus partidos oficiales y goles por club y con la Selección Española.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 space-y-2.5" id="career-stages-list">
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between space-y-6">
+                    <div id="career-stage-detail" class="space-y-4">
+                    </div>
+
+                    <div class="pt-4 border-t border-stone-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h4 class="text-sm font-bold text-slate-800">Comparativa de Partidos Oficiales y Goles</h4>
+                            <div class="flex gap-1.5">
+                                <button type="button" id="btn-chart-bar" class="px-2.5 py-1 text-xs font-semibold rounded bg-emerald-700 text-white transition">Barras (Partidos/Goles)</button>
+                                <button type="button" id="btn-chart-doughnut" class="px-2.5 py-1 text-xs font-semibold rounded bg-stone-100 text-slate-700 hover:bg-stone-200 transition">Distribución %</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="careerChart"></canvas>
+                        </div>
+                        <p class="text-xs text-stone-500 text-center mt-2">
+                            Nota: El cómputo del Real Betis (528 encuentros) incluye sus dos etapas en el primer equipo (2000-2006 y 2015-2023), además de 27 partidos previos con el Betis Deportivo (1999-2000).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="el-puerto" class="space-y-6 scroll-mt-24">
+            <div class="space-y-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">03 · Identidad y Raíces Gaditanas</span>
+                <h2 class="text-2xl font-bold text-slate-900">Vínculos y Relación con El Puerto de Santa María</h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    La relación de Joaquín con El Puerto de Santa María trasciende lo meramente biográfico: es el origen de su habla, su sentido del humor, su ética de trabajo y su refugio familiar. Pulse sobre cada uno de los seis enclaves portuenses para explorar su significado exacto en la historia personal y deportiva del futbolista.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="puerto-places-grid">
+                </div>
+
+                <div id="puerto-place-detail" class="bg-[#FAF8F5] rounded-xl border border-stone-200 p-6 transition-all">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+                        <div class="text-xs font-bold uppercase text-amber-800">Reconocimiento Institucional</div>
+                        <div class="font-bold text-slate-900 text-sm">Hijo Predilecto (20 de diciembre de 2022)</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Nombrado por unanimidad del pleno municipal del Ayuntamiento de El Puerto de Santa María como embajador universal de la ciudad.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+                        <div class="text-xs font-bold uppercase text-emerald-800">Tradición Familiar</div>
+                        <div class="font-bold text-slate-900 text-sm">Boda, Semana Santa y Veranos</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Contrajo matrimonio en El Puerto el 8 de julio de 2005 y regresa cada año por Semana Santa, verano y para visitar a su madre Ana y hermanos.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-stone-100 border border-stone-200 space-y-1">
+                        <div class="text-xs font-bold uppercase text-stone-700">Legado en el Deporte Base</div>
+                        <div class="font-bold text-slate-900 text-sm">Torneo «Ciudad de El Puerto Joaquín Sánchez»</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">El estadio municipal José del Cuvillo acoge este torneo de fútbol base que lleva su nombre para impulsar la cantera local.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="personas-clave" class="space-y-6 scroll-mt-24">
+            <div class="space-y-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">04 · Entorno Humano y Deportivo</span>
+                <h2 class="text-2xl font-bold text-slate-900">Relación de Personas Más Influyentes en su Vida</h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Detrás de la trayectoria de Joaquín existe un sólido entramado familiar y profesional: desde su tío «El Chino» y su padre Aurelio, quienes sostuvieron sus primeros pasos, hasta su esposa Susana Saborido, sus hermanos futbolistas y los entrenadores que marcaron su carrera. Filtre por ámbito o busque un nombre para consultar cada vínculo.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex flex-wrap gap-2" id="people-filter-buttons">
+                        <button type="button" data-filter="todos" class="filter-btn tab-active px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent transition">Todos (12)</button>
+                        <button type="button" data-filter="familia" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-emerald-50 transition">Familia Directa</button>
+                        <button type="button" data-filter="mentores" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-emerald-50 transition">Mentores y Compañeros</button>
+                        <button type="button" data-filter="tecnicos" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-emerald-50 transition">Entrenadores y Dirigentes</button>
+                    </div>
+                    <div class="w-full sm:w-64">
+                        <label for="people-search" class="sr-only">Buscar persona</label>
+                        <input id="people-search" type="text" placeholder="Buscar por nombre o vínculo..." class="w-full px-3.5 py-1.5 text-sm rounded-lg border border-stone-300 bg-[#FAF8F5] focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                    </div>
+                </div>
+
+                <div id="people-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-stone-300 mt-16 py-8 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div>
+                <p class="font-semibold text-white">Informe Biográfico Interactivo · Joaquín Sánchez Rodríguez</p>
+                <p class="text-stone-400 mt-0.5">Elaborado con rigor documental sobre su biografía, estadísticas oficiales y vínculos con El Puerto de Santa María.</p>
+            </div>
+            <div class="text-stone-400 text-center sm:text-right">
+                <p>El Puerto de Santa María (Cádiz) · Real Betis Balompié</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const personalContent = {
+            completo: `
+                <p><strong>Joaquín Sánchez Rodríguez</strong> nació el <strong>21 de julio de 1981</strong> en <strong>El Puerto de Santa María</strong>, provincia de Cádiz, Andalucía (España). Es el menor de los ocho hijos del matrimonio formado por <strong>Aurelio Sánchez</strong> y <strong>Ana Rodríguez</strong>, en el seno de una familia humilde y trabajadora profundamente arraigada a la vida marinera, portuaria y hostelera de la localidad gaditana. Su abuelo paterno, Juan José Sánchez, conocido como «el Rubio», trabajó en el puerto; su abuelo materno, Ricardo «Rulera», fue pescador; y su padre desempeñó oficios como camionero y trabajador de la mar antes de regentar durante años el emblemático <strong>Bar El Chino</strong> en la Ribera del Guadalete. Sus siete hermanos mayores son <strong>Juan José, Isabel, Amalia, Aurelio</strong> —conocido familiarmente como Lucas—, <strong>Ana</strong> —llamada Ani—, <strong>María José</strong> y <strong>Ricardo</strong> —apodado Riki—. El <strong>8 de julio de 2005</strong> contrajo matrimonio en El Puerto de Santa María con la sevillana <strong>Susana Saborido</strong>, con quien tiene dos hijas nacidas durante su etapa profesional en Valencia: <strong>Daniela</strong> (22 de septiembre de 2006) y <strong>Salma</strong> (23 de septiembre de 2010).</p>
+                <p>En el plano académico, cursó su educación escolar en el <strong>Colegio SAFA San Luis</strong> de El Puerto de Santa María. No existe constancia pública de estudios universitarios posteriores, dado que desde la adolescencia orientó íntegramente su formación hacia el fútbol de alto rendimiento tras ingresar en las categorías inferiores del Real Betis Balompié con dieciséis años. Su <strong>profesión</strong> principal fue la de <strong>futbolista profesional</strong> durante veintitrés temporadas en la élite, desempeñándose fundamentalmente como <strong>extremo derecho</strong> —destacado por su velocidad, regate y capacidad de desborde— y evolucionando en su madurez hacia posiciones de interior, mediapunta y capitán.</p>
+                <p>Respecto a su estado vital, <strong>no se ha producido su fallecimiento: Joaquín Sánchez está vivo</strong> (45 años). Tras anunciar su retirada en abril de 2023 y disputar su último encuentro oficial el 4 de junio de 2023, ha continuado ligado institucionalmente al <strong>Real Betis Balompié</strong> como miembro de su <strong>consejo de administración</strong> (nombrado por cooptación el 11 de noviembre de 2025) y colaborador del área deportiva, labor que compagina con su faceta empresarial y como comunicador televisivo en Atresmedia.</p>
+            `,
+            nacimiento: `
+                <h3 class="text-lg font-bold text-slate-900">Nacimiento y Genealogía Portuense</h3>
+                <p><strong>Joaquín Sánchez Rodríguez</strong> vino al mundo el <strong>21 de julio de 1981</strong> en <strong>El Puerto de Santa María</strong> (Cádiz, Andalucía, España). Creció en el barrio de <strong>Fermesa</strong>, concretamente en el Camino de los Enamorados, siendo el benjamín de ocho hermanos hijos de <strong>Aurelio Sánchez</strong> y <strong>Ana Rodríguez</strong>.</p>
+                <p>Su entorno familiar refleja la cultura popular de la bahía gaditana: sus abuelos estuvieron vinculados a la actividad portuaria (Juan José Sánchez «el Rubio») y a la pesca (Ricardo «Rulera»), mientras que su padre Aurelio regentó el <strong>Bar El Chino</strong> en la Ribera. Sus siete hermanos mayores son <strong>Juan José, Isabel, Amalia, Aurelio (Lucas), Ana (Ani), María José y Ricardo (Riki)</strong>; tanto Lucas como Ricardo también practicaron fútbol a nivel competitivo.</p>
+                <p>En su vida adulta formó su propia familia junto a <strong>Susana Saborido</strong>, con quien se casó el <strong>8 de julio de 2005</strong> en El Puerto de Santa María. Fruto de este matrimonio nacieron en Valencia sus dos hijas: <strong>Daniela</strong> (22 de septiembre de 2006) y <strong>Salma</strong> (23 de septiembre de 2010).</p>
+            `,
+            formacion: `
+                <h3 class="text-lg font-bold text-slate-900">Estudios y Trayectoria Profesional</h3>
+                <p>Joaquín realizó sus estudios escolares en el <strong>Colegio SAFA San Luis</strong> de El Puerto de Santa María. Al despuntar desde niño en los campos locales de El Puerto (C. D. Los Frailes y C. D. San Luis), su traslado a Sevilla en 1997 para incorporarse a la cantera del Real Betis supuso el inicio de su dedicación plena al deporte profesional, sin cursar estudios universitarios posteriores.</p>
+                <p>Su <strong>profesión</strong> fue la de <strong>futbolista profesional</strong> entre 1999 y 2023. Especialista en la banda derecha como extremo puro en sus inicios, destacó internacionalmente por su arrancada explosiva, su finta y su precisión en el centro. Con el paso de los años adaptó su juego a zonas interiores del centro del campo, ejerciendo liderazgo como capitán del Real Betis hasta los 41 años.</p>
+            `,
+            estado: `
+                <h3 class="text-lg font-bold text-slate-900">Situación Vital Actual y Nueva Etapa (2023-2026)</h3>
+                <p><strong>Joaquín Sánchez no ha fallecido; se encuentra vivo</strong> y mantiene una intensa actividad institucional, empresarial y mediática tras colgar las botas en junio de 2023.</p>
+                <p>En el ámbito deportivo, permanece vinculado al <strong>Real Betis Balompié</strong>: tras colaborar desde 2023 en tareas de planificación y cierre de fichajes junto a la dirección deportiva, el <strong>11 de noviembre de 2025</strong> fue nombrado por cooptación nuevo miembro del <strong>consejo de administración</strong> del club verdiblanco.</p>
+                <p>Paralelamente, ha consolidado una exitosa carrera televisiva en Atresmedia protagonizando formatos familiares como <em>El capitán en América</em> (2025) y <em>El capitán en Japón</em> (2026), además de gestionar sus inversiones inmobiliarias y publicitarias.</p>
+            `
+        };
+
+        const careerStages = [
+            {
+                id: 'betis1',
+                period: '1997 – 2006',
+                club: 'Real Betis Balompié (1ª Etapa)',
+                role: 'Canterano y revelación internacional',
+                matches: 256,
+                goals: 34,
+                trophies: 'Copa del Rey 2005 · Copa del Rey Juvenil 1999',
+                summary: 'Ingresó en la cantera en 1997. Tras conquistar la Copa del Rey juvenil de 1999 y jugar 27 partidos con el filial en 1999-2000, debutó con el primer equipo el 3 de septiembre de 2000 en Santiago de Compostela bajo las órdenes de Fernando Vázquez. Logró el ascenso a Primera en 2001 y levantó la Copa del Rey de 2005 en el Vicente Calderón. Su salida en agosto de 2006 estuvo marcada por un grave conflicto con el presidente Manuel Ruiz de Lopera, quien intentó cederlo al Albacete como medida de presión antes de concretarse su traspaso.'
+            },
+            {
+                id: 'valencia',
+                period: '2006 – 2011',
+                club: 'Valencia C. F.',
+                role: 'Fichaje récord y consolidación en Mestalla',
+                matches: 218,
+                goals: 30,
+                trophies: 'Copa del Rey 2007-2008',
+                summary: 'En agosto de 2006 fichó por el Valencia C. F. por 25 millones de euros, convirtiéndose en el traspaso más caro de la historia del club che hasta ese momento. Durante cinco temporadas disputó 218 partidos oficiales, anotó 30 goles, compitió en la Liga de Campeones y conquistó su segunda Copa del Rey en 2008. En Valencia nacieron sus dos hijas, Daniela y Salma.'
+            },
+            {
+                id: 'malaga',
+                period: '2011 – 2013',
+                club: 'Málaga C. F.',
+                role: 'Protagonista del EuroMálaga',
+                matches: 70,
+                goals: 10,
+                trophies: 'Cuartos de final UEFA Champions League 2012-13',
+                summary: 'Regresó a Andalucía en el verano de 2011 para integrarse en el ambicioso proyecto del Málaga C. F. dirigido por Manuel Pellegrini. En dos campañas sumó 70 encuentros oficiales y 10 tantos, firmando actuaciones memorables en la histórica participación malaguista en la Liga de Campeones 2012-2013, donde alcanzaron los cuartos de final.'
+            },
+            {
+                id: 'fiorentina',
+                period: '2013 – 2015',
+                club: 'ACF Fiorentina (Italia)',
+                role: 'Única aventura internacional («Il Torero»)',
+                matches: 71,
+                goals: 7,
+                trophies: 'Subcampeón Coppa Italia 2013-14 · Semifinalista Europa League',
+                summary: 'Entre 2013 y 2015 vivió su única experiencia fuera de España defendiendo la camiseta viola en la Serie A italiana. En Florencia disputó 71 partidos oficiales, marcó 7 goles, alcanzó la final de la Coppa Italia en 2014 y se ganó el cariño de la afición bajo el apodo de «Il Torero».'
+            },
+            {
+                id: 'betis2',
+                period: '2015 – 2023',
+                club: 'Real Betis Balompié (Regreso y Capitanía)',
+                role: 'Capitán eterno y doble récord histórico',
+                matches: 272,
+                goals: 32,
+                trophies: 'Copa del Rey 2022 · Récord Betis (528) y LaLiga (622)',
+                summary: 'Regresó a Heliópolis en agosto de 2015 ante una afición entregada. Como capitán, lideró al equipo durante ocho temporadas, superó en mayo de 2021 los 461 partidos de José Ramón Esnaola hasta fijar el récord histórico del Betis en 528 encuentros oficiales, y levantó la Copa del Rey en La Cartuja en abril de 2022. Se retiró el 4 de junio de 2023 igualando los 622 partidos de Andoni Zubizarreta en Primera División.'
+            },
+            {
+                id: 'espana',
+                period: '2002 – 2007',
+                club: 'Selección Española Absoluta',
+                role: 'Internacional en dos Mundiales y una Eurocopa',
+                matches: 51,
+                goals: 4,
+                trophies: 'Mundial 2002 · Eurocopa 2004 · Mundial 2006',
+                summary: 'Debutó con la selección absoluta el 13 de febrero de 2002 frente a Portugal de la mano de José Antonio Camacho. Disputó 51 partidos internacionales y marcó 4 goles. Fue figura destacada en el Mundial de Corea y Japón 2002, recordado por el polémico partido de cuartos ante Corea del Sur en el que el árbitro anuló un centro suyo que acabó en gol de Morientes y falló el lanzamiento decisivo en la tanda de penaltis. También participó en la Eurocopa 2004 y el Mundial 2006.'
+            }
+        ];
+
+        const puertoPlaces = [
+            {
+                id: 'fermesa',
+                icon: '🏘️',
+                title: 'Barrio de Fermesa',
+                subtitle: 'Camino de los Enamorados',
+                description: 'Fue el hogar de su infancia hasta los quince años. En las calles y plazoletas de Fermesa descubrió el balón jugando con sus hermanos y amigos del barrio, forjando la picardía, el regate en corto y la espontaneidad que caracterizaron toda su carrera.'
+            },
+            {
+                id: 'ribera',
+                icon: '⚓',
+                title: 'La Ribera y Bar El Chino',
+                subtitle: 'Raíces marineras y hosteleras',
+                description: 'Situado junto al río Guadalete, el Bar El Chino fue regentado durante años por su padre Aurelio y posteriormente por sus hermanos. Este enclave simboliza el origen trabajador de su familia, ligada al puerto (su abuelo «el Rubio») y a la pesca (su abuelo Ricardo «Rulera»).'
+            },
+            {
+                id: 'safa',
+                icon: '🏫',
+                title: 'Colegio SAFA San Luis',
+                subtitle: 'Formación escolar portuense',
+                description: 'Centro educativo de El Puerto de Santa María donde Joaquín cursó sus estudios primarios y secundarios antes de dar el salto definitivo a Sevilla en 1997 para integrarse en la residencia y cantera del Real Betis.'
+            },
+            {
+                id: 'frailes',
+                icon: '⚽',
+                title: 'C. D. Los Frailes y San Luis',
+                subtitle: 'Primeros equipos de cantera',
+                description: 'Clubes de fútbol base de El Puerto de Santa María donde dio sus primeros pasos federados. Desde estos modestos campos locales llamó la atención de los ojeadores gracias al impulso constante de su tío «El Chino».'
+            },
+            {
+                id: 'cuvillo',
+                icon: '🏟️',
+                title: 'Estadio José del Cuvillo',
+                subtitle: 'Torneo base con su nombre',
+                description: 'El histórico estadio municipal portuense alberga el Torneo de Fútbol Base «Ciudad de El Puerto Joaquín Sánchez», perpetuando su vínculo con las jóvenes promesas del fútbol gaditano.'
+            },
+            {
+                id: 'ayuntamiento',
+                icon: '🏅',
+                title: 'Hijo Predilecto (2022)',
+                subtitle: 'Máxima distinción municipal',
+                description: 'El 20 de diciembre de 2022, la corporación municipal de El Puerto de Santa María lo nombró por unanimidad Hijo Predilecto de la ciudad, reconociendo su trayectoria deportiva y su permanente defensa de sus raíces portuenses.'
+            }
+        ];
+
+        const keyPeople = [
+            {
+                name: 'Aurelio Sánchez y Ana Rodríguez',
+                category: 'familia',
+                role: 'Padres',
+                detail: 'Pilares fundamentales de su educación en Fermesa. Su padre Aurelio (fallecido el 7 de febrero de 2024 a los 78 años en El Puerto) trabajó en la mar y regentó el Bar El Chino, impulsando su carrera y ejerciendo como su primer representante.'
+            },
+            {
+                name: 'Susana Saborido',
+                category: 'familia',
+                role: 'Esposa',
+                detail: 'Compañera de vida desde su matrimonio el 8 de julio de 2005 en El Puerto de Santa María. Madre de sus dos hijas y coprotagonista junto a él de sus proyectos televisivos familiares.'
+            },
+            {
+                name: 'Daniela y Salma Sánchez Saborido',
+                category: 'familia',
+                role: 'Hijas',
+                detail: 'Nacidas en Valencia durante su etapa en Mestalla: Daniela el 22 de septiembre de 2006 y Salma el 23 de septiembre de 2010. Constituyen el centro de su vida personal.'
+            },
+            {
+                name: 'Hermanos Sánchez Rodríguez (7)',
+                category: 'familia',
+                role: 'Juan José, Isabel, Amalia, Lucas, Ani, María José y Ricardo',
+                detail: 'Joaquín es el menor de ocho hermanos. Destacan en lo deportivo Aurelio («Lucas»), que jugó en el Cádiz B y Racing Portuense, y Ricardo («Riki»), formado en la cantera del Betis y gestor del Bar El Chino.'
+            },
+            {
+                name: 'Joaquín Sánchez «El Chino»',
+                category: 'mentores',
+                role: 'Tío y mentor decisivo',
+                detail: 'Hermano de su padre, de quien heredó el nombre. Fue su gran valedor infantil: sufragó de su bolsillo los desplazamientos entre El Puerto y Sevilla y le gestionó la prueba con el Betis. Falleció en 2002 sin verlo debutar en el Mundial.'
+            },
+            {
+                name: 'Juan Gutiérrez «Juanito»',
+                category: 'mentores',
+                role: 'Amigo íntimo y compañero',
+                detail: 'Exdefensa gaditano del Real Betis y de la selección española con quien compartió vivienda en Sevilla durante sus inicios en la cantera verdiblanca, forjando una amistad de por vida.'
+            },
+            {
+                name: 'Fernando Vázquez',
+                category: 'tecnicos',
+                role: 'Entrenador del debut (2000)',
+                detail: 'Técnico gallego que apostó por su talento en Segunda División y lo hizo debutar oficialmente con el primer equipo del Real Betis el 3 de septiembre de 2000 frente a la S. D. Compostela.'
+            },
+            {
+                name: 'Manuel Ruiz de Lopera',
+                category: 'tecnicos',
+                role: 'Presidente del Real Betis (1ª etapa)',
+                detail: 'Dirigente bético durante su explosión futbolística. Su tensa relación culminó en agosto de 2006 cuando Lopera ordenó cederlo temporalmente al Albacete bajo amenaza de multa antes de su venta al Valencia.'
+            },
+            {
+                name: 'Manuel Pellegrini',
+                category: 'tecnicos',
+                role: 'Entrenador en Málaga y Real Betis',
+                detail: 'Técnico chileno clave en dos etapas doradas: lo dirigió en el Málaga cuartofinalista de la Champions League (2011-2013) y en el Real Betis campeón de la Copa del Rey de 2022.'
+            },
+            {
+                name: 'José Antonio Camacho',
+                category: 'tecnicos',
+                role: 'Seleccionador nacional (2002)',
+                detail: 'Seleccionador que lo hizo debutar con la selección española absoluta en febrero de 2002 y lo convocó con apenas 20 años para disputar el Mundial de Corea y Japón.'
+            },
+            {
+                name: 'Lorenzo Serra Ferrer',
+                category: 'tecnicos',
+                role: 'Entrenador campeón en 2005',
+                detail: 'Técnico balear bajo cuya dirección Joaquín conquistó su primer gran título profesional, la Copa del Rey de 2005, además de clasificar al Betis para la Liga de Campeones.'
+            },
+            {
+                name: 'José Ramón Esnaola y Andoni Zubizarreta',
+                category: 'mentores',
+                role: 'Referentes de sus récords históricos',
+                detail: 'Miticos guardametas cuyas marcas de partidos oficiales igualó o superó Joaquín: rebasó los 461 encuentros de Esnaola en el Betis (hasta 528) e igualó los 622 partidos de Zubizarreta en Primera División.'
+            }
+        ];
+
+        function wrapLabel(label, maxChars = 16) {
+            if (label.length <= maxChars) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length <= maxChars) {
+                    currentLine = (currentLine + ' ' + word).trim();
+                } else {
+                    if (currentLine) lines.push(currentLine);
+                    currentLine = word;
+                }
+            });
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        function renderPersonalTab(tabKey) {
+            const box = document.getElementById('personal-narrative-box');
+            box.innerHTML = personalContent[tabKey] || personalContent.completo;
+            document.querySelectorAll('.personal-tab-btn').forEach(btn => {
+                if (btn.dataset.personalTab === tabKey) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('bg-white', 'text-slate-700', 'border-stone-200');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('bg-white', 'text-slate-700', 'border-stone-200');
+                }
+            });
+        }
+
+        let selectedStageId = 'betis1';
+        function renderCareerStages() {
+            const listContainer = document.getElementById('career-stages-list');
+            listContainer.innerHTML = careerStages.map(stage => {
+                const isActive = stage.id === selectedStageId;
+                return `
+                    <button type="button" data-stage-id="${stage.id}" class="stage-btn w-full text-left p-4 rounded-xl border transition shadow-xs ${isActive ? 'stage-active border-emerald-300 shadow-sm' : 'bg-white border-stone-200 hover:bg-stone-50'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider ${isActive ? 'text-emerald-700' : 'text-stone-500'}">${stage.period}</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-slate-700'}">${stage.matches} partidos</span>
+                        </div>
+                        <div class="font-bold text-slate-900 text-sm sm:text-base mt-1">${stage.club}</div>
+                        <div class="text-xs text-stone-600 mt-0.5">${stage.role}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const activeStage = careerStages.find(s => s.id === selectedStageId);
+            const detailBox = document.getElementById('career-stage-detail');
+            detailBox.innerHTML = `
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${activeStage.period}</span>
+                        <h3 class="text-xl font-bold text-slate-900 mt-0.5">${activeStage.club}</h3>
+                        <p class="text-xs sm:text-sm text-stone-600">${activeStage.role}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-center">
+                            <div class="text-base font-extrabold text-emerald-800">${activeStage.matches}</div>
+                            <div class="text-[11px] font-medium text-emerald-700">Partidos</div>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-center">
+                            <div class="text-base font-extrabold text-amber-800">${activeStage.goals}</div>
+                            <div class="text-[11px] font-medium text-amber-700">Goles</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${activeStage.summary}</p>
+                <div class="p-3 rounded-lg bg-[#FAF8F5] border border-stone-200 text-xs sm:text-sm">
+                    <span class="font-bold text-slate-800">🏆 Hitos y palmarés:</span>
+                    <span class="text-slate-700 ml-1">${activeStage.trophies}</span>
+                </div>
+            `;
+
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedStageId = btn.dataset.stageId;
+                    renderCareerStages();
+                });
+            });
+        }
+
+        let careerChartInstance = null;
+        let currentChartType = 'bar';
+
+        function renderCareerChart(type = 'bar') {
+            currentChartType = type;
+            const ctx = document.getElementById('careerChart').getContext('2d');
+            if (careerChartInstance) {
+                careerChartInstance.destroy();
+            }
+
+            const rawLabels = ['Real Betis (Total)', 'Valencia C. F.', 'ACF Fiorentina', 'Málaga C. F.', 'Selección España'];
+            const wrappedLabels = rawLabels.map(l => wrapLabel(l, 16));
+            const matchesData = [528, 218, 71, 70, 51];
+            const goalsData = [66, 30, 7, 10, 4];
+
+            if (type === 'bar') {
+                careerChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: wrappedLabels,
+                        datasets: [
+                            {
+                                label: 'Partidos Oficiales',
+                                data: matchesData,
+                                backgroundColor: '#15803d',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Goles Oficiales',
+                                data: goalsData,
+                                backgroundColor: '#b45309',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { font: { size: 12 }, color: '#334155' }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    title: (items) => rawLabels[items[0].dataIndex]
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#e7e5e4' },
+                                ticks: { color: '#475569', font: { size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#334155', font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            } else {
+                careerChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: rawLabels,
+                        datasets: [{
+                            label: 'Partidos Oficiales',
+                            data: matchesData,
+                            backgroundColor: ['#15803d', '#d97706', '#6d28d9', '#0284c7', '#dc2626'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: { font: { size: 11 }, color: '#334155' }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const total = matchesData.reduce((a, b) => a + b, 0);
+                                        const val = context.raw;
+                                        const pct = ((val / total) * 100).toFixed(1);
+                                        return `${context.label}: ${val} partidos (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        let selectedPlaceId = 'fermesa';
+        function renderPuertoPlaces() {
+            const grid = document.getElementById('puerto-places-grid');
+            grid.innerHTML = puertoPlaces.map(place => {
+                const isActive = place.id === selectedPlaceId;
+                return `
+                    <button type="button" data-place-id="${place.id}" class="place-btn p-3.5 rounded-xl border text-left transition flex flex-col justify-between gap-2 ${isActive ? 'place-active border-emerald-700 shadow-sm' : 'bg-[#FAF8F5] border-stone-200 text-slate-800 hover:bg-emerald-50'}">
+                        <span class="text-xl">${place.icon}</span>
+                        <div>
+                            <div class="font-bold text-xs sm:text-sm leading-snug">${place.title}</div>
+                            <div class="text-[11px] opacity-80 mt-0.5">${place.subtitle}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const activePlace = puertoPlaces.find(p => p.id === selectedPlaceId);
+            const detailBox = document.getElementById('puerto-place-detail');
+            detailBox.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white border border-stone-200 flex items-center justify-center text-2xl shrink-0 shadow-xs">
+                        ${activePlace.icon}
+                    </div>
+                    <div class="space-y-1">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">${activePlace.subtitle} · El Puerto de Santa María</div>
+                        <h3 class="text-lg font-bold text-slate-900">${activePlace.title}</h3>
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${activePlace.description}</p>
+                    </div>
+                </div>
+            `;
+
+            document.querySelectorAll('.place-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedPlaceId = btn.dataset.placeId;
+                    renderPuertoPlaces();
+                });
+            });
+        }
+
+        let currentPeopleFilter = 'todos';
+        let currentPeopleQuery = '';
+
+        function renderPeopleCards() {
+            const grid = document.getElementById('people-cards-grid');
+            const filtered = keyPeople.filter(person => {
+                const matchesCat = currentPeopleFilter === 'todos' || person.category === currentPeopleFilter;
+                const q = currentPeopleQuery.toLowerCase().trim();
+                const matchesQuery = !q || person.name.toLowerCase().includes(q) || person.role.toLowerCase().includes(q) || person.detail.toLowerCase().includes(q);
+                return matchesCat && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-stone-500">No se encontraron personas que coincidan con el criterio de búsqueda.</div>`;
+                return;
+            }
+
+            const badgeColors = {
+                familia: 'bg-amber-50 text-amber-800 border-amber-200',
+                mentores: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                tecnicos: 'bg-slate-100 text-slate-800 border-slate-200'
+            };
+            const categoryNames = {
+                familia: 'Familia',
+                mentores: 'Mentores y Compañeros',
+                tecnicos: 'Entrenadores y Dirigentes'
+            };
+
+            grid.innerHTML = filtered.map(person => `
+                <article class="bg-[#FAF8F5] rounded-xl border border-stone-200 p-4 flex flex-col justify-between gap-3 hover:border-emerald-300 transition">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeColors[person.category]}">${categoryNames[person.category]}</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">${person.name}</h3>
+                        <div class="text-xs font-semibold text-emerald-800">${person.role}</div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">${person.detail}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPersonalTab('completo');
+            document.querySelectorAll('.personal-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => renderPersonalTab(btn.dataset.personalTab));
+            });
+
+            renderCareerStages();
+            renderCareerChart('bar');
+
+            const btnBar = document.getElementById('btn-chart-bar');
+            const btnDoughnut = document.getElementById('btn-chart-doughnut');
+            btnBar.addEventListener('click', () => {
+                btnBar.className = 'px-2.5 py-1 text-xs font-semibold rounded bg-emerald-700 text-white transition';
+                btnDoughnut.className = 'px-2.5 py-1 text-xs font-semibold rounded bg-stone-100 text-slate-700 hover:bg-stone-200 transition';
+                renderCareerChart('bar');
+            });
+            btnDoughnut.addEventListener('click', () => {
+                btnDoughnut.className = 'px-2.5 py-1 text-xs font-semibold rounded bg-emerald-700 text-white transition';
+                btnBar.className = 'px-2.5 py-1 text-xs font-semibold rounded bg-stone-100 text-slate-700 hover:bg-stone-200 transition';
+                renderCareerChart('doughnut');
+            });
+
+            renderPuertoPlaces();
+            renderPeopleCards();
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentPeopleFilter = btn.dataset.filter;
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        if (b.dataset.filter === currentPeopleFilter) {
+                            b.classList.add('tab-active');
+                            b.classList.remove('bg-stone-100', 'text-slate-700');
+                        } else {
+                            b.classList.remove('tab-active');
+                            b.classList.add('bg-stone-100', 'text-slate-700');
+                        }
+                    });
+                    renderPeopleCards();
+                });
+            });
+
+            document.getElementById('people-search').addEventListener('input', (e) => {
+                currentPeopleQuery = e.target.value;
+                renderPeopleCards();
+            });
+        });
+    </script>
+</body>
+</html>

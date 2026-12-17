@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>José Pablo Álvarez Pimentel (c. 1736–1796) | Historia y Patrimonio de El Puerto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 400px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .tab-active {
+      border-bottom: 3px solid #9a3412;
+      color: #7c2d12;
+      font-weight: 700;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[#FAF8F5] text-stone-800 font-sans antialiased selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Chosen Palette: Piedra Ostionera y Tinta Sepia (Warm Alabaster #FAF8F5, Stone Neutrals #F5F2EB / #E7E5E4, Deep Sepia Text #292524, Terracotta Accent #9A3412, Muted Ochre #B45309) -->
+
+  <!-- Application Structure Plan: La aplicación se estructura como un dossier histórico interactivo dividido en cuatro vistas temáticas accesibles mediante navegación persistente, priorizando la claridad historiográfica y la exploración activa frente a la lectura lineal: (1) "Biografía y Cronología", que separa explícitamente los hechos documentados de las deducciones archivísticas e incluye una línea de tiempo interactiva (1723–1970s); (2) "Economía y Clero", que visualiza mediante Chart.js la estructura eclesiástica de la Prioral en 1764 y las magnitudes económicas familiares en reales de vellón; (3) "Casa-Palacio e Iconografía", un explorador interactivo de los cinco elementos del programa simbólico-moral de la calle Pagador y el contraste de fuentes sobre su autoría; y (4) "Red de Vínculos", un directorio filtrable de las diez figuras clave en su trayectoria vital y patrimonial. -->
+
+  <!-- Visualization & Content Choices: 
+       1. Ficha Biográfica con Filtro de Rigor Documental -> Goal: Informar con precisión metodológica -> Tarjetas interactivas con conmutador de estado documental (Documentado vs. Deducción historiográfica) -> Permite al usuario distinguir qué datos constan en archivo y cuáles son inferencias -> HTML/Tailwind + Vanilla JS.
+       2. Línea de Tiempo Interactiva (1723–1970s) -> Goal: Mostrar evolución temporal -> Selector horizontal/vertical de hitos con panel de detalle dinámico -> Facilita recorrer desde los antecedentes familiares indianos hasta la conversión del palacio en sede municipal -> HTML/CSS + JS.
+       3. Estructura del Clero en la Iglesia Mayor Prioral (1764) -> Goal: Comparar proporciones eclesiásticas -> Gráfico de anillo (Doughnut) -> Contextualiza el peso de los 73 presbíteros entre los 98 clérigos para 4.500 vecinos -> Chart.js (Canvas).
+       4. Magnitudes Económicas en Reales de Vellón -> Goal: Comparar capitales, rentas y mandas pías -> Gráfico de barras horizontales -> Visualiza el contraste entre la compra de la regiduría (22.000 rs.), las rentas anuales indianas (6.000 rs.) y las mandas testamentarias de 1768 -> Chart.js (Canvas).
+       5. Explorador del Programa Iconográfico Moral -> Goal: Organizar e interpretar símbolos arquitectónicos -> Rejilla interactiva de 5 módulos simbólicos + ficha arquitectónica del patio -> Explica cómo el programa moral sustituyó a la heráldica nobiliaria ausente -> HTML/Tailwind + Unicode + JS.
+       6. Directorio de Personas Vinculadas -> Goal: Organizar relaciones sociales y patrimoniales -> Buscador y filtro por rol (Familia, Inmuebles/Patrimonio, Instituciones/Cargos) -> Permite consultar al instante cada vínculo documentado -> HTML Table/Cards + JS. -->
+
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="bg-[#F3EFE6] border-b border-stone-300">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-900/10 text-amber-900 text-xs font-semibold tracking-wide uppercase mb-3">
+            <span>📜</span>
+            <span>Dossier Histórico y Patrimonial · Siglo XVIII</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+            José Pablo Álvarez Pimentel
+          </h1>
+          <p class="mt-2 text-base sm:text-lg text-stone-600 max-w-3xl">
+            Presbítero, capellán de la Iglesia Mayor Prioral e impulsor del programa iconográfico moral de la Casa-Palacio de la calle Pagador en El Puerto de Santa María (c. 1736–1796).
+          </p>
+        </div>
+        <div class="bg-white/80 border border-stone-300 rounded-xl p-4 shadow-sm shrink-0 max-w-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Criterio Historiográfico</p>
+          <p class="mt-1 text-xs text-stone-700 leading-relaxed">
+            Esta síntesis separa rigurosamente los <strong>datos documentados</strong> en protocolos notariales y bibliografía local de las <strong>deducciones cronológicas</strong> fundamentadas.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+          <div class="text-xs font-medium text-stone-500 uppercase">Cronología Vital</div>
+          <div class="mt-1 text-xl font-bold text-stone-900">c. 1736 – 1796</div>
+          <div class="mt-1 text-xs text-amber-800">28 años documentados en 1764</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+          <div class="text-xs font-medium text-stone-500 uppercase">Oficio y Estado</div>
+          <div class="mt-1 text-xl font-bold text-stone-900">Presbítero</div>
+          <div class="mt-1 text-xs text-stone-600">Capellán en la Iglesia Prioral</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+          <div class="text-xs font-medium text-stone-500 uppercase">Hito Arquitectónico</div>
+          <div class="mt-1 text-xl font-bold text-stone-900">Año 1782</div>
+          <div class="mt-1 text-xs text-stone-600">Reforma fachada calle Pagador nº 1</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+          <div class="text-xs font-medium text-stone-500 uppercase">Contexto Eclesial</div>
+          <div class="mt-1 text-xl font-bold text-stone-900">98 Clérigos</div>
+          <div class="mt-1 text-xs text-stone-600">73 presbíteros para 4.500 vecinos</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bg-white border-t border-stone-200 sticky top-0 z-20 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex overflow-x-auto no-scrollbar space-x-2 sm:space-x-6" role="tablist">
+          <button onclick="switchTab('biografia')" id="tab-biografia" class="tab-btn tab-active py-4 px-2 text-sm whitespace-nowrap transition-colors focus:outline-none">
+            1. Biografía y Cronología
+          </button>
+          <button onclick="switchTab('economia')" id="tab-economia" class="tab-btn py-4 px-2 text-sm text-stone-600 hover:text-stone-900 whitespace-nowrap transition-colors focus:outline-none">
+            2. Contexto Económico y Clero
+          </button>
+          <button onclick="switchTab('palacio')" id="tab-palacio" class="tab-btn py-4 px-2 text-sm text-stone-600 hover:text-stone-900 whitespace-nowrap transition-colors focus:outline-none">
+            3. Casa-Palacio e Iconografía
+          </button>
+          <button onclick="switchTab('vinculos')" id="tab-vinculos" class="tab-btn py-4 px-2 text-sm text-stone-600 hover:text-stone-900 whitespace-nowrap transition-colors focus:outline-none">
+            4. Red de Vínculos y Personas
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- SECCIÓN 1: BIOGRAFÍA Y CRONOLOGÍA -->
+    <section id="panel-biografia" class="tab-panel fade-in space-y-8">
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <h2 class="text-2xl font-serif font-bold text-stone-900">Datos Personales y Rigor Documental</h2>
+        <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed">
+          Esta sección sistematiza la filiación, formación y coordenadas vitales de José Pablo Álvarez Pimentel. Utiliza el filtro superior para distinguir los hechos acreditados en fuentes primarias y estudios historiográficos (Antonio Aguayo Cobo, protocolos notariales y Catastro de Ensenada) de las deducciones lógicas formuladas ante el silencio de los registros publicados.
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 mr-2">Filtrar fichas por estado:</span>
+          <button onclick="filterBio('all')" id="bio-filter-all" class="bio-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-white">
+            Todos los datos (6)
+          </button>
+          <button onclick="filterBio('documentado')" id="bio-filter-documentado" class="bio-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">
+            ✓ Documentado en fuentes (4)
+          </button>
+          <button onclick="filterBio('deduccion')" id="bio-filter-deduccion" class="bio-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">
+            ⚖ Deducción / No consta exacto (2)
+          </button>
+        </div>
+
+        <div id="bio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          <div data-status="deduccion" class="bio-card bg-[#FAF8F5] rounded-xl p-5 border border-amber-300/80">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Nacimiento</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-900">Deducción fundada</span>
+            </div>
+            <h3 class="mt-2 text-lg font-bold text-stone-900">Hacia 1735 – 1736</h3>
+            <p class="mt-2 text-sm text-stone-700 leading-relaxed">
+              No consta partida ni fecha completa en la bibliografía consultada. El estudio de Aguayo Cobo acredita que en <strong>1764 tenía 28 años</strong>, lo que sitúa su nacimiento hacia 1735–1736. Es verosímil que naciera en <strong>El Puerto de Santa María</strong>, donde residían su padre y su familia materna.
+            </p>
+          </div>
+
+          <div data-status="documentado" class="bio-card bg-[#FAF8F5] rounded-xl p-5 border border-stone-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Filiación Paterna y Materna</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-900">Documentado</span>
+            </div>
+            <h3 class="mt-2 text-lg font-bold text-stone-900">Linaje Urbano y Mercantil</h3>
+            <p class="mt-2 text-sm text-stone-700 leading-relaxed">
+              Hijo de <strong>José Álvarez Pimentel</strong> (abogado de los Reales Consejos, administrador de Medinaceli, regidor perpetuo y cargador a Indias) y de <strong>Augustina Díaz de Redona</strong>. Nieto materno del factor indiano Miguel Díaz de Redona e Isabel Franco.
+            </p>
+          </div>
+
+          <div data-status="documentado" class="bio-card bg-[#FAF8F5] rounded-xl p-5 border border-stone-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Entorno Familiar Cercano</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-900">Documentado</span>
+            </div>
+            <h3 class="mt-2 text-lg font-bold text-stone-900">Tutela de Micaela Díaz</h3>
+            <p class="mt-2 text-sm text-stone-700 leading-relaxed">
+              Tuvo un hermano soltero, <strong>José Claudio Álvarez Pimentel</strong> (regidor desde 1760). Su tía materna <strong>Micaela Díaz de Redona</strong>, viuda y cargadora a Indias, lo crio desde niño en su propia casa y lo nombró heredero universal en 1768.
+            </p>
+          </div>
+
+          <div data-status="deduccion" class="bio-card bg-[#FAF8F5] rounded-xl p-5 border border-amber-300/80">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Estudios y Formación</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-900">No consta expreso</span>
+            </div>
+            <h3 class="mt-2 text-lg font-bold text-stone-900">Formación Universitaria Probable</h3>
+            <p class="mt-2 text-sm text-stone-700 leading-relaxed">
+              No existe constancia documental específica sobre sus grados académicos. Aguayo Cobo señala que la práctica totalidad de los presbíteros de la época cursaban estudios de facultad en <strong>teología, filosofía, moral o leyes</strong>.
+            </p>
+          </div>
+
+          <div data-status="documentado" class="bio-card bg-[#FAF8F5] rounded-xl p-5 border border-stone-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Profesión y Dignidades</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-900">Documentado</span>
+            </div>
+            <h3 class="mt-2 text-lg font-bold text-stone-900">Presbítero y Capellán</h3>
+            <p class="mt-2 text-sm text-stone-700 leading-relaxed">
+              Sacerdote secular adscrito al clero de la <strong>Iglesia Mayor Prioral</strong> con una capellanía dotada de rentas sustanciosas desde antes de 1764. En 1781 heredó una regiduría perpetua que no pudo ejercer por su condición eclesiástica.
+            </p>
+          </div>
+
+          <div data-status="documentado" class="bio-card bg-[#FAF8F5] rounded-xl p-5 border border-stone-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Fallecimiento</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-900">Año documentado</span>
+            </div>
+            <h3 class="mt-2 text-lg font-bold text-stone-900">Año 1796</h3>
+            <p class="mt-2 text-sm text-stone-700 leading-relaxed">
+              Falleció en <strong>1796</strong>, probablemente en El Puerto de Santa María, sin que las fuentes consultadas precisen el día, mes ni lugar exactos. Tras su óbito se vendió su regiduría para costear las mandas pías de su testamento.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-serif font-bold text-stone-900">Línea de Tiempo Interactiva (1723–1970s)</h2>
+            <p class="mt-1 text-sm text-stone-600">
+              Selecciona cada hito cronológico para explorar la evolución familiar, eclesiástica y patrimonial de los Álvarez Pimentel en El Puerto de Santa María.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-2" id="timeline-buttons"></div>
+
+        <div id="timeline-detail" class="mt-6 bg-[#F5F2EB] rounded-xl p-6 border border-stone-300 transition-all">
+          <!-- Contenido dinámico JS -->
+        </div>
+      </div>
+
+      <div class="bg-amber-50/70 rounded-2xl p-6 border border-amber-200">
+        <h3 class="text-lg font-serif font-bold text-amber-950 flex items-center gap-2">
+          <span>🔎</span>
+          <span>Nota Crítica: El posible vínculo gaditano y los vacíos de archivo</span>
+        </h3>
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-stone-700 leading-relaxed">
+          <div>
+            <p class="font-semibold text-stone-900 mb-1">La referencia de la revista Trocadero (2019)</p>
+            <p>
+              Un estudio menciona a un <em>«capellán Pablo Álvarez Pimentel, presbítero y abogado en El Puerto de Santa María»</em>, a cuya muerte el convento de San Agustín de Cádiz heredó una casa y una capellanía en la gaditana Plaza de San Antonio (fundada en 1675 por Pedro de la Cuesta). Dado que las fuentes portuenses atribuyen la abogacía a su padre y usan siempre el nombre compuesto <strong>José Pablo</strong>, queda abierto verificar si se trata del mismo clérigo o de un homónimo emparentado.
+            </p>
+          </div>
+          <div>
+            <p class="font-semibold text-stone-900 mb-1">Archivos pendientes para completar la biografía</p>
+            <p>
+              Para fijar el día exacto de su bautismo y defunción, así como sus grados universitarios, resulta imprescindible consultar las partidas sacramentales del <strong>Archivo Parroquial de la Iglesia Mayor Prioral</strong>, los protocolos notariales portuenses (especialmente el <strong>legajo 676</strong>, donde obra el testamento recíproco con su hermano) y las monografías de Francisco González Luque y Manuel Martín Riego.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: CONTEXTO ECONÓMICO Y CLERO -->
+    <section id="panel-economia" class="tab-panel hidden fade-in space-y-8">
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <h2 class="text-2xl font-serif font-bold text-stone-900">Ascenso Social, Economía Indiana y Estructura Eclesial</h2>
+        <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed">
+          Tras la incorporación de El Puerto de Santa María a la Corona el <strong>31 de mayo de 1729</strong>, emergió una nueva oligarquía urbana sustentada en la administración señorial, la abogacía, el comercio con Indias y la compra de oficios concejiles. Los gráficos inferiores permiten comparar el peso institucional del clero en la Prioral (1764) y las magnitudes económicas registradas en el Catastro de Ensenada y los protocolos notariales familiares.
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+          <div class="bg-[#FAF8F5] rounded-xl p-5 border border-stone-200 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-stone-900">Composición del Clero en la Prioral (1764)</h3>
+              <p class="mt-1 text-xs text-stone-600">
+                En 1764, año en que José Pablo contaba 28 años y ya poseía una capellanía, la Iglesia Mayor Prioral contaba con <strong>98 clérigos</strong> para atender una población aproximada de <strong>4.500 vecinos</strong> (un clérigo por cada 46 vecinos).
+              </p>
+            </div>
+            <div class="chart-container my-4">
+              <canvas id="cleroChart"></canvas>
+            </div>
+            <p class="text-xs text-stone-500 text-center">
+              Fuente: Síntesis historiográfica basada en Antonio Aguayo Cobo (2017).
+            </p>
+          </div>
+
+          <div class="bg-[#FAF8F5] rounded-xl p-5 border border-stone-200 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-stone-900">Magnitudes Económicas Familiares (Reales de Vellón)</h3>
+              <p class="mt-1 text-xs text-stone-600">
+                Comparativa entre inversiones patrimoniales, rentas anuales declaradas en el Catastro de Ensenada (1752) y las mandas pías ejecutadas tras el testamento de su tía Micaela Díaz de Redona (1768).
+              </p>
+            </div>
+            <div class="chart-container my-4">
+              <canvas id="economiaChart"></canvas>
+            </div>
+            <p class="text-xs text-stone-500 text-center">
+              Valores expresados en reales de vellón según Catastro y protocolos notariales.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
+          <div class="text-2xl mb-2">⚖️</div>
+          <h3 class="font-bold text-stone-900">El Padre: Administración y Oficios</h3>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+            José Álvarez Pimentel acumuló poder local como abogado de los Reales Consejos, administrador de las rentas del duque de Medinaceli, propietario de una hacienda de viña y cargador a Indias (6.000 rs./año). En 1755 compró la regiduría perpetua a Diego de Vizarrón por 22.000 reales, cediéndola a su hijo José Claudio en 1760.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
+          <div class="text-2xl mb-2">🚢</div>
+          <h3 class="font-bold text-stone-900">La Tía Materna: Capital Indiano</h3>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+            Micaela Díaz de Redona, hija del factor indiano Miguel Díaz de Redona (embarcado a Nueva España en 1699) y viuda del hidalgo cántabro Pedro Tomás de Palacios, actuó como cargadora a Indias con 6.000 reales anuales. Vivía con sobriedad en la Plaza de la Prioral con una sola sirviente y legó su patrimonio a José Pablo en 1768.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
+          <div class="text-2xl mb-2">🏛️</div>
+          <h3 class="font-bold text-stone-900">La Regiduría Perpetua (1755–1800)</h3>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+            El oficio concejil pasó del padre (1755) a José Claudio (1760). Al morir este en 1781, José Pablo lo heredó sin poder ejercerlo por ser sacerdote. Tras su muerte en 1796, sus albaceas vendieron la regiduría a <strong>Juan Bautista Biñalet</strong> (titular hasta 1800) para sufragar sus mandas pías.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: CASA-PALACIO E ICONOGRAFÍA -->
+    <section id="panel-palacio" class="tab-panel hidden fade-in space-y-8">
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-serif font-bold text-stone-900">La Casa-Palacio de la Calle Pagador (nº 1 y 3)</h2>
+            <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed max-w-4xl">
+              Adquirida en 1771 a los herederos de Diego Enciso frente a la Iglesia Mayor Prioral, junto al Convento de Santo Domingo y a espaldas del palacio del duque de Medinaceli. Careciendo de blasones nobiliarios propios, el presbítero José Pablo impulsó la reforma culminada en <strong>1782</strong> (inscrita en el friso del balcón central), diseñando un sofisticado programa iconográfico moral inspirado en palacios barrocos jerezanos (palacio Dávila/Bertemati y palacio del marqués de Montana).
+            </p>
+          </div>
+          <div class="bg-stone-100 rounded-xl p-4 border border-stone-300 shrink-0 lg:w-72">
+            <div class="text-xs font-bold uppercase text-stone-500">División del Inmueble</div>
+            <ul class="mt-2 space-y-2 text-xs text-stone-700">
+              <li><strong>Nº 1 (Mansión Principal):</strong> Reformada por José Pablo en 1782. En el s. XX fue conocida como <em>Casa-Palacio de la Marquesa de la Candia</em>.</li>
+              <li><strong>Nº 3 (Finca de Alquiler):</strong> Portada sobria. Arrendada a Francisco Enciso (1771–1797) y comprada luego por Juan María Añino.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <h3 class="text-lg font-bold text-stone-900">Explorador del Programa Iconográfico Moral</h3>
+          <p class="text-sm text-stone-600 mt-1">
+            Pulsa sobre cada uno de los cinco conjuntos escultóricos para desplegar su ubicación arquitectónica y su significado simbólico según el estudio de Antonio Aguayo Cobo.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4" id="iconografia-selector"></div>
+
+          <div id="iconografia-detail" class="mt-5 bg-[#F5F2EB] rounded-xl p-6 border border-stone-300">
+            <!-- Detalle dinámico JS -->
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-[#FAF8F5] rounded-xl p-5 border border-stone-200">
+            <h4 class="font-bold text-stone-900 flex items-center gap-2">
+              <span>🏛️</span>
+              <span>Arquitectura Interior y Patio Porticado</span>
+            </h4>
+            <p class="mt-2 text-sm text-stone-700 leading-relaxed">
+              Tras la fachada de sillería con pilastras superpuestas, festones de pinjantes y balcón de tres huecos, se abre un patio porticado en tres frentes con <strong>cinco columnas de mármol</strong>, capiteles toscanos y <strong>seis arcos de medio punto rebajados</strong>, hacia el que vuelcan seis balcones superiores. Destaca también la escalera de dos tramos cubierta con yeserías geométricas y estrelladas, iluminada por un óculo elíptico y dotada de fresquera.
+            </p>
+          </div>
+
+          <div class="bg-amber-50/80 rounded-xl p-5 border border-amber-200">
+            <h4 class="font-bold text-amber-950 flex items-center gap-2">
+              <span>⚠️</span>
+              <span>Contraste de Fuentes: ¿José Pablo o José Claudio?</span>
+            </h4>
+            <p class="mt-2 text-sm text-stone-700 leading-relaxed">
+              La guía municipal de turismo atribuye la regiduría entre 1771 y 1794 y la reforma del edificio a <em>«D. Claudio Álvarez Pimentel»</em>. Sin embargo, las investigaciones documentales de <strong>Antonio Aguayo Cobo</strong> demuestran que José Claudio murió en <strong>1781</strong> y acreditan que fue su hermano presbítero, <strong>José Pablo</strong>, quien promovió la fachada fechada en <strong>1782</strong> y concibió su programa iconográfico moral.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: RED DE VÍNCULOS Y PERSONAS -->
+    <section id="panel-vinculos" class="tab-panel hidden fade-in space-y-8">
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-serif font-bold text-stone-900">Personas Más Relacionadas en su Trayectoria</h2>
+            <p class="mt-1 text-sm text-stone-600">
+              Relación exhaustiva de los familiares, propietarios, inquilinos, sucesores y figuras institucionales documentadas en torno a José Pablo Álvarez Pimentel.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="person-search" oninput="renderPersons()" placeholder="Buscar por nombre o papel..." class="px-3 py-2 text-sm bg-[#FAF8F5] border border-stone-300 rounded-lg focus:outline-none focus:border-amber-800" />
+            <select id="person-category" onchange="renderPersons()" class="px-3 py-2 text-sm bg-[#FAF8F5] border border-stone-300 rounded-lg focus:outline-none focus:border-amber-800">
+              <option value="all">Todas las categorías (10)</option>
+              <option value="familia">Familia y Linaje (5)</option>
+              <option value="patrimonio">Patrimonio e Inmuebles (3)</option>
+              <option value="institucional">Instituciones y Cargos (2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="persons-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-[#F3EFE6] border-t border-stone-300 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600">
+      <div>
+        <strong>Fuentes historiográficas:</strong> Antonio Aguayo Cobo (<em>Revista de Historia de El Puerto</em>, nº 58, 2017), Francisco González Luque, Catastro de Ensenada (1752), Archivo Histórico Municipal y Parroquial de El Puerto de Santa María.
+      </div>
+      <div class="shrink-0 font-medium text-stone-700">
+        El Puerto de Santa María · Siglo XVIII
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const timelineData = [
+      {
+        year: "1723 – 1729",
+        title: "Antecedentes familiares e incorporación de El Puerto a la Corona",
+        tag: "Contexto Fundacional",
+        description: "El 1 de febrero de 1723, Micaela Díaz de Redona (tía materna de José Pablo e hija del factor indiano Miguel Díaz de Redona) contrae matrimonio con el hidalgo cántabro Pedro Tomás de Palacios. Seis años más tarde, el 31 de mayo de 1729, El Puerto de Santa María se incorpora a la Corona, abriendo paso a una nueva oligarquía urbana de profesionales y cargadores a Indias."
+      },
+      {
+        year: "c. 1735 – 1736",
+        title: "Nacimiento estimado de José Pablo Álvarez Pimentel",
+        tag: "Deducción Cronológica",
+        description: "A falta de partida bautismal localizada, su nacimiento se sitúa hacia 1735–1736 a partir de un dato documental firme: en 1764 tenía 28 años. Hijo de José Álvarez Pimentel y Augustina Díaz de Redona, fue criado desde niño en la casa y compañía de su tía materna Micaela Díaz de Redona."
+      },
+      {
+        year: "1752 – 1760",
+        title: "Consolidación económica y compra de la Regiduría Perpetua",
+        tag: "Ascenso Institucional",
+        description: "En el Catastro de Ensenada (1752), su padre declara unos 6.000 reales anuales como cargador a Indias (misma renta que su tía viuda Micaela) además de ejercer la abogacía y administrar las rentas del duque de Medinaceli. En 1755 compra una regiduría perpetua a Diego de Vizarrón por 22.000 reales y en 1760 la cede a su hijo José Claudio."
+      },
+      {
+        year: "Antes de 1764",
+        title: "Ingreso en el clero de la Iglesia Mayor Prioral",
+        tag: "Carrera Eclesiástica",
+        description: "Con menos de 28 años, José Pablo ingresa en el clero secular de la Prioral mediante una capellanía dotada con rentas sustanciosas. En 1764 forma parte de un cuerpo eclesiástico compuesto por 98 clérigos (73 de ellos presbíteros) que atendían a una población de unos 4.500 vecinos."
+      },
+      {
+        year: "1768",
+        title: "Testamento de Micaela Díaz de Redona y herencia universal",
+        tag: "Patrimonio Familiar",
+        description: "El 1 de febrero de 1768, diez días antes de fallecer en El Puerto (11 de febrero), Micaela Díaz de Redona nombra albaceas a sus sobrinos José Claudio y José Pablo, instituyendo a este último heredero universal. Dispone 600 misas a 4 reales, sepultura en Santo Domingo con 1.500 reales de culto y 1.100 reales para una memoria perpetua."
+      },
+      {
+        year: "1771",
+        title: "Compra de las casas-palacio de la calle Pagador (nº 1 y 3)",
+        tag: "Hito Inmobiliario",
+        description: "La familia adquiere a los herederos de Diego Enciso las dos fincas contiguas de tres plantas frente a la Prioral, junto al Convento de Santo Domingo y a espaldas del palacio de Medinaceli. La casa nº 3 se destina a alquiler, siendo habitada por Francisco Enciso entre 1771 y 1797."
+      },
+      {
+        year: "1781 – 1782",
+        title: "Muerte de José Claudio y culminación de la fachada moral",
+        tag: "Hito Artístico",
+        description: "Tras fallecer su hermano José Claudio en 1781, José Pablo hereda la regiduría perpetua (sin poder ejercerla por ser clérigo) y culmina en 1782 la reforma de la casa nº 1, según reza el friso del balcón central, desplegando un programa iconográfico moral en sustitución de la heráldica nobiliaria."
+      },
+      {
+        year: "1796 – 1800",
+        title: "Fallecimiento de José Pablo y venta del oficio concejil",
+        tag: "Sucesión y Mandas Pías",
+        description: "José Pablo fallece en 1796. Para costear las mandas pías dispuestas en su testamento, se vende su regiduría perpetua a Juan Bautista Biñalet (quien la ostenta hasta 1800). En 1797, concluido el arriendo de Francisco Enciso, Juan María Añino compra la finca nº 3."
+      },
+      {
+        year: "Siglo XX",
+        title: "Marquesa de la Candia y conversión en patrimonio municipal",
+        tag: "Legado Urbano Actual",
+        description: "En la década de 1930 el palacio pasa a la Marquesa de la Candia, que lo habita hasta los años setenta del siglo XX. Mediante una permuta por otra vivienda en la Plaza del Polvorista, pasa a propiedad municipal, albergando el Museo Municipal y la Academia de Bellas Artes Santa Cecilia."
+      }
+    ];
+
+    const iconografiaData = [
+      {
+        id: "leones",
+        icon: "🦁",
+        title: "Leones Guardianes",
+        location: "Portada y coronamiento exterior",
+        reference: "Inspiración en los palacios barrocos jerezanos (Dávila/Bertemati y Marqués de Montana).",
+        meaning: "Simbolizan la vigilancia, la fortaleza moral y la custodia vigilante del hogar y de la rectitud cristiana frente a las amenazas exteriores, dotando de dignidad señorial a una fachada carente de escudo nobiliario."
+      },
+      {
+        id: "aguila",
+        icon: "🦅",
+        title: "Combate del Águila y la Serpiente",
+        location: "Relieve central de la fachada",
+        reference: "Alegoría clásica y cristiana de amplia tradición moralizante en la Baja Andalucía.",
+        meaning: "Representa la lucha cósmica y espiritual entre el Bien (el águila, símbolo solar y ascendente de la virtud cristiana) y el Mal (la serpiente, encarnación del pecado y la tentación)."
+      },
+      {
+        id: "mascaras",
+        icon: "🎭",
+        title: "Máscaras de la Gula y la Avaricia",
+        location: "Elementos ornamentales de fachada",
+        reference: "Repertorio moralizante barroco sobre los pecados capitales.",
+        meaning: "Advierte públicamente contra dos vicios especialmente censurados en una ciudad mercantil y portuaria enriquecida por el comercio indiano: la desmesura material (gula) y el apego desordenado a la riqueza (avaricia)."
+      },
+      {
+        id: "jarrones",
+        icon: "🏺",
+        title: "Jarrones con Rosas y Lirios",
+        location: "Remates decorativos superiores",
+        reference: "Iconografía devocional vinculada al clero secular de la Prioral.",
+        meaning: "Exaltación de simbología mariana: el lirio (azucena) representa la pureza inmaculada de la Virgen María y la rosa su caridad y excelencia espiritual, reflejando la condición sacerdotal del promotor de la obra."
+      },
+      {
+        id: "bustos",
+        icon: "🗿",
+        title: "Dos Bustos con Ojos Cerrados",
+        location: "Ángulos del patio porticado interior",
+        reference: "Dos figuras masculinas: una con turbante y bigote; otra con barba y gorro puntiagudo.",
+        meaning: "Personifican respectivamente al mundo islámico y al judaísmo. Sus ojos cerrados constituyen una alegoría teológica barroca de la «ceguera espiritual» frente a la revelación cristiana defendida por el presbítero."
+      }
+    ];
+
+    const personsData = [
+      {
+        name: "José Álvarez Pimentel",
+        category: "familia",
+        categoryLabel: "Familia y Linaje",
+        relation: "Padre",
+        detail: "Abogado de los Reales Consejos, administrador local de las rentas del duque de Medinaceli, propietario de viña, cargador a Indias (6.000 rs./año) y regidor perpetuo comprado en 1755 por 22.000 reales."
+      },
+      {
+        name: "Augustina Díaz de Redona",
+        category: "familia",
+        categoryLabel: "Familia y Linaje",
+        relation: "Madre",
+        detail: "Esposa de José Álvarez Pimentel, hermana de Micaela Díaz de Redona e hija del factor indiano Miguel Díaz de Redona e Isabel Franco."
+      },
+      {
+        name: "José Claudio Álvarez Pimentel",
+        category: "familia",
+        categoryLabel: "Familia y Linaje",
+        relation: "Hermano",
+        detail: "Permaneció soltero. Regidor perpetuo desde 1760 por renuncia paterna, coalbacea de su tía Micaela en 1768 y cotitular de un testamento recíproco con José Pablo. Falleció en 1781 según Aguayo Cobo (aunque turismo local cita 1794)."
+      },
+      {
+        name: "Micaela Díaz de Redona",
+        category: "familia",
+        categoryLabel: "Familia y Linaje",
+        relation: "Tía materna y tutora",
+        detail: "Natural de El Puerto y cargadora a Indias (6.000 rs./año). Crio a José Pablo desde niño en su casa de la Plaza de la Prioral y lo instituyó heredero universal en su testamento del 1 de febrero de 1768."
+      },
+      {
+        name: "Pedro Tomás de Palacios",
+        category: "familia",
+        categoryLabel: "Familia y Linaje",
+        relation: "Tío político",
+        detail: "Hidalgo cántabro que contrajo matrimonio con Micaela Díaz de Redona el 1 de febrero de 1723 y falleció con anterioridad al Catastro de Ensenada (1752)."
+      },
+      {
+        name: "Duque de Medinaceli",
+        category: "institucional",
+        categoryLabel: "Instituciones y Cargos",
+        relation: "Señor jurisdiccional y vecino",
+        detail: "Titular del patrimonio local administrado por el padre de José Pablo y propietario del palacio colindante situado inmediatamente a espaldas de la casa-palacio de la calle Pagador."
+      },
+      {
+        name: "Diego Enciso y herederos",
+        category: "patrimonio",
+        categoryLabel: "Patrimonio e Inmuebles",
+        relation: "Propietarios anteriores",
+        detail: "Titulares originales del conjunto inmobiliario de tres plantas de la calle Pagador (actuales números 1 y 3) vendido a la familia Álvarez Pimentel en 1771."
+      },
+      {
+        name: "Francisco Enciso",
+        category: "patrimonio",
+        categoryLabel: "Patrimonio e Inmuebles",
+        relation: "Inquilino de la casa nº 3",
+        detail: "Arrendatario de la vivienda contigua número 3 de la calle Pagador —destinada a renta por los Álvarez Pimentel— durante veintiséis años, entre 1771 y 1797."
+      },
+      {
+        name: "Juan María Añino",
+        category: "patrimonio",
+        categoryLabel: "Patrimonio e Inmuebles",
+        relation: "Comprador de la casa nº 3",
+        detail: "Adquirió en propiedad la finca número 3 de la calle Pagador una vez concluido el arrendamiento de Francisco Enciso en 1797, poco después de fallecer José Pablo."
+      },
+      {
+        name: "Juan Bautista Biñalet",
+        category: "institucional",
+        categoryLabel: "Instituciones y Cargos",
+        relation: "Comprador de su regiduría",
+        detail: "Adquirió la regiduría perpetua heredada por José Pablo tras su fallecimiento en 1796, destinándose el importe de la venta a sufragar las mandas pías del presbítero. Ejerció el cargo hasta 1800."
+      }
+    ];
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-stone-600');
+      });
+
+      document.getElementById('panel-' + tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tabId);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-stone-600');
+
+      if (tabId === 'economia') {
+        initCharts();
+      }
+    }
+
+    function filterBio(status) {
+      document.querySelectorAll('.bio-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-stone-800', 'text-white');
+        btn.classList.add('bg-stone-100', 'text-stone-700');
+      });
+      const activeFilter = document.getElementById('bio-filter-' + status);
+      activeFilter.classList.remove('bg-stone-100', 'text-stone-700');
+      activeFilter.classList.add('bg-stone-800', 'text-white');
+
+      document.querySelectorAll('.bio-card').forEach(card => {
+        if (status === 'all' || card.dataset.status === status) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function initTimeline() {
+      const container = document.getElementById('timeline-buttons');
+      timelineData.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `timeline-btn px-3 py-2 rounded-lg text-xs font-bold border transition-all ${idx === 0 ? 'bg-amber-900 text-white border-amber-900 shadow-sm' : 'bg-[#FAF8F5] text-stone-700 border-stone-300 hover:border-amber-700'}`;
+        btn.textContent = item.year;
+        btn.onclick = () => selectTimeline(idx);
+        container.appendChild(btn);
+      });
+      selectTimeline(0);
+    }
+
+    function selectTimeline(index) {
+      document.querySelectorAll('.timeline-btn').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.className = 'timeline-btn px-3 py-2 rounded-lg text-xs font-bold border transition-all bg-amber-900 text-white border-amber-900 shadow-sm';
+        } else {
+          btn.className = 'timeline-btn px-3 py-2 rounded-lg text-xs font-bold border transition-all bg-[#FAF8F5] text-stone-700 border-stone-300 hover:border-amber-700';
+        }
+      });
+
+      const item = timelineData[index];
+      const detail = document.getElementById('timeline-detail');
+      detail.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold text-amber-900">${item.year}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-stone-300 text-stone-700">${item.tag}</span>
+        </div>
+        <h3 class="mt-2 text-xl font-serif font-bold text-stone-900">${item.title}</h3>
+        <p class="mt-2 text-sm sm:text-base text-stone-700 leading-relaxed">${item.description}</p>
+      `;
+    }
+
+    function initIconografia() {
+      const container = document.getElementById('iconografia-selector');
+      iconografiaData.forEach((item, idx) => {
+        const card = document.createElement('button');
+        card.className = `icono-btn text-left p-4 rounded-xl border transition-all ${idx === 0 ? 'bg-amber-900 text-white border-amber-900 shadow-md' : 'bg-[#FAF8F5] text-stone-800 border-stone-300 hover:border-amber-700'}`;
+        card.innerHTML = `
+          <div class="text-2xl mb-1">${item.icon}</div>
+          <div class="text-xs font-bold leading-snug">${item.title}</div>
+        `;
+        card.onclick = () => selectIconografia(idx);
+        container.appendChild(card);
+      });
+      selectIconografia(0);
+    }
+
+    function selectIconografia(index) {
+      document.querySelectorAll('.icono-btn').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.className = 'icono-btn text-left p-4 rounded-xl border transition-all bg-amber-900 text-white border-amber-900 shadow-md';
+        } else {
+          btn.className = 'icono-btn text-left p-4 rounded-xl border transition-all bg-[#FAF8F5] text-stone-800 border-stone-300 hover:border-amber-700';
+        }
+      });
+
+      const item = iconografiaData[index];
+      const detail = document.getElementById('iconografia-detail');
+      detail.innerHTML = `
+        <div class="flex items-start gap-4">
+          <div class="text-4xl shrink-0 bg-white w-14 h-14 rounded-xl flex items-center justify-center border border-stone-300 shadow-sm">${item.icon}</div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-900">${item.location}</div>
+            <h4 class="text-xl font-serif font-bold text-stone-900 mt-0.5">${item.title}</h4>
+            <p class="mt-2 text-sm sm:text-base text-stone-800 leading-relaxed">${item.meaning}</p>
+            <p class="mt-2 text-xs text-stone-600"><strong>Referente artístico:</strong> ${item.reference}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPersons() {
+      const search = document.getElementById('person-search').value.toLowerCase().trim();
+      const cat = document.getElementById('person-category').value;
+      const grid = document.getElementById('persons-grid');
+
+      const filtered = personsData.filter(p => {
+        const matchesCat = cat === 'all' || p.category === cat;
+        const matchesText = p.name.toLowerCase().includes(search) ||
+                            p.relation.toLowerCase().includes(search) ||
+                            p.detail.toLowerCase().includes(search);
+        return matchesCat && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-stone-500">No se encontraron personas que coincidan con el criterio de búsqueda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-[#FAF8F5] rounded-xl p-5 border border-stone-200 hover:border-amber-700/60 transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-900">${p.relation}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-stone-300 text-stone-600">${p.categoryLabel}</span>
+          </div>
+          <h3 class="mt-1.5 text-lg font-bold text-stone-900">${p.name}</h3>
+          <p class="mt-2 text-sm text-stone-700 leading-relaxed">${p.detail}</p>
+        </div>
+      `).join('');
+    }
+
+    let chartsInitialized = false;
+    function wrapLabel(label) {
+      if (label.length <= 16) return label;
+      const words = label.split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(w => {
+        if ((current + ' ' + w).trim().length <= 16) {
+          current = (current + ' ' + w).trim();
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function initCharts() {
+      if (chartsInitialized) return;
+      chartsInitialized = true;
+
+      const ctxClero = document.getElementById('cleroChart').getContext('2d');
+      new Chart(ctxClero, {
+        type: 'doughnut',
+        data: {
+          labels: ['Presbíteros (incluye a José Pablo)', 'Otros clérigos de la Prioral'].map(wrapLabel),
+          datasets: [{
+            data: [73, 25],
+            backgroundColor: ['#9A3412', '#D6D3D1'],
+            borderColor: '#FAF8F5',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#292524', font: { size: 12 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const val = ctx.parsed;
+                  const pct = ((val / 98) * 100).toFixed(1);
+                  return ` ${val} clérigos (${pct}% del total de 98)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const ctxEcon = document.getElementById('economiaChart').getContext('2d');
+      const econLabels = [
+        'Compra Regiduría Perpetua (1755)',
+        'Renta anual padre Cargador a Indias',
+        'Renta anual tía Micaela Cargadora',
+        'Limosna 600 misas testamento (1768)',
+        'Culto Santo Domingo (1768)',
+        'Capital memoria perpetua (1768)'
+      ].map(wrapLabel);
+
+      new Chart(ctxEcon, {
+        type: 'bar',
+        data: {
+          labels: econLabels,
+          datasets: [{
+            label: 'Reales de vellón',
+            data: [22000, 6000, 6000, 2400, 1500, 1100],
+            backgroundColor: [
+              '#7C2D12',
+              '#B45309',
+              '#D97706',
+              '#57534E',
+              '#78716C',
+              '#A8A29E'
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ` ${ctx.parsed.x.toLocaleString('es-ES')} reales de vellón`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#57534E', font: { size: 11 } },
+              grid: { color: '#E7E5E4' }
+            },
+            y: {
+              ticks: { color: '#292524', font: { size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTimeline();
+      initIconografia();
+      renderPersons();
+    });
+  </script>
+</body>
+</html>

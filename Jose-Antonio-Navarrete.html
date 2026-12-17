@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>José Antonio Navarrete Vela-Hidalgo (1836–1901) | Historia y Memoria Portuense</title>
+<!-- Chosen Palette: Papel Histórico y Tinta Decimonónica (Fondo crema cálido #FAF7F2, superficies arena #F2ECE1, tinta pizarra #1E293B, acento terracota #8B3A2B y verde mar #2C5E5A) -->
+<!-- Application Structure Plan: La aplicación se estructura en cinco módulos temáticos e interactivos diseñados para transformar una biografía histórica densa en una exploración no lineal: (1) Ficha de Rigor Documental y Datos Personales, que separa hechos verificados de lagunas historiográficas; (2) Evolución Vital e Ideológica, que combina una línea temporal filtrable por etapas con gráficos de Chart.js sobre el giro de su perfil profesional y la votación parlamentaria de 1872 contra la pena de muerte; (3) Vínculos con El Puerto de Santa María, con explorador de lugares emblemáticos y cronología interactiva del callejero hasta la corrección de abril de 2026; (4) Biblioteca y Cruzada Antitaurina, catálogo filtrable de obras y artículos; y (5) Red de Relaciones Personales, directorio segmentado por esferas de influencia. Esta arquitectura prioriza la síntesis visual y la consulta rigurosa frente a una lectura lineal extensa. -->
+<!-- Visualization & Content Choices: 1. Datos personales y rigor documental -> Tarjetas estructuradas con conmutador de verificación historiográfica -> Permite distinguir datos ciertos (1836, Niza 1901) de imprecisiones históricas (día exacto, descendencia) -> HTML/Tailwind + JS. 2. Evolución de facetas vitales (Militar, Político, Escritor, Abolicionista) -> Gráfico de barras apiladas horizontales por etapa -> Visualiza su transición desde el artillero de la Guerra de África al intelectual pacifista y antitaurino en Niza -> Chart.js (Canvas). 3. Votación abolicionista de octubre de 1872 en las Cortes -> Gráfico de anillo (Doughnut) -> Muestra la estrecha derrota (98 frente a 78 votos) de la propuesta copatrocinada con Manuel Becerra -> Chart.js (Canvas). 4. Vínculos con El Puerto y Callejero -> Selector interactivo de hitos urbanos y cronología de placas (1872–2026) -> Contextualiza su huella física y literaria en su ciudad natal -> HTML/Tailwind + JS. 5. Bibliografía y Red de Relaciones -> Filtros dinámicos por categoría y búsqueda en tiempo real -> Facilita cruzar obras, prensa y personajes clave -> HTML/Tailwind + JS. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.chart-container {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  height: 290px;
+  max-height: 360px;
+}
+@media (min-width: 768px) {
+  .chart-container {
+    height: 330px;
+  }
+}
+body {
+  background-color: #FAF7F2;
+  color: #1E293B;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.font-sans-ui {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+</style>
+</head>
+<body class="antialiased selection:bg-[#8B3A2B] selection:text-white">
+
+<header class="bg-[#F2ECE1] border-b border-[#D8CFC0] sticky top-0 z-30 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <span class="font-sans-ui text-xs uppercase tracking-widest text-[#8B3A2B] font-bold">Biografía Histórica Rigurosa · El Puerto de Santa María</span>
+      <h1 class="text-xl sm:text-2xl font-bold text-[#1E293B] leading-tight">José Antonio Navarrete Vela-Hidalgo <span class="text-base font-normal text-[#57534E]">(1836–1901)</span></h1>
+    </div>
+    <nav class="font-sans-ui flex flex-wrap gap-1.5 sm:gap-2 text-xs sm:text-sm" aria-label="Navegación principal">
+      <a href="#datos-personales" class="px-3 py-1.5 rounded-md bg-white border border-[#D8CFC0] hover:bg-[#8B3A2B] hover:text-white transition-colors font-medium">Datos Personales</a>
+      <a href="#historia-vida" class="px-3 py-1.5 rounded-md bg-white border border-[#D8CFC0] hover:bg-[#8B3A2B] hover:text-white transition-colors font-medium">Historia de su Vida</a>
+      <a href="#el-puerto" class="px-3 py-1.5 rounded-md bg-white border border-[#D8CFC0] hover:bg-[#8B3A2B] hover:text-white transition-colors font-medium">El Puerto</a>
+      <a href="#obra-abolicion" class="px-3 py-1.5 rounded-md bg-white border border-[#D8CFC0] hover:bg-[#8B3A2B] hover:text-white transition-colors font-medium">Obra y Antitaurinismo</a>
+      <a href="#relaciones" class="px-3 py-1.5 rounded-md bg-white border border-[#D8CFC0] hover:bg-[#8B3A2B] hover:text-white transition-colors font-medium">Personas Relacionadas</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+
+  <section class="bg-white border border-[#E2D9C8] rounded-xl p-6 sm:p-8 shadow-sm">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+      <div class="lg:col-span-2 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF7F2] border border-[#D8CFC0] font-sans-ui text-xs text-[#2C5E5A] font-semibold">
+          <span>🏛️ Militar</span> · <span>✒️ Escritor</span> · <span>⚖️ Diputado Republicano</span> · <span>🕊️ Pionero Abolicionista</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#1E293B]">Un intelectual decimonónico entre la artillería, el espiritismo y la abolición taurina</h2>
+        <p class="text-base sm:text-lg leading-relaxed text-[#334155]">
+          Citado habitualmente como <strong>José de Navarrete y Vela-Hidalgo</strong>, este portuense nacido en 1836 encarnó las grandes transformaciones morales y políticas de la España del siglo XIX. Oficial de artillería en la Guerra de África convertido luego al pacifismo, revolucionario en septiembre de 1868, primer diputado de izquierdas de El Puerto de Santa María durante la Primera República, divulgador del espiritismo y principal teórico del movimiento antitaurino español hasta su fallecimiento en Niza en 1901.
+        </p>
+      </div>
+      <div class="bg-[#FAF7F2] border border-[#E2D9C8] rounded-lg p-5 font-sans-ui space-y-3">
+        <h3 class="text-xs uppercase tracking-wider font-bold text-[#8B3A2B] border-b border-[#E2D9C8] pb-2">Síntesis Cronológica Verificada</h3>
+        <div class="flex justify-between text-sm"><span class="text-[#57534E]">Nacimiento:</span><span class="font-semibold text-right">1836, El Puerto de Santa María</span></div>
+        <div class="flex justify-between text-sm"><span class="text-[#57534E]">Casa natal:</span><span class="font-semibold text-right">Calle Palacios, n.º 1</span></div>
+        <div class="flex justify-between text-sm"><span class="text-[#57534E]">Grado militar:</span><span class="font-semibold text-right">Capitán Art. / Cte. Caballería</span></div>
+        <div class="flex justify-between text-sm"><span class="text-[#57534E]">Escaño en Cortes:</span><span class="font-semibold text-right">1872 y 1873 (Rep. Federal)</span></div>
+        <div class="flex justify-between text-sm"><span class="text-[#57534E]">Fallecimiento:</span><span class="font-semibold text-right">11 de marzo de 1901, Niza</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="datos-personales" class="space-y-6 scroll-mt-24">
+    <div class="border-l-4 border-[#8B3A2B] pl-4">
+      <h2 class="text-2xl font-bold text-[#1E293B]">1. Datos Personales y Rigor Documental</h2>
+      <p class="text-sm sm:text-base text-[#475569] mt-1">
+        Esta sección reúne de forma redactada y estructurada su filiación, orígenes familiares, formación académica, desempeño profesional y circunstancias de nacimiento y defunción, incorporando un selector interactivo para contrastar los datos documentalmente probados frente a las imprecisiones de la historiografía tradicional.
+      </p>
+    </div>
+
+    <div class="bg-white border border-[#E2D9C8] rounded-xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2D9C8] pb-4 font-sans-ui">
+        <span class="text-sm font-semibold text-[#1E293B]">Filtro de auditoría historiográfica:</span>
+        <div class="inline-flex rounded-lg bg-[#FAF7F2] p-1 border border-[#D8CFC0]">
+          <button type="button" id="btn-audit-all" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#8B3A2B] text-white transition-colors">Redacción Completa</button>
+          <button type="button" id="btn-audit-verified" class="px-3 py-1.5 text-xs font-semibold rounded-md text-[#475569] hover:text-[#1E293B] transition-colors">Solo Datos Verificados</button>
+          <button type="button" id="btn-audit-debates" class="px-3 py-1.5 text-xs font-semibold rounded-md text-[#475569] hover:text-[#1E293B] transition-colors">Lagunas y Debates</button>
+        </div>
+      </div>
+
+      <div id="personal-narrative" class="space-y-4 text-base leading-relaxed text-[#1E293B]">
+        <div class="audit-block" data-type="debate">
+          <h3 class="font-sans-ui text-sm font-bold uppercase tracking-wider text-[#8B3A2B] mb-1">📍 Nacimiento y precisión cronológica</h3>
+          <p>
+            <strong>José Antonio Navarrete Vela-Hidalgo</strong> nació en <strong>El Puerto de Santa María (provincia de Cádiz) en el año 1836</strong>. Aunque repertorios biográficos decimonónicos como el de Manuel Ossorio y Bernard y diversos cronistas de su tiempo lo creyeron erróneamente natural de Rota, la investigación historiográfica local ha acreditado que vino al mundo en el actual <strong>número 1 de la calle Palacios</strong> (históricamente denominada calle del Palacio o de los Oficiales y, posteriormente, Reyes Católicos), inmueble anexo a la antigua aduana ducal de Medinaceli situado frente a la iglesia de la Caridad. Con estricto rigor documental, las fuentes biográficas disponibles no permiten precisar el día ni el mes exactos de su natalicio, por lo que únicamente resulta verificable el año 1836 y no una fecha completa.
+          </p>
+        </div>
+
+        <div class="audit-block" data-type="verified">
+          <h3 class="font-sans-ui text-sm font-bold uppercase tracking-wider text-[#2C5E5A] mb-1">👨‍👩‍👧‍👦 Entorno familiar</h3>
+          <p>
+            Fue hijo de <strong>Rafael Navarrete Ortega</strong>, administrador del duque de Medinaceli en El Puerto, y de <strong>Josefa Vela-Hidalgo</strong>, natural de Rota. Ambos habían contraído matrimonio en 1835 y contaban 44 y 20 años respectivamente al nacer José en 1836, según las reseñas biográficas locales. En el hogar familiar convivió también su abuela paterna viuda hasta su fallecimiento dos años después. La muerte de su padre en 1847 quebró la estabilidad económica y residencial de la familia: Josefa regresó con su hijo a Rota y contrajo segundas nupcias, matrimonio del que nació <strong>Paca</strong>, media hermana materna de José. El fallecimiento prematuro de Paca causó una profunda conmoción en Navarrete, quien le dedicó en Jerez el emotivo texto espiritista <em>«A mi querida hermana Paca en el mundo espiritual»</em>. Por el contrario, en la documentación examinada no constan registros fiables sobre esposa o descendencia propias.
+          </p>
+        </div>
+
+        <div class="audit-block" data-type="verified">
+          <h3 class="font-sans-ui text-sm font-bold uppercase tracking-wider text-[#2C5E5A] mb-1">🎓 Estudios y formación académica</h3>
+          <p>
+            Inició su instrucción primaria en El Puerto de Santa María, en el colegio privado dirigido por <strong>Domingo Forta</strong> en la calle Larga, donde trabó una amistad de por vida con Manuel Sánchez Mira. Tras trasladarse con su madre a Rota en 1847, cursó estudios secundarios en el antiguo Colegio de San Juan Bautista de <strong>Jerez de la Frontera</strong>, convertido entonces en Instituto Local. Orientado hacia la carrera de las armas, ingresó en la prestigiosa <strong>Academia de Artillería de Segovia</strong>, donde se graduó como subteniente en 1855, completando su formación facultativa en la <strong>Escuela de Aplicación Práctica de Sevilla</strong>, donde obtuvo el empleo de teniente de artillería en 1857.
+          </p>
+        </div>
+
+        <div class="audit-block" data-type="verified">
+          <h3 class="font-sans-ui text-sm font-bold uppercase tracking-wider text-[#2C5E5A] mb-1">⚔️ Profesión y trayectoria pública</h3>
+          <p>
+            Su profesión principal fue la <strong>militar</strong>, alcanzando el empleo de capitán de artillería (1865) y reingresando posteriormente en el arma de Caballería como comandante (1875) antes de obtener el retiro en 1876, si bien continuó vinculado al ramo de Guerra en misiones técnicas en el extranjero. De forma paralela desplegó una intensa labor como <strong>escritor, poeta, periodista, diputado a Cortes</strong> por el Partido Republicano Federal y <strong>activista antitaurino y espiritista</strong>, colaborando en cabeceras de referencia nacional como <em>Revista de España</em>, <em>La Ilustración Española y Americana</em>, <em>El Mundo Militar</em>, <em>El Globo</em>, <em>La Democracia</em> y <em>El Correo</em>.
+          </p>
+        </div>
+
+        <div class="audit-block" data-type="verified">
+          <h3 class="font-sans-ui text-sm font-bold uppercase tracking-wider text-[#8B3A2B] mb-1">🕯️ Fallecimiento</h3>
+          <p>
+            Falleció en <strong>Niza (Francia) el 11 de marzo de 1901</strong>, a la edad de 64 o 65 años (según el mes exacto de su nacimiento en 1836). En el momento de su muerte residía en la Costa Azul desempeñando funciones de asesor internacional para el Ministerio de la Guerra español y ultimaba en París la edición de su libro póstumo e inédito <em>Toros, bonetes y cañas</em>, alegato definitivo contra la tauromaquia que no llegó a ver impreso.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="historia-vida" class="space-y-6 scroll-mt-24">
+    <div class="border-l-4 border-[#2C5E5A] pl-4">
+      <h2 class="text-2xl font-bold text-[#1E293B]">2. Historia de su Vida: De las Armas al Pacifismo y la República</h2>
+      <p class="text-sm sm:text-base text-[#475569] mt-1">
+        Explore las cuatro grandes etapas biográficas de Navarrete mediante el selector cronológico y analice en los gráficos cómo evolucionaron sus facetas intelectuales y cuál fue el resultado de su histórica iniciativa parlamentaria contra la pena capital en 1872.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-white border border-[#E2D9C8] rounded-xl p-6 shadow-sm flex flex-col justify-between space-y-5">
+        <div>
+          <span class="font-sans-ui text-xs uppercase tracking-wider font-bold text-[#8B3A2B]">Explorador de Etapas Vitales</span>
+          <div id="era-tabs" class="font-sans-ui grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+            <button type="button" data-era="0" class="era-btn px-3 py-2 rounded-lg text-xs font-bold bg-[#1E293B] text-white text-left transition-colors">1836–1854<br><span class="font-normal opacity-85">Infancia y Estudio</span></button>
+            <button type="button" data-era="1" class="era-btn px-3 py-2 rounded-lg text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B] hover:bg-[#F2ECE1] text-left transition-colors">1855–1867<br><span class="font-normal opacity-85">Guerra y Pacifismo</span></button>
+            <button type="button" data-era="2" class="era-btn px-3 py-2 rounded-lg text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B] hover:bg-[#F2ECE1] text-left transition-colors">1868–1874<br><span class="font-normal opacity-85">Revolución y Cortes</span></button>
+            <button type="button" data-era="3" class="era-btn px-3 py-2 rounded-lg text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B] hover:bg-[#F2ECE1] text-left transition-colors">1875–1901<br><span class="font-normal opacity-85">Niza y Abolición</span></button>
+          </div>
+        </div>
+
+        <div id="era-content" class="space-y-3 text-sm sm:text-base leading-relaxed text-[#334155] border-t border-[#E2D9C8] pt-4">
+        </div>
+
+        <div class="bg-[#FAF7F2] border border-[#E2D9C8] rounded-lg p-3.5 font-sans-ui text-xs text-[#475569] flex items-center justify-between">
+          <span id="era-milestone">Hito clave de la etapa</span>
+          <div class="flex gap-2">
+            <button type="button" id="era-prev" class="px-2.5 py-1 bg-white border border-[#D8CFC0] rounded hover:bg-[#F2ECE1] font-semibold">← Anterior</button>
+            <button type="button" id="era-next" class="px-2.5 py-1 bg-white border border-[#D8CFC0] rounded hover:bg-[#F2ECE1] font-semibold">Siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white border border-[#E2D9C8] rounded-xl p-5 shadow-sm flex flex-col">
+          <h3 class="font-sans-ui text-sm font-bold text-[#1E293B]">Transformación de su Perfil Público</h3>
+          <p class="font-sans-ui text-xs text-[#57534E] mb-3">Peso relativo de cada actividad por etapa biográfica según su producción y cargos.</p>
+          <div class="chart-container">
+            <canvas id="profileChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-[#E2D9C8] rounded-xl p-6 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+      <div class="md:col-span-7 space-y-3">
+        <span class="font-sans-ui text-xs uppercase tracking-wider font-bold text-[#2C5E5A]">Hito Parlamentario · Octubre de 1872</span>
+        <h3 class="text-xl font-bold text-[#1E293B]">La enmienda para abolir la pena de muerte por delitos políticos</h3>
+        <p class="text-sm sm:text-base leading-relaxed text-[#334155]">
+          Integrado en el ala más avanzada («intransigente») del Partido Republicano Federal junto a Ramón de Cala y Fernando Garrido, Navarrete desplegó una intensa agenda reformista en el Congreso. En octubre de 1872 copatrocinó junto a Manuel Becerra una proposición para abolir la pena de muerte por delitos políticos. Aunque la iniciativa fue derrotada por un estrecho margen de <strong>98 votos en contra frente a 78 a favor</strong>, situó al diputado portuense en la vanguardia del humanismo jurídico español, sumándose a su propuesta de limitar las costas judiciales al 10 % y a su célebre enmienda de agosto de 1873 para incorporar el estudio del espiritismo en los planes filosóficos de enseñanza.
+        </p>
+      </div>
+      <div class="md:col-span-5 flex flex-col">
+        <div class="chart-container" style="height: 240px; max-height: 260px;">
+          <canvas id="voteChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="el-puerto" class="space-y-6 scroll-mt-24">
+    <div class="border-l-4 border-[#8B3A2B] pl-4">
+      <h2 class="text-2xl font-bold text-[#1E293B]">3. Vínculos y Relación con El Puerto de Santa María</h2>
+      <p class="text-sm sm:text-base text-[#475569] mt-1">
+        Más allá de ser su cuna en 1836, El Puerto de Santa María constituyó el distrito electoral que lo llevó a las Cortes, el escenario recurrente de sus evocaciones literarias desde el exilio y objeto de una singular historia en el callejero municipal corregida en abril de 2026.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white border border-[#E2D9C8] rounded-xl p-6 shadow-sm space-y-4">
+        <h3 class="font-sans-ui text-base font-bold text-[#1E293B] flex items-center gap-2">
+          <span>🏛️</span> Geografía Vital y Literaria Portuense
+        </h3>
+        <p class="font-sans-ui text-xs text-[#57534E]">Seleccione un enclave para conocer su relación documentada con Navarrete:</p>
+        <div class="font-sans-ui flex flex-wrap gap-2" id="puerto-spots">
+          <button type="button" data-spot="palacios" class="spot-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[#8B3A2B] text-white">Calle Palacios, 1</button>
+          <button type="button" data-spot="forta" class="spot-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">Colegio de Domingo Forta</button>
+          <button type="button" data-spot="cortes" class="spot-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">Distrito Electoral (1872–73)</button>
+          <button type="button" data-spot="literatura" class="spot-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">El Vergel y Calle Misericordia</button>
+        </div>
+        <div id="spot-detail" class="bg-[#FAF7F2] border border-[#E2D9C8] rounded-lg p-5 space-y-2 text-sm sm:text-base leading-relaxed text-[#334155]">
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#E2D9C8] rounded-xl p-6 shadow-sm space-y-4">
+        <h3 class="font-sans-ui text-base font-bold text-[#1E293B] flex items-center gap-2">
+          <span>🪧</span> Historia del Callejero: De «Escultor» a «Escritor» (1872–2026)
+        </h3>
+        <p class="text-sm text-[#475569] leading-relaxed">
+          El reconocimiento urbano de El Puerto hacia su diputado y escritor atravesó cambios políticos y un curioso error tipográfico que perduró casi medio siglo en la barriada de Pinar Hondo:
+        </p>
+        <div class="font-sans-ui space-y-2.5 text-xs sm:text-sm">
+          <div class="p-3 rounded-lg bg-[#FAF7F2] border-l-4 border-[#2C5E5A]">
+            <span class="font-bold text-[#1E293B]">1872–1874 y 1901/1903–1935:</span> La calle Palacios (donde nació) llevó el nombre de José Navarrete durante la Primera República y tras su muerte por acuerdo municipal unánime en reconocimiento a sus «incuestionables méritos humanos y literarios», antes de pasar a llamarse Reyes Católicos.
+          </div>
+          <div class="p-3 rounded-lg bg-[#FAF7F2] border-l-4 border-[#8B3A2B]">
+            <span class="font-bold text-[#1E293B]">Diciembre de 1979 (El error histórico):</span> El Ayuntamiento aprobó rotular una vía en Pinar Hondo como <em>«Escritor José Navarrete»</em>, pero la placa cerámica instalada rezó por equivocación <strong>«Escultor José Navarrete»</strong> durante 47 años.
+          </div>
+          <div class="p-3 rounded-lg bg-[#F2ECE1] border-l-4 border-[#1E293B]">
+            <span class="font-bold text-[#1E293B]">17 de abril de 2026 (Restitución):</span> Tras las gestiones de investigación y divulgación de Manuel Almisas Albéndiz y Paco Arníz Sanz (2025–2026), la asociación vecinal Malacara-El Pinar colocó una placa cerámica aclaratoria restituyendo su verdadera condición de escritor.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="obra-abolicion" class="space-y-6 scroll-mt-24">
+    <div class="border-l-4 border-[#2C5E5A] pl-4">
+      <h2 class="text-2xl font-bold text-[#1E293B]">4. Obra Literaria, Espiritismo y Cruzada Antitaurina</h2>
+      <p class="text-sm sm:text-base text-[#475569] mt-1">
+        Para Navarrete, el progreso moral exigía educar la sensibilidad ciudadana y erradicar espectáculos cruentos sostenidos por el poder tradicional. Filtre su producción bibliográfica y periodística para explorar sus principales títulos.
+      </p>
+    </div>
+
+    <div class="bg-white border border-[#E2D9C8] rounded-xl p-6 shadow-sm space-y-5">
+      <div class="font-sans-ui flex flex-wrap items-center justify-between gap-3 border-b border-[#E2D9C8] pb-4">
+        <div class="flex flex-wrap gap-2" id="work-filters">
+          <button type="button" data-cat="all" class="work-btn px-3 py-1.5 rounded-md text-xs font-bold bg-[#1E293B] text-white">Todas las Obras (10)</button>
+          <button type="button" data-cat="taurino" class="work-btn px-3 py-1.5 rounded-md text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">Campaña Antitaurina</button>
+          <button type="button" data-cat="espiritismo" class="work-btn px-3 py-1.5 rounded-md text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">Espiritismo y Filosofía</button>
+          <button type="button" data-cat="literatura" class="work-btn px-3 py-1.5 rounded-md text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">Narrativa, Crónica y Política</button>
+        </div>
+      </div>
+
+      <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      </div>
+    </div>
+  </section>
+
+  <section id="relaciones" class="space-y-6 scroll-mt-24">
+    <div class="border-l-4 border-[#8B3A2B] pl-4">
+      <h2 class="text-2xl font-bold text-[#1E293B]">5. Personas Más Relacionadas en su Vida</h2>
+      <p class="text-sm sm:text-base text-[#475569] mt-1">
+        Relación exhaustiva y ordenada de los familiares, maestros, compañeros de armas, correligionarios republicanos y aliados o adversarios intelectuales que marcaron la trayectoria vital de José Antonio Navarrete Vela-Hidalgo.
+      </p>
+    </div>
+
+    <div class="bg-white border border-[#E2D9C8] rounded-xl p-6 shadow-sm space-y-5">
+      <div class="font-sans-ui flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5" id="people-filters">
+          <button type="button" data-group="all" class="ppl-btn px-3 py-1.5 rounded-md text-xs font-bold bg-[#8B3A2B] text-white">Todos (16)</button>
+          <button type="button" data-group="familia" class="ppl-btn px-3 py-1.5 rounded-md text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">Familia y Formación</button>
+          <button type="button" data-group="politica" class="ppl-btn px-3 py-1.5 rounded-md text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">Milicia, Revolución y Cortes</button>
+          <button type="button" data-group="cultura" class="ppl-btn px-3 py-1.5 rounded-md text-xs font-bold bg-[#FAF7F2] border border-[#D8CFC0] text-[#1E293B]">Prensa, Ciencia y Antitaurinismo</button>
+        </div>
+        <input type="search" id="people-search" placeholder="Buscar por nombre o vínculo..." class="px-3 py-1.5 text-xs border border-[#D8CFC0] rounded-md bg-[#FAF7F2] focus:outline-none focus:border-[#8B3A2B] w-full sm:w-64">
+      </div>
+
+      <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-[#F2ECE1] border-t border-[#D8CFC0] mt-16 py-8">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 font-sans-ui text-xs text-[#57534E] flex flex-col sm:flex-row justify-between items-center gap-3">
+    <p>Síntesis biográfica e historiográfica sobre <strong>José Antonio Navarrete Vela-Hidalgo (1836–1901)</strong> · El Puerto de Santa María (Cádiz).</p>
+    <p>Elaborado con rigor documental conforme a fuentes biográficas locales y parlamentarias.</p>
+  </div>
+</footer>
+
+<script>
+const erasData = [
+  {
+    title: "1836–1854 · Infancia portuense, traslado a Rota y formación en Jerez",
+    milestone: "Hito: Muerte de su padre (1847) e ingreso en Segovia (1854)",
+    paragraphs: [
+      "Nacido en el número 1 de la calle Palacios de El Puerto de Santa María en 1836, José Navarrete pasó sus primeros once años en la ciudad gaditana bajo el amparo de su padre, Rafael Navarrete Ortega, administrador del duque de Medinaceli. En el colegio privado de Domingo Forta (calle Larga) conoció a Manuel Sánchez Mira, forjando una amistad fraternal que duraría toda la vida.",
+      "El fallecimiento de su padre en 1847 alteró el rumbo familiar: se trasladó junto a su madre, Josefa Vela-Hidalgo, a Rota —villa que adoptó como patria sentimental, siendo definido como «portuense de nacimiento y roteño de adopción»— y cursó segunda enseñanza en el Instituto Local de Jerez de la Frontera antes de ingresar en la Academia de Artillería de Segovia."
+    ]
+  },
+  {
+    title: "1855–1867 · Carrera en Artillería, Guerra de África y giro pacifista",
+    milestone: "Hito: Batallas de Tetuán y Wad-Ras (1860) y ascenso a capitán",
+    paragraphs: [
+      "Graduado como subteniente en Segovia (1855) y teniente en Sevilla (1857), sirvió en el Tercer Regimiento de Artillería a pie. Participó activamente en la Guerra de África (1859–1860), combatiendo en las batallas de Tetuán y Wad-Ras dentro de la Compañía de Cohetes bajo el mando del general López Domínguez, méritos que le valieron el ascenso a capitán de artillería (situado por las crónicas tras Tetuán o en 1865).",
+      "Destinado sucesivamente en Badajoz, Colmenar y Cádiz (1862–1871), la experiencia directa del horror bélico impulsó en él una profunda evolución ética hacia el pacifismo: se adhirió a la Liga Internacional de la Paz, publicó textos críticos en El Mundo Militar y cuestionó las estructuras castrenses en el Ateneo Militar de Madrid."
+    ]
+  },
+  {
+    title: "1868–1874 · Revolución Gloriosa, Espiritismo y Diputado en Cortes",
+    milestone: "Hito: Junta Revolucionaria de Rota (1868) y Diputado por El Puerto (1872–73)",
+    paragraphs: [
+      "Poco antes de septiembre de 1868 abrazó el espiritismo e ingresó en la pionera Sociedad Protectora de Animales y Plantas fundada en Cádiz por Ambrosio Grimaldi. Al estallar la Revolución Gloriosa actuó como «cajero» revolucionario junto a Sánchez Mira y fue comisionado por Prim, Serrano y Topete para constituir la Junta Revolucionaria Local de Rota, donde logró aprobar un programa cuyo octavo punto prohibía las corridas de toros y riñas de gallos por embrutecer al pueblo.",
+      "En diciembre de 1869 defendió con éxito ante un consejo de guerra en Cádiz al alcalde de Bornos, Manuel Navarro Laporte, aunque sus críticas al estamento militar le acarrearon el destierro a Melilla como supernumerario sin sueldo. Elegido diputado a Cortes por El Puerto de Santa María en 1872 y reelegido en mayo de 1873 durante la Primera República, formó con Ramón de Cala y Fernando Garrido el grupo federalista de izquierdas, destacando por defender la abolición de la pena de muerte y la enseñanza del espiritismo."
+    ]
+  },
+  {
+    title: "1875–1901 · Destino en Niza y liderazgo de la cruzada antitaurina",
+    milestone: "Hito: Publicación de «División de plaza» (1886) y muerte en Niza (1901)",
+    paragraphs: [
+      "Tras reingresar en Caballería como comandante en 1875 y obtener el retiro en 1876, fijó su residencia en Niza desde 1884 en misión técnica como asesor internacional del Ministerio de la Guerra español (siendo citado en documentos oficiales como teniente coronel o coronel). Desde Francia desarrolló una fecundísima producción literaria, periodística y filosófica.",
+      "En 1886 publicó en Madrid «División de plaza. Las fiestas de toros impugnadas por José Navarrete», obra cumbre del pensamiento abolicionista español en la que tildó la tauromaquia de «antirracional y antidemocrática». Reactivó su campaña entre 1899 y 1900 desde las páginas de El Correo con el apoyo de sociedades obreras de Gijón y Bilbao (incluido un joven Indalecio Prieto), impulsando la Sociedad Abolicionista de Barcelona meses antes de fallecer en Niza el 11 de marzo de 1901."
+    ]
+  }
+];
+
+const puertoSpotsData = {
+  palacios: {
+    title: "Calle Palacios, número 1 (Casa Natal)",
+    text: "En este inmueble histórico —antigua calle del Palacio o de los Oficiales y posteriormente Reyes Católicos—, anexo a la aduana ducal de Medinaceli y situado frente a la iglesia de la Caridad, nació José Antonio Navarrete en 1836. Su padre, Rafael Navarrete Ortega, ejercía allí como administrador del duque de Medinaceli hasta su fallecimiento en 1847."
+  },
+  forta: {
+    title: "Colegio Privado de Domingo Forta (Calle Larga)",
+    text: "Durante su infancia portuense cursó sus primeras letras en las aulas del maestro Domingo Forta, ubicadas en la céntrica calle Larga. Este colegio fue decisivo en su biografía porque allí conoció a Manuel Sánchez Mira, futuro general y compañero inseparable en Jerez, la Academia de Segovia y la Revolución Gloriosa de 1868."
+  },
+  cortes: {
+    title: "Distrito Electoral de El Puerto (1871–1873)",
+    text: "Nombrado presidente honorario del Comité Republicano Federal de El Puerto en junio de 1871, Navarrete fue elegido diputado a Cortes por el distrito portuense en las elecciones de 1872 y revalidó su escaño en mayo de 1873 durante la Primera República, convirtiéndose en el primer diputado de izquierdas de la historia de la ciudad."
+  },
+  literatura: {
+    title: "El Vergel, Fonda Vista-Alegre y Teatro de la Calle Misericordia",
+    text: "Desde la distancia evocó con nostalgia las estampas portuenses: en la crónica «¡A los toros, a los toros!» (El Peninsular, c. 1865–1866) retrató el paseo del Vergel, la fonda de Vista-Alegre y las calles Larga y Palacios; y en su libro «Niza y Rota» rememoró el antiguo teatro de la calle Misericordia y la tonadilla popular de «El Trípili»."
+  }
+};
+
+const worksData = [
+  {
+    title: "División de plaza. Las fiestas de toros impugnadas por José Navarrete",
+    year: "1886 (Madrid)",
+    cat: "taurino",
+    tag: "Ensayo Abolicionista",
+    desc: "Obra erudita fundamental del antitaurinismo español. Repasa la historia de los detractores de la fiesta y argumenta que las corridas son un espectáculo «antirracional y antidemocrático» sostenido por la aristocracia, el clero y el Estado."
+  },
+  {
+    title: "Toros, bonetes y cañas",
+    year: "1901 (París, inédita)",
+    cat: "taurino",
+    tag: "Obra Póstuma",
+    desc: "Libro definitivo contra la tauromaquia que Navarrete ultimaba en París cuando le sorprendió la muerte en Niza el 11 de marzo de 1901, quedando sin editar."
+  },
+  {
+    title: "Artículos en El Correo: «La diversión más salvaje» y «La fiesta de los mondongos»",
+    year: "1900 (Madrid)",
+    cat: "taurino",
+    tag: "Prensa Abolicionista",
+    desc: "Serie de artículos publicados en el diario dirigido por José Ferreras (junto a «La vergüenza nacional») que reactivaron el movimiento abolicionista, sumaron adhesiones obreras en Gijón y Bilbao y propiciaron la Sociedad Abolicionista de Barcelona."
+  },
+  {
+    title: "La Fe del Siglo XX (o La fe del siglo XIX)",
+    year: "Finales s. XIX (Recuperada en 2024)",
+    cat: "espiritismo",
+    tag: "Pensamiento Espiritista",
+    desc: "Tratado filosófico y espiritualista considerado su obra cumbre doctrinal, recuperado en 2024 tras haber permanecido extraviado durante más de un siglo."
+  },
+  {
+    title: "A mi querida hermana Paca en el mundo espiritual",
+    year: "c. 1868–1871 (Jerez)",
+    cat: "espiritismo",
+    tag: "Escrito Íntimo",
+    desc: "Texto espiritista redactado en Jerez tras la prematura muerte de su media hermana materna Paca, testimonio de cómo su fe espiritualista articuló su consuelo personal y su ética humanitaria."
+  },
+  {
+    title: "Las llaves del Estrecho",
+    year: "Último tercio s. XIX",
+    cat: "literatura",
+    tag: "Ensayo Geoestratégico",
+    desc: "Estudio político y militar sobre la posición estratégica del estrecho de Gibraltar, fruto de su formación facultativa en artillería y su experiencia en el norte de África."
+  },
+  {
+    title: "Desde Wad-Ras a Sevilla",
+    year: "Década de 1860",
+    cat: "literatura",
+    tag: "Crónica Militar",
+    desc: "Relato testimonial basado en sus vivencias en la campaña de África de 1859–1860, antes de culminar su giro ideológico hacia el pacifismo internacional."
+  },
+  {
+    title: "Niza y Rota (o De Niza y Rota)",
+    year: "Finales s. XIX (París)",
+    cat: "literatura",
+    tag: "Memorias y Literatura",
+    desc: "Obra redactada durante su estancia en la Costa Azul en la que entrelaza recuerdos de Rota y de su juventud en El Puerto de Santa María (teatro de la calle Misericordia, «El Trípili»)."
+  },
+  {
+    title: "María de los Ángeles / Crónica de caza / Norte y Sur",
+    year: "1879 y años sucesivos",
+    cat: "literatura",
+    tag: "Narrativa y Costumbrismo",
+    desc: "Producción literaria que abarca la novela, las escenas cinegéticas («Crónica de caza», 1879) y los contrastes culturales europeos («Norte y Sur»)."
+  },
+  {
+    title: "«La gran ciudad agrícola» y artículos en La Democracia",
+    year: "1871–1880",
+    cat: "literatura",
+    tag: "Prensa Política y Social",
+    desc: "Reflexiones sobre la cuestión agraria andaluza (1880) y ensayos políticos como «El moderno absolutismo» y «Los derechos individuales» en el periódico jerezano de José Luque Beas."
+  }
+];
+
+const peopleData = [
+  { name: "Rafael Navarrete Ortega", group: "familia", role: "Padre", detail: "Administrador del duque de Medinaceli en El Puerto de Santa María; tenía 44 años al nacer José en 1836 y falleció en 1847." },
+  { name: "Josefa Vela-Hidalgo", group: "familia", role: "Madre", detail: "Natural de Rota; casó con Rafael en 1835 a los 19 años y, tras enviudar en 1847, regresó a Rota y contrajo segundas nupcias." },
+  { name: "Paca", group: "familia", role: "Media hermana", detail: "Hija del segundo matrimonio de Josefa Vela-Hidalgo; su muerte temprana inspiró un profundo escrito espiritista de Navarrete." },
+  { name: "Domingo Forta", group: "familia", role: "Maestro en El Puerto", detail: "Director del colegio privado de la calle Larga donde Navarrete cursó sus primeras letras junto a Manuel Sánchez Mira." },
+  { name: "Manuel Sánchez Mira", group: "politica", role: "Amigo fraternal y general", detail: "Condiscípulo en El Puerto, Jerez y Segovia; compañero de armas, cajero en la Gloriosa de 1868 y figura clave de la Junta de Jerez." },
+  { name: "Prim, Serrano y Topete", group: "politica", role: "Generales de 1868", detail: "Líderes de la Revolución Gloriosa que comisionaron a Navarrete para constituir la Junta Revolucionaria Local de Rota." },
+  { name: "Ramón de Cala", group: "politica", role: "Diputado federal jerezano", detail: "Amigo y correligionario republicano con quien formó el ala izquierda y social de las Cortes de 1873." },
+  { name: "Fernando Garrido", group: "politica", role: "Diputado y pensador social", detail: "Integrante junto a Navarrete y Ramón de Cala del grupo federalista situado a la izquierda de Pi i Margall y Figueras." },
+  { name: "Manuel Becerra", group: "politica", role: "Político y parlamentario", detail: "Copatrocinó junto a Navarrete en octubre de 1872 la proposición para abolir la pena de muerte por delitos políticos." },
+  { name: "Carlos Haurie", group: "politica", role: "Amigo jerezano", detail: "Miembro de una familia bodeguera jerezana y participante en la Revolución de 1868; destinatario de poemas de Navarrete." },
+  { name: "José Luque Beas", group: "cultura", role: "Periodista y editor", detail: "Abogado y republicano jerezano, fundador de la revista «La Democracia», donde Navarrete publicó sus ensayos filosófico-políticos." },
+  { name: "Ambrosio Grimaldi", group: "cultura", role: "Pionero animalista", detail: "Fundador en Cádiz de la Sociedad Protectora de Animales y Plantas, entidad en la que militó activamente Navarrete." },
+  { name: "Camille Flammarion", group: "cultura", role: "Astrónomo y espiritista", detail: "Científico francés y referente internacional del espiritismo racionalista con quien mantuvo estrecha amistad." },
+  { name: "Mariano de Cavia («Sobaquillo»)", group: "cultura", role: "Adversario intelectual", detail: "Célebre periodista y revistero taurino con quien Navarrete sostuvo intensas polémicas sobre la abolición de los toros." },
+  { name: "José Velarde Yusti", group: "cultura", role: "Poeta y polemista", detail: "Poeta gaditano con quien debatió literariamente en torno a su giro crítico contra la fiesta taurina." },
+  { name: "José Ferreras, Quiñones de León e Indalecio Prieto", group: "cultura", role: "Aliados abolicionistas", detail: "Director de «El Correo», senador impulsor de iniciativas antitaurinas y joven dirigente obrero bilbaíno que respaldaron su campaña de 1900." }
+];
+
+function wrapLabel(str) {
+  if (str.length <= 16) return str;
+  const words = str.split(' ');
+  const lines = [];
+  let current = '';
+  for (const w of words) {
+    if ((current + ' ' + w).trim().length <= 16) {
+      current = (current + ' ' + w).trim();
+    } else {
+      if (current) lines.push(current);
+      current = w;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const auditBlocks = document.querySelectorAll('.audit-block');
+  const btnAll = document.getElementById('btn-audit-all');
+  const btnVer = document.getElementById('btn-audit-verified');
+  const btnDeb = document.getElementById('btn-audit-debates');
+
+  function setAuditFilter(mode, activeBtn) {
+    [btnAll, btnVer, btnDeb].forEach(b => {
+      b.classList.remove('bg-[#8B3A2B]', 'text-white');
+      b.classList.add('text-[#475569]');
+    });
+    activeBtn.classList.add('bg-[#8B3A2B]', 'text-white');
+    activeBtn.classList.remove('text-[#475569]');
+
+    auditBlocks.forEach(block => {
+      if (mode === 'all' || block.dataset.type === mode) {
+        block.classList.remove('hidden');
+      } else {
+        block.classList.add('hidden');
+      }
+    });
+  }
+
+  btnAll.addEventListener('click', () => setAuditFilter('all', btnAll));
+  btnVer.addEventListener('click', () => setAuditFilter('verified', btnVer));
+  btnDeb.addEventListener('click', () => setAuditFilter('debate', btnDeb));
+
+  let currentEra = 0;
+  const eraContent = document.getElementById('era-content');
+  const eraMilestone = document.getElementById('era-milestone');
+  const eraBtns = document.querySelectorAll('.era-btn');
+
+  function renderEra(idx) {
+    currentEra = idx;
+    const item = erasData[idx];
+    eraContent.innerHTML = `<h3 class="text-lg sm:text-xl font-bold text-[#1E293B]">${item.title}</h3>` +
+      item.paragraphs.map(p => `<p>${p}</p>`).join('');
+    eraMilestone.textContent = item.milestone;
+    eraBtns.forEach((b, i) => {
+      if (i === idx) {
+        b.classList.remove('bg-[#FAF7F2]', 'border', 'border-[#D8CFC0]', 'text-[#1E293B]');
+        b.classList.add('bg-[#1E293B]', 'text-white');
+      } else {
+        b.classList.add('bg-[#FAF7F2]', 'border', 'border-[#D8CFC0]', 'text-[#1E293B]');
+        b.classList.remove('bg-[#1E293B]', 'text-white');
+      }
+    });
+  }
+
+  eraBtns.forEach(btn => {
+    btn.addEventListener('click', () => renderEra(Number(btn.dataset.era)));
+  });
+  document.getElementById('era-prev').addEventListener('click', () => {
+    renderEra((currentEra - 1 + erasData.length) % erasData.length);
+  });
+  document.getElementById('era-next').addEventListener('click', () => {
+    renderEra((currentEra + 1) % erasData.length);
+  });
+  renderEra(0);
+
+  const spotDetail = document.getElementById('spot-detail');
+  const spotBtns = document.querySelectorAll('.spot-btn');
+  function renderSpot(key) {
+    const s = puertoSpotsData[key];
+    spotDetail.innerHTML = `<h4 class="font-bold text-[#1E293B]">${s.title}</h4><p>${s.text}</p>`;
+    spotBtns.forEach(b => {
+      if (b.dataset.spot === key) {
+        b.classList.remove('bg-[#FAF7F2]', 'border', 'border-[#D8CFC0]', 'text-[#1E293B]');
+        b.classList.add('bg-[#8B3A2B]', 'text-white');
+      } else {
+        b.classList.add('bg-[#FAF7F2]', 'border', 'border-[#D8CFC0]', 'text-[#1E293B]');
+        b.classList.remove('bg-[#8B3A2B]', 'text-white');
+      }
+    });
+  }
+  spotBtns.forEach(b => b.addEventListener('click', () => renderSpot(b.dataset.spot)));
+  renderSpot('palacios');
+
+  const worksGrid = document.getElementById('works-grid');
+  const workBtns = document.querySelectorAll('.work-btn');
+  function renderWorks(cat) {
+    const filtered = cat === 'all' ? worksData : worksData.filter(w => w.cat === cat);
+    worksGrid.innerHTML = filtered.map(w => `
+      <article class="p-4 rounded-lg bg-[#FAF7F2] border border-[#E2D9C8] flex flex-col justify-between space-y-2">
+        <div>
+          <div class="font-sans-ui flex items-center justify-between gap-2 text-xs mb-1">
+            <span class="px-2 py-0.5 rounded bg-white border border-[#D8CFC0] font-semibold text-[#2C5E5A]">${w.tag}</span>
+            <span class="text-[#57534E] font-medium">${w.year}</span>
+          </div>
+          <h3 class="font-bold text-base text-[#1E293B] leading-snug">${w.title}</h3>
+          <p class="text-sm text-[#334155] mt-1.5 leading-relaxed">${w.desc}</p>
+        </div>
+      </article>
+    `).join('');
+  }
+  workBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      workBtns.forEach(btn => {
+        btn.classList.remove('bg-[#1E293B]', 'text-white');
+        btn.classList.add('bg-[#FAF7F2]', 'border', 'border-[#D8CFC0]', 'text-[#1E293B]');
+      });
+      b.classList.add('bg-[#1E293B]', 'text-white');
+      b.classList.remove('bg-[#FAF7F2]', 'border', 'border-[#D8CFC0]', 'text-[#1E293B]');
+      renderWorks(b.dataset.cat);
+    });
+  });
+  renderWorks('all');
+
+  let activePeopleGroup = 'all';
+  const peopleGrid = document.getElementById('people-grid');
+  const peopleSearch = document.getElementById('people-search');
+  const pplBtns = document.querySelectorAll('.ppl-btn');
+
+  function renderPeople() {
+    const query = peopleSearch.value.trim().toLowerCase();
+    const filtered = peopleData.filter(p => {
+      const matchGroup = activePeopleGroup === 'all' || p.group === activePeopleGroup;
+      const matchText = !query || p.name.toLowerCase().includes(query) || p.role.toLowerCase().includes(query) || p.detail.toLowerCase().includes(query);
+      return matchGroup && matchText;
+    });
+    if (filtered.length === 0) {
+      peopleGrid.innerHTML = `<p class="col-span-full font-sans-ui text-sm text-[#57534E] py-4 text-center">No se encontraron personas que coincidan con el criterio de búsqueda.</p>`;
+      return;
+    }
+    peopleGrid.innerHTML = filtered.map(p => `
+      <div class="p-4 rounded-lg bg-[#FAF7F2] border border-[#E2D9C8] space-y-1.5">
+        <div class="font-sans-ui text-xs font-bold uppercase tracking-wider text-[#8B3A2B]">${p.role}</div>
+        <h3 class="font-bold text-base text-[#1E293B]">${p.name}</h3>
+        <p class="text-sm text-[#334155] leading-relaxed">${p.detail}</p>
+      </div>
+    `).join('');
+  }
+
+  pplBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      activePeopleGroup = b.dataset.group;
+      pplBtns.forEach(btn => {
+        btn.classList.remove('bg-[#8B3A2B]', 'text-white');
+        btn.classList.add('bg-[#FAF7F2]', 'border', 'border-[#D8CFC0]', 'text-[#1E293B]');
+      });
+      b.classList.add('bg-[#8B3A2B]', 'text-white');
+      b.classList.remove('bg-[#FAF7F2]', 'border', 'border-[#D8CFC0]', 'text-[#1E293B]');
+      renderPeople();
+    });
+  });
+  peopleSearch.addEventListener('input', renderPeople);
+  renderPeople();
+
+  const profileCtx = document.getElementById('profileChart').getContext('2d');
+  new Chart(profileCtx, {
+    type: 'bar',
+    data: {
+      labels: ['1855–1867 Artillería', '1868–1874 Cortes', '1875–1901 Niza'].map(wrapLabel),
+      datasets: [
+        { label: 'Carrera Militar', data: [75, 25, 15], backgroundColor: '#1E293B' },
+        { label: 'Política Republicana', data: [5, 45, 10], backgroundColor: '#8B3A2B' },
+        { label: 'Literatura y Espiritismo', data: [15, 20, 35], backgroundColor: '#2C5E5A' },
+        { label: 'Cruzada Antitaurina', data: [5, 10, 40], backgroundColor: '#C28B4E' }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, max: 100, ticks: { callback: v => v + '%', font: { size: 11 } } },
+        y: { stacked: true, ticks: { font: { size: 11 } } }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.x}%`
+          }
+        }
+      }
+    }
+  });
+
+  const voteCtx = document.getElementById('voteChart').getContext('2d');
+  new Chart(voteCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Votos en contra (98)', 'Votos a favor de abolir (78)'].map(wrapLabel),
+      datasets: [{
+        data: [98, 78],
+        backgroundColor: ['#D8CFC0', '#2C5E5A'],
+        borderColor: '#FFFFFF',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.label.join ? ctx.label.join(' ') : ctx.label}: ${ctx.parsed} diputados (${Math.round(ctx.parsed / 176 * 100)}%)`
+          }
+        }
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>

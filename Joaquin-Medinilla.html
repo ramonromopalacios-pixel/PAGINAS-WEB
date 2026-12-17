@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Joaquín Medinilla y Bela (1839-1900) | Archivo Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAF8F5;
+            color: #1E293B;
+        }
+        
+        h1, h2, h3, .font-serif-editorial {
+            font-family: 'Lora', serif;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 290px;
+            max-height: 360px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 330px;
+            }
+        }
+
+        .nav-pill.active {
+            background-color: #1E3A5F;
+            color: #FFFFFF;
+            box-shadow: 0 2px 4px rgba(30, 58, 95, 0.2);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900 overflow-x-hidden">
+
+    <!-- Chosen Palette: Warm Archival Parchment (#FAF8F5) with Deep Maritime Navy (#1E3A5F), Terracotta Ochre (#B45309), and Sage Slate (#475569) -->
+    <!-- Application Structure Plan: Designed as an interactive Historical & Medical Monograph Dashboard divided into four thematic exploratory tabs: 1) Perfil Biográfico y Familiar (personal history, losses, academic credentials, and life-stage metrics), 2) Cronología Médica e Histórica (interactive filterable timeline of wars, epidemics, and municipal duties), 3) Producción Científica e Higienismo (visualizing his multidisciplinary impact, institutional memberships, and the seminal 1881 "Baños de Mar" treatise), and 4) Red de Vínculos y El Puerto (interactive network cards of key figures and local urban legacy like Calle Doctor Medinilla). This structure transforms a dense linear biography into an engaging, non-linear historical exploration tool tailored to students, historians, and residents of El Puerto de Santa María. -->
+    <!-- Visualization & Content Choices: 
+         - Life & Career Trajectory (Doughnut Chart - Chart.js Canvas): Visualizes the distribution of his 60 years across formative years, early clinical/conflict service, institutional consolidation, and post-epidemic convalescence/research.
+         - Multidisciplinary Impact Profile (Radar Chart - Chart.js Canvas): Compares his 5 core pillars (Clínica de Emergencias, Higienismo Preventivo, Divulgación e Historiografía, Docencia y Academia, Beneficencia Local) with interactive pillar selection updating contextual analysis.
+         - Filterable Interactive Timeline (HTML/CSS/JS): Allows users to filter 10 documented milestones by category (Conflictos y Emergencias, Academia y Ciencia, Servicio en El Puerto).
+         - Interactive Network & Location Directory (HTML Grid + JS Detail Panel): Explores the 7 key figures in his life and the urban footprint in El Puerto de Santa María (La Puntilla, Barrio de Guía, Calle Dr. Medinilla).
+         - CONFIRMING NO SVG graphics used. NO Mermaid JS used. All icons are Unicode characters and all charts render via HTML5 Canvas. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-[#1E3A5F] text-white border-b-4 border-amber-600 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-600/20 border border-amber-400/40 text-amber-200 text-xs font-semibold tracking-wider uppercase mb-3">
+                        <span>⚕️</span> Archivo Biográfico e Higienista · Siglo XIX
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+                        Dr. Joaquín Medinilla y Bela
+                    </h1>
+                    <p class="mt-2 text-slate-200 text-base sm:text-lg max-w-2xl font-light">
+                        Médico-cirujano, pionero del higienismo, divulgador científico e historiador de <strong class="font-semibold text-amber-300">El Puerto de Santa María</strong> (1839 – 1900).
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-2 gap-3 bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15 shrink-0">
+                    <div class="text-center px-3 py-1 border-r border-white/15">
+                        <span class="block text-xs uppercase tracking-wider text-slate-300">Nacimiento</span>
+                        <span class="block text-lg font-bold text-white">8 Dic 1839</span>
+                        <span class="block text-[11px] text-amber-300">El Puerto de Sta. María</span>
+                    </div>
+                    <div class="text-center px-3 py-1">
+                        <span class="block text-xs uppercase tracking-wider text-slate-300">Fallecimiento</span>
+                        <span class="block text-lg font-bold text-white">23 Jul 1900</span>
+                        <span class="block text-[11px] text-amber-300">A los 60 años</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 z-30 bg-[#F2EFE9]/95 backdrop-blur-md border-b border-stone-300 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex overflow-x-auto py-3 gap-2 no-scrollbar" role="tablist">
+                <button onclick="switchTab('perfil')" id="tab-perfil" class="nav-pill active px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all text-slate-700 hover:bg-stone-200">
+                    📜 1. Datos Personales y Formación
+                </button>
+                <button onclick="switchTab('trayectoria')" id="tab-trayectoria" class="nav-pill px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all text-slate-700 hover:bg-stone-200">
+                    🩺 2. Cronología y Servicio Público
+                </button>
+                <button onclick="switchTab('ciencia')" id="tab-ciencia" class="nav-pill px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all text-slate-700 hover:bg-stone-200">
+                    🔬 3. Higienismo y Baños de Mar
+                </button>
+                <button onclick="switchTab('vinculos')" id="tab-vinculos" class="nav-pill px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all text-slate-700 hover:bg-stone-200">
+                    🏛️ 4. Personas Vinculadas y Legado
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <section id="view-perfil" class="fade-in space-y-8">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mb-3">
+                    Orígenes Familiares, Tragedia Íntima y Vocación Médica
+                </h2>
+                <p class="text-slate-600 leading-relaxed text-base">
+                    Esta sección sintetiza la identidad personal, el entorno familiar y el itinerario académico del Dr. Joaquín Medinilla y Bela. Comprender sus raíces en El Puerto de Santa María y las dolorosas pérdidas familiares que sufrió resulta esencial para interpretar su posterior entrega humanitaria hacia la infancia desprotegida y los enfermos sin recursos.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8 items-start">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="bg-[#FAF8F5] p-5 rounded-xl border border-stone-200">
+                            <h3 class="text-lg font-bold text-[#1E3A5F] flex items-center gap-2 mb-3">
+                                <span>👨‍👩‍👧‍👦</span> Genealogía y Entorno Familiar
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                Nacido el <strong>8 de diciembre de 1839</strong> en El Puerto de Santa María (Cádiz), fue hijo de <strong>D. Manuel Medinilla y Zamorano</strong> y de <strong>Dª. Joaquina Bela Chamorro</strong>, familias de prolongado arraigo en la sociedad gaditana.
+                            </p>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Contrajo matrimonio con <strong>Dª. Rosario Güelfo Arce</strong> (fallecida en 1892). La vida privada del doctor estuvo marcada por el luto doméstico: sus dos únicos hijos, <strong>Joaquín y Milagros Medinilla Güelfo</strong>, fallecieron durante la infancia. Esta experiencia moldeó su profunda sensibilidad clínica ante la mortalidad infantil y las epidemias.
+                            </p>
+                        </div>
+
+                        <div class="bg-[#FAF8F5] p-5 rounded-xl border border-stone-200">
+                            <h3 class="text-lg font-bold text-[#1E3A5F] flex items-center gap-2 mb-3">
+                                <span>🎓</span> Itinerario Académico (1848 – 1863)
+                            </h3>
+                            <div class="space-y-3 text-sm text-slate-700">
+                                <div class="flex items-start gap-3">
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded text-xs mt-0.5">Infancia</span>
+                                    <p>Primeras letras y formación científica inicial en el <strong>Colegio de San Juan de Dios</strong> de El Puerto de Santa María.</p>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded text-xs mt-0.5">1857</span>
+                                    <p>Estudios secundarios en el Colegio de San Fernando y el Instituto de Segunda Enseñanza de Sevilla, obteniendo el grado de <strong>Bachiller</strong>.</p>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold rounded text-xs mt-0.5">1858-62</span>
+                                    <p>Ingreso en la Facultad de Medicina y Cirugía de la Universidad de Sevilla (sede en Cádiz). Gana por oposición plaza de <strong>alumno interno</strong> durante 4 cursos y obtiene el Bachiller en Medicina en 1862.</p>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-900 font-bold rounded text-xs mt-0.5">11 Jun 1863</span>
+                                    <p>Aprueba las pruebas de reválida obteniendo la <strong>Licenciatura en Medicina y Cirugía con Sobresaliente</strong>.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-[#FAF8F5] p-5 rounded-xl border border-stone-200 flex flex-col">
+                        <h3 class="text-lg font-bold text-[#1E3A5F] mb-1 text-center">
+                            Etapas Vitales del Dr. Medinilla (60 Años)
+                        </h3>
+                        <p class="text-xs text-slate-500 text-center mb-4">
+                            Distribución cronológica de su vida desde su nacimiento (1839) hasta su fallecimiento (1900). Pase el cursor para ver detalles.
+                        </p>
+                        <div class="chart-container">
+                            <canvas id="lifeStagesChart"></canvas>
+                        </div>
+                        <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-950 leading-relaxed">
+                            <strong>✝️ Causa del fallecimiento (23 de julio de 1900):</strong> Su muerte a los 60 años en El Puerto de Santa María fue consecuencia directa de las secuelas crónicas (insolación grave y calenturas perniciosas) contraídas en 1882 al asistir voluntariamente a los niños enfermos de viruela en el Barrio de Guía.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-trayectoria" class="hidden fade-in space-y-8">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mb-2">
+                            Trayectoria Clínica, Conflictos Bélicos y Servicio Local
+                        </h2>
+                        <p class="text-slate-600 text-base max-w-3xl">
+                            Explore los diez hitos fundamentales de la carrera del Dr. Medinilla. Desde su bautismo de fuego como estudiante voluntario en la Guerra de África hasta sus 21 años como médico penitenciario en El Puerto y su sacrificio durante la epidemia de viruela. Utilice los filtros para clasificar los eventos.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button onclick="filterTimeline('all')" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1E3A5F] text-white transition">
+                            Todos (10)
+                        </button>
+                        <button onclick="filterTimeline('emergencia')" data-filter="emergencia" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">
+                            ⚔️ Guerras y Epidemias
+                        </button>
+                        <button onclick="filterTimeline('puerto')" data-filter="puerto" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">
+                            ⚓ El Puerto de Sta. María
+                        </button>
+                        <button onclick="filterTimeline('academia')" data-filter="academia" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">
+                            🏛️ Ciencia y Academia
+                        </button>
+                    </div>
+                </div>
+
+                <div id="timeline-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                </div>
+            </div>
+        </section>
+
+        <section id="view-ciencia" class="hidden fade-in space-y-8">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mb-3">
+                    Pensamiento Higienista, Academias y los «Baños de Mar»
+                </h2>
+                <p class="text-slate-600 leading-relaxed text-base mb-8">
+                    El Dr. Medinilla encarnó el ideal del médico higienista del siglo XIX: convencido de que la salubridad urbana, el clima y el entorno ambiental determinaban la salud colectiva. Analice su perfil multidisciplinar en el gráfico interactivo y examine sus aportaciones clave a la hidrología médica portuense y a la prensa científica.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 bg-[#FAF8F5] p-5 rounded-xl border border-stone-200">
+                        <h3 class="text-lg font-bold text-[#1E3A5F] text-center mb-1">
+                            Perfil de Contribución Científica y Social
+                        </h3>
+                        <p class="text-xs text-slate-500 text-center mb-4">
+                            Evaluación cualitativa de su producción documentada en 5 áreas clave. Haga clic en los botones inferiores para inspeccionar cada pilar.
+                        </p>
+                        <div class="chart-container">
+                            <canvas id="radarImpactChart"></canvas>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-1.5 mt-4" id="pillar-buttons">
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-5">
+                        <div id="pillar-detail-box" class="bg-amber-50/80 border-l-4 border-amber-600 p-5 rounded-r-xl">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Pilar Seleccionado</span>
+                            <h4 id="pillar-title" class="text-xl font-bold text-[#1E3A5F] mt-1">Higienismo Preventivo Internacional</h4>
+                            <p id="pillar-desc" class="text-sm text-slate-700 mt-2 leading-relaxed">
+                                Invitado al Congreso Internacional de Higiene de París (1878), presentó la memoria «Sociedad Higiénica», aprobada y leída en el Palacio de las Tullerías el 5 de agosto. En 1884 obtuvo mención honorífica en la Exposición Regional de Cádiz por «Mejoras higiénicas en la forma curativa».
+                            </p>
+                        </div>
+
+                        <div class="bg-[#FAF8F5] p-5 rounded-xl border border-stone-200">
+                            <h3 class="text-lg font-bold text-[#1E3A5F] flex items-center gap-2 mb-2">
+                                <span>🌊</span> Obra Cumbre: «Baños de Mar del Puerto de Santa María» (1881)
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                Tratado pionero donde analizó las propiedades terapéuticas, térmicas e hidrológicas de las aguas de la bahía gaditana, recomendando el litoral portuense —especialmente la <strong>playa de La Puntilla</strong>— como estación balnearia curativa. El Ayuntamiento le otorgó una felicitación oficial por su impulso al desarrollo económico y turístico local.
+                            </p>
+                            <div class="bg-white p-3 rounded-lg border border-stone-200 text-xs text-slate-600">
+                                <strong>📰 Crónica histórica en Revista Portuense (1894):</strong> Documentó cómo los <strong>Duques de Montpensier</strong> eligieron La Puntilla para sus baños de mar en su primera visita a Andalucía, desistiendo de regresar debido a los precios abusivos exigidos por los propietarios de los terrenos colindantes.
+                            </div>
+                        </div>
+
+                        <div class="bg-[#FAF8F5] p-5 rounded-xl border border-stone-200">
+                            <h3 class="text-base font-bold text-[#1E3A5F] mb-2">
+                                🏛️ Corporaciones Ilustradas y Prensa Médica
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+                                <div class="p-2 bg-white rounded border border-stone-200">• Acad. Médico-Quirúrgica Jerezana (1877)</div>
+                                <div class="p-2 bg-white rounded border border-stone-200">• Caballeros Hospitalarios Españoles (1877)</div>
+                                <div class="p-2 bg-white rounded border border-stone-200">• Real Acad. Medicina de Cádiz (1878)</div>
+                                <div class="p-2 bg-white rounded border border-stone-200">• Soc. Económica Amigos del País Sevilla (1881)</div>
+                                <div class="p-2 bg-white rounded border border-stone-200">• Soc. de Higiene de Madrid (Fundador, 1881)</div>
+                                <div class="p-2 bg-white rounded border border-stone-200">• Prensa: <em>El Siglo Médico, Diario de Cádiz, El Guadalete</em></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-vinculos" class="hidden fade-in space-y-8">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mb-3">
+                    Personas Vinculadas y Huella Urbana en El Puerto de Santa María
+                </h2>
+                <p class="text-slate-600 leading-relaxed text-base mb-6">
+                    Ninguna biografía se construye en aislamiento. Seleccione cualquiera de las figuras clave del círculo familiar, intelectual y social del Dr. Medinilla para conocer su vínculo documentado, y explore los enclaves de El Puerto de Santa María que conservan la memoria de su labor médica y ciudadana.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-7">
+                        <h3 class="text-lg font-bold text-[#1E3A5F] mb-4 flex items-center gap-2">
+                            <span>🤝</span> Directorio de Personas Más Relacionadas en su Vida
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="people-grid">
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-5">
+                        <div id="person-spotlight" class="bg-[#1E3A5F] text-white p-6 rounded-2xl shadow-md">
+                            <span id="person-role" class="inline-block px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+                                Ámbito Familiar · Padre
+                            </span>
+                            <h4 id="person-name" class="text-2xl font-bold mt-2">
+                                D. Manuel Medinilla y Zamorano
+                            </h4>
+                            <p id="person-bio" class="text-sm text-slate-200 mt-3 leading-relaxed">
+                                Progenitor del Dr. Joaquín Medinilla. Perteneciente a una familia de prolongado arraigo en la sociedad gaditana, tuteló su formación académica inicial en el Colegio de San Juan de Dios de El Puerto de Santa María y facilitó su integración en los círculos ilustrados de Sevilla y Cádiz.
+                            </p>
+                        </div>
+
+                        <div class="bg-[#FAF8F5] p-5 rounded-xl border border-stone-200 space-y-3">
+                            <h3 class="text-lg font-bold text-[#1E3A5F] flex items-center gap-2">
+                                <span>📍</span> Geografía Portuense del Dr. Medinilla
+                            </h3>
+                            <div class="space-y-2.5 text-sm">
+                                <div class="p-3 bg-white rounded-lg border border-stone-200">
+                                    <div class="font-bold text-[#1E3A5F]">🪧 Calle Doctor Medinilla</div>
+                                    <p class="text-xs text-slate-600 mt-1">Homenaje oficial del Ayuntamiento de El Puerto de Santa María en el callejero urbano para perpetuar la memoria de su entrega sanitaria y científica.</p>
+                                </div>
+                                <div class="p-3 bg-white rounded-lg border border-stone-200">
+                                    <div class="font-bold text-[#1E3A5F]">🏥 Barrio de Guía (3.er Distrito de Beneficencia)</div>
+                                    <p class="text-xs text-slate-600 mt-1">Escenario de la epidemia de viruela de 1882 donde asistió abnegadamente a todos los niños afectados, contrayendo las dolencias que le costaron la vida.</p>
+                                </div>
+                                <div class="p-3 bg-white rounded-lg border border-stone-200">
+                                    <div class="font-bold text-[#1E3A5F]">🏖️ Playa de La Puntilla y Calle de la Ribera</div>
+                                    <p class="text-xs text-slate-600 mt-1">La Puntilla fue objeto de su tratado hidrológico de 1881; en la calle de la Ribera socorrió a los heridos tras la Revolución de Septiembre de 1868.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 mt-12 border-t border-stone-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+            <div>
+                <p class="text-stone-200 font-semibold">Monografía Interactiva: Dr. Joaquín Medinilla y Bela (1839–1900)</p>
+                <p class="mt-1">Basado en investigación histórico-médica documentada sobre El Puerto de Santa María (Cádiz).</p>
+            </div>
+            <div class="text-stone-400">
+                Archivo Digital de Historia Local y Medicina · El Puerto de Santa María
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            {
+                year: "1859 – 1860",
+                title: "Voluntario en la Guerra de África",
+                category: "emergencia",
+                badge: "Conflictos y Emergencias",
+                desc: "Siendo aún estudiante en Cádiz, presta servicio en el Hospital de Sangre de San Fernando y el Hospital Provincial de Cádiz. Redacta los partes clínicos expuestos en la Facultad y es condecorado mediante Real Orden tras socorrer también a las víctimas de la explosión del Parque de Artillería."
+            },
+            {
+                year: "1863",
+                title: "Licenciatura en Medicina con Sobresaliente",
+                category: "academia",
+                badge: "Ciencia y Academia",
+                desc: "Tras cuatro cursos como alumno interno por oposición en la Facultad de Medicina de la Universidad de Sevilla (sede en Cádiz), aprueba la reválida el 11 de junio de 1863 con la máxima calificación académica."
+            },
+            {
+                year: "1864",
+                title: "Médico de la Compañía de Ferrocarriles",
+                category: "puerto",
+                badge: "El Puerto de Sta. María",
+                desc: "Ingresa en la plantilla asistencial de los Ferrocarriles de Sevilla a Jerez y Cádiz como facultativo titular de la 3.ª Sección, atendiendo al personal ferroviario y accidentes en el tramo portuense."
+            },
+            {
+                year: "1868",
+                title: "Auxilio en la Revolución de Septiembre",
+                category: "emergencia",
+                badge: "Conflictos y Emergencias",
+                desc: "Durante los enfrentamientos armados ocurridos en El Puerto de Santa María tras «La Gloriosa», presta asistencia quirúrgica de urgencia a los heridos en la calle de la Ribera."
+            },
+            {
+                year: "1873",
+                title: "Hospital de Sangre en la Insurrección Cantonal",
+                category: "emergencia",
+                badge: "Conflictos y Emergencias",
+                desc: "Durante el asedio militar a La Carraca en julio de 1873, acude a Puerto Real bajo la insignia de la Cruz Roja como único médico del contingente, organizando un Hospital de Sangre y Casa de Socorro."
+            },
+            {
+                year: "1878",
+                title: "Congreso Internacional de Higiene de París",
+                category: "academia",
+                badge: "Ciencia y Academia",
+                desc: "Representa a la medicina gaditana en París presentando su memoria «Sociedad Higiénica», aprobada y leída en el Palacio de las Tullerías el 5 de agosto y publicada en «La Correspondencia Médica»."
+            },
+            {
+                year: "1879 – 1900",
+                title: "Médico de la Cárcel Pública del Partido",
+                category: "puerto",
+                badge: "El Puerto de Sta. María",
+                desc: "Nombrado el 2 de junio de 1879 por la alcaldía como facultativo de la Cárcel Pública del partido judicial de El Puerto, cargo de medicina penitenciaria e higiene carcelaria que desempeñó durante 21 años hasta su muerte."
+            },
+            {
+                year: "1881",
+                title: "Publicación de «Baños de Mar del Puerto»",
+                category: "puerto",
+                badge: "El Puerto de Sta. María",
+                desc: "Edita su célebre opúsculo científico sobre las virtudes terapéuticas de las aguas marítimas locales y la playa de La Puntilla, recibiendo felicitación oficial del Ayuntamiento portuense."
+            },
+            {
+                year: "1882",
+                title: "Sacrificio en la Epidemia de Viruela",
+                category: "emergencia",
+                badge: "Conflictos y Emergencias",
+                desc: "Durante el brote epidémico en el Barrio de Guía (3.er distrito), asume voluntariamente la atención de todos los niños enfermos —pese a no estar obligado con los no huérfanos—, contrayendo insolación y fiebres perniciosas irreversibles."
+            },
+            {
+                year: "1900",
+                title: "Fallecimiento y Homenaje en el Callejero",
+                category: "puerto",
+                badge: "El Puerto de Sta. María",
+                desc: "Fallece el 23 de julio de 1900 a los 60 años en su ciudad natal a causa de las secuelas de 1882. El Ayuntamiento perpetúa su memoria rotulando en su honor la Calle Doctor Medinilla."
+            }
+        ];
+
+        const pillarsData = [
+            {
+                label: "Higienismo",
+                title: "Higienismo Preventivo Internacional",
+                desc: "Invitado al Congreso Internacional de Higiene de París (1878), presentó la memoria «Sociedad Higiénica» en el Palacio de las Tullerías. En 1884 obtuvo mención honorífica en la Exposición Regional de Cádiz por «Mejoras higiénicas en la forma curativa»."
+            },
+            {
+                label: "Emergencias",
+                title: "Clínica de Guerra, Catástrofes y Epidemias",
+                desc: "Actuó en primera línea en la Guerra de África (1859-60), la explosión del Parque de Artillería, la Revolución de 1868 en El Puerto, la insurrección cantonal en Puerto Real con la Cruz Roja (1873) y la epidemia de viruela de 1882."
+            },
+            {
+                label: "Divulgación",
+                title: "Divulgación Científica e Historiografía Local",
+                desc: "Autor del tratado «Baños de Mar del Puerto de Santa María» (1881) y colaborador habitual en «El Siglo Médico», «Diario de Cádiz», «El Guadalete» y «Revista Portuense», donde investigó la estancia de los Duques de Montpensier en La Puntilla."
+            },
+            {
+                label: "Docencia",
+                title: "Cátedra de Higiene y Corporaciones Ilustradas",
+                desc: "Ejerció como Profesor de Higiene en el colegio portuense de D. Eduardo Thuyller y fue nombrado Académico Correspondiente de las Reales Academias de Medicina de Cádiz y Jerez, así como socio fundador de la Sociedad de Higiene de Madrid."
+            },
+            {
+                label: "Beneficencia",
+                title: "Medicina Penitenciaria y Asistencia Social",
+                desc: "Durante más de dos décadas (1879-1900) veló por la salubridad de los reclusos en la Cárcel Pública de El Puerto de Santa María y atendió gratuitamente a las familias humildes del Barrio de Guía."
+            }
+        ];
+
+        const peopleData = [
+            {
+                name: "D. Manuel Medinilla y Zamorano",
+                role: "Ámbito Familiar · Padre",
+                short: "Padre y tutor de su formación inicial",
+                bio: "Progenitor del Dr. Joaquín Medinilla. Perteneciente a una familia de prolongado arraigo en la sociedad gaditana, tuteló su formación académica inicial en el Colegio de San Juan de Dios de El Puerto de Santa María y facilitó su acceso a los estudios superiores en Sevilla y Cádiz."
+            },
+            {
+                name: "Dª. Joaquina Bela Chamorro",
+                role: "Ámbito Familiar · Madre",
+                short: "Madre, estirpe portuense",
+                bio: "Madre del facultativo, proveniente de una familia con honda vinculación social e histórica en El Puerto de Santa María, entorno en el que creció y al que dedicó toda su vida profesional."
+            },
+            {
+                name: "Dª. Rosario Güelfo Arce",
+                role: "Ámbito Conyugal · Esposa",
+                short: "Esposa del Dr. Medinilla (f. 1892)",
+                bio: "Contrajo matrimonio con el Dr. Medinilla y compartió con él el dolor por la pérdida prematura de sus dos hijos. Su fallecimiento en 1892 precedió a los últimos años de vida del doctor, marcados por el deterioro físico tras la epidemia de 1882."
+            },
+            {
+                name: "Joaquín y Milagros Medinilla Güelfo",
+                role: "Ámbito Familiar · Hijos",
+                short: "Hijos fallecidos en la infancia",
+                bio: "Los dos hijos nacidos del matrimonio Medinilla-Güelfo fallecieron siendo niños. Este drama íntimo marcó profundamente la ética profesional del médico, impulsándolo en 1882 a volcarse sin reservas en salvar a los niños enfermos de viruela en el Barrio de Guía."
+            },
+            {
+                name: "D. Eduardo Thuyller",
+                role: "Ámbito Docente · Educador",
+                short: "Director de colegio en El Puerto",
+                bio: "Prestigioso educador y director de un centro de enseñanza privado en El Puerto de Santa María, institución en la que el Dr. Medinilla impartió la cátedra de Profesor de Higiene difundiendo la prevención sanitaria entre los jóvenes."
+            },
+            {
+                name: "Dª. Patrocinio Biedma",
+                role: "Ámbito Cultural · Escritora",
+                short: "Impulsora de la Federación Literaria",
+                bio: "Destacada escritora, periodista y activista cultural gaditana, fundadora y promotora de la «Federación Literaria», en cuya junta directiva colaboró activamente el Dr. Medinilla junto a su labor en la Asociación de Escritores y Artistas de Cádiz."
+            },
+            {
+                name: "Duques de Montpensier",
+                role: "Investigación Histórica · Realeza",
+                short: "Protagonistas de su crónica de 1894",
+                bio: "D. Antonio de Orleans y Dª. Luisa Fernanda de Borbón. El Dr. Medinilla documentó en «Revista Portuense» (1894) cómo los duques eligieron la playa de La Puntilla para sus baños de mar en su primera visita a Andalucía, aunque no volvieron por las abusivas tarifas exigidas por los propietarios locales."
+            }
+        ];
+
+        function wrapLabel(text) {
+            if (text.length <= 16) return text;
+            const words = text.split(' ');
+            const lines = [];
+            let current = '';
+            words.forEach(w => {
+                if ((current + ' ' + w).trim().length > 16) {
+                    if (current) lines.push(current.trim());
+                    current = w;
+                } else {
+                    current = (current + ' ' + w).trim();
+                }
+            });
+            if (current) lines.push(current.trim());
+            return lines;
+        }
+
+        function switchTab(tabId) {
+            const views = ['perfil', 'trayectoria', 'ciencia', 'vinculos'];
+            views.forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+                document.getElementById('tab-' + v).classList.remove('active');
+            });
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        function renderTimeline(filter = 'all') {
+            const container = document.getElementById('timeline-container');
+            const filtered = filter === 'all' ? timelineData : timelineData.filter(item => item.category === filter);
+            
+            container.innerHTML = filtered.map(item => {
+                let badgeColor = "bg-slate-100 text-slate-800";
+                if (item.category === 'emergencia') badgeColor = "bg-rose-100 text-rose-900";
+                if (item.category === 'puerto') badgeColor = "bg-amber-100 text-amber-900";
+                if (item.category === 'academia') badgeColor = "bg-sky-100 text-sky-900";
+
+                return `
+                    <div class="bg-[#FAF8F5] p-5 rounded-xl border border-stone-200 hover:border-amber-500/60 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-sm font-bold text-[#1E3A5F] bg-white px-2.5 py-0.5 rounded border border-stone-200">${item.year}</span>
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badgeColor}">${item.badge}</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">${item.title}</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterTimeline(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.remove('bg-stone-100', 'text-slate-700');
+                    btn.classList.add('bg-[#1E3A5F]', 'text-white');
+                } else {
+                    btn.classList.add('bg-stone-100', 'text-slate-700');
+                    btn.classList.remove('bg-[#1E3A5F]', 'text-white');
+                }
+            });
+            renderTimeline(category);
+        }
+
+        function renderPeople() {
+            const grid = document.getElementById('people-grid');
+            grid.innerHTML = peopleData.map((person, index) => `
+                <button onclick="selectPerson(${index})" id="person-btn-${index}" class="text-left p-4 rounded-xl border transition ${index === 0 ? 'bg-amber-50 border-amber-500 shadow-sm' : 'bg-[#FAF8F5] border-stone-200 hover:bg-stone-100'}">
+                    <div class="font-bold text-sm text-[#1E3A5F]">${person.name}</div>
+                    <div class="text-xs text-slate-500 mt-1">${person.short}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectPerson(index) {
+            const p = peopleData[index];
+            document.getElementById('person-role').textContent = p.role;
+            document.getElementById('person-name').textContent = p.name;
+            document.getElementById('person-bio').textContent = p.bio;
+
+            peopleData.forEach((_, i) => {
+                const btn = document.getElementById('person-btn-' + i);
+                if (i === index) {
+                    btn.className = 'text-left p-4 rounded-xl border transition bg-amber-50 border-amber-500 shadow-sm';
+                } else {
+                    btn.className = 'text-left p-4 rounded-xl border transition bg-[#FAF8F5] border-stone-200 hover:bg-stone-100';
+                }
+            });
+        }
+
+        function renderPillarButtons() {
+            const container = document.getElementById('pillar-buttons');
+            container.innerHTML = pillarsData.map((p, idx) => `
+                <button onclick="selectPillar(${idx})" id="pillar-btn-${idx}" class="px-2.5 py-1 rounded text-xs font-semibold transition ${idx === 0 ? 'bg-[#1E3A5F] text-white' : 'bg-white border border-stone-300 text-slate-700 hover:bg-stone-100'}">
+                    ${p.label}
+                </button>
+            `).join('');
+        }
+
+        function selectPillar(idx) {
+            const p = pillarsData[idx];
+            document.getElementById('pillar-title').textContent = p.title;
+            document.getElementById('pillar-desc').textContent = p.desc;
+
+            pillarsData.forEach((_, i) => {
+                const btn = document.getElementById('pillar-btn-' + i);
+                if (i === idx) {
+                    btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition bg-[#1E3A5F] text-white';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition bg-white border border-stone-300 text-slate-700 hover:bg-stone-100';
+                }
+            });
+        }
+
+        function initCharts() {
+            const lifeLabelsRaw = [
+                'Formación y Carrera (1839–1863)',
+                'Práctica Clínica y Conflictos (1863–1878)',
+                'Plenitud Higienista y Cárcel (1879–1882)',
+                'Secuelas y Erudición Histórica (1882–1900)'
+            ];
+            const ctxLife = document.getElementById('lifeStagesChart').getContext('2d');
+            new Chart(ctxLife, {
+                type: 'doughnut',
+                data: {
+                    labels: lifeLabelsRaw.map(wrapLabel),
+                    datasets: [{
+                        data: [24, 15, 4, 17],
+                        backgroundColor: ['#94A3B8', '#1E3A5F', '#D97706', '#475569'],
+                        borderColor: '#FAF8F5',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" },
+                                color: '#334155'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(items) {
+                                    return lifeLabelsRaw[items[0].dataIndex];
+                                },
+                                label: function(context) {
+                                    return ` Duración: ${context.raw} años`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const radarLabelsRaw = [
+                'Higienismo Preventivo',
+                'Clínica de Emergencias',
+                'Divulgación e Historia',
+                'Docencia y Academia',
+                'Beneficencia Local'
+            ];
+            const ctxRadar = document.getElementById('radarImpactChart').getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: radarLabelsRaw.map(wrapLabel),
+                    datasets: [{
+                        label: 'Intensidad de Contribución Documentada',
+                        data: [95, 92, 88, 85, 96],
+                        backgroundColor: 'rgba(217, 119, 6, 0.2)',
+                        borderColor: '#B45309',
+                        pointBackgroundColor: '#1E3A5F',
+                        pointBorderColor: '#FFFFFF',
+                        pointRadius: 4,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 50,
+                            max: 100,
+                            ticks: { display: false },
+                            pointLabels: {
+                                font: { size: 11, weight: '600', family: "'Plus Jakarta Sans', sans-serif" },
+                                color: '#1E3A5F'
+                            },
+                            grid: { color: 'rgba(148, 163, 184, 0.3)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(items) {
+                                    return radarLabelsRaw[items[0].dataIndex];
+                                },
+                                label: function(context) {
+                                    return ` Relevancia histórica: ${context.raw}/100`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline('all');
+            renderPeople();
+            renderPillarButtons();
+            initCharts();
+        });
+    </script>
+</body>
+</html>
