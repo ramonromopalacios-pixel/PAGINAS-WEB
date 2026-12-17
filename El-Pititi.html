@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuel de los Ríos Núñez "El Pititi" - Historiografía y Dimensión Cantaora</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#FDFBF7',
+                            card: '#FFFFFF',
+                            primary: '#8C2B1D', // Rojo almagra / terracota flamenco
+                            primaryHover: '#6F2014',
+                            secondary: '#D99B26', // Ocre viejo / albero
+                            dark: '#221C1A', // Carbón cálido
+                            muted: '#6B625D',
+                            border: '#E8E2D9',
+                            highlight: '#F5EBE6'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #221C1A;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F5EBE6;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D99B26;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-secondary selection:text-white">
+
+<!-- Chosen Palette: Warm Andalusian Neutral (Fondo Crema/Marfil #FDFBF7, Rojo Almagra #8C2B1D, Albero/Ocre #D99B26, Carbón #221C1A, Bordes Tiza #E8E2D9) -->
+
+<!-- Application Structure Plan:
+    1. Hero Header & Key Metrics Panel: Presentación de la figura histórica, datos biográficos esenciales en tarjetas rápidas y navegación principal.
+    2. Sección 1: Ficha Vital y Cronología de Vida: Análisis biográfico estructurado con línea de tiempo interactiva de hitos (1960-2024).
+    3. Sección 2: Genealogía y Sagás Flamencas: Explorador dinámico de la estirpe (Tomás el Nitri, Los Núñez, Las Obispas) con tarjetas explicativas y modal interactivo.
+    4. Sección 3: Estética Cantaora y Cante de Cuarto: Desglose del estilo, el compás por bulerías, la no comercialidad y gráfico visualizador de ámbitos de interpretación.
+    5. Sección 4: Red de Influyentes, Maestros y Admiradores: Matriz filtrable y buscable de las 18+ personalidades vinculadas a su vida (Camarón, Mairena, Rancapino, Yoko Komatsubara, etc.).
+    6. Sección 5: Enclaves de El Puerto y Homenajes: Recorrido por los rincones portuenses de su vida y sus reconocimientos póstumos.
+    Justificación: Esta estructura no lineal permite pasar de la visión general biográfica al análisis antropológico de la saga y al estudio estilístico del cante de cuarto.
+-->
+
+<!-- Visualization & Content Choices:
+    - Ficha de Datos Vitales: HTML semántico con diseño Grid para lectura limpia e inmediatez.
+    - Línea de Tiempo de Hitos: Lista interactiva en HTML/JS con selector de hitos que actualiza un panel de detalle sin recargar página.
+    - Árbol/Red Genealógica: Tarjetas interactivas por categorías dinásticas (Antepasados, Padres/Hermanos, Tíos/Mentores) con modal expansivo.
+    - Gráfico de Ámbitos de Interpretación: Chart.js Donut/PolarChart que contrasta la dedicación al Cante de Cuarto frente al Circuito Comercial.
+    - Matriz de Personas Influyentes: Sistema de filtrado en JS por rol (Familia, Maestros, Leyendas admiradoras) con buscador en tiempo real.
+    - NINGUNA IMAGEN SVG/MERMAID UTILIZADA. Iconografía implementada vía Unicode y maquetación CSS pura.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-brand-bg/95 backdrop-blur-md border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-full bg-brand-primary text-white font-serif font-bold flex items-center justify-center text-lg shadow-sm">P</span>
+                    <div>
+                        <h1 class="font-serif font-bold text-lg text-brand-dark leading-none">Manuel de los Ríos "El Pititi"</h1>
+                        <p class="text-xs text-brand-muted">Historiografía y Arraigo en El Puerto</p>
+                    </div>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                    <button onclick="scrollToSection('seccion-vital')" class="px-3 py-2 rounded-md hover:bg-brand-highlight hover:text-brand-primary transition">Ficha Vital</button>
+                    <button onclick="scrollToSection('seccion-genealogia')" class="px-3 py-2 rounded-md hover:bg-brand-highlight hover:text-brand-primary transition">Genealogía</button>
+                    <button onclick="scrollToSection('seccion-estetica')" class="px-3 py-2 rounded-md hover:bg-brand-highlight hover:text-brand-primary transition">Estética Cantaora</button>
+                    <button onclick="scrollToSection('seccion-red')" class="px-3 py-2 rounded-md hover:bg-brand-highlight hover:text-brand-primary transition">Red de Personas</button>
+                    <button onclick="scrollToSection('seccion-puerto')" class="px-3 py-2 rounded-md hover:bg-brand-highlight hover:text-brand-primary transition">El Puerto y Homenajes</button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-md text-brand-dark hover:bg-brand-highlight">
+                    &#9776;
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-b border-brand-border bg-brand-bg px-4 pt-2 pb-4 space-y-1">
+            <button onclick="scrollToSection('seccion-vital'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md hover:bg-brand-highlight text-sm font-medium">Ficha Vital</button>
+            <button onclick="scrollToSection('seccion-genealogia'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md hover:bg-brand-highlight text-sm font-medium">Genealogía</button>
+            <button onclick="scrollToSection('seccion-estetica'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md hover:bg-brand-highlight text-sm font-medium">Estética Cantaora</button>
+            <button onclick="scrollToSection('seccion-red'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md hover:bg-brand-highlight text-sm font-medium">Red de Personas</button>
+            <button onclick="scrollToSection('seccion-puerto'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md hover:bg-brand-highlight text-sm font-medium">El Puerto y Homenajes</button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-br from-brand-card via-brand-highlight/30 to-brand-card rounded-2xl p-6 sm:p-10 border border-brand-border shadow-sm relative overflow-hidden">
+            <div class="relative z-10 max-w-3xl space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-primary/10 border border-brand-primary/20 text-brand-primary text-xs font-semibold uppercase tracking-wider">
+                    <span>&#9733;</span> Monográfico Flamencológico
+                </div>
+                <h2 class="font-serif text-3xl sm:text-5xl font-extrabold text-brand-dark leading-tight">
+                    Manuel de los Ríos Núñez <span class="text-brand-primary">"El Pititi"</span>
+                </h2>
+                <p class="text-base sm:text-lg text-brand-muted font-light leading-relaxed">
+                    Semblanza biográfica, pureza en el cante de cuarto, genealogía de la baja Andalucía y su arraigo indisoluble en El Puerto de Santa María.
+                </p>
+
+                <!-- Quick Summary Stat Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+                    <div class="bg-white/80 p-3 rounded-xl border border-brand-border">
+                        <span class="block text-xs uppercase font-semibold text-brand-muted">Nacimiento</span>
+                        <span class="font-serif font-bold text-brand-dark text-sm sm:text-base">14 Dic 1960</span>
+                        <span class="block text-[11px] text-brand-muted">Chiclana de la Frontera</span>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-brand-border">
+                        <span class="block text-xs uppercase font-semibold text-brand-muted">Fallecimiento</span>
+                        <span class="font-serif font-bold text-brand-dark text-sm sm:text-base">24 Ago 2023</span>
+                        <span class="block text-[11px] text-brand-muted">El Puerto (62 años)</span>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-brand-border">
+                        <span class="block text-xs uppercase font-semibold text-brand-muted">Dominio Rítmico</span>
+                        <span class="font-serif font-bold text-brand-primary text-sm sm:text-base">Compás por Bulerías</span>
+                        <span class="block text-[11px] text-brand-muted">Anarquía y elasticidad</span>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-brand-border">
+                        <span class="block text-xs uppercase font-semibold text-brand-muted">Saga Dinástica</span>
+                        <span class="font-serif font-bold text-brand-dark text-sm sm:text-base">Los Núñez / Nitri</span>
+                        <span class="block text-[11px] text-brand-muted">Sobrino de Rancapino</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 1: FICHA VITAL Y HISTORIA DE VIDA -->
+        <section id="seccion-vital" class="scroll-mt-20 space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-serif text-2xl font-bold text-brand-dark flex items-center gap-2">
+                    <span class="text-brand-primary">&#10022;</span> 1. Datos Personales y Semblanza Biográfica
+                </h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Esta sección recoge de manera rigurosa y redactada la ficha identitaria de Manuel de los Ríos Núñez, detallando sus orígenes, formación, ejercicio profesional y las circunstancias de su fallecimiento.
+                </p>
+            </div>
+
+            <!-- Redacción Rigurosa de Datos Personales -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-brand-card p-6 rounded-2xl border border-brand-border space-y-4 text-justify leading-relaxed text-sm sm:text-base">
+                    <p>
+                        <strong class="text-brand-dark font-semibold">Manuel de los Ríos Núñez</strong>, conocido universalmente en la historiografía del arte flamenco bajo los sobrenombres artísticos de <em class="text-brand-primary font-medium">"El Pititi"</em> o <em class="text-brand-primary font-medium">"El Loquito del Puerto"</em>, nació el <strong class="text-brand-dark">14 de diciembre de 1960</strong> en la localidad gaditana de Chiclana de la Frontera. Aunque su nacimiento biográfico tuvo lugar en el término municipal chiclanero, su adscripción residencial, sentimental y cultural quedó fijada de forma casi inmediata en <strong class="text-brand-dark">El Puerto de Santa María</strong>, ciudad a la que sus padres se trasladaron cuando el artista contaba con escasos meses de vida, estableciendo el hogar familiar en la histórica <em class="text-brand-dark">calle Santa Clara</em>, enclave señero de la comunidad gitana portuense.
+                    </p>
+                    <p>
+                        Perteneciente a una de las dinastías cantaoras de mayor solera e hidalguía flamenca de la baja Andalucía, fue hijo de <strong class="text-brand-dark">José de los Ríos García "El Loco"</strong>, afamado bailaor portuense de los tablaos madrileños en los años sesenta, y de <strong class="text-brand-dark">Gabriela Núñez Núñez</strong>, matrona chiclanera del tronco cantaor de los Núñez. En el ámbito académico, Manuel no cursó estudios superiores reglados, articulando su instrucción dentro del modelo atávico de la transmisión oral e intra-familiar. No obstante, articuló una disciplina técnica instrumental al ingresar a los trece años en las clases del reconocido guitarrista portuense <strong class="text-brand-dark">Antonio Villar</strong>, adquiriendo un notable dominio del toque que le sirvió para autoacompañarse a lo largo de toda su carrera.
+                    </p>
+                    <p>
+                        Su profesión fue ininterrumpidamente la de <strong class="text-brand-primary">cantaor flamenco y guitarrista</strong>, alternando la vertiente escénica en giras internacionales con la vivencia íntima del cante de cuarto. Tras una vida volcada en cuerpo y alma al arte, aquejado por problemas de salud en su etapa madura, Manuel de los Ríos Núñez falleció en El Puerto de Santa María el <strong class="text-brand-dark">24 de agosto de 2023</strong>, a la edad de 62 años, dejando un legado imperecedero de autenticidad jonda.
+                    </p>
+                </div>
+
+                <!-- Tarjeta Estructurada de Ficha Técnica -->
+                <div class="bg-brand-highlight/40 p-6 rounded-2xl border border-brand-border flex flex-col justify-between space-y-4">
+                    <h4 class="font-serif font-bold text-lg text-brand-dark border-b border-brand-border pb-2">Resumen de Ficha Identitaria</h4>
+                    
+                    <ul class="space-y-3 text-xs sm:text-sm">
+                        <li class="flex flex-col">
+                            <span class="text-brand-muted uppercase font-semibold text-[10px]">Nombre Completo</span>
+                            <span class="font-semibold text-brand-dark">Manuel de los Ríos Núñez</span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="text-brand-muted uppercase font-semibold text-[10px]">Apodo Artístico</span>
+                            <span class="font-semibold text-brand-primary">"El Pititi" / "El Loquito del Puerto"</span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="text-brand-muted uppercase font-semibold text-[10px]">Nacimiento</span>
+                            <span class="text-brand-dark">14 de Diciembre de 1960 (Chiclana de la Frontera)</span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="text-brand-muted uppercase font-semibold text-[10px]">Fallecimiento</span>
+                            <span class="text-brand-dark">24 de Agosto de 2023 (El Puerto de Santa María)</span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="text-brand-muted uppercase font-semibold text-[10px]">Formación Instrumental</span>
+                            <span class="text-brand-dark">Guitarra con Antonio Villar (desde los 13 años)</span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="text-brand-muted uppercase font-semibold text-[10px]">Especialidad Profesional</span>
+                            <span class="text-brand-dark">Cantaor y Guitarrista (Cante de Cuarto, Bulerías)</span>
+                        </li>
+                    </ul>
+
+                    <div class="pt-3 border-t border-brand-border/60 text-center">
+                        <span class="inline-block bg-brand-secondary/20 text-brand-dark text-xs px-3 py-1 rounded-full font-medium">
+                            Arraigo: El Puerto de Santa María
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cronología Interactiva de Hitos -->
+            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-4">
+                <h4 class="font-serif font-bold text-xl text-brand-dark">Línea del Tiempo Histórica y Trayectoria Vital</h4>
+                <p class="text-xs text-brand-muted">Haga clic en cualquiera de los hitos cronológicos para explorar los detalles del evento y su contexto geográfico-artístico.</p>
+
+                <!-- Selector de Hitos -->
+                <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-2 pt-1" id="timeline-buttons">
+                    <!-- Dinámicamente generado por JS -->
+                </div>
+
+                <!-- Detalle del Hito Seleccionado -->
+                <div id="timeline-detail-card" class="bg-brand-bg p-5 rounded-xl border border-brand-border transition-all duration-300">
+                    <!-- Contenido JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: GENEALOGÍA Y DINASTÍA FLAMENCA -->
+        <section id="seccion-genealogia" class="scroll-mt-20 space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-serif text-2xl font-bold text-brand-dark flex items-center gap-2">
+                    <span class="text-brand-primary">&#10022;</span> 2. Genealogía y Sagás Flamencas
+                </h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Esta sección analiza el mapa genealógico de Manuel "El Pititi", conectando sus raíces directas con Tomás el Nitri, la saga de los Núñez de Chiclana, las Obispas y la proyección de sus hermanos y sobrinos.
+                </p>
+            </div>
+
+            <!-- Interactive Family Tree Explorer -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Columna 1: Antepasados Dinásticos -->
+                <div class="bg-brand-card p-5 rounded-2xl border border-brand-border space-y-3">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-2">
+                        <h4 class="font-serif font-bold text-brand-dark">Tronco Ancestral</h4>
+                        <span class="text-xs px-2 py-0.5 rounded bg-brand-secondary/10 text-brand-dark font-medium">Siglos XIX - XX</span>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                        <div onclick="openGenealogyModal('nitri')" class="p-3 bg-brand-highlight/30 hover:bg-brand-highlight rounded-xl cursor-pointer transition border border-transparent hover:border-brand-secondary">
+                            <span class="font-bold text-brand-primary block text-sm">Tomás el Nitri</span>
+                            <span class="text-brand-muted">Primera Llave de Oro del Cante. Referente mítico al que la familia vincula sus raíces.</span>
+                        </div>
+                        <div onclick="openGenealogyModal('obispas')" class="p-3 bg-brand-highlight/30 hover:bg-brand-highlight rounded-xl cursor-pointer transition border border-transparent hover:border-brand-secondary">
+                            <span class="font-bold text-brand-dark block text-sm">Antonia y María "Las Obispas"</span>
+                            <span class="text-brand-muted">Bisabuelas (Chiclana y El Puerto). Depositarias de alboreás, tientos y tangos festeros.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna 2: Progenitores y Tíos -->
+                <div class="bg-brand-card p-5 rounded-2xl border border-brand-border space-y-3">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-2">
+                        <h4 class="font-serif font-bold text-brand-dark">Padres y Tíos Carnales</h4>
+                        <span class="text-xs px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary font-medium">Núcleo Central</span>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                        <div onclick="openGenealogyModal('padres')" class="p-3 bg-brand-highlight/30 hover:bg-brand-highlight rounded-xl cursor-pointer transition border border-transparent hover:border-brand-secondary">
+                            <span class="font-bold text-brand-dark block text-sm">José "El Loco" & Gabriela Núñez</span>
+                            <span class="text-brand-muted">Padre (bailaor en tablaos madrileños) y Madre (matrona chiclanera de la saga Núñez).</span>
+                        </div>
+                        <div onclick="openGenealogyModal('rancapino')" class="p-3 bg-brand-highlight/30 hover:bg-brand-highlight rounded-xl cursor-pointer transition border border-transparent hover:border-brand-secondary">
+                            <span class="font-bold text-brand-primary block text-sm">Alonso Núñez "Rancapino"</span>
+                            <span class="text-brand-muted">Tío carnal. Cumbre de la soleá y la bulería, referencia estilística constante.</span>
+                        </div>
+                        <div onclick="openGenealogyModal('orillo')" class="p-3 bg-brand-highlight/30 hover:bg-brand-highlight rounded-xl cursor-pointer transition border border-transparent hover:border-brand-secondary">
+                            <span class="font-bold text-brand-dark block text-sm">Ramón Núñez "Orillo del Puerto"</span>
+                            <span class="text-brand-muted">Tío carnal. Cantaor de solera e influencia directa en su infancia.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna 3: Fraternidad y Colaterales -->
+                <div class="bg-brand-card p-5 rounded-2xl border border-brand-border space-y-3">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-2">
+                        <h4 class="font-serif font-bold text-brand-dark">Hermanos y Sobrinos</h4>
+                        <span class="text-xs px-2 py-0.5 rounded bg-brand-dark/10 text-brand-dark font-medium">Sucesión</span>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                        <div onclick="openGenealogyModal('sopa')" class="p-3 bg-brand-highlight/30 hover:bg-brand-highlight rounded-xl cursor-pointer transition border border-transparent hover:border-brand-secondary">
+                            <span class="font-bold text-brand-dark block text-sm">Juan Antonio de los Ríos "El Sopa"</span>
+                            <span class="text-brand-muted">Hermano. Cantaor profesional en peñas, fiestas privadas y Casa Patas (Madrid).</span>
+                        </div>
+                        <div onclick="openGenealogyModal('ramon')" class="p-3 bg-brand-highlight/30 hover:bg-brand-highlight rounded-xl cursor-pointer transition border border-transparent hover:border-brand-secondary">
+                            <span class="font-bold text-brand-dark block text-sm">Ramón de los Ríos</span>
+                            <span class="text-brand-muted">Hermano. Compositor para Maita Vende Ca, Cherokee e Indikela.</span>
+                        </div>
+                        <div onclick="openGenealogyModal('rancapinochico')" class="p-3 bg-brand-highlight/30 hover:bg-brand-highlight rounded-xl cursor-pointer transition border border-transparent hover:border-brand-secondary">
+                            <span class="font-bold text-brand-primary block text-sm">Rancapino Chico</span>
+                            <span class="text-brand-muted">Sobrino. Heredero y continuador de la línea interpretativa de los Núñez.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: ESTÉTICA CANTAORA Y CANTE DE CUARTO -->
+        <section id="seccion-estetica" class="scroll-mt-20 space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-serif text-2xl font-bold text-brand-dark flex items-center gap-2">
+                    <span class="text-brand-primary">&#10022;</span> 3. Estética Cantaora, Compás y Cante de Cuarto
+                </h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Esta sección explora la propuesta estilística de El Pititi: su virtuosismo rítmico, su rechazo a los condicionantes comerciales y su devoción por el ámbito íntimo de las reuniones flamencas.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <!-- Explicación de la Estética -->
+                <div class="space-y-4 text-sm leading-relaxed">
+                    <div class="bg-brand-card p-5 rounded-2xl border border-brand-border space-y-3">
+                        <h4 class="font-serif font-bold text-lg text-brand-primary">El Dominio Métrico: Bulerías e Incorruptibilidad</h4>
+                        <p class="text-brand-dark">
+                            La flamencología sitúa a Manuel "El Pititi" entre los máximos exponentes del cante genuino ajeno a imperativos comerciales. Su sello distintivo fue su dominio magistral del compás por bulerías, caracterizado por una <strong class="text-brand-primary">aparente anarquía rítmica</strong>.
+                        </p>
+                        <p class="text-brand-muted text-xs">
+                            El Pititi poseía la capacidad técnica de estirar o acortar los tercios, jugando con dilataciones rubato insólitas sin salirse jamás de la métrica exacta del estilo, una virtud reservada a los elegidos del compás.
+                        </p>
+                    </div>
+
+                    <div class="bg-brand-card p-5 rounded-2xl border border-brand-border space-y-3">
+                        <h4 class="font-serif font-bold text-lg text-brand-dark">El Cante de Cuarto vs. El Escenario</h4>
+                        <p class="text-brand-dark">
+                            A pesar de haber recorrido escenarios de Japón, Sudamérica y Europa con Manuela Carrasco y Yoko Komatsubara, su verdadero hábitat fue el <strong class="text-brand-dark">cante de cuarto</strong>: la reunión íntima a puerta cerrada.
+                        </p>
+                        <p class="text-brand-muted text-xs">
+                            Allí, libre del yugo del reloj y la comercialidad, brotaba su voz gitanísima y desgarrada, buscando la catarsis expresiva que atraía a las mayores figuras de la época.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Gráfico Chart.js: Distribución de Dedicación Artística -->
+                <div class="bg-brand-card p-6 rounded-2xl border border-brand-border flex flex-col items-center justify-center">
+                    <h4 class="font-serif font-bold text-base text-brand-dark mb-1 text-center">Estimación de Espacios de Ejecución de El Pititi</h4>
+                    <p class="text-xs text-brand-muted mb-4 text-center">Predominio del ámbito privado e íntimo sobre el circuito comercial</p>
+
+                    <div class="chart-container">
+                        <canvas id="chartEstetica"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: RED DE PERSONAS INFLUYENTES Y RELACIONADAS -->
+        <section id="seccion-red" class="scroll-mt-20 space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-serif text-2xl font-bold text-brand-dark flex items-center gap-2">
+                    <span class="text-brand-primary">&#10022;</span> 4. Red de Personas Vinculadas a su Vida
+                </h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Directorio interactivo de las figuras clave que influyeron en su formación, lo acompañaron en los escenarios o buscaron activamente su cante en reuniones privadas.
+                </p>
+            </div>
+
+            <!-- Filtros y Buscador -->
+            <div class="flex flex-col sm:flex-row gap-4 items-center justify-between bg-brand-card p-4 rounded-xl border border-brand-border">
+                <!-- Botones de Filtro -->
+                <div class="flex flex-wrap gap-2 text-xs" id="people-filters">
+                    <button onclick="filterPeople('all')" class="filter-btn active px-3 py-1.5 rounded-lg bg-brand-primary text-white font-medium transition">Todos (18)</button>
+                    <button onclick="filterPeople('familia')" class="filter-btn px-3 py-1.5 rounded-lg bg-brand-highlight text-brand-dark hover:bg-brand-secondary/20 transition">Familia Directa</button>
+                    <button onclick="filterPeople('maestros')" class="filter-btn px-3 py-1.5 rounded-lg bg-brand-highlight text-brand-dark hover:bg-brand-secondary/20 transition">Mentores y Cuadros</button>
+                    <button onclick="filterPeople('admiradores')" class="filter-btn px-3 py-1.5 rounded-lg bg-brand-highlight text-brand-dark hover:bg-brand-secondary/20 transition">Cantaores y Admiradores</button>
+                </div>
+
+                <!-- Input Buscador -->
+                <div class="w-full sm:w-64">
+                    <input type="text" id="people-search" oninput="searchPeople()" placeholder="Buscar por nombre o rol..." class="w-full text-xs px-3 py-2 rounded-lg border border-brand-border bg-brand-bg focus:outline-none focus:ring-1 focus:ring-brand-primary">
+                </div>
+            </div>
+
+            <!-- Grid de Personas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="people-grid">
+                <!-- Generado dinámicamente mediante JavaScript -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: EL PUERTO DE SANTA MARÍA Y HOMENAJES -->
+        <section id="seccion-puerto" class="scroll-mt-20 space-y-6">
+            <div class="border-b border-brand-border pb-4">
+                <h3 class="font-serif text-2xl font-bold text-brand-dark flex items-center gap-2">
+                    <span class="text-brand-primary">&#10022;</span> 5. Arraigo Portuense y Reconocimientos
+                </h3>
+                <p class="text-sm text-brand-muted mt-1">
+                    Geografía vital en El Puerto de Santa María y los actos conmemorativos celebrados en su honor a lo largo de las décadas.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Enclaves Portuenses -->
+                <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-4">
+                    <h4 class="font-serif font-bold text-lg text-brand-dark">Lugares Emblemáticos en El Puerto</h4>
+                    <div class="space-y-3 text-xs">
+                        <div class="p-3 bg-brand-bg rounded-xl border border-brand-border">
+                            <span class="font-bold text-brand-primary text-sm block">Calle Santa Clara</span>
+                            <span class="text-brand-muted">Hogar de infancia tras su traslado desde Chiclana. Enclave tradicional gitano portuense.</span>
+                        </div>
+                        <div class="p-3 bg-brand-bg rounded-xl border border-brand-border">
+                            <span class="font-bold text-brand-dark text-sm block">Barriada de los Marineros</span>
+                            <span class="text-brand-muted">Barrio popular donde transcurrió gran parte de su vida cotidiana y convivencia vecinal.</span>
+                        </div>
+                        <div class="p-3 bg-brand-bg rounded-xl border border-brand-border">
+                            <span class="font-bold text-brand-dark text-sm block">Cine Moderno & Bar Fermesa</span>
+                            <span class="text-brand-muted">Escenarios emblemáticos de sus actuaciones tempranas y primeros homenajes multitudinarios.</span>
+                        </div>
+                        <div class="p-3 bg-brand-bg rounded-xl border border-brand-border">
+                            <span class="font-bold text-brand-dark text-sm block">Peña Flamenca Tomás El Nitri</span>
+                            <span class="text-brand-muted">Santuario peñístico donde ofreció recitales memorares de cante jondo.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Histórico de Homenajes Póstumos y en Vida -->
+                <div class="lg:col-span-2 bg-brand-card p-6 rounded-2xl border border-brand-border space-y-4">
+                    <h4 class="font-serif font-bold text-lg text-brand-dark">Homenajes Dedicados a Manuel "El Pititi"</h4>
+                    
+                    <div class="space-y-4 text-xs sm:text-sm">
+                        <div class="flex gap-4 p-4 rounded-xl bg-brand-highlight/30 border border-brand-border">
+                            <div class="font-serif font-bold text-brand-primary text-lg sm:text-xl shrink-0">1990s</div>
+                            <div>
+                                <h5 class="font-bold text-brand-dark">Homenaje Histórico en el Cine Moderno</h5>
+                                <p class="text-brand-muted text-xs mt-1">
+                                    Festival benéfico y conmemorativo en El Puerto de Santa María que contó con la participación estelar de <strong class="text-brand-dark">Camarón de la Isla</strong>, <strong class="text-brand-dark">Luis de la Pica</strong> y <strong class="text-brand-dark">Moraíto Chico</strong>, certificando el respeto mutuo entre figuras de época.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 p-4 rounded-xl bg-brand-highlight/30 border border-brand-border">
+                            <div class="font-serif font-bold text-brand-secondary text-lg sm:text-xl shrink-0">2009 / 15</div>
+                            <div>
+                                <h5 class="font-bold text-brand-dark">Reconocimientos de la Afición en Bar Fermesa</h5>
+                                <p class="text-brand-muted text-xs mt-1">
+                                    Encuentros organizados por peñistas y aficionados portuenses para poner en valor su aportación ininterrumpida al cante de la tierra.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 p-4 rounded-xl bg-brand-primary text-white border border-brand-primary">
+                            <div class="font-serif font-bold text-brand-secondary text-lg sm:text-xl shrink-0">2024</div>
+                            <div>
+                                <h5 class="font-bold text-white">Homenaje Póstumo "Por Derecho" (Peña Al Alma)</h5>
+                                <p class="text-white/80 text-xs mt-1">
+                                    Celebrado el <strong class="text-white">9 de marzo de 2024</strong> en el Salón de Actos del Colegio SAFA San Luis de El Puerto. Contó con un grandioso elenco de cantaores y tocaores de la zona, honrando su memoria y consolidando su lugar en la historia del flamenco gaditano.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Genealógico Explicativo -->
+    <div id="genealogy-modal" class="fixed inset-0 bg-brand-dark/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-brand-card rounded-2xl max-w-lg w-full p-6 border border-brand-border space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                <h4 id="modal-title" class="font-serif font-bold text-lg text-brand-dark">Detalle Genealógico</h4>
+                <button onclick="closeGenealogyModal()" class="text-brand-muted hover:text-brand-dark font-bold text-lg">&times;</button>
+            </div>
+            <div id="modal-body" class="text-xs sm:text-sm text-brand-muted space-y-2 leading-relaxed">
+                <!-- Contenido Modal -->
+            </div>
+            <div class="text-right pt-2">
+                <button onclick="closeGenealogyModal()" class="px-4 py-2 bg-brand-primary text-white text-xs rounded-xl font-medium hover:bg-brand-primaryHover">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-brand-dark text-white border-t border-brand-border/20 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-serif text-sm font-bold tracking-wide">Manuel de los Ríos Núñez "El Pititi" (1960 - 2023)</p>
+            <p class="text-xs text-white/60">Historiografía rigorista e investigación del arte flamenco de El Puerto de Santa María</p>
+        </div>
+    </footer>
+
+    <!-- JS Logic -->
+    <script>
+        // --- DATA DE HITOS CRONOLÓGICOS ---
+        const timelineData = [
+            { year: '1960', title: 'Nacimiento en Chiclana', desc: 'Nace el 14 de diciembre en Chiclana de la Frontera, trasladándose a los pocos meses con sus padres a la calle Santa Clara en El Puerto de Santa María.' },
+            { year: '1971', title: 'Debut a los 10 años', desc: 'Se presenta formalmente en el Cine Moderno de El Puerto acompañado por la guitarra de Antonio Núñez.' },
+            { year: '1976', title: 'Fiesta del Cante de los Puertos', desc: 'A los 11 años comparte cartel oficial con figuras de la talla de Antonio Mairena y La Perla de Cádiz.' },
+            { year: '1980s', title: 'Giras Internacionales', desc: 'Descubierto en Córdoba por Yoko Komatsubara. Realiza giras por Japón, se integra en la compañía de Manuela Carrasco y viaja con la agencia de Pulpón por Europa, Asia y Sudamérica.' },
+            { year: '1990s', title: 'Cante de Cuarto y Homenajes', desc: 'Consolidación como figura de culto del cante no comercial. Camarón de la Isla y Moraíto Chico participan en su homenaje en el Cine Moderno.' },
+            { year: '2023', title: 'Fallecimiento', desc: 'Fallece el 24 de agosto en El Puerto de Santa María a los 62 años de edad.' },
+            { year: '2024', title: 'Homenaje Póstumo', desc: 'El 9 de marzo de 2024 la Peña Flamenca Al Alma organiza un magno homenaje en SAFA San Luis (El Puerto) con amplio elenco.' }
+        ];
+
+        // --- DATA DE PERSONAS INFLUYENTES ---
+        const peopleData = [
+            { name: 'José de los Ríos "El Loco"', category: 'familia', role: 'Padre', bio: 'Bailaor portuense profesional en los tablaos de Madrid en los años 60.' },
+            { name: 'Gabriela Núñez Núñez', category: 'familia', role: 'Madre', bio: 'Matrona chiclanera perteneciente a la importante saga cantaora de los Núñez.' },
+            { name: 'José de los Ríos Suárez "El Loco"', category: 'familia', role: 'Abuelo Paterno', bio: 'Cantaor por seguiriya y soleá. Maestro inicial que le enseñó los pregones de Macandé.' },
+            { name: 'Antonia y María "La Obispa"', category: 'familia', role: 'Bisabuelas', bio: 'Cantaoras domésticas que transmitieron alboreás y tientos en Chiclana y El Puerto.' },
+            { name: 'Alonso Núñez "Rancapino"', category: 'familia', role: 'Tío Carnal', bio: 'Referente absoluto del cante por soleá y bulerías, compañero de vivencias.' },
+            { name: 'Ramón Núñez "Orillo del Puerto"', category: 'familia', role: 'Tío Carnal', bio: 'Cantaor comarcal de gran solera y mentor en sus años tempranos.' },
+            { name: 'Juan Antonio "El Sopa"', category: 'familia', role: 'Hermano', bio: 'Cantaor profesional en peñas y escenarios icónicos como Casa Patas en Madrid.' },
+            { name: 'Ramón de los Ríos', category: 'familia', role: 'Hermano', bio: 'Compositor prolífico para Maita Vende Ca, Cherokee e Indikela.' },
+            { name: 'Rancapino Chico', category: 'familia', role: 'Sobrino', bio: 'Continuador de la estirpe y cantaor referente en el panorama actual.' },
+            { name: 'Antonio Villar', category: 'maestros', role: 'Profesor de Guitarra', bio: 'Guitarrista portuense que le enseñó a tocar la guitarra desde los 13 años.' },
+            { name: 'Antonio Núñez', category: 'maestros', role: 'Guitarrista de Debut', bio: 'Acompañó a El Pititi en sus primeras intervenciones infantiles en 1971 y 1976.' },
+            { name: 'Yoko Komatsubara', category: 'maestros', role: 'Bailaora y Directora', bio: 'Lo descubrió en Córdoba y lo contrató para sus giras teatrales por Japón.' },
+            { name: 'Manuela Carrasco', category: 'maestros', role: 'Bailaora', bio: 'Incorporó a El Pititi como cantaor de su cuadro flamenco en importantes giras.' },
+            { name: 'Jesús Antonio Pulpón', category: 'maestros', role: 'Representante', bio: 'Mánager histórico que gestionó sus actuaciones internacionales por América y Asia.' },
+            { name: 'Camarón de la Isla', category: 'admiradores', role: 'Cantaor / Admirador', bio: 'Buscaba el cante privado de El Pititi en reuniones e intervino en su homenaje de los 90.' },
+            { name: 'Antonio Mairena', category: 'admiradores', role: 'Maestro del Cante', bio: 'Compartió cartel con Manuel en 1976 y elogió públicamente su precocidad.' },
+            { name: 'Enrique Morente y Agujetas', category: 'admiradores', role: 'Grandes Maestros', bio: 'Aficionados a escuchar la anarquía métrica e intensidad de El Pititi en privado.' },
+            { name: 'Pansequito y Moraíto Chico', category: 'admiradores', role: 'Coetáneos Flamencos', bio: 'Elogiaron su metal gitano y participaron en veladas singulares en El Puerto.' }
+        ];
+
+        // --- DATA DE MODAL GENEALÓGICO ---
+        const modalContent = {
+            nitri: {
+                title: 'Tomás el Nitri (Antepasado Dinástico)',
+                body: 'Figura mítica del cante flamenco y primer galardonado con la Llave de Oro del Cante (1868). La familia de Manuel "El Pititi" guarda en su memoria oral la filiación directa con esta estirpe, transmitiendo sus formas cantaoras primitivas a través de las ramas familiares gaditanas.'
+            },
+            obispas: {
+                title: 'Antonia y María García Moreno ("Las Obispas")',
+                body: 'Bisabuelas de Manuel en Chiclana y El Puerto de Santa María. Conservadoras de la tradición oral doméstica, célebres por su ejecución en fiestas gitanas privadas de alboreás, tientos y tangos de la comarca.'
+            },
+            padres: {
+                title: 'José de los Ríos "El Loco" y Gabriela Núñez',
+                body: 'José de los Ríos fue un bailaor de acusada personalidad en los tablaos de Madrid en los sesenta. Gabriela Núñez, representante de la saga de cantaores chiclaneros, aportó la impronta cantaora que Manuel heredó desde la cuna.'
+            },
+            rancapino: {
+                title: 'Alonso Núñez "Rancapino" (Tío Carnal)',
+                body: 'Hermano de su madre. Una de las máximas figuras de la historia del cante jondo. Mantuvo con Manuel una estrecha complicidad cantaora, compartiendo multitud de reuniones privadas donde intercambiaban coplas y estilos.'
+            },
+            orillo: {
+                title: 'Ramón Núñez "Orillo del Puerto" (Tío Carnal)',
+                body: 'Referente cantaor imprescindible de la comarca de Los Puertos. Tuvo una influencia determinante en los primeros pasos infantiles de Manuel, enseñándole la colocación de la voz y el duende tradicional.'
+            },
+            sopa: {
+                title: 'Juan Antonio de los Ríos "El Sopa" (Hermano)',
+                body: 'Hermano de Manuel que profesionalizó su trayectoria en el cante de acompañamiento y de peñas, siendo figura muy querida en escenarios emblemáticos de Madrid como Casa Patas.'
+            },
+            ramon: {
+                title: 'Ramón de los Ríos (Hermano)',
+                body: 'Músico y compositor que encauzó su talento hacia el flamenco-pop y nuevo flamenco, firmando composiciones para grupos populares como Maita Vende Ca, Cherokee e Indikela.'
+            },
+            rancapinochico: {
+                title: 'Rancapino Chico (Sobrino)',
+                body: 'Sobresaliente cantaor actual, encargado de mantener viva la pureza y el paladar cantaor de la dinastía Núñez en los festivales más importantes de España.'
+            }
+        };
+
+        // Initialize App Functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            initTimeline();
+            initChart();
+            renderPeople(peopleData);
+        });
+
+        // Navigation Scroll
+        function scrollToSection(id) {
+            const section = document.getElementById(id);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Timeline Logic
+        function initTimeline() {
+            const container = document.getElementById('timeline-buttons');
+            container.innerHTML = timelineData.map((item, index) => `
+                <button onclick="selectTimeline(${index})" id="timeline-btn-${index}" class="timeline-btn shrink-0 px-4 py-2 rounded-xl border text-xs font-serif font-bold transition ${index === 0 ? 'bg-brand-primary text-white border-brand-primary' : 'bg-brand-card text-brand-dark border-brand-border hover:bg-brand-highlight'}">
+                    ${item.year}
+                </button>
+            `).join('');
+
+            selectTimeline(0);
+        }
+
+        function selectTimeline(index) {
+            document.querySelectorAll('.timeline-btn').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.className = 'timeline-btn shrink-0 px-4 py-2 rounded-xl border text-xs font-serif font-bold transition bg-brand-primary text-white border-brand-primary shadow-sm';
+                } else {
+                    btn.className = 'timeline-btn shrink-0 px-4 py-2 rounded-xl border text-xs font-serif font-bold transition bg-brand-card text-brand-dark border-brand-border hover:bg-brand-highlight';
+                }
+            });
+
+            const data = timelineData[index];
+            const detailCard = document.getElementById('timeline-detail-card');
+            detailCard.innerHTML = `
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="font-serif font-bold text-lg text-brand-primary">${data.year}</span>
+                    <span class="text-sm font-bold text-brand-dark">${data.title}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-brand-muted leading-relaxed">${data.desc}</p>
+            `;
+        }
+
+        // Genealogy Modal Logic
+        function openGenealogyModal(key) {
+            const data = modalContent[key];
+            if (data) {
+                document.getElementById('modal-title').innerText = data.title;
+                document.getElementById('modal-body').innerText = data.body;
+                document.getElementById('genealogy-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeGenealogyModal() {
+            document.getElementById('genealogy-modal').classList.add('hidden');
+        }
+
+        // Chart.js Setup
+        function initChart() {
+            const ctx = document.getElementById('chartEstetica').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Cante de Cuarto (Privado)', 
+                        'Peñas y Festivales Locales', 
+                        'Giras Teatro Internacional', 
+                        'Tablaos / Escenario Comercial'
+                    ],
+                    datasets: [{
+                        data: [55, 25, 12, 8],
+                        backgroundColor: [
+                            '#8C2B1D', // Rojo Almagra
+                            '#D99B26', // Albero
+                            '#221C1A', // Carbón
+                            '#E8E2D9'  // Tiza / Muted
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 11
+                                },
+                                color: '#221C1A',
+                                padding: 12,
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + '% dedicación';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        // Render People Grid
+        function renderPeople(list) {
+            const grid = document.getElementById('people-grid');
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-brand-muted">No se encontraron personas con ese criterio.</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(person => `
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border space-y-2 hover:border-brand-secondary transition">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h5 class="font-bold text-sm text-brand-dark">${person.name}</h5>
+                            <span class="text-[11px] font-semibold text-brand-primary block">${person.role}</span>
+                        </div>
+                        <span class="w-6 h-6 rounded-full bg-brand-highlight flex items-center justify-center text-[10px] font-serif font-bold text-brand-dark">
+                            ${person.name.charAt(0)}
+                        </span>
+                    </div>
+                    <p class="text-xs text-brand-muted leading-relaxed">${person.bio}</p>
+                </div>
+            `).join('');
+        }
+
+        // Filter People Function
+        function filterPeople(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-primary', 'text-white');
+                btn.classList.add('bg-brand-highlight', 'text-brand-dark');
+            });
+            event.target.classList.remove('bg-brand-highlight', 'text-brand-dark');
+            event.target.classList.add('bg-brand-primary', 'text-white');
+
+            if (category === 'all') {
+                renderPeople(peopleData);
+            } else {
+                const filtered = peopleData.filter(p => p.category === category);
+                renderPeople(filtered);
+            }
+        }
+
+        // Search People
+        function searchPeople() {
+            const query = document.getElementById('people-search').value.toLowerCase();
+            const filtered = peopleData.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.role.toLowerCase().includes(query) ||
+                p.bio.toLowerCase().includes(query)
+            );
+            renderPeople(filtered);
+        }
+    </script>
+</body>
+</html>
