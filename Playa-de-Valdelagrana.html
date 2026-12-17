@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia y Evolución Litoral de Valdelagrana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sand: {
+                            50: '#FDFBF7',
+                            100: '#F7F3E9',
+                            200: '#EFE6D5',
+                            300: '#E2D3B7',
+                            800: '#785E38',
+                        },
+                        coastal: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            600: '#0284C7',
+                            800: '#075985',
+                            900: '#0C4A6E',
+                        },
+                        salina: {
+                            600: '#0D9488',
+                            700: '#0F766E',
+                        },
+                        ochre: {
+                            500: '#D97706',
+                            600: '#B45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F3E9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="bg-sand-50 text-slate-800 font-sans antialiased selection:bg-coastal-100 selection:text-coastal-900">
+
+    <!-- Chosen Palette: Warm Sand & Coastal Teal (Fondo neutro cálido arena #FDFBF7, Primario Mar de Cádiz #0C4A6E / #0284C7, Acento Dorado Salina #D97706 y Salina Teal #0D9488) -->
+    <!-- Application Structure Plan: La aplicación está organizada en 5 módulos temáticos exploratorios: 1) Visión Global y Cifras Clave, 2) Cronograma Interactivo y Etapas Geohistóricas, 3) Evolución Socio-Económica (Del Coto a las Carreras de Motos), 4) Transformación Urbana y Arquitectura (Motel Meliá vs Bloque Exento), 5) Directorio Prosopográfico Filtrable (Personalidades Ilustres) y Métricas del Ecosistema. Se eligió esta arquitectura modular no lineal para que el usuario pueda alternar entre la dimensión ambiental/geográfica, la historia social y el catálogo de personajes sin la aridez de un documento continuo. -->
+    <!-- Visualization & Content Choices: 
+       - Línea Temporal Geohistórica -> Selector de Épocas + Tarjeta Dinámica en JS -> Permite ver el impacto antrópico y cambios geográficos por eras.
+       - Dimensiones de la Costa y Parque Toruños -> Gráfico de Barras / Donut con Chart.js (Canvas) -> Permite comparar el sector urbano vs sector virgen de Levante y hectáreas protegidas.
+       - Evolución Temática de Usos del Suelo -> Gráfico de Líneas/Área con Chart.js (Canvas) -> Representa conceptualmente la transición de Salina/Coto a Turismo/Conservación.
+       - Directorio de Personalidades -> Tabla Interactiva con Búsqueda en Vivo y Filtros de Época/Rol -> Facilita la consulta rápida de las 10 figuras históricas mencionadas en el reporte.
+       Confirmado: Se prescinde totalmente de SVG y Mermaid.js. Toda la gráfica utiliza Canvas (Chart.js) y Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header / Hero Banner -->
+    <header class="bg-gradient-to-r from-coastal-900 via-coastal-800 to-salina-700 text-white border-b-4 border-ochre-500 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="max-w-3xl">
+                    <span class="inline-block px-3 py-1 bg-ochre-500 text-white text-xs font-bold tracking-wider uppercase rounded-full mb-3 shadow-sm">
+                        El Puerto de Santa María • Bahía de Cádiz
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
+                        Playa de Valdelagrana
+                    </h1>
+                    <p class="mt-3 text-lg md:text-xl text-coastal-100 font-light">
+                        Memoria Histórica, Génesis Geomorfológica y Transformación Urbana
+                    </p>
+                    <p class="mt-2 text-sm text-coastal-200 max-w-2xl">
+                        Un recorrido interactivo desde la ensenada del Holoceno y el canal de los Balbo (19 a. C.) hasta el esplendor del turismo racionalista y la conservación ambiental contemporánea.
+                    </p>
+                </div>
+                <!-- Mini Quick Stats -->
+                <div class="grid grid-cols-2 gap-3 w-full md:w-auto text-center shrink-0">
+                    <div class="bg-white/10 backdrop-blur-md p-3 rounded-lg border border-white/20">
+                        <div class="text-2xl font-black text-amber-300">5.000+</div>
+                        <div class="text-xs text-coastal-100">Años de Génesis</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md p-3 rounded-lg border border-white/20">
+                        <div class="text-2xl font-black text-amber-300">19 a. C.</div>
+                        <div class="text-xs text-coastal-100">Canal de los Balbo</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md p-3 rounded-lg border border-white/20">
+                        <div class="text-2xl font-black text-amber-300">1.000+ ha</div>
+                        <div class="text-xs text-coastal-100">Parque Metropolitano</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md p-3 rounded-lg border border-white/20">
+                        <div class="text-2xl font-black text-amber-300">1698</div>
+                        <div class="text-xs text-coastal-100">Condado de Valdelagrana</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar sticky -->
+    <nav class="sticky top-0 z-50 bg-sand-100 border-b border-sand-300 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 overflow-x-auto no-scrollbar">
+                <div class="flex space-x-2 md:space-x-6 min-w-max">
+                    <button onclick="scrollToSection('geohistoria')" class="px-3 py-2 text-xs md:text-sm font-semibold text-slate-700 hover:text-coastal-800 border-b-2 border-transparent hover:border-coastal-800 transition-colors">
+                        1. Marco Geohistórico
+                    </button>
+                    <button onclick="scrollToSection('coto-salinas')" class="px-3 py-2 text-xs md:text-sm font-semibold text-slate-700 hover:text-coastal-800 border-b-2 border-transparent hover:border-coastal-800 transition-colors">
+                        2. Coto Señorial y Salinas
+                    </button>
+                    <button onclick="scrollToSection('urbanismo')" class="px-3 py-2 text-xs md:text-sm font-semibold text-slate-700 hover:text-coastal-800 border-b-2 border-transparent hover:border-coastal-800 transition-colors">
+                        3. Urbanismo y Turismo
+                    </button>
+                    <button onclick="scrollToSection('morfologia')" class="px-3 py-2 text-xs md:text-sm font-semibold text-slate-700 hover:text-coastal-800 border-b-2 border-transparent hover:border-coastal-800 transition-colors">
+                        4. Geometría Litoral
+                    </button>
+                    <button onclick="scrollToSection('personalidades')" class="px-3 py-2 text-xs md:text-sm font-semibold text-slate-700 hover:text-coastal-800 border-b-2 border-transparent hover:border-coastal-800 transition-colors">
+                        5. Personalidades Históricas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- SECTION 1: MARCO GEOHISTÓRICO -->
+        <section id="geohistoria" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-sand-200">
+            <div class="border-b border-sand-200 pb-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-ochre-600">Sección I</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-coastal-900 mt-1">
+                    Marco Geohistórico y Génesis Litoral
+                </h2>
+                <p class="text-slate-600 text-sm md:text-base mt-2">
+                    Esta sección examina la formación física de la fachada marina de Valdelagrana. Explore la evolución interactiva desde el retroceso estuarino en el Holoceno Medio hasta la reestructuración fluvial efectuada en la Hispania Romana y la posterior ordenación alfonsina.
+                </p>
+            </div>
+
+            <!-- Timeline Interactive Module -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Timeline Controls / Selectors -->
+                <div class="lg:col-span-5 space-y-3">
+                    <h3 class="text-sm font-bold uppercase text-slate-500 tracking-wider mb-2">Seleccione una Etapa Geohistórica:</h3>
+                    
+                    <button onclick="setEra(0)" id="era-btn-0" class="era-btn w-full text-left p-3.5 rounded-lg border transition-all flex items-center justify-between bg-coastal-50 border-coastal-600 shadow-sm">
+                        <div>
+                            <div class="font-bold text-coastal-900 text-sm">Holoceno Medio (c. 3000 a. C.)</div>
+                            <div class="text-xs text-slate-500">Ensenada marina abierta e interior</div>
+                        </div>
+                        <span class="text-coastal-600 font-bold text-lg">›</span>
+                    </button>
+
+                    <button onclick="setEra(1)" id="era-btn-1" class="era-btn w-full text-left p-3.5 rounded-lg border transition-all flex items-center justify-between bg-sand-50 border-sand-300 hover:border-coastal-300">
+                        <div>
+                            <div class="font-bold text-coastal-900 text-sm">Época Romana (siglo I a. C.)</div>
+                            <div class="text-xs text-slate-500">Desvío de los Balbo y Portus Gaditanus</div>
+                        </div>
+                        <span class="text-slate-400 font-bold text-lg">›</span>
+                    </button>
+
+                    <button onclick="setEra(2)" id="era-btn-2" class="era-btn w-full text-left p-3.5 rounded-lg border transition-all flex items-center justify-between bg-sand-50 border-sand-300 hover:border-coastal-300">
+                        <div>
+                            <div class="font-bold text-coastal-900 text-sm">Baja Edad Media (Siglo XIII)</div>
+                            <div class="text-xs text-slate-500">Dominio Islámico y Reconquista de 1260</div>
+                        </div>
+                        <span class="text-slate-400 font-bold text-lg">›</span>
+                    </button>
+
+                    <button onclick="setEra(3)" id="era-btn-3" class="era-btn w-full text-left p-3.5 rounded-lg border transition-all flex items-center justify-between bg-sand-50 border-sand-300 hover:border-coastal-300">
+                        <div>
+                            <div class="font-bold text-coastal-900 text-sm">Edad Moderna (Siglos XVII–XVIII)</div>
+                            <div class="text-xs text-slate-500">La Isleta, Coto Cinegético y Salinas</div>
+                        </div>
+                        <span class="text-slate-400 font-bold text-lg">›</span>
+                    </button>
+
+                    <button onclick="setEra(4)" id="era-btn-4" class="era-btn w-full text-left p-3.5 rounded-lg border transition-all flex items-center justify-between bg-sand-50 border-sand-300 hover:border-coastal-300">
+                        <div>
+                            <div class="font-bold text-coastal-900 text-sm">Época Contemporánea (Siglo XX-XXI)</div>
+                            <div class="text-xs text-slate-500">Consolidación urbana y Parque Natural</div>
+                        </div>
+                        <span class="text-slate-400 font-bold text-lg">›</span>
+                    </button>
+                </div>
+
+                <!-- Era Detail Card Display -->
+                <div class="lg:col-span-7 bg-sand-50 border border-sand-300 rounded-xl p-6 relative min-h-[340px] flex flex-col justify-between shadow-inner">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-sand-300 pb-3 mb-4">
+                            <span id="era-badge" class="px-2.5 py-1 bg-coastal-800 text-white text-xs font-semibold rounded">
+                                c. 3000 a. C.
+                            </span>
+                            <span class="text-xs text-slate-500 font-mono">Registro Geohistórico</span>
+                        </div>
+                        
+                        <h4 id="era-title" class="text-xl font-bold text-coastal-900 mb-2">
+                            Holoceno Medio: La Ensenada Interior
+                        </h4>
+
+                        <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                            <p id="era-config" class="bg-white p-3 rounded-lg border border-sand-200">
+                                <strong class="text-coastal-800">Configuración Geográfica:</strong> Ensenada marina abierta con cota de agua que penetraba hasta la Sierra de San Cristóbal, el enclave de El Portal y las Mesas de Bolaño. Inexistencia del cordón dunar actual.
+                            </p>
+                            <p id="era-impact" class="bg-white p-3 rounded-lg border border-sand-200">
+                                <strong class="text-ochre-600">Dinámica Antrópica e Impacto:</strong> Ausencia de poblamiento estable en la franja litoral. Dinámica puramente natural de acarreo de sedimentos por el río Guadalete (denominado <i>Criso</i> en textos antiguos).
+                            </p>
+                            <p id="era-details" class="text-xs text-slate-600 italic">
+                                La acumulación aluvial progresiva, combinada con corrientes descritas por Estrabón y Avieno, inició el lento relleno del estuario.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-3 border-t border-sand-300 flex justify-between items-center text-xs text-slate-500">
+                        <span>Fuente: Investigaciones Históricas & Monografías Litorales</span>
+                        <span id="era-step-indicator">Etapa 1 de 5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Summary Table -->
+            <div class="mt-8 overflow-x-auto">
+                <h3 class="text-md font-bold text-coastal-900 mb-3">Sustrato Histórico Resumido</h3>
+                <table class="w-full text-left text-xs md:text-sm border-collapse bg-white rounded-lg overflow-hidden border border-sand-200 shadow-sm">
+                    <thead>
+                        <tr class="bg-coastal-900 text-white">
+                            <th class="p-3 font-semibold">Etapa Geohistórica</th>
+                            <th class="p-3 font-semibold">Configuración Geográfica Dominante</th>
+                            <th class="p-3 font-semibold">Dinámica Antrópica / Impacto Territorial</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sand-200 text-slate-700">
+                        <tr class="hover:bg-sand-50">
+                            <td class="p-3 font-bold text-coastal-800">Holoceno Medio (c. 3000 a. C.)</td>
+                            <td class="p-3">Ensenada marina abierta con cota hasta la Sierra de San Cristóbal.</td>
+                            <td class="p-3">Ausencia de poblamiento estable en la franja litoral.</td>
+                        </tr>
+                        <tr class="hover:bg-sand-50">
+                            <td class="p-3 font-bold text-coastal-800">Época Romana (siglo I a. C.)</td>
+                            <td class="p-3">Creación del canal de los Balbo y desvío del río Guadalete.</td>
+                            <td class="p-3">Consolidación de <i>Portus Gaditanus</i> como enclave comercial.</td>
+                        </tr>
+                        <tr class="hover:bg-sand-50">
+                            <td class="p-3 font-bold text-coastal-800">Baja Edad Media (Siglo XIII)</td>
+                            <td class="p-3">Desembocadura estuarina y formación de almarjales (Alcanatif).</td>
+                            <td class="p-3">Conquista por Alfonso X (1260) y reordenación de Santa María del Puerto.</td>
+                        </tr>
+                        <tr class="hover:bg-sand-50">
+                            <td class="p-3 font-bold text-coastal-800">Edad Moderna (Siglos XVII–XVIII)</td>
+                            <td class="p-3">Consolidación de la Isleta, pinedas y cordón dunar.</td>
+                            <td class="p-3">Explotación señorial del coto cinegético y salinas (Desamparados).</td>
+                        </tr>
+                        <tr class="hover:bg-sand-50">
+                            <td class="p-3 font-bold text-coastal-800">Época Contemporánea (Siglo XX)</td>
+                            <td class="p-3">Trama urbana consolidada e integración en el Parque Metropolitano.</td>
+                            <td class="p-3">Desarrollo turístico, edificación en altura y preservación ambiental.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 2: DEL COTO SEÑORIAL A LA PLAYA PÚBLICA -->
+        <section id="coto-salinas" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-sand-200">
+            <div class="border-b border-sand-200 pb-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-ochre-600">Sección II</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-coastal-900 mt-1">
+                    Del Coto Señorial y la Industria Salinera al Dominio Público
+                </h2>
+                <p class="text-slate-600 text-sm md:text-base mt-2">
+                    A lo largo de la Edad Moderna y hasta mediados del siglo XX, Valdelagrana fue una dehesa forestal, reserva cinegética de la alta nobleza y centro extractivo salinero. Descubra los acontecimientos clave que precedieron a su apertura pública.
+                </p>
+            </div>
+
+            <!-- Grid with Key Historical Milestones -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Card 1: El Coto de los Conejos -->
+                <div class="bg-sand-50 p-5 rounded-xl border border-sand-300 flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <div class="w-10 h-10 rounded-full bg-ochre-500 text-white font-bold flex items-center justify-center mb-3">
+                            1698
+                        </div>
+                        <h3 class="font-bold text-lg text-coastal-900 mb-2">
+                            El Coto del Conde de Valdelagrana
+                        </h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed mb-3">
+                            Históricamente denominado <i>"La Isleta"</i> o <i>"Bosque/Coto de los Conejos"</i> (citado por Polibio en el siglo II a.C.). El 3 de noviembre de 1698, el rey Carlos II otorgó el título de Conde de Valdelagrana a <strong>José Antonio Diego Anastasio de Godoy y Ponce de León</strong>.
+                        </p>
+                    </div>
+                    <div class="text-xs text-slate-500 border-t border-sand-300 pt-2">
+                        Vinculación con la Casa Ducal de Medinaceli.
+                    </div>
+                </div>
+
+                <!-- Card 2: Explotación Salinera -->
+                <div class="bg-sand-50 p-5 rounded-xl border border-sand-300 flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <div class="w-10 h-10 rounded-full bg-salina-600 text-white font-bold flex items-center justify-center mb-3">
+                            s. XVIII
+                        </div>
+                        <h3 class="font-bold text-lg text-coastal-900 mb-2">
+                            Industria Protoindustrial Salinera
+                        </h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed mb-3">
+                            Surgida en los esteros de Los Toruños. Destacó la <strong>Salina de Nuestra Señora de los Desamparados</strong>, equipada con tajerías, casas salineras y transporte en embarcaciones tradicionales (<i>candrayes</i>). Operó hasta su reconversión acuícola a fines del siglo XX.
+                        </p>
+                    </div>
+                    <div class="text-xs text-slate-500 border-t border-sand-300 pt-2">
+                        Producción de sal de marisma continentalizada.
+                    </div>
+                </div>
+
+                <!-- Card 3: Deportes en la Orilla (1956-1965) -->
+                <div class="bg-sand-50 p-5 rounded-xl border border-sand-300 flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <div class="w-10 h-10 rounded-full bg-coastal-600 text-white font-bold flex items-center justify-center mb-3">
+                            1956
+                        </div>
+                        <h3 class="font-bold text-lg text-coastal-900 mb-2">
+                            Paso a Dominio Público y Deportes
+                        </h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed mb-3">
+                            En los años 50 el área pasó a titularidad pública municipal. Entre 1956 y 1965, la orilla fue escenario de famosas <strong>carreras de motociclismo, ciclismo e hípica</strong>, aprovechando la amplitud y consistencia de la arena en las bajamares.
+                        </p>
+                    </div>
+                    <div class="text-xs text-slate-500 border-t border-sand-300 pt-2">
+                        Apertura al uso público y eventos de masas.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spotlight Box: La cacería aristocrática de 1688 -->
+            <div class="bg-gradient-to-r from-coastal-900 to-coastal-800 text-white rounded-xl p-6 shadow-md">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs uppercase font-bold text-amber-300 tracking-wider">Acontecimiento Histórico Documentado</span>
+                        <h3 class="text-xl font-bold mt-1">La Gran Cacería Aristocrática de 1688</h3>
+                        <p class="text-sm text-coastal-100 mt-2 max-w-3xl leading-relaxed">
+                            El 2 de agosto de 1688 se celebró un magno evento cinegético para festejar el 27º cumpleaños de <strong>Luis Francisco de la Cerda y Aragón</strong>, IX Duque de Medinaceli. Documentos de la época detallan el despliegue de tiendas militares y galeras de bueyes para la servidumbre a orillas del río San Pedro.
+                        </p>
+                    </div>
+                    <div class="shrink-0 bg-white/10 p-4 rounded-lg border border-white/20 text-center">
+                        <span class="block text-2xl font-black text-amber-300">1688</span>
+                        <span class="text-xs text-coastal-200">IX Duque de Medinaceli</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: URBANISMO Y TURISMO -->
+        <section id="urbanismo" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-sand-200">
+            <div class="border-b border-sand-200 pb-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-ochre-600">Sección III</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-coastal-900 mt-1">
+                    Urbanismo, Estilo Arquitectónico y Desarrollo Turístico
+                </h2>
+                <p class="text-slate-600 text-sm md:text-base mt-2">
+                    La transición de la playa virgen a la urbanización moderna comenzó entre finales de los cincuenta y los años setenta. Explore la transformación desde el modelo racionalista del Motel Meliá Caballo Blanco hasta la arquitectura de bloques exentos.
+                </p>
+            </div>
+
+            <!-- Architectural Models Comparison Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch mb-8">
+                <!-- Paradigm 1: Caballo Blanco -->
+                <div class="border border-sand-300 rounded-xl p-6 bg-sand-50/50 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 bg-ochre-500 text-white text-xs font-bold rounded-full">Inaugurado el 7 de Abril de 1962</span>
+                            <span class="text-xs font-mono text-slate-500">Racionalismo Funcionalista</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-coastal-900 mb-2">Motel Meliá Caballo Blanco</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed mb-4">
+                            Impulsado por el empresario <strong>José Meliá Sinisterra</strong> a finales de los cincuenta, junto a la antigua N-IV. Fue el catalizador del turismo internacional en la Bahía de Cádiz.
+                        </p>
+                        <ul class="text-xs md:text-sm text-slate-600 space-y-2 mb-4">
+                            <li class="flex items-start gap-2">
+                                <span class="text-ochre-600 font-bold">•</span>
+                                <span><strong>Infraestructura pionera:</strong> 50 habitaciones con baño privado, teléfono, aire acondicionado y piscina iluminada.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-ochre-600 font-bold">•</span>
+                                <span><strong>Bendición e inauguración:</strong> Bendecido por el Obispo Tomás Gutiérrez Díez, con la presencia del Alcalde Luis Portillo Ruiz e inversores como Bodegas Caballero y José Guerrero Misa.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-ochre-600 font-bold">•</span>
+                                <span><strong>Centro Político y Social:</strong> Dirigido por Jerónimo Tavira y Juan Luis Ortega Rosillo. Estuvo operativo hasta 2005 (posteriormente demolido).</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-amber-100/60 p-3 rounded-lg border border-amber-200 text-xs text-amber-900 font-medium">
+                        Hito arquitectónico que fijó la proyección estival internacional de El Puerto.
+                    </div>
+                </div>
+
+                <!-- Paradigm 2: Década de 1970 - Bloque Exento -->
+                <div class="border border-sand-300 rounded-xl p-6 bg-sand-50/50 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 bg-coastal-800 text-white text-xs font-bold rounded-full">Años 1970 en adelante</span>
+                            <span class="text-xs font-mono text-slate-500">Estilo Internacional</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-coastal-900 mb-2">Torres Residenciales y Cooperativas</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed mb-4">
+                            En los años 70, la edificación viró hacia la alta densidad de bloques exentos multifamiliares para responder a la creciente demanda comarcal y veraniega.
+                        </p>
+                        <ul class="text-xs md:text-sm text-slate-600 space-y-2 mb-4">
+                            <li class="flex items-start gap-2">
+                                <span class="text-coastal-600 font-bold">•</span>
+                                <span><strong>Trazado Ortogonal:</strong> Estructurado en torno a la gran arteria de la Avenida de la Paz y el Paseo Marítimo peatonal para segregar el tráfico de la costa.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-coastal-600 font-bold">•</span>
+                                <span><strong>Parcelaciones Cooperativas:</strong> Destaca la Urbanización "Las Viñas", impulsada a inicios de los 70 por trabajadores del gremio de la vid del Marco de Jerez en fincas del Marqués de Bonanza (Mauricio González Gordon).</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-coastal-600 font-bold">•</span>
+                                <span><strong>Consolidación Hotelera:</strong> Implantación posterior de equipamientos como el Hotel Puertobahía.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-coastal-100/60 p-3 rounded-lg border border-coastal-200 text-xs text-coastal-900 font-medium">
+                        Configuración de la trama urbana residencial masiva y multifamiliar actual.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conceptual Evolution Chart Container -->
+            <div class="bg-sand-50 p-6 rounded-xl border border-sand-300">
+                <div class="mb-4">
+                    <h3 class="text-md font-bold text-coastal-900">Evolución Estimada del Uso del Suelo y Ocupación Urbana (Siglos XX-XXI)</h3>
+                    <p class="text-xs text-slate-500">Representación conceptual de la transición de espacio rústico/salinero a urbanización turística y reserva protegida.</p>
+                </div>
+                <!-- Chart Container Canvas Wrapper -->
+                <div class="chart-container">
+                    <canvas id="landUseChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: GEOMETRÍA LITORAL Y PARQUE METROPOLITANO -->
+        <section id="morfologia" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-sand-200">
+            <div class="border-b border-sand-200 pb-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-ochre-600">Sección IV</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-coastal-900 mt-1">
+                    Proyección Cartográfica, Morfología Actual y Parque Natural
+                </h2>
+                <p class="text-slate-600 text-sm md:text-base mt-2">
+                    En la actualidad, Valdelagrana combina un frente urbano hiperfrecuentado con una extensa reserva virgen integrada en el Parque Metropolitano Marisma de los Toruños y Pinar de la Algaida.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Text Data Details -->
+                <div class="lg:col-span-6 space-y-4 text-sm text-slate-700">
+                    <div class="bg-sand-50 p-4 rounded-lg border border-sand-300">
+                        <h3 class="font-bold text-coastal-900 text-base mb-1">Sector Urbano de Valdelagrana</h3>
+                        <p class="text-xs md:text-sm text-slate-600">
+                            Presenta una longitud aproximada de <strong>1,9 kilómetros</strong> con una anchura media de zona seca superior a los <strong>70 metros</strong>. Se caracteriza por aguas calmas, fina arena dorada y escasa pendiente.
+                        </p>
+                    </div>
+
+                    <div class="bg-sand-50 p-4 rounded-lg border border-sand-300">
+                        <h3 class="font-bold text-coastal-900 text-base mb-1">Playa de Levante (Tramo Virgen)</h3>
+                        <p class="text-xs md:text-sm text-slate-600">
+                            El cordón dunar se prolonga de forma ininterrumpida hacia el sur por más de <strong>6 kilómetros</strong> hasta alcanzar la boca del río San Pedro, conservando su dinámica litoral originaria.
+                        </p>
+                    </div>
+
+                    <div class="bg-salina-50 p-4 rounded-lg border border-salina-200">
+                        <h3 class="font-bold text-salina-800 text-base mb-1">Parque Metropolitano Los Toruños</h3>
+                        <p class="text-xs text-slate-700">
+                            Abarca más de <strong>1.000 hectáreas</strong> de pinar y marisma continentalizada. Protege la biodiversidad del ecosistema intermareal.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Morphological Chart Visualization -->
+                <div class="lg:col-span-6 bg-sand-50 p-5 rounded-xl border border-sand-300">
+                    <h3 class="text-sm font-bold text-coastal-900 mb-2 text-center">Comparativa Longitudinal de la Costa (Kilómetros)</h3>
+                    <div class="chart-container">
+                        <canvas id="beachLengthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: PROSOPOGRAFÍA / PERSONALIDADES HISTÓRICAS -->
+        <section id="personalidades" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-sand-200">
+            <div class="border-b border-sand-200 pb-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-ochre-600">Sección V</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-coastal-900 mt-1">
+                    Nómina Sistematizada de Personalidades Históricas
+                </h2>
+                <p class="text-slate-600 text-sm md:text-base mt-2">
+                    Directorio prosopográfico con el registro completo de las figuras que influyeron en la definición jurídica, social, urbana, eclesiástica e historiográfica de la Playa de Valdelagrana.
+                </p>
+            </div>
+
+            <!-- Interactive Filters and Search Bar -->
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
+                <!-- Search Input -->
+                <div class="w-full md:w-72">
+                    <label for="search-input" class="sr-only">Buscar personaje</label>
+                    <input type="text" id="search-input" onkeyup="filterPersons()" placeholder="🔍 Buscar por nombre, cargo o aporte..." class="w-full px-3.5 py-2 text-xs md:text-sm border border-sand-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-coastal-600 bg-sand-50">
+                </div>
+
+                <!-- Era Dropdown Filter -->
+                <div class="flex items-center gap-2 w-full md:w-auto">
+                    <span class="text-xs font-semibold text-slate-600 shrink-0">Filtrar Época:</span>
+                    <select id="era-filter" onchange="filterPersons()" class="w-full md:w-auto px-3 py-2 text-xs md:text-sm border border-sand-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-coastal-600 bg-sand-50">
+                        <option value="all">Todas las Épocas</option>
+                        <option value="moderna">Siglos XVII - XVIII (Nobleza y Coto)</option>
+                        <option value="xx-mid">Mediados Siglo XX (Hotel Meliá y Deportes)</option>
+                        <option value="xx-late">Finales S. XX - XXI (Investigación y Cronistas)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Responsive Table of Personalities -->
+            <div class="overflow-x-auto rounded-lg border border-sand-200 shadow-sm">
+                <table class="w-full text-left border-collapse bg-white text-xs md:text-sm" id="persons-table">
+                    <thead>
+                        <tr class="bg-coastal-900 text-white">
+                            <th class="p-3.5 font-semibold w-1/4">Nombre de la Personalidad</th>
+                            <th class="p-3.5 font-semibold w-1/4">Profesión, Cargo o Estatus</th>
+                            <th class="p-3.5 font-semibold w-1/6">Período de Vinculación</th>
+                            <th class="p-3.5 font-semibold w-1/3">Rol Histórico o Aportación Principal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sand-200 text-slate-700" id="persons-tbody">
+                        <!-- Data row 1 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="moderna">
+                            <td class="p-3.5 font-bold text-coastal-900">José Antonio Diego Anastasio de Godoy y Ponce de León</td>
+                            <td class="p-3.5">I Conde de Valdelagrana, Maestre de Campo, Gobernador de Alcántara.</td>
+                            <td class="p-3.5 font-mono text-xs">Concesión título (1698)</td>
+                            <td class="p-3.5">Primer titular del Condado de Valdelagrana, título nobiliario del que derivó la denominación topográfica del coto y la playa.</td>
+                        </tr>
+                        <!-- Data row 2 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="moderna">
+                            <td class="p-3.5 font-bold text-coastal-900">Luis Francisco de la Cerda y Aragón</td>
+                            <td class="p-3.5">IX Duque de Medinaceli, Noble y Grande de España.</td>
+                            <td class="p-3.5 font-mono text-xs">Siglo XVII (c. 1688)</td>
+                            <td class="p-3.5">Propietario del Coto de la Isleta; organizador de cacerías estivales aristocráticas en el pinar colindante a la playa.</td>
+                        </tr>
+                        <!-- Data row 3 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="xx-mid">
+                            <td class="p-3.5 font-bold text-coastal-900">José Meliá Sinisterra</td>
+                            <td class="p-3.5">Empresario hotelero, Fundador del Grupo Meliá.</td>
+                            <td class="p-3.5 font-mono text-xs">1958–1962</td>
+                            <td class="p-3.5">Ideólogo y promotor del Motel Meliá Caballo Blanco, infraestructura clave para el despegue turístico internacional de la zona.</td>
+                        </tr>
+                        <!-- Data row 4 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="xx-mid">
+                            <td class="p-3.5 font-bold text-coastal-900">Tomás Gutiérrez Díez</td>
+                            <td class="p-3.5">Obispo de la Diócesis de Cádiz y Ceuta.</td>
+                            <td class="p-3.5 font-mono text-xs">1962</td>
+                            <td class="p-3.5">Autoridad eclesiástica responsable de la bendición oficial de las instalaciones hoteleras de Valdelagrana en abril de 1962.</td>
+                        </tr>
+                        <!-- Data row 5 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="xx-mid">
+                            <td class="p-3.5 font-bold text-coastal-900">Luis Portillo Ruiz</td>
+                            <td class="p-3.5">Alcalde de El Puerto de Santa María.</td>
+                            <td class="p-3.5 font-mono text-xs">1962</td>
+                            <td class="p-3.5">Regidor municipal que impulsó la recepción institucional y la ordenación urbana inicial de la playa.</td>
+                        </tr>
+                        <!-- Data row 6 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="xx-mid">
+                            <td class="p-3.5 font-bold text-coastal-900">Jerónimo Tavira</td>
+                            <td class="p-3.5">Director de Hostelería.</td>
+                            <td class="p-3.5 font-mono text-xs">1962</td>
+                            <td class="p-3.5">Primer director ejecutivo del Motel Caballo Blanco, dinamizador de la vida social e institucional en la playa.</td>
+                        </tr>
+                        <!-- Data row 7 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="xx-mid">
+                            <td class="p-3.5 font-bold text-coastal-900">Mauricio González Gordon</td>
+                            <td class="p-3.5">Marqués de Bonanza, Bodeguero y Propietario Rústico.</td>
+                            <td class="p-3.5 font-mono text-xs">Mediados del Siglo XX</td>
+                            <td class="p-3.5">Titular de los terrenos rústicos sobre los que se levantaron las primeras parcelaciones cooperativas (Urb. Las Viñas) a inicios de los 70.</td>
+                        </tr>
+                        <!-- Data row 8 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="xx-late">
+                            <td class="p-3.5 font-bold text-coastal-900">Enrique Pérez Fernández</td>
+                            <td class="p-3.5">Historiador e Investigador.</td>
+                            <td class="p-3.5 font-mono text-xs">Siglo XXI (Monografía 2017)</td>
+                            <td class="p-3.5">Cronista e historiador fundamental de la geohistoria de Valdelagrana, el Coto de la Isleta y las salinas (Monografía editada por El Boletín).</td>
+                        </tr>
+                        <!-- Data row 9 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="xx-late">
+                            <td class="p-3.5 font-bold text-coastal-900">Miguel Ángel Caballero Sánchez</td>
+                            <td class="p-3.5">Jefe de Servicio de Patrimonio Histórico Municipal.</td>
+                            <td class="p-3.5 font-mono text-xs">2020</td>
+                            <td class="p-3.5">Comisario institucional del archivo gráfico sobre el desarrollo social y deportivo de la playa durante el siglo XX.</td>
+                        </tr>
+                        <!-- Data row 10 -->
+                        <tr class="person-row hover:bg-sand-50 transition-colors" data-era="xx-mid">
+                            <td class="p-3.5 font-bold text-coastal-900">José Ignacio Delgado ("Nani")</td>
+                            <td class="p-3.5">Vecino y Cronista oral local.</td>
+                            <td class="p-3.5 font-mono text-xs">Mediados del Siglo XX</td>
+                            <td class="p-3.5">Testigo directo de la transformación física del frente costero, la construcción de la Avenida de la Paz y el Paseo Marítimo.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="no-results" class="hidden text-center py-6 text-slate-500 text-sm italic">
+                No se encontraron personalidades que coincidan con los criterios de búsqueda.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-coastal-900 text-coastal-200 border-t border-coastal-800 mt-16 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs md:text-sm space-y-2">
+            <p class="font-semibold text-white">Explorador Interactivo de la Historia de Valdelagrana</p>
+            <p>Basado en las investigaciones geohistóricas, monográficas y de patrimonio municipal de El Puerto de Santa María.</p>
+            <p class="text-coastal-400 text-xs pt-2">Diseñado para la consulta divulgativa y académica. Bahía de Cádiz.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data for Timeline Eras
+        const erasData = [
+            {
+                badge: "c. 3000 a. C.",
+                title: "Holoceno Medio: La Ensenada Interior",
+                config: "Ensenada marina abierta con cota de agua que penetraba hasta la Sierra de San Cristóbal, el enclave de El Portal y las Mesas de Bolaño. Inexistencia del cordón dunar contemporáneo.",
+                impact: "Ausencia de poblamiento estable en la franja litoral. Dinámica sedimentaria pura impulsada por el río Guadalete (denominado Criso en textos antiguos).",
+                details: "Procesos aluviales continuos descritos posteriormente por autores clásicos como Estrabón y Avieno iniciaron la paulatina colmatación del antiguo estuario."
+            },
+            {
+                badge: "Siglo I a. C. (19 a. C.)",
+                title: "Época Romana: El Canal de los Balbo",
+                config: "Construcción de un canal artificial ejecutado por la familia patricia de los Balbo para desviar la desembocadura del Guadalete.",
+                impact: "Génesis del asentamiento romano de Portus Gaditanus, punto aduanero y comercial de Hispania. Se aceleró la colmatación sedimentaria en el margen izquierdo.",
+                details: "Fundación de la estructura territorial que definió la línea de costa y los esteros salineros posteriores."
+            },
+            {
+                badge: "Siglo XIII (1260)",
+                title: "Baja Edad Media: Ordenación Alfonsina",
+                config: "Evolución hacia estuario con red de canales y almarjales conocidos bajo toponimia islámica como Alcanatif ('Puerto de las Salinas').",
+                impact: "Tras la reconquista en 1260 por Alfonso X El Sabio, la villa adoptó el nombre de Santa María del Puerto y reorganizó la distribución de tierras.",
+                details: "Inicio de la articulación reglada de los caños salineros e itinerarios ganaderos."
+            },
+            {
+                badge: "Siglos XVII–XVIII",
+                title: "Edad Moderna: Coto Señorial y Salinas",
+                config: "Consolidación de La Isleta, pinedas y cordón dunar. Otorgamiento del Condado de Valdelagrana por Carlos II en 1698.",
+                impact: "Explotación cinegética señorial por la Casa Ducal de Medinaceli y florecimiento protoindustrial de la Salina de Nuestra Señora de los Desamparados.",
+                details: "Uso de embarcaciones tradicionales (candrayes) para transporte de sal hacia la bahía."
+            },
+            {
+                badge: "Siglo XX–XXI",
+                title: "Época Contemporánea: Turismo y Conservación",
+                config: "Paso a dominio público municipal (1950s), carreras deportivas en la orilla (1956-65), inauguración del Motel Meliá Caballo Blanco (1962).",
+                impact: "Trazado urbano ortogonal (Av. de la Paz), edificación en alta densidad en los 70 y protección ambiental del Parque Metropolitano Los Toruños (>1.000 ha).",
+                details: "Coexistencia actual entre urbanización turística intensiva y un parque natural protegido."
+            }
+        ];
+
+        // Smooth scroll helper
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                const navHeight = 60;
+                const bodyRect = document.body.getBoundingClientRect().top;
+                const elementRect = el.getBoundingClientRect().top;
+                const elementPosition = elementRect - bodyRect;
+                const offsetPosition = elementPosition - navHeight;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // Timeline Selector logic
+        function setEra(index) {
+            const data = erasData[index];
+            document.getElementById('era-badge').innerText = data.badge;
+            document.getElementById('era-title').innerText = data.title;
+            document.getElementById('era-config').innerHTML = `<strong class="text-coastal-800">Configuración Geográfica:</strong> ${data.config}`;
+            document.getElementById('era-impact').innerHTML = `<strong class="text-ochre-600">Dinámica Antrópica e Impacto:</strong> ${data.impact}`;
+            document.getElementById('era-details').innerText = data.details;
+            document.getElementById('era-step-indicator').innerText = `Etapa ${index + 1} de ${erasData.length}`;
+
+            // Update button styles
+            const buttons = document.querySelectorAll('.era-btn');
+            buttons.forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.remove('bg-sand-50', 'border-sand-300');
+                    btn.classList.add('bg-coastal-50', 'border-coastal-600', 'shadow-sm');
+                    btn.querySelector('span').classList.remove('text-slate-400');
+                    btn.querySelector('span').classList.add('text-coastal-600');
+                } else {
+                    btn.classList.remove('bg-coastal-50', 'border-coastal-600', 'shadow-sm');
+                    btn.classList.add('bg-sand-50', 'border-sand-300');
+                    btn.querySelector('span').classList.remove('text-coastal-600');
+                    btn.querySelector('span').classList.add('text-slate-400');
+                }
+            });
+        }
+
+        // Prosopography Table Filter Logic
+        function filterPersons() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const selectedEra = document.getElementById('era-filter').value;
+            const rows = document.querySelectorAll('.person-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                const rowEra = row.getAttribute('data-era');
+
+                const matchesSearch = text.includes(query);
+                const matchesEra = (selectedEra === 'all') || (rowEra === selectedEra);
+
+                if (matchesSearch && matchesEra) {
+                    row.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+
+            const noResults = document.getElementById('no-results');
+            if (visibleCount === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+        }
+
+        // Initialize Chart.js Charts when DOM ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Chart 1: Land Use Evolution (Line/Area conceptual)
+            const ctxLand = document.getElementById('landUseChart').getContext('2d');
+            new Chart(ctxLand, {
+                type: 'line',
+                data: {
+                    labels: ['1900', '1950', '1962 (Caballo Blanco)', '1975 (Torres)', '2000', '2025 (Actual)'],
+                    datasets: [
+                        {
+                            label: '% Uso Rústico / Salinas / Pinar',
+                            data: [95, 90, 65, 35, 25, 25],
+                            borderColor: '#0D9488',
+                            backgroundColor: 'rgba(13, 148, 136, 0.15)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: '% Suelo Urbano y Turístico',
+                            data: [5, 10, 35, 65, 75, 75],
+                            borderColor: '#D97706',
+                            backgroundColor: 'rgba(217, 119, 6, 0.15)',
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 12 },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) { return value + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Beach Length Comparison (Bar)
+            const ctxBeach = document.getElementById('beachLengthChart').getContext('2d');
+            new Chart(ctxBeach, {
+                type: 'bar',
+                data: {
+                    labels: ['Sector Urbano Valdelagrana', 'Playa de Levante (Virgen)'],
+                    datasets: [{
+                        label: 'Longitud en Kilómetros (km)',
+                        data: [1.9, 6.0],
+                        backgroundColor: ['#075985', '#0D9488'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.x + ' km de extensión litoral';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Kilómetros (km)' }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

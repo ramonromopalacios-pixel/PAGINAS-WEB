@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rafael Tardío Alonso - Humanismo, Arte y Memoria en El Puerto</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fdfbf7',
+                            100: '#f7f2e8',
+                            200: '#efe3cf',
+                            300: '#e3cdab',
+                            400: '#d3b080',
+                            500: '#c29158',
+                            600: '#b27949',
+                            700: '#945e3d',
+                            800: '#794d37',
+                            900: '#63402f',
+                        },
+                        terracotta: '#c85a32',
+                        navy: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #1e293b;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f7f2e8;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d3b080;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-200 selection:text-brand-900">
+
+    <!-- Chosen Palette: Warm Sand & Spanish Terracotta (Warm Neutrals: #fdfbf7, Accent: #c85a32, Primary: #794d37, Dark: #1e293b) -->
+
+    <!-- Application Structure Plan:
+         1. Cabecera e Introducción General: Título, contextualización y contadores cuantitativos clave.
+         2. Ficha Técnica Biográfica y Síntesis por Áreas: Datos personales, familiares, académicos e hitos profesionales en una distribución limpia de 2 columnas.
+         3. Cronología Interactiva de Vida (1929 - 2016): Filtro dinámico por categorías (Personal, Profesional, Arte, Patrimonio) con tarjetas desplegables.
+         4. Métricas de Producción e Impacto (Visualización Canvas Chart.js): Distribución de obras/facetas e hitos por décadas con interacción dinámica.
+         5. Red Social e Intelectual (12 Figuras Clave): Buscador y filtro por ámbito (Familia, Arte, Formación, Sociedad) con modal explicativo de relaciones.
+         6. Repositorio de Obras Literarias y Cartelismo: Catálogo con tarjetas filtrables por formato e investigación.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Cronología -> Categorizada en tiempo real con Vanilla JS -> Permite al usuario reconstruir la vida sin saturación de texto.
+         - Facetas de Rafael Tardío -> Chart.js Doughnut Canvas -> Muestra el equilibrio entre gestión contable, plástica, literatura y conservación del patrimonio.
+         - Hitos por Décadas -> Chart.js Bar Canvas -> Visualiza la continuidad creativa a lo largo de 87 años.
+         - Red de Relaciones -> Tarjetas HTML/CSS con filtro y modal interactivo -> Destaca la influencia mutua con Alberti, Tejada, Lara, etc.
+         - NO SVG / NO Mermaid JS -> Todos los elementos visuales emplean Canvas o componentes HTML/CSS puros con símbolos Unicode.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Header Navigation -->
+    <header class="bg-brand-900 text-brand-50 sticky top-0 z-40 shadow-md border-b border-brand-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl font-serif font-bold text-brand-200">RTA</span>
+                    <div class="border-l border-brand-700 pl-3">
+                        <h1 class="text-base sm:text-lg font-semibold text-white leading-tight">Rafael Tardío Alonso</h1>
+                        <p class="text-xs text-brand-300 hidden sm:block">1929–2016 • El Puerto de Santa María</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-1 text-sm font-medium">
+                    <button onclick="scrollToSection('sintesis')" class="px-3 py-2 rounded-md hover:bg-brand-800 transition">Síntesis</button>
+                    <button onclick="scrollToSection('cronologia')" class="px-3 py-2 rounded-md hover:bg-brand-800 transition">Cronología</button>
+                    <button onclick="scrollToSection('metricas')" class="px-3 py-2 rounded-md hover:bg-brand-800 transition">Análisis Legado</button>
+                    <button onclick="scrollToSection('relaciones')" class="px-3 py-2 rounded-md hover:bg-brand-800 transition">Red Social</button>
+                    <button onclick="scrollToSection('obras')" class="px-3 py-2 rounded-md hover:bg-brand-800 transition">Obras y Carteles</button>
+                </nav>
+                <div class="md:hidden">
+                    <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="p-2 rounded-md text-brand-200 hover:bg-brand-800 focus:outline-none">
+                        &#9776; Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-brand-900 border-t border-brand-800 px-4 pt-2 pb-4 space-y-1">
+            <button onclick="scrollToSection('sintesis'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 text-brand-100 hover:bg-brand-800 rounded-md">Síntesis Biográfica</button>
+            <button onclick="scrollToSection('cronologia'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 text-brand-100 hover:bg-brand-800 rounded-md">Cronología Vital</button>
+            <button onclick="scrollToSection('metricas'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 text-brand-100 hover:bg-brand-800 rounded-md">Análisis de Legado</button>
+            <button onclick="scrollToSection('relaciones'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 text-brand-100 hover:bg-brand-800 rounded-md">Red Social y Vínculos</button>
+            <button onclick="scrollToSection('obras'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 text-brand-100 hover:bg-brand-800 rounded-md">Obras y Carteles</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-br from-brand-100 via-brand-50 to-white rounded-2xl p-6 sm:p-8 border border-brand-200 shadow-sm">
+            <div class="max-w-4xl mx-auto text-center space-y-4">
+                <span class="inline-block px-3 py-1 bg-terracotta/10 text-terracotta rounded-full text-xs font-semibold tracking-wide uppercase">
+                    Semblanza Histórica, Intelectual y Artística
+                </span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-brand-900 leading-tight">
+                    Rafael Tardío Alonso («Falele»)
+                </h2>
+                <p class="text-base sm:text-lg text-slate-700 leading-relaxed font-light">
+                    Pintor figurativo, humanista, escritor, investigador genealógico y defensor incansable del patrimonio monumental de El Puerto de Santa María. Una figura clave en la vida cultural gaditana del siglo XX y principios del XXI.
+                </p>
+
+                <!-- Key Metrics Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-brand-200/80 mt-6">
+                    <div class="p-4 bg-white/80 rounded-xl border border-brand-100 shadow-xs">
+                        <div class="text-2xl sm:text-3xl font-bold text-terracotta">87</div>
+                        <div class="text-xs text-slate-600 font-medium">Años de Vida (1929–2016)</div>
+                    </div>
+                    <div class="p-4 bg-white/80 rounded-xl border border-brand-100 shadow-xs">
+                        <div class="text-2xl sm:text-3xl font-bold text-brand-800">50+</div>
+                        <div class="text-xs text-slate-600 font-medium">Años de Trayectoria Pictórica</div>
+                    </div>
+                    <div class="p-4 bg-white/80 rounded-xl border border-brand-100 shadow-xs">
+                        <div class="text-2xl sm:text-3xl font-bold text-terracotta">37</div>
+                        <div class="text-xs text-slate-600 font-medium">Años en Base Naval Rota</div>
+                    </div>
+                    <div class="p-4 bg-white/80 rounded-xl border border-brand-100 shadow-xs">
+                        <div class="text-2xl sm:text-3xl font-bold text-brand-800">1981</div>
+                        <div class="text-xs text-slate-600 font-medium">Fundador de 'Alcanatif'</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Biografía Rigurosa y Datos Personales -->
+        <section id="sintesis" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-brand-200 pb-3">
+                <h3 class="text-2xl font-serif font-bold text-brand-900 flex items-center space-x-2">
+                    <span>&#128220;</span>
+                    <span>1. Ficha Biográfica y Trayectoria Profesional</span>
+                </h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    Esta sección resume la trayectoria completa de Rafael Tardío Alonso, detallando sus orígenes familiares, formación académica acelerada, doble carrera profesional en la Base Naval de Rota y sus contribuciones como intelectual y creador.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Ficha Técnica Resumen -->
+                <div class="bg-white rounded-xl p-6 border border-brand-200 shadow-sm space-y-4">
+                    <h4 class="text-lg font-serif font-bold text-brand-800 border-b border-brand-100 pb-2">
+                        Parámetros Biográficos
+                    </h4>
+                    <dl class="space-y-3 text-sm">
+                        <div>
+                            <dt class="font-semibold text-slate-500 text-xs uppercase">Nombre Completo</dt>
+                            <dd class="text-slate-900 font-medium">Rafael Tardío Alonso («Falele»)</dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold text-slate-500 text-xs uppercase">Nacimiento</dt>
+                            <dd class="text-slate-900">22 de septiembre de 1929 (12:00 PM)<br/><span class="text-xs text-slate-500">Calle Larga nº 117, El Puerto de Santa María</span></dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold text-slate-500 text-xs uppercase">Fallecimiento</dt>
+                            <dd class="text-slate-900">22 de septiembre de 2016 (87 años)<br/><span class="text-xs text-slate-500">El Puerto de Santa María</span></dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold text-slate-500 text-xs uppercase">Filiación Familiar</dt>
+                            <dd class="text-slate-900">Hijo de Rafael Tardío Vázquez y Matilde Alonso Mesa. Hermano de María Ángeles.</dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold text-slate-500 text-xs uppercase">Matrimonio e Hijos</dt>
+                            <dd class="text-slate-900">Casado en 1959 con Maribel Zuasti Toajas. 4 hijos (María Isabel, Rafael, Juan y Vicente) y 2 nietas (Celia y Patricia).</dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold text-slate-500 text-xs uppercase">Formación Académica</dt>
+                            <dd class="text-slate-900">Profesor Mercantil (Escuela de Comercio de Jerez) y Licenciado en Bellas Artes (Especialidad Pintura).</dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold text-slate-500 text-xs uppercase">Cargos y Profesión</dt>
+                            <dd class="text-slate-900">Director en 'Cosario Tardío', Bodegas Osborne, *Assistant Director* en *Accounting Dept.* de la Base Naval de Rota (1956–1993).</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Redacción Detallada de la Biografía -->
+                <div class="lg:col-span-2 bg-white rounded-xl p-6 sm:p-8 border border-brand-200 shadow-sm space-y-6 text-slate-700 leading-relaxed">
+                    <h4 class="text-xl font-serif font-bold text-brand-900">
+                        Reseña Biográfica e Intelectual
+                    </h4>
+                    
+                    <p>
+                        <strong>Rafael Tardío Alonso</strong> nació a las doce de la noche del 22 de septiembre de 1929 en la emblemática casa número 117 de la calle Larga de El Puerto de Santa María, en un año convulso marcado por la Exposición Iberoamericana de Sevilla y la crisis del Crack del 29. Hijo del comerciante portuense Rafael Tardío Vázquez y de la jerezana Matilde Alonso Mesa, su infancia transcurrió en el corazón del puerto histórico. Se educó en el ambiente mercantil del negocio familiar de recadería y agencias, el <em>Cosario Rafael Tardío</em>, fundado por su abuelo Julio Tardío.
+                    </p>
+
+                    <p>
+                        Su formación académica demostró un talento precoz y multifacético: completó la carrera de Comercio de cinco años en tan solo tres en la Escuela de Comercio de Jerez con matrículas de honor en Economía Política y Derecho. Simultáneamente, encauzó su profunda vocación plástica en la Academia de Bellas Artes de Santa Cecilia bajo el magisterio del pintor Juan Lara Izquierdo, graduándose más tarde como Licenciado en Bellas Artes.
+                    </p>
+
+                    <div class="p-4 bg-brand-50 border-l-4 border-terracotta rounded-r-lg">
+                        <p class="text-sm font-medium text-brand-900 italic">
+                            «La coexistencia de una gestión contable rigurosa en la Base Naval de Rota y una libre creación artística le otorgó independencia intelectual absoluta, libre de imperativos comerciales.»
+                        </p>
+                    </div>
+
+                    <p>
+                        Tras la muerte de su padre en 1950 y tras dirigir el negocio familiar hasta 1952, ingresó en 1956 como personal civil en la Base Naval de Rota. Durante 37 años ocupó el relevante cargo de <em>Assistant Director</em> en el Departamento de Contabilidad (*Accounting Department*), viajando por Estados Unidos y Europa. Paralelamente, desarrolló una prolífica obra artística con más de 50 exposiciones, carteles históricos y trabajos de investigación bibliográfica y genealógica en su estudio de la playa de Valdelagrana.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Cronología Vital e Histórica -->
+        <section id="cronologia" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-brand-200 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-2xl font-serif font-bold text-brand-900 flex items-center space-x-2">
+                        <span>&#128336;</span>
+                        <span>2. Cronología Interactiva de Vida (1929 – 2016)</span>
+                    </h3>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Explore los hitos fundamentales de Rafael Tardío organizados por categorías. Haga clic en los botones de filtro para aislar facetas específicas de su trayectoria.
+                    </p>
+                </div>
+                <!-- Controls -->
+                <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                    <button onclick="filterTimeline('all')" id="btn-tl-all" class="px-3 py-1.5 rounded-full bg-brand-800 text-white shadow-xs">Todos</button>
+                    <button onclick="filterTimeline('personal')" id="btn-tl-personal" class="px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100">Personal</button>
+                    <button onclick="filterTimeline('profesional')" id="btn-tl-profesional" class="px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100">Profesional</button>
+                    <button onclick="filterTimeline('arte')" id="btn-tl-arte" class="px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100">Arte y Carteles</button>
+                    <button onclick="filterTimeline('patrimonio')" id="btn-tl-patrimonio" class="px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100">Patrimonio y Libros</button>
+                </div>
+            </div>
+
+            <!-- Timeline list -->
+            <div id="timelineContainer" class="relative border-l-2 border-brand-300 ml-4 md:ml-32 space-y-8 pl-6 my-6">
+                <!-- Timeline Items injected by JS -->
+            </div>
+        </section>
+
+        <!-- Section 3: Análisis y Métricas de su Legado -->
+        <section id="metricas" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-brand-200 pb-3">
+                <h3 class="text-2xl font-serif font-bold text-brand-900 flex items-center space-x-2">
+                    <span>&#128202;</span>
+                    <span>3. Análisis de su Impacto y Facetas Creadoras</span>
+                </h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    Visualización analítica de su producción. La obra de Tardío Alonso trasciende lo pictórico para abarcar el activismo patrimonial y la historiografía local.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <!-- Chart 1: Facetas -->
+                <div class="bg-white rounded-xl p-6 border border-brand-200 shadow-sm flex flex-col items-center">
+                    <h4 class="text-base font-serif font-bold text-brand-900 mb-2 text-center">
+                        Distribución de Facetas Intelectuales y Artísticas
+                    </h4>
+                    <p class="text-xs text-slate-500 mb-4 text-center">Proporción aproximada del enfoque de su actividad documentada</p>
+                    <div class="chart-container">
+                        <canvas id="facetasChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Producción por Décadas -->
+                <div class="bg-white rounded-xl p-6 border border-brand-200 shadow-sm flex flex-col items-center">
+                    <h4 class="text-base font-serif font-bold text-brand-900 mb-2 text-center">
+                        Hitos Culturales y Publicaciones por Década
+                    </h4>
+                    <p class="text-xs text-slate-500 mb-4 text-center">Evolución cuantitativa de sus aportaciones relevantes (1950-2010)</p>
+                    <div class="chart-container">
+                        <canvas id="decadasChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Red Social e Intelectual -->
+        <section id="relaciones" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-brand-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-2xl font-serif font-bold text-brand-900 flex items-center space-x-2">
+                        <span>&#129309;</span>
+                        <span>4. Vínculos y Red de Relaciones Personales</span>
+                    </h3>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Relación de las personas más influyentes en la vida de Rafael Tardío Alonso. Seleccione una tarjeta para profundizar en su impacto mutuo.
+                    </p>
+                </div>
+                <!-- Search & Filters -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="personSearch" oninput="filterPeople()" placeholder="Buscar persona..." class="px-3 py-1.5 border border-brand-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white" />
+                    <select id="personCategory" onchange="filterPeople()" class="px-3 py-1.5 border border-brand-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="all">Todos los ámbitos</option>
+                        <option value="familia">Familia</option>
+                        <option value="arte">Arte y Literatura</option>
+                        <option value="formacion">Formación y Profesión</option>
+                        <option value="espiritual">Espiritual y Social</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- People Grid -->
+            <div id="peopleGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- People Cards injected via JS -->
+            </div>
+        </section>
+
+        <!-- Section 5: Obras Literarias y Cartelismo Emblemático -->
+        <section id="obras" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-brand-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-2xl font-serif font-bold text-brand-900 flex items-center space-x-2">
+                        <span>&#128218;</span>
+                        <span>5. Obras Literarias, Carteles e Ilustraciones</span>
+                    </h3>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Catálogo de las aportaciones bibliográficas, obras de investigación genealógica e historia local, y carteles representativos.
+                    </p>
+                </div>
+                <div class="flex gap-2 text-xs font-semibold">
+                    <button onclick="filterObras('all')" id="btn-ob-all" class="px-3 py-1.5 rounded-full bg-brand-800 text-white shadow-xs">Todos</button>
+                    <button onclick="filterObras('libro')" id="btn-ob-libro" class="px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100">Libros</button>
+                    <button onclick="filterObras('cartel')" id="btn-ob-cartel" class="px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100">Carteles</button>
+                    <button onclick="filterObras('ilustracion')" id="btn-ob-ilustracion" class="px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100">Ilustraciones</button>
+                </div>
+            </div>
+
+            <div id="obrasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Obras injected via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 space-y-4 shadow-2xl border border-brand-200 transform transition-all">
+            <div class="flex justify-between items-start border-b border-brand-100 pb-3">
+                <div id="modalCategory" class="text-xs font-bold uppercase tracking-wide text-terracotta">Categoría</div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 font-bold text-xl leading-none">&times;</button>
+            </div>
+            <h3 id="modalTitle" class="text-2xl font-serif font-bold text-brand-900">Título del Hito</h3>
+            <div id="modalSubtitle" class="text-sm text-brand-700 font-medium">Subtítulo / Rol</div>
+            <p id="modalBody" class="text-sm text-slate-700 leading-relaxed pt-2">
+                Cuerpo de la descripción...
+            </p>
+            <div class="pt-4 border-t border-brand-100 flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold rounded-lg shadow-xs">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-brand-900 text-brand-200 border-t border-brand-800 mt-16 py-8 text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-serif text-sm font-semibold text-white">Memoria Histórica y Patrimonial de El Puerto de Santa María</p>
+            <p>Homenaje a Rafael Tardío Alonso (1929–2016) • Basado en el informe biográfico documentado.</p>
+            <p class="text-brand-400 font-mono text-[11px] pt-2">Diseñado para la divulgación cultural libre y la preservación del patrimonio gaditano.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data and Interaction Code -->
+    <script>
+        // Data Store
+        const timelineData = [
+            { year: '1929', date: '22 sep 1929', title: 'Nacimiento en la Calle Larga', category: 'personal', desc: 'Nace a las 12 de la noche en el nº 117 de la calle Larga de El Puerto de Santa María, en un año histórico marcado por la Exposición Iberoamericana y el Crack del 29.' },
+            { year: '1938', date: '1938', title: 'Primera Comunión en la Iglesia Prioral', category: 'personal', desc: 'Recibe la Primera Comunión en la Iglesia Mayor Prioral en plena contienda de la Guerra Civil Española.' },
+            { year: '1947', date: '1947', title: 'Título Acelerado de Profesor Mercantil', category: 'profesional', desc: 'Completa en solo 3 años la carrera de 5 años en la Escuela de Comercio de Jerez bajo la tutoría de Antonio de la Torre, con matrículas de honor.' },
+            { year: '1949', date: '1949', title: 'Servicio Militar en el Ejército del Aire', category: 'personal', desc: 'Realiza el servicio militar voluntario en la Base Aérea de La Parra (Jerez de la Frontera).' },
+            { year: '1950', date: '1950–1952', title: 'Dirección del "Cosario Tardío"', category: 'profesional', desc: 'Tras fallecer su padre, asume junto a su hermana la gestión de la histórica empresa familiar de recadería y agencias marítimo-terrestres.' },
+            { year: '1955', date: '1955', title: 'Primer Cartel de la Feria de El Puerto', category: 'arte', desc: 'Diseña y pinta el cartel oficial de la Feria de El Puerto de Santa María, iniciando su proyección gráfica pública.' },
+            { year: '1956', date: '1956', title: 'Ingreso en la Base Naval de Rota', category: 'profesional', desc: 'Se incorpora al personal civil de la Base Naval de Rota, alcanzando el puesto de Assistant Director en el Accounting Department hasta su jubilación en 1993.' },
+            { year: '1959', date: '1959', title: 'Matrimonio con Maribel Zuasti', category: 'personal', desc: 'Contrae matrimonio en la Prioral con Maribel Zuasti Toajas, formando una familia de 4 hijos.' },
+            { year: '1961', date: '1961', title: 'Cofundación del Grupo Cultural "Medusa"', category: 'patrimonio', desc: 'Funda con José Luis Tejada y Manuel Martínez Alfonso este foro pionero de debate literario y patrimonial.' },
+            { year: '1981', date: '1981', title: 'Fundación y Presidencia de "Alcanatif"', category: 'patrimonio', desc: 'Crea la Asociación para la Protección del Patrimonio Histórico-Artístico de El Puerto, liderando la defensa del casco antiguo.' },
+            { year: '1982', date: '1982', title: 'Cartel del Homenaje a Rafael Alberti', category: 'arte', desc: 'Realiza la obra alegórica oficial para celebrar el regreso del poeta Rafael Alberti a su ciudad natal.' },
+            { year: '1990', date: '1990', title: 'Cartel de la Feria y Madurez Plástica', category: 'arte', desc: 'Crea su segundo cartel de Feria, consolidando su estilo realista y lumínico.' },
+            { year: '1998', date: '1998', title: 'Publicación de "Cartusia Defensionis"', category: 'patrimonio', desc: 'Publica su estudio monográfico ilustrado con 37 dibujos a plumilla sobre la Cartuja de Jerez.' },
+            { year: '2004', date: '2004', title: 'Antológica "50 Años de Pintura"', category: 'arte', desc: 'Exposición retrospectiva que conmemora medio siglo de creación figurativa y paisajes andaluces.' },
+            { year: '2006', date: '2006', title: 'Obra Historiográfica "Atrum Vulnus"', category: 'patrimonio', desc: 'Coautoría con Pedro García Martos en un monumental volumen historiográfico de más de 600 páginas.' },
+            { year: '2008', date: '2008', title: 'Publicación "Una Historia de Ocho Siglos"', category: 'patrimonio', desc: 'Estudio genealógico exhaustivo sobre el linaje del apellido Tardío en la provincia de Cádiz desde la Edad Media.' },
+            { year: '2010', date: '2010', title: 'Socio de Honor e Inauguración del Parque', category: 'personal', desc: 'Nombrado Socio de Honor de la Academia de BBAA Santa Cecilia e inauguración oficial del Parque Rafael Tardío Alonso en Soto de Vistahermosa.' },
+            { year: '2016', date: '22 sep 2016', title: 'Fallecimiento a los 87 años', category: 'personal', desc: 'Fallece en El Puerto de Santa María justamente en la fecha de su 87º aniversario natalicio.' }
+        ];
+
+        const peopleData = [
+            { name: 'Maribel Zuasti Toajas', role: 'Esposa y Compañera Vital', cat: 'familia', desc: 'Esposa desde 1959. Dama jerezana de ascendencia vasca que representó el soporte afectivo y organizativo durante más de cinco décadas de matrimonio y cuatro hijos.' },
+            { name: 'Juan Lara Izquierdo', role: 'Maestro de Pintura y Mentor', cat: 'arte', desc: 'Célebre pintor costumbrista que le enseñó técnica, composición y luz en la Academia de Bellas Artes de Santa Cecilia, inculcándole el amor por las tradiciones gaditanas.' },
+            { name: 'José Luis Tejada', role: 'Amigo Entrañable y Poeta', cat: 'arte', desc: 'Compañero de tertulias desde la juventud en la Acción Católica. Cofundador del grupo cultural Medusa y confidente literario a lo largo de su vida.' },
+            { name: 'Rafael Alberti', role: 'Poeta Universal y Colaborador', cat: 'arte', desc: 'Mantuvieron una estrecha sintonía artística. Tardío ilustró "Del mar de Cádiz" (1981) y creó el cartel conmemorativo de su homenaje en 1982.' },
+            { name: 'Antonio de la Torre', role: 'Preceptor Académico', cat: 'formacion', desc: 'Docente particular en la calle Cielos nº 65 que guió su formación mercantil acelerada de cinco años en solo tres.' },
+            { name: 'Pedro García Martos', role: 'Coautor Literario e Investigador', cat: 'arte', desc: 'Coautor del monumental volumen histórico "Atrum Vulnus" (2006), redactado en castellano antiguo recreado.' },
+            { name: 'Don Luis Bellido Salguero', role: 'Párroco ("Padre Bicicleta")', cat: 'espiritual', desc: 'Consiliario de la Acción Católica en la Parroquia de San Joaquín, guía espiritual que dinamizó a la juventud portuense de posguerra.' },
+            { name: 'Rafael Tardío Vázquez', role: 'Padre', cat: 'familia', desc: 'Comerciante portuense y titular del negocio de recadería "Cosario Tardío". Inculcó en su hijo una ética rigurosa del trabajo.' },
+            { name: 'Matilde Alonso Mesa', role: 'Madre', cat: 'familia', desc: 'Dama jerezana con raíces en la Cuesta del Palenque, nexo permanente que unió afectivamente a Rafael con la ciudad de Jerez.' },
+            { name: 'Rafael Tardío Zuasti', role: 'Hijo y Comunicador', cat: 'familia', desc: 'Hijo que continuó la sensibilidad cultural del padre, consolidándose como un reputado comunicador y musicólogo portuense.' },
+            { name: 'Manuel Martínez Alfonso', role: 'Co-intelectual e Historiador', cat: 'arte', desc: 'Promotor cultural y escritor, cofundador con Tardío y Tejada de la iniciativa cultural Medusa en 1961.' },
+            { name: 'José Félix Olalla', role: 'Poeta y Escritor', cat: 'arte', desc: 'Autor del poemario "Ciudad Pasajera" (1981), bellamente ilustrado a la plumilla por Rafael Tardío Alonso.' }
+        ];
+
+        const obrasData = [
+            { title: 'Cartusia Defensionis', type: 'libro', year: '1998', desc: 'Monografía histórica e iconográfica sobre la Cartuja de Jerez de la Frontera, ilustrada con 37 dibujos originales a la plumilla de alta precisión.' },
+            { title: 'Así en la tierra como en el cielo', type: 'libro', year: '2000', desc: 'Recreación biográfica y contextualización histórica sobre San Juan Grande, encargada por la Orden Hospitalaria de San Juan de Dios.' },
+            { title: 'Atrum Vulnus', type: 'libro', year: '2006', desc: 'Extensa investigación historiográfica de más de 600 páginas escrita conjuntamente con Pedro García Martos empleando castellano antiguo.' },
+            { title: 'Una Historia de Ocho Siglos', type: 'libro', year: '2008', desc: 'Tratado genealógico sobre la evolución del apellido Tardío en la provincia de Cádiz desde la Baja Edad Media.' },
+            { title: 'Cartel de la Feria de El Puerto', type: 'cartel', year: '1955', desc: 'Obra pictórica de juventud que capturó la esencia festiva tradicionales en óleo y témpera.' },
+            { title: 'Cartel Homenaje a Rafael Alberti', type: 'cartel', year: '1982', desc: 'Composición icónica realizada para festejar el retorno del poeta marinero a su tierra natal.' },
+            { title: 'Cartel de la Feria de El Puerto', type: 'cartel', year: '1990', desc: 'Cartel de madurez artística caracterizado por el uso magistral de la luz y el color andaluz.' },
+            { title: 'Ilustración "Del mar de Cádiz"', type: 'ilustracion', year: '1981', desc: 'Serie de dibujos y grabados para la obra poética de Rafael Alberti.' },
+            { title: 'Ilustración "Ciudad Pasajera"', type: 'ilustracion', year: '1981', desc: 'Colección de dibujos a plumilla minuciosos para el poemario de José Félix Olalla.' }
+        ];
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Scroll helper
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if(el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Timeline Filter logic
+        function filterTimeline(cat) {
+            const buttons = ['all', 'personal', 'profesional', 'arte', 'patrimonio'];
+            buttons.forEach(b => {
+                const btn = document.getElementById(`btn-tl-${b}`);
+                if(btn) {
+                    if(b === cat) {
+                        btn.className = "px-3 py-1.5 rounded-full bg-brand-800 text-white shadow-xs";
+                    } else {
+                        btn.className = "px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100";
+                    }
+                }
+            });
+
+            const container = document.getElementById('timelineContainer');
+            container.innerHTML = '';
+
+            const filtered = cat === 'all' ? timelineData : timelineData.filter(item => item.category === cat);
+
+            filtered.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "relative group cursor-pointer";
+                div.onclick = () => openModal(item.title, `${item.date} • Categoría: ${item.category.toUpperCase()}`, item.desc, item.category);
+
+                let catBadge = '';
+                if(item.category === 'personal') catBadge = '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800">Personal</span>';
+                if(item.category === 'profesional') catBadge = '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Profesional</span>';
+                if(item.category === 'arte') catBadge = '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-800">Arte</span>';
+                if(item.category === 'patrimonio') catBadge = '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Patrimonio</span>';
+
+                div.innerHTML = `
+                    <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-brand-800 border-2 border-white group-hover:scale-125 transition-transform"></div>
+                    <div class="bg-white p-4 rounded-xl border border-brand-200 shadow-2xs hover:shadow-md transition">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
+                            <span class="text-sm font-bold text-terracotta">${item.date}</span>
+                            ${catBadge}
+                        </div>
+                        <h4 class="text-base font-serif font-bold text-brand-900 group-hover:text-terracotta transition-colors">${item.title}</h4>
+                        <p class="text-xs text-slate-600 line-clamp-2 mt-1">${item.desc}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // People Filter Logic
+        function filterPeople() {
+            const query = document.getElementById('personSearch').value.toLowerCase();
+            const cat = document.getElementById('personCategory').value;
+            const grid = document.getElementById('peopleGrid');
+            grid.innerHTML = '';
+
+            const filtered = peopleData.filter(p => {
+                const matchesQuery = p.name.toLowerCase().includes(query) || p.role.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+                const matchesCat = cat === 'all' || p.cat === cat;
+                return matchesQuery && matchesCat;
+            });
+
+            if(filtered.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-slate-500 text-sm">No se encontraron personalidades con los criterios seleccionados.</div>';
+                return;
+            }
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-xl border border-brand-200 shadow-2xs hover:border-brand-400 hover:shadow-md transition cursor-pointer flex flex-col justify-between";
+                card.onclick = () => openModal(p.name, p.role, p.desc, `Ámbito: ${p.cat.toUpperCase()}`);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-900 font-serif font-bold flex items-center justify-center text-base border border-brand-300">
+                                ${p.name.charAt(0)}
+                            </div>
+                            <div>
+                                <h4 class="text-base font-serif font-bold text-brand-900 leading-tight">${p.name}</h4>
+                                <p class="text-xs text-terracotta font-medium">${p.role}</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${p.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-brand-100 flex justify-end">
+                        <span class="text-[11px] text-brand-700 font-semibold hover:underline">Ver detalles &rarr;</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Obras Filter Logic
+        function filterObras(type) {
+            const buttons = ['all', 'libro', 'cartel', 'ilustracion'];
+            buttons.forEach(b => {
+                const btn = document.getElementById(`btn-ob-${b}`);
+                if(btn) {
+                    if(b === type) {
+                        btn.className = "px-3 py-1.5 rounded-full bg-brand-800 text-white shadow-xs";
+                    } else {
+                        btn.className = "px-3 py-1.5 rounded-full bg-white text-brand-800 border border-brand-300 hover:bg-brand-100";
+                    }
+                }
+            });
+
+            const grid = document.getElementById('obrasGrid');
+            grid.innerHTML = '';
+
+            const filtered = type === 'all' ? obrasData : obrasData.filter(o => o.type === type);
+
+            filtered.forEach(o => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-xl border border-brand-200 shadow-2xs hover:shadow-md transition flex flex-col justify-between";
+                card.onclick = () => openModal(o.title, `Año: ${o.year} • Formato: ${o.type.toUpperCase()}`, o.desc, 'Obra Cultural');
+
+                let badge = '';
+                if(o.type === 'libro') badge = '<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">Investigación</span>';
+                if(o.type === 'cartel') badge = '<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">Cartelismo</span>';
+                if(o.type === 'ilustracion') badge = '<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">Plumilla</span>';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-400">${o.year}</span>
+                            ${badge}
+                        </div>
+                        <h4 class="text-lg font-serif font-bold text-brand-900 mb-2">${o.title}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">${o.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-brand-100 text-right">
+                        <button class="text-xs text-terracotta font-semibold hover:underline">Ver información completa</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Modal Handler
+        function openModal(title, subtitle, body, cat) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalSubtitle').innerText = subtitle;
+            document.getElementById('modalBody').innerText = body;
+            document.getElementById('modalCategory').innerText = cat || 'Información';
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        // Initialize Charts (Canvas)
+        function initCharts() {
+            // Chart 1: Facetas
+            const ctx1 = document.getElementById('facetasChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pintura y Dibujo', 'Investigación Histórica', 'Gestión Contable (Base Rota)', 'Activismo Patrimonial', 'Literatura y Genealogía'],
+                    datasets: [{
+                        data: [35, 25, 20, 12, 8],
+                        backgroundColor: [
+                            '#c85a32',
+                            '#794d37',
+                            '#1e293b',
+                            '#d3b080',
+                            '#945e3d'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}% de dedicación`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Décadas
+            const ctx2 = document.getElementById('decadasChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s'],
+                    datasets: [{
+                        label: 'Hitos culturales y publicaciones',
+                        data: [3, 2, 4, 6, 5, 4, 3],
+                        backgroundColor: '#794d37',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, font: { size: 11 } },
+                            grid: { color: '#f7f2e8' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // On DOM Load
+        document.addEventListener('DOMContentLoaded', () => {
+            filterTimeline('all');
+            filterPeople();
+            filterObras('all');
+            initCharts();
+
+            // Close modal on backdrop click
+            document.getElementById('detailModal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('detailModal')) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

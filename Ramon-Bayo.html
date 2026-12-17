@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Chosen Palette: Warm Sherry & Antique Parchment (Fondo #FCFAF7, Vino Jerez #722F37, Roble #8C6D46, Texto #2C2825, Tarjetas #FFFFFF) -->
+    <!-- Application Structure Plan:
+        1. Encabezado e Indicadores Clave (Hero & Metrics): Presentación institucional y cuadro de mando sintético con las cifras clave de su vida y colección.
+        2. Perfil Biográfico y Línea de Tiempo Interactiva: Desglose completo de sus datos personales, trayectoria profesional en Osborne, labor cofrade y cronología de hitos vitales (1922-2007/09).
+        3. Explorador del Acervo (El Museo de la Calle San Francisco): Visualización de datos interactiva (Chart.js) del patrimonio reunido (+9.000 botellines, etiquetas autografiadas, documentos históricos) con filtro temático.
+        4. Red Social y Personajes Vinculados: Grafo/módulo de búsqueda de personalidades relacionadas (Familia, Tauromaquia, Celebridades Internacionales, Cofrades y Custodios) con ficha de interacciones.
+        5. Reconocimientos y Controversia Patrimonial: Módulo comparativo sobre las distinciones recibidas y el análisis del conflicto institucional que trasladó la colección a Cádiz.
+        Estructura elegida para transformar el informe historiográfico en una experiencia didáctica y fluida sin saturar de texto corrido. -->
+    <!-- Visualization & Content Choices:
+        - Métrica clave: Cards numéricas con Tailwind para un impacto visual rápido.
+        - Distribución del Acervo: Gráfico de donut (Chart.js en contenedor canvas con altura responsiva) para representar la proporción de los fondos coleccionados.
+        - Línea del Tiempo: Botones de selección de época con actualización de panel textual mediante JavaScript.
+        - Red de Personajes: Sistema de filtrado por categorías mediante JavaScript para examinar los vínculos de Ramón Bayo.
+        - Confirmación estricta: Se utilizan exclusivamente iconos en formato Unicode y canvas de Chart.js. Cero SVG, cero Mermaid JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramón Bayo Valdés - Archivo y Memoria de El Puerto de Santa María</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FCFAF7;
+            color: #2C2825;
+        }
+
+        h1, h2, h3, .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F1EBE4;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #8C6D46;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Hero Section -->
+    <header class="bg-[#722F37] text-[#FCFAF7] border-b-4 border-[#8C6D46] shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-center md:text-left">
+                    <span class="inline-block px-3 py-1 bg-[#8C6D46] text-xs font-semibold uppercase tracking-wider rounded text-white mb-2">
+                        Historiografía & Patrimonialismo
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+                        Ramón Bayo Valdés
+                    </h1>
+                    <p class="mt-2 text-lg text-[#E6D7C3] max-w-2xl">
+                        Archivero de Bodegas Osborne, coleccionista etnográfico y cronista popular de El Puerto de Santa María (1922 – 2007).
+                    </p>
+                </div>
+                <div class="bg-[#5C242C] p-4 rounded-lg border border-[#8C6D46] text-center min-w-[200px]">
+                    <span class="block text-xs uppercase text-[#D4C3AD] tracking-widest">Sede Histórica</span>
+                    <span class="text-xl font-serif-title text-amber-200 font-bold block mt-1">Calle San Francisco</span>
+                    <span class="text-xs text-gray-300 mt-1 block">«El Museo de la Buena Gente»</span>
+                </div>
+            </div>
+
+            <!-- Key Metrics Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-[#8C6D46]/40 text-center">
+                <div class="bg-[#63272E] p-3 rounded shadow-sm">
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-300">85</div>
+                    <div class="text-xs text-gray-200 mt-1">Años de Vida Dedicated a la Memoria</div>
+                </div>
+                <div class="bg-[#63272E] p-3 rounded shadow-sm">
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-300">+9.000</div>
+                    <div class="text-xs text-gray-200 mt-1">Botellines de Vinos y Licores</div>
+                </div>
+                <div class="bg-[#63272E] p-3 rounded shadow-sm">
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-300">~5.000</div>
+                    <div class="text-xs text-gray-200 mt-1">Etiquetas Autografiadas de Fino Ducal</div>
+                </div>
+                <div class="bg-[#63272E] p-3 rounded shadow-sm">
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-300">1940</div>
+                    <div class="text-xs text-gray-200 mt-1">Inicio como Archivero en Osborne</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation Bar -->
+    <nav class="bg-[#FFFFFF] border-b border-[#E8E2D9] sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-center md:justify-start space-x-2 sm:space-x-8 py-3 overflow-x-auto text-sm font-medium">
+                <button onclick="switchTab('biografia')" id="tab-biografia" class="nav-btn px-3 py-2 rounded-md text-[#722F37] bg-[#F1EBE4] font-semibold transition">
+                    📋 Datos & Biografía
+                </button>
+                <button onclick="switchTab('coleccion')" id="tab-coleccion" class="nav-btn px-3 py-2 rounded-md text-gray-600 hover:text-[#722F37] hover:bg-[#FCFAF7] transition">
+                    🏺 El Acervo y Museo
+                </button>
+                <button onclick="switchTab('red')" id="tab-red" class="nav-btn px-3 py-2 rounded-md text-gray-600 hover:text-[#722F37] hover:bg-[#FCFAF7] transition">
+                    👥 Red de Vinculaciones
+                </button>
+                <button onclick="switchTab('legado')" id="tab-legado" class="nav-btn px-3 py-2 rounded-md text-gray-600 hover:text-[#722F37] hover:bg-[#FCFAF7] transition">
+                    🏛️ Honores y Controversia
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- TAB 1: DATOS PERSONALES & BIOGRAFÍA -->
+        <section id="sec-biografia" class="tab-content block space-y-8">
+            
+            <div class="bg-white p-6 sm:p-8 rounded-lg border border-[#E8E2D9] shadow-sm">
+                <div class="border-b border-[#E8E2D9] pb-4 mb-6">
+                    <h2 class="text-2xl font-bold text-[#722F37]">Datos Personales y Semblanza Biográfica</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Esta sección detalla los datos personales, académicos, familiares y profesionales estrictamente documentados en la historiografía de Ramón Bayo Valdés.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Ficha Registral -->
+                    <div class="bg-[#FCFAF7] p-6 rounded-lg border border-[#E8E2D9] space-y-4">
+                        <h3 class="text-lg font-bold text-[#8C6D46] border-b border-[#E8E2D9] pb-2 flex items-center gap-2">
+                            <span>📌</span> Ficha Identificativa Registral
+                        </h3>
+                        <dl class="space-y-3 text-sm">
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <dt class="font-semibold text-gray-600">Nombre Completo:</dt>
+                                <dd class="text-gray-900 font-medium">Ramón José Bayo Valdés</dd>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <dt class="font-semibold text-gray-600">Fecha de Nacimiento:</dt>
+                                <dd class="text-gray-900 font-medium">Año 1922 (Día/mes no especificados)</dd>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <dt class="font-semibold text-gray-600">Lugar de Nacimiento:</dt>
+                                <dd class="text-gray-900 font-medium">El Puerto de Santa María (Cádiz)</dd>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <dt class="font-semibold text-gray-600">Formación y Estudios:</dt>
+                                <dd class="text-gray-900 font-medium text-right">Autodidacta / Archivística aplicada</dd>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <dt class="font-semibold text-gray-600">Profesión Principal:</dt>
+                                <dd class="text-gray-900 font-medium text-right">Archivero de Bodegas Osborne (1940-Jubilación)</dd>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <dt class="font-semibold text-gray-600">Familia Directa:</dt>
+                                <dd class="text-gray-900 font-medium text-right">Esposa: Maruja de Miguel (6 Hijos)</dd>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <dt class="font-semibold text-gray-600">Fecha de Fallecimiento:</dt>
+                                <dd class="text-gray-900 font-medium">24 de julio de 2007 (85 años)</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="font-semibold text-gray-600">Lugar de Fallecimiento:</dt>
+                                <dd class="text-gray-900 font-medium text-right">Domicilio Calle San Francisco, El Puerto</dd>
+                            </div>
+                        </dl>
+                        <div class="mt-4 p-3 bg-amber-50 rounded text-xs text-amber-800 border border-amber-200">
+                            <strong>Aclaración Histórica:</strong> Aunque existen referencias secundarias que citan el año 2011 en relación a traslados en el osario familiar, la muerte biológica exacta ocurrió en la madrugada del 24 de julio de 2007 en su domicilio portuense.
+                        </div>
+                    </div>
+
+                    <!-- Redacción Biográfica Contextual -->
+                    <div class="space-y-4 text-sm leading-relaxed text-gray-700">
+                        <h3 class="text-lg font-bold text-[#8C6D46] border-b border-[#E8E2D9] pb-2 flex items-center gap-2">
+                            <span>📖</span> Semblanza e Historia de Vida
+                        </h3>
+                        <p>
+                            <strong>Ramón José Bayo Valdés</strong> constituye una de las figuras más emblemáticas del preservacionismo popular y el coleccionismo en el marco sociocultural de la Bahía de Cádiz durante la segunda mitad del siglo XX.
+                        </p>
+                        <p>
+                            Su entrada en el mundo laboral se produjo de manera extremadamente precoz en 1938, cuando a la edad de 16 años comenzó a prestar sus servicios en las históricas <strong>Bodegas Osborne</strong>. Con apenas 18 años, en 1940, fue nombrado responsable oficial de los archivos de la firma bodeguera, puesto de alta rigurosidad documental que ejerció de forma ininterrumpida hasta su jubilación. Esta dilatada tarea le confirió una notable destreza en el manejo de registros, correspondencia y documentación histórica.
+                        </p>
+                        <p>
+                            En el ámbito personal y familiar, contrajo matrimonio con <strong>Maruja de Miguel</strong>, quien se convirtió en el pilar fundamental de la acogida hospitalaria de su domicilio. Fruto del matrimonio nacieron seis hijos, entre los que destaca <strong>Juan Miguel Bayo de Miguel</strong>, quien posteriormente ejerció como portavoz de la familia en las negociaciones para la conservación de su legado cultural.
+                        </p>
+                        <p>
+                            Paralelamente a su labor profesional, Ramón Bayo desplegó una apasionada actividad en la vida religiosa y asociativa de la ciudad. En 1939 figuró como hermano fundador de la <strong>Hermandad Sacramental del Santísimo Cristo de la Flagelación</strong>, desempeñando a lo largo de seis décadas prácticamente todos los cargos directivos hasta ser distinguido como Hermano Mayor de Honor.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Línea de Tiempo Interactiva -->
+                <div class="mt-10 pt-8 border-t border-[#E8E2D9]">
+                    <h3 class="text-xl font-bold text-[#722F37] mb-2">Cronología de Hitos Vitales y Profesionales</h3>
+                    <p class="text-xs text-gray-600 mb-6">Haga clic en cualquiera de los hitos temporales para desplegar los detalles de la etapa correspondiente:</p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-6">
+                        <button onclick="showTimeline('1922')" id="tb-1922" class="tl-btn py-2 px-1 text-xs font-bold rounded border border-[#8C6D46] bg-[#722F37] text-white transition">1922</button>
+                        <button onclick="showTimeline('1938')" id="tb-1938" class="tl-btn py-2 px-1 text-xs font-bold rounded border border-[#8C6D46] bg-white text-gray-700 hover:bg-[#F1EBE4] transition">1938</button>
+                        <button onclick="showTimeline('1939')" id="tb-1939" class="tl-btn py-2 px-1 text-xs font-bold rounded border border-[#8C6D46] bg-white text-gray-700 hover:bg-[#F1EBE4] transition">1939</button>
+                        <button onclick="showTimeline('1940')" id="tb-1940" class="tl-btn py-2 px-1 text-xs font-bold rounded border border-[#8C6D46] bg-white text-gray-700 hover:bg-[#F1EBE4] transition">1940</button>
+                        <button onclick="showTimeline('1947')" id="tb-1947" class="tl-btn py-2 px-1 text-xs font-bold rounded border border-[#8C6D46] bg-white text-gray-700 hover:bg-[#F1EBE4] transition">1947</button>
+                        <button onclick="showTimeline('1979')" id="tb-1979" class="tl-btn py-2 px-1 text-xs font-bold rounded border border-[#8C6D46] bg-white text-gray-700 hover:bg-[#F1EBE4] transition">1979</button>
+                        <button onclick="showTimeline('2007')" id="tb-2007" class="tl-btn py-2 px-1 text-xs font-bold rounded border border-[#8C6D46] bg-white text-gray-700 hover:bg-[#F1EBE4] transition">2007</button>
+                        <button onclick="showTimeline('2008')" id="tb-2008" class="tl-btn py-2 px-1 text-xs font-bold rounded border border-[#8C6D46] bg-white text-gray-700 hover:bg-[#F1EBE4] transition">2008-09</button>
+                    </div>
+
+                    <div id="timeline-detail" class="bg-[#FCFAF7] p-5 rounded-lg border border-[#E8E2D9] text-sm text-gray-800">
+                        <!-- Carga dinámica vía JS -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- TAB 2: EL ACERVO Y MUSEO (COLECCIÓN) -->
+        <section id="sec-coleccion" class="tab-content hidden space-y-8">
+            
+            <div class="bg-white p-6 sm:p-8 rounded-lg border border-[#E8E2D9] shadow-sm">
+                <div class="border-b border-[#E8E2D9] pb-4 mb-6">
+                    <h2 class="text-2xl font-bold text-[#722F37]">Anatomía del Acervo y «El Museo de la Buena Gente»</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Análisis cuantitativo y cualitativo de la colección etnográfica albergada durante décadas en la vivienda particular de la Calle San Francisco.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Dynamic Chart Container -->
+                    <div class="lg:col-span-6 flex flex-col items-center">
+                        <h3 class="text-md font-bold text-[#8C6D46] mb-2 text-center">Estimación Proporcional de Fondos Conservados</h3>
+                        <div class="chart-container">
+                            <canvas id="acervoChart"></canvas>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2 text-center">
+                            *El fondo documental consta de miles de registros divididos entre objetos enológicos, autógrafos y papelería histórica.
+                        </p>
+                    </div>
+
+                    <!-- Explicación de la Casa-Museo -->
+                    <div class="lg:col-span-6 space-y-4 text-sm text-gray-700">
+                        <div class="bg-[#FCFAF7] p-4 rounded border border-[#E8E2D9]">
+                            <h4 class="font-bold text-[#722F37] text-base mb-1">🏛️ La Vivienda de la Calle San Francisco</h4>
+                            <p>
+                                A partir de 1947, Ramón Bayo comenzó a transformar su propio hogar en un museo accesible para vecinos, visitantes ilustres y turistas de todo el mundo. Bautizado popularmente como <em>«El Museo de la Buena Gente»</em>, sus pasillos, salones y galerías exhibían de forma tupida y ordenada miles de piezas. La entrada era gratuita y el propio Ramón ejercía de guía, narrando anécdotas únicas de cada objeto.
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-[#8C6D46] text-base">Categorías Principales del Patrimonio:</h4>
+                            <ul class="space-y-2 list-disc pl-5">
+                                <li>
+                                    <strong>Botellería Internacional (+9.000 piezas):</strong> Botellines de vinos, destilados y licores procedentes de los cinco continentes, reunidos desde 1947.
+                                </li>
+                                <li>
+                                    <strong>Etiquetas de Fino Ducal (~5.000 unidades):</strong> Colección de etiquetas de Osborne utilizadas como soporte para conseguir firmas autógrafas de jefes de Estado, científicos, artistas y deportistas.
+                                </li>
+                                <li>
+                                    <strong>Archivo de la Guerra Civil Española:</strong> Documentación del periodo 1936-1939 conteniendo salvoconductos, pasaportes, proclamas, cartelería política y fotografías inéditas.
+                                </li>
+                                <li>
+                                    <strong>Fondo Taurino Histórico:</strong> Cartelería original de la Plaza de Toros de El Puerto, estoques, divisas, banderillas, pases y fotos firmadas por los grandes diestros del siglo XX.
+                                </li>
+                                <li>
+                                    <strong>Objetos Etnográficos y Cartografía:</strong> Monedas, insignias, billetes antiguos, sellos y piezas marítimas como las cartas de navegación del petrolero <em>Amoco Cádiz</em>.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalle interactivo de piezas -->
+                <div class="mt-8 pt-6 border-t border-[#E8E2D9]">
+                    <h3 class="text-lg font-bold text-[#722F37] mb-4">Exploración por Categoría de Objetos</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="bg-[#FCFAF7] p-4 rounded border border-[#E8E2D9] hover:border-[#722F37] transition cursor-pointer" onclick="showItemDetail('botellines')">
+                            <div class="text-2xl mb-1">🍾</div>
+                            <h4 class="font-bold text-[#722F37]">Colección de Botellines</h4>
+                            <p class="text-xs text-gray-600 mt-1">Más de 9.000 muestras enológicas de todo el globo terráqueo.</p>
+                        </div>
+                        <div class="bg-[#FCFAF7] p-4 rounded border border-[#E8E2D9] hover:border-[#722F37] transition cursor-pointer" onclick="showItemDetail('etiquetas')">
+                            <div class="text-2xl mb-1">🏷️</div>
+                            <h4 class="font-bold text-[#722F37]">Fino Ducal Autografiado</h4>
+                            <p class="text-xs text-gray-600 mt-1">Autógrafos de personalidades históricas sobre la etiqueta de Osborne.</p>
+                        </div>
+                        <div class="bg-[#FCFAF7] p-4 rounded border border-[#E8E2D9] hover:border-[#722F37] transition cursor-pointer" onclick="showItemDetail('guerracivil')">
+                            <div class="text-2xl mb-1">📜</div>
+                            <h4 class="font-bold text-[#722F37]">Archivo Guerra Civil</h4>
+                            <p class="text-xs text-gray-600 mt-1">Documentos, salvoconductos, banderas y fotografía bélica (1936-39).</p>
+                        </div>
+                        <div class="bg-[#FCFAF7] p-4 rounded border border-[#E8E2D9] hover:border-[#722F37] transition cursor-pointer" onclick="showItemDetail('taurino')">
+                            <div class="text-2xl mb-1">🐂</div>
+                            <h4 class="font-bold text-[#722F37]">Memoria Taurina</h4>
+                            <p class="text-xs text-gray-600 mt-1">Carteles, pertrechos de lidia y retratos dedicados por maestros del toreo.</p>
+                        </div>
+                        <div class="bg-[#FCFAF7] p-4 rounded border border-[#E8E2D9] hover:border-[#722F37] transition cursor-pointer" onclick="showItemDetail('navegacion')">
+                            <div class="text-2xl mb-1">⚓</div>
+                            <h4 class="font-bold text-[#722F37]">Cartografía y Amoco Cádiz</h4>
+                            <p class="text-xs text-gray-600 mt-1">Cartas náuticas y objetossingulares de la historia de la navegación.</p>
+                        </div>
+                        <div class="bg-[#FCFAF7] p-4 rounded border border-[#E8E2D9] hover:border-[#722F37] transition cursor-pointer" onclick="showItemDetail('numismatica')">
+                            <div class="text-2xl mb-1">🪙</div>
+                            <h4 class="font-bold text-[#722F37]">Insignias, Monedas y Filatelia</h4>
+                            <p class="text-xs text-gray-600 mt-1">Monedas de época, condecoraciones, sellos y divisas militares.</p>
+                        </div>
+                    </div>
+
+                    <div id="item-modal" class="mt-4 p-4 bg-amber-50 border border-amber-200 rounded text-sm text-gray-800 hidden">
+                        <!-- Carga dinámica -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- TAB 3: RED DE VINCULACIONES -->
+        <section id="sec-red" class="tab-content hidden space-y-8">
+            
+            <div class="bg-white p-6 sm:p-8 rounded-lg border border-[#E8E2D9] shadow-sm">
+                <div class="border-b border-[#E8E2D9] pb-4 mb-6">
+                    <h2 class="text-2xl font-bold text-[#722F37]">Red de Vinculaciones y Relaciones Personales</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Relación exhaustiva de las personas más significativas en la vida de Ramón Bayo Valdés, clasificadas por su ámbito de interacción.
+                    </p>
+                </div>
+
+                <!-- Filtros por categoría de personajes -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="filterPeople('all')" id="btn-p-all" class="people-filter px-3 py-1.5 text-xs font-semibold rounded bg-[#722F37] text-white">Todos</button>
+                    <button onclick="filterPeople('familia')" id="btn-p-familia" class="people-filter px-3 py-1.5 text-xs font-semibold rounded bg-[#FCFAF7] border border-[#E8E2D9] text-gray-700 hover:bg-[#F1EBE4]">Familia Directa</button>
+                    <button onclick="filterPeople('toreros')" id="btn-p-toreros" class="people-filter px-3 py-1.5 text-xs font-semibold rounded bg-[#FCFAF7] border border-[#E8E2D9] text-gray-700 hover:bg-[#F1EBE4]">Mundo Taurino</button>
+                    <button onclick="filterPeople('celebridades')" id="btn-p-celebridades" class="people-filter px-3 py-1.5 text-xs font-semibold rounded bg-[#FCFAF7] border border-[#E8E2D9] text-gray-700 hover:bg-[#F1EBE4]">Personalidades / Autógrafos</button>
+                    <button onclick="filterPeople('cofrades')" id="btn-p-cofrades" class="people-filter px-3 py-1.5 text-xs font-semibold rounded bg-[#FCFAF7] border border-[#E8E2D9] text-gray-700 hover:bg-[#F1EBE4]">Iglesia y Cofradías</button>
+                    <button onclick="filterPeople('investigadores')" id="btn-p-investigadores" class="people-filter px-3 py-1.5 text-xs font-semibold rounded bg-[#FCFAF7] border border-[#E8E2D9] text-gray-700 hover:bg-[#F1EBE4]">Custodios e Investigadores</button>
+                </div>
+
+                <!-- Grid de Personajes -->
+                <div id="people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Se puebla mediante JS -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- TAB 4: HONORES Y CONTROVERSIA -->
+        <section id="sec-legado" class="tab-content hidden space-y-8">
+            
+            <div class="bg-white p-6 sm:p-8 rounded-lg border border-[#E8E2D9] shadow-sm">
+                <div class="border-b border-[#E8E2D9] pb-4 mb-6">
+                    <h2 class="text-2xl font-bold text-[#722F37]">Distinciones, Honores y la Controversia de la Colección</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Análisis crítico de los reconocimientos oficiales recibidos y del proceso institucional que provocó la salida del patrimonio fuera de El Puerto de Santa María.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Distinciones -->
+                    <div class="bg-[#FCFAF7] p-6 rounded-lg border border-[#E8E2D9]">
+                        <h3 class="text-lg font-bold text-[#8C6D46] mb-4 flex items-center gap-2">
+                            <span>🎖️</span> Honores y Reconocimientos Oficiales
+                        </h3>
+                        <ul class="space-y-4 text-sm">
+                            <li class="border-b border-gray-200 pb-3">
+                                <span class="font-bold text-[#722F37]">Medalla de Bronce y Diploma al Mérito Turístico (1979)</span>
+                                <p class="text-xs text-gray-600 mt-0.5">Otorgado por el Ministerio de Comercio y Turismo de España por su permanente labor de proyección y atracción de visitantes a su museo privado.</p>
+                            </li>
+                            <li class="border-b border-gray-200 pb-3">
+                                <span class="font-bold text-[#722F37]">Venencia de Plata de Osborne y Cía. (1985)</span>
+                                <p class="text-xs text-gray-600 mt-0.5">Máximo galardón concedido por las Bodegas Osborne en reconocimiento a sus décadas de dedicación al frente del archivo histórico corporativo.</p>
+                            </li>
+                            <li class="border-b border-gray-200 pb-3">
+                                <span class="font-bold text-[#722F37]">Título de «Portuense Entrañable» (1997)</span>
+                                <p class="text-xs text-gray-600 mt-0.5">Concedido por la Asociación de Vecinos Puerto Nuevo, reflejando el afecto y la popularidad de Ramón entre sus paisanos.</p>
+                            </li>
+                            <li class="border-b border-gray-200 pb-3">
+                                <span class="font-bold text-[#722F37]">Insignia de Oro y Hermano Mayor de Honor (2000 / 2003)</span>
+                                <p class="text-xs text-gray-600 mt-0.5">Distinciones concedidas por la Hermandad de la Flagelación por sus más de 60 años de servicio como fundador y directivo.</p>
+                            </li>
+                            <li>
+                                <span class="font-bold text-[#722F37]">Diploma de Patrimonio Histórico (2003)</span>
+                                <p class="text-xs text-gray-600 mt-0.5">Otorgado por la Concejalía de Cultura del Ayuntamiento de El Puerto de Santa María en reconocimiento a su archivo etnográfico.</p>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Controversia e Historial del Conflicto -->
+                    <div class="bg-[#FCFAF7] p-6 rounded-lg border border-[#E8E2D9]">
+                        <h3 class="text-lg font-bold text-[#722F37] mb-4 flex items-center gap-2">
+                            <span>⚖️</span> La Controversia y Dispersión del Patrimonio
+                        </h3>
+                        <div class="space-y-3 text-sm text-gray-700 leading-relaxed">
+                            <p>
+                                El deseo explícito de Ramón Bayo Valdés siempre fue que la totalidad de su colección permaneciera unificada en su ciudad natal mediante la creación de un <strong>Museo Municipal</strong> permanente en El Puerto de Santa María.
+                            </p>
+                            <div class="p-3 bg-red-50 border border-red-200 rounded text-xs text-red-900 space-y-2">
+                                <p><strong>Cronología del Conflicto Institucional:</strong></p>
+                                <ul class="list-disc pl-4 space-y-1">
+                                    <li><strong>2007 (Julio):</strong> Fallecimiento de Ramón Bayo. Su hijo Juan Miguel Bayo de Miguel encabeza las conversaciones con el Ayuntamiento portuense.</li>
+                                    <li><strong>2007 (Segundo Semestre):</strong> Falta de concreción presupuestaria y desacuerdos sobre el espacio expositivo municipal conducen a un desacuerdo institucional.</li>
+                                    <li><strong>2008 (Enero):</strong> Ante el estancamiento, la familia dona la colección al particular Guillermo Pascual, motivando el traslado físico del patrimonio fuera de la ciudad.</li>
+                                    <li><strong>2009 (Febrero):</strong> Se inaugura en la calle Feduchi de Cádiz el <em>«Museo Popular del Vino y el Toro»</em> con los fondos reunidos por Bayo.</li>
+                                    <li><strong>Años Posteriores:</strong> Fracciones secundarias del acervo terminaron disgregadas o subastadas en portales de coleccionismo en internet.</li>
+                                </ul>
+                            </div>
+                            <p class="text-xs text-gray-600 italic">
+                                La salida de este acervo provocó un intenso debate en los medios de comunicación y la sociedad civil portuense sobre la custodia pública del patrimonio local y la pérdida de memoria etnográfica.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#2C2825] text-gray-400 py-6 border-t border-[#8C6D46]">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs space-y-2">
+            <p>
+                <strong>Memoria Histórica de Ramón Bayo Valdés (1922 - 2007)</strong> — El Puerto de Santa María
+            </p>
+            <p class="text-gray-500">
+                Basado en investigaciones historiográficas, archivos corporativos de Bodegas Osborne y registros cofrades locales.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA STORE ---
+        const timelineData = {
+            '1922': {
+                title: "Nacimiento en El Puerto de Santa María",
+                desc: "Ramón José Bayo Valdés nace en 1922 en el municipio portuense, donde desarrollará la totalidad de su periplo vital, familiar y profesional en estrecha vinculación con la Bahía de Cádiz."
+            },
+            '1938': {
+                title: "Ingreso en Bodegas Osborne (16 años)",
+                desc: "Inicia su trayectoria profesional a los 16 años en las emblemáticas Bodegas Osborne, comenzando una relación laboral que se mantendría ininterrumpida hasta su jubilación."
+            },
+            '1939': {
+                title: "Fundador de la Hermandad de la Flagelación",
+                desc: "Participa como hermano fundador de la Hermandad Sacramental del Santísimo Cristo de la Flagelación en la Parroquia de San Joaquín, iniciando más de seis décadas de actividad cofrade."
+            },
+            '1940': {
+                title: "Nombramiento como Archivero Principal",
+                desc: "Con solo 18 años es designado responsable oficial de los archivos de Osborne. Esta responsabilidad técnica afianzó su vocación metódica por el coleccionismo y la clasificación documental."
+            },
+            '1947': {
+                title: "Apertura de «El Museo de la Buena Gente»",
+                desc: "Comienza a habilitar las galerías de su vivienda en la calle San Francisco como un espacio expositivo abierto al público para mostrar sus botellines y autógrafos de Fino Ducal."
+            },
+            '1979': {
+                title: "Medalla de Bronce al Mérito Turístico",
+                desc: "El Ministerio de Comercio y Turismo le concede la Medalla de Bronce y Diploma al Mérito Turístico por la proyección cultural que su museo otorgaba a El Puerto de Santa María."
+            },
+            '2007': {
+                title: "Fallecimiento (24 de julio de 2007)",
+                desc: "Fallece a los 85 años de edad en su domicilio particular de la calle San Francisco. La ciudad despide a uno de sus personajes populares y cronistas etnográficos más entrañables."
+            },
+            '2008': {
+                title: "Traspaso de la Colección y Apertura en Cádiz",
+                desc: "Tras romper las negociaciones con el Ayuntamiento portuense, la familia dona la colección al particular Guillermo Pascual. En 2009 se inaugura el Museo del Vino y el Toro en Cádiz."
+            }
+        };
+
+        const itemDetails = {
+            'botellines': "<strong>Colección de Botellines:</strong> Iniciada en 1947, superó las 9.000 unidades. Albergaba muestras miniatura de vinos, destilados y licores traídos por marineros, diplomáticos y turistas de casi todos los países del mundo.",
+            'etiquetas': "<strong>Etiquetas Autografiadas de Fino Ducal:</strong> Cerca de 5.000 etiquetas impresas del fino de Osborne utilizadas como libro de honor para recoger rúbricas de Jefes de Estado, premios Nobel, deportistas y artistas.",
+            'guerracivil': "<strong>Archivo Guerra Civil Española (1936-39):</strong> Documentación histórica directa que incluía salvoconductos, cartelería de propaganda republicana y nacional, mapas de operaciones, pasaportes y fotografías originales.",
+            'taurino': "<strong>Fondo Taurino Histórico:</strong> Extensa muestra de la Plaza de Toros de El Puerto: carteles de seda, capotes, banderillas, estoque, pases de lidia y fotos dedicadas por figuras como Curro Romero o El Cordobés.",
+            'navegacion': "<strong>Cartografía y Amoco Cádiz:</strong> Documentos y cartas de navegación originales del petrolero Amoco Cádiz, junto con brújulas, instrumental náutico y maquetas navales.",
+            'numismatica': "<strong>Insignias y Numismática:</strong> Colección de medallas militares, escudos, numismática de diversas épocas, colecciones de filatelia y emblemas de la historia cofrade y municipal."
+        };
+
+        const peopleData = [
+            { name: "Maruja de Miguel", cat: "familia", role: "Esposa", desc: "Co-gestora del hogar de la calle San Francisco y clave en la hospitalidad dispensada a miles de visitantes." },
+            { name: "Juan Miguel Bayo de Miguel", cat: "familia", role: "Hijo / Portavoz", desc: "Representante de la familia que lideró las negociaciones institucionales tras la muerte de su padre." },
+            { name: "Curro Romero", cat: "toreros", role: "Maestro del Toreo", desc: "Visitante asiduo del museo y una de las firmas destacadas en la colección de cartelería taurina." },
+            { name: "Rafael Ortega", cat: "toreros", role: "Matador de Toros", desc: "Estrecho colaborador en las actividades taurinas del museo y firmante de recuerdos personales." },
+            { name: "Antonio Bienvenida", cat: "toreros", role: "Diestro Histórico", desc: "Mantuvo una destacada amistad y donó elementos personales de lidia al acervo de Bayo." },
+            { name: "Dr. Christiaan Barnard", cat: "celebridades", role: "Pionero Cirujano", desc: "Pionero del trasplante de corazón que estampó su firma autógrafa en una etiqueta de Fino Ducal." },
+            { name: "Juan Domingo Perón", cat: "celebridades", role: "Expresidente de Argentina", desc: "Figura internacional que envió su rúbrica autografiada para el catálogo de Ramón Bayo." },
+            { name: "Tripulación Apolo (Aldrin, Collins, etc.)", cat: "celebridades", role: "Astronautas NASA", desc: "Rubricaron fotografías espaciales dedicadas a la colección de la calle San Francisco." },
+            { name: "Mons. Rafael Bellido Caro", cat: "cofrades", role: "Obispo de Asidonia-Jerez", desc: "Amigo personal de Bayo; anecdóticamente rechazaba firmar sobre etiquetas de vino por decoro episcopal." },
+            { name: "Juntas de la Hermandad Flagelación", cat: "cofrades", role: "Cofrades de El Puerto", desc: "Compañeros durante más de 60 años en la dirección de la cofradía del Domingo de Ramos." },
+            { name: "Guillermo Pascual", cat: "investigadores", role: "Adquirente del Legado", desc: "Particular gaditano al que la familia donó el acervo en 2008 para abrir el Museo en Cádiz." },
+            { name: "Javier Tosar y Pepe Mendoza", cat: "investigadores", role: "Cronistas e Investigadores", desc: "Eruditos e historiadores locales de El Puerto que estudiaron y pusieron en valor su archivo." }
+        ];
+
+        // --- TAB SWITCHING LOGIC ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('text-[#722F37]', 'bg-[#F1EBE4]', 'font-semibold');
+                el.classList.add('text-gray-600');
+            });
+
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.add('text-[#722F37]', 'bg-[#F1EBE4]', 'font-semibold');
+
+            if (tabId === 'coleccion' && !window.chartRendered) {
+                renderAcervoChart();
+                window.chartRendered = true;
+            }
+        }
+
+        // --- TIMELINE INTERACTION ---
+        function showTimeline(year) {
+            document.querySelectorAll('.tl-btn').forEach(btn => {
+                btn.classList.remove('bg-[#722F37]', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-700');
+            });
+            document.getElementById(`tb-${year}`).classList.remove('bg-white', 'text-gray-700');
+            document.getElementById(`tb-${year}`).classList.add('bg-[#722F37]', 'text-white');
+
+            const data = timelineData[year];
+            const detailBox = document.getElementById('timeline-detail');
+            detailBox.innerHTML = `
+                <h4 class="font-bold text-[#722F37] text-base mb-1">Hito Histórico (${year}): ${data.title}</h4>
+                <p class="text-gray-700 leading-relaxed">${data.desc}</p>
+            `;
+        }
+
+        // --- ITEM DETAIL INTERACTION ---
+        function showItemDetail(key) {
+            const modal = document.getElementById('item-modal');
+            modal.classList.remove('hidden');
+            modal.innerHTML = itemDetails[key];
+        }
+
+        // --- PEOPLE FILTERING ---
+        function filterPeople(category) {
+            document.querySelectorAll('.people-filter').forEach(btn => {
+                btn.classList.remove('bg-[#722F37]', 'text-white');
+                btn.classList.add('bg-[#FCFAF7]', 'border', 'border-[#E8E2D9]', 'text-gray-700');
+            });
+            
+            const activeBtn = document.getElementById(category === 'all' ? 'btn-p-all' : `btn-p-${category}`);
+            if(activeBtn) {
+                activeBtn.classList.remove('bg-[#FCFAF7]', 'border', 'border-[#E8E2D9]', 'text-gray-700');
+                activeBtn.classList.add('bg-[#722F37]', 'text-white');
+            }
+
+            renderPeopleGrid(category);
+        }
+
+        function renderPeopleGrid(category) {
+            const grid = document.getElementById('people-grid');
+            grid.innerHTML = '';
+
+            const filtered = category === 'all' 
+                ? peopleData 
+                : peopleData.filter(p => p.cat === category);
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "bg-[#FCFAF7] p-4 rounded border border-[#E8E2D9] hover:border-[#8C6D46] transition";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-[#722F37] text-sm">${p.name}</h4>
+                        <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-[#E8E2D9] text-[#8C6D46] rounded">${p.role}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">${p.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- CHART.JS RENDERING ---
+        function renderAcervoChart() {
+            const ctx = document.getElementById('acervoChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Botellines de Vinos/Licores (+9.000)',
+                        'Etiquetas Autografiadas Fino Ducal (~5.000)',
+                        'Documentación Guerra Civil',
+                        'Cartelería y Pertrechos Taurinos',
+                        'Monedas, Insignias y Filatelia'
+                    ],
+                    datasets: [{
+                        data: [55, 30, 7, 5, 3],
+                        backgroundColor: [
+                            '#722F37', // Burgundy
+                            '#8C6D46', // Oak
+                            '#D4AF37', // Gold
+                            '#A0522D', // Sienna
+                            '#6B8E23'  // Olive
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + '% del fondo estimado';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            showTimeline('1922');
+            renderPeopleGrid('all');
+        });
+    </script>
+</body>
+</html>

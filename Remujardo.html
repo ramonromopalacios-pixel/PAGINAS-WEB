@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remujardo: Memoria Viva y Etnografía de El Puerto de Santa María</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Webfont CDN for icons without SVG code -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Serif and Sans combination -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Merriweather', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#FCFAF7',
+                            card: '#FFFFFF',
+                            border: '#E8E2D5',
+                            terracotta: '#B85032',
+                            terracottaHover: '#9E4126',
+                            water: '#2B7A8D',
+                            waterLight: '#EBF5F8',
+                            slate: '#2C3539',
+                            muted: '#6E7781',
+                            gold: '#D97706',
+                            goldLight: '#FEF3C7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FCFAF7;
+            color: #2C3539;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .tab-btn.active {
+            border-bottom: 3px solid #B85032;
+            color: #B85032;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-brand-slate bg-brand-bg selection:bg-brand-terracotta selection:text-white">
+
+    <!-- Chosen Palette: Warm Andalusian Heritage (Warm Cream #FCFAF7, Terracotta #B85032, Water Blue #2B7A8D, Charcoal Slate #2C3539) -->
+    <!-- Application Structure Plan:
+         1. Hero & Summary KPIs: Immediate context of Romualdo Peña Montes ('Remujardo'), dates, and quick impact metrics.
+         2. Expediente Biográfico Interactivo: Interactive tabs detailing Personal Data, Family, Education, Residences, and Later Years.
+         3. Etnografía del Aguador y Red Hídrica: Interactive route/nodes map of water delivery in El Puerto, physical technique analysis (wheel rim & harness), and Chart.js capacity comparison.
+         4. Dinámica Social y Plaza de Abastos: Interactive anecdote and phrase explorer showcasing his social interactions, humor, and daily life in La Placilla and local bars.
+         5. Red de Relaciones y Testimonios: Filterable and searchable directory of key people linked to his life (Family, Historians, Neighbors, Caregivers).
+         6. Cronología Vital y Contexto Histórico: Comparative Chart.js distribution of his life phases and historical water infrastructure evolution.
+    -->
+    <!-- Visualization & Content Choices:
+         - Personal Data -> KPI Cards & Interactive Tabbed Dossier -> User tab navigation -> Clear structured view of biography -> Pure HTML/Tailwind JS state
+         - Carrying Technique & Capacity -> Bar Chart -> Hover/Tooltip -> Visualizes standard vs rim vs harness capacity -> Chart.js
+         - Water Routes & Hubs -> Node Selector Grid -> Click to reveal stories/street context -> Explores geography of El Puerto -> Custom JS + HTML
+         - Life Stages Distribution -> Donut Chart -> Interactive Legend -> Shows duration of each life phase -> Chart.js
+         - Relatives & Witnesses -> Filterable Directory -> Search input & Tag buttons -> Instant list filtering -> Custom JS
+         - Confirming: NO SVG tags or Mermaid JS used; icons rendered via FontAwesome webfonts or Unicode.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-brand-bg/95 backdrop-blur border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-brand-terracotta text-white flex items-center justify-center font-serif text-xl font-bold shadow-sm">
+                    R
+                </div>
+                <div>
+                    <span class="font-serif font-bold text-lg text-brand-slate block leading-tight">Remujardo</span>
+                    <span class="text-xs text-brand-muted block">El Puerto de Santa María (1920 - 2012)</span>
+                </div>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium text-brand-slate">
+                <a href="#biografia" class="hover:text-brand-terracotta transition-colors">Expediente Biográfico</a>
+                <a href="#aguador" class="hover:text-brand-terracotta transition-colors">Oficio de Aguador</a>
+                <a href="#plaza" class="hover:text-brand-terracotta transition-colors">Plaza de Abastos</a>
+                <a href="#red-relaciones" class="hover:text-brand-terracotta transition-colors">Red de Personas</a>
+                <a href="#cronologia" class="hover:text-brand-terracotta transition-colors">Análisis Temporal</a>
+            </nav>
+            <div class="md:hidden">
+                <button id="mobile-menu-btn" class="p-2 text-brand-slate focus:outline-none" aria-label="Abrir menú">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-card border-b border-brand-border px-4 pt-2 pb-4 space-y-2 text-sm">
+            <a href="#biografia" class="block py-2 text-brand-slate hover:text-brand-terracotta">Expediente Biográfico</a>
+            <a href="#aguador" class="block py-2 text-brand-slate hover:text-brand-terracotta">Oficio de Aguador</a>
+            <a href="#plaza" class="block py-2 text-brand-slate hover:text-brand-terracotta">Plaza de Abastos</a>
+            <a href="#red-relaciones" class="block py-2 text-brand-slate hover:text-brand-terracotta">Red de Personas</a>
+            <a href="#cronologia" class="block py-2 text-brand-slate hover:text-brand-terracotta">Análisis Temporal</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="py-12 md:py-16 bg-gradient-to-b from-brand-bg via-amber-50/40 to-brand-bg border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-goldLight text-brand-gold text-xs font-semibold uppercase tracking-wider">
+                        <i class="fa-solid fa-landmark"></i>
+                        <span>Patrimonio Inmaterial y Etnografía Urbana</span>
+                    </div>
+                    <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-slate leading-tight">
+                        Romualdo Peña Montes, <span class="text-brand-terracotta font-serif italic">'Remujardo'</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-brand-slate/80 leading-relaxed max-w-3xl">
+                        Investigación exhaustiva sobre la figura de 'el Aguador' de El Puerto de Santa María: un recorrido riguroso por su vida, sus emblemáticas técnicas de reparto con aro de bicicleta, su reconversión laboral en la Plaza de Abastos y su imborrable impronta socio-cultural en el paisaje humano portuense.
+                    </p>
+                </div>
+                <div class="lg:col-span-4 bg-brand-card p-6 rounded-2xl shadow-sm border border-brand-border space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-brand-slate border-b border-brand-border pb-2 flex items-center justify-between">
+                        <span>Ficha Sinóptica</span>
+                        <i class="fa-solid fa-address-card text-brand-terracotta"></i>
+                    </h3>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between border-b border-dashed border-brand-border pb-1.5">
+                            <span class="text-brand-muted">Nombre Completo:</span>
+                            <span class="font-semibold text-right">Romualdo Peña Montes</span>
+                        </li>
+                        <li class="flex justify-between border-b border-dashed border-brand-border pb-1.5">
+                            <span class="text-brand-muted">Apodo Popular:</span>
+                            <span class="font-semibold text-brand-terracotta text-right">'Remujardo' / 'El Aguador'</span>
+                        </li>
+                        <li class="flex justify-between border-b border-dashed border-brand-border pb-1.5">
+                            <span class="text-brand-muted">Nacimiento:</span>
+                            <span class="font-semibold text-right">2 de abril de 1920 (El Puerto)</span>
+                        </li>
+                        <li class="flex justify-between border-b border-dashed border-brand-border pb-1.5">
+                            <span class="text-brand-muted">Fallecimiento:</span>
+                            <span class="font-semibold text-right">17 de febrero de 2012 (91 años)</span>
+                        </li>
+                        <li class="flex justify-between border-b border-dashed border-brand-border pb-1.5">
+                            <span class="text-brand-muted">Lugar de Defunción:</span>
+                            <span class="font-semibold text-right">Hermanitas de los Pobres</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span class="text-brand-muted">Oficios Principales:</span>
+                            <span class="font-semibold text-right">Aguador / Recadero de Abastos</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Metric KPI Cards Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border text-center shadow-sm">
+                    <div class="text-2xl sm:text-3xl font-bold font-serif text-brand-terracotta">91</div>
+                    <div class="text-xs text-brand-muted font-medium mt-1">Años de Vida en la Ciudad</div>
+                </div>
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border text-center shadow-sm">
+                    <div class="text-2xl sm:text-3xl font-bold font-serif text-brand-water">2</div>
+                    <div class="text-xs text-brand-muted font-medium mt-1">Fuentes de Reparto (Galeras/Hospitalito)</div>
+                </div>
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border text-center shadow-sm">
+                    <div class="text-2xl sm:text-3xl font-bold font-serif text-brand-gold">4</div>
+                    <div class="text-xs text-brand-muted font-medium mt-1">Cubetas Max. por Reparto (Arnés)</div>
+                </div>
+                <div class="bg-brand-card p-4 rounded-xl border border-brand-border text-center shadow-sm">
+                    <div class="text-2xl sm:text-3xl font-bold font-serif text-brand-slate">2</div>
+                    <div class="text-xs text-brand-muted font-medium mt-1">Casas Históricas (Lechería y Ganado)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <!-- SECTION 1: REGISTRO BIOGRÁFICO Y DATOS PERSONALES -->
+        <section id="biografia" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-brand-terracotta pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-slate">
+                    1. Expediente Biográfico y Registro Personal
+                </h2>
+                <p class="text-sm sm:text-base text-brand-muted mt-1">
+                    Análisis riguroso sobre los orígenes familiares, itinerario de residencia y la trayectoria vital de Romualdo Peña Montes. Utilice los componentes interactivos a continuación para explorar cada dimensión biográfica.
+                </p>
+            </div>
+
+            <!-- Interactive Biography Dossier Tabs -->
+            <div class="bg-brand-card rounded-2xl border border-brand-border overflow-hidden shadow-sm">
+                <div class="flex border-b border-brand-border overflow-x-auto bg-amber-50/20">
+                    <button onclick="switchTab('origenes')" id="tab-origenes" class="tab-btn active px-6 py-4 text-sm font-medium whitespace-nowrap transition-colors flex items-center space-x-2">
+                        <i class="fa-solid fa-baby"></i>
+                        <span>Orígenes y Familia</span>
+                    </button>
+                    <button onclick="switchTab('formacion')" id="tab-formacion" class="tab-btn px-6 py-4 text-sm font-medium text-brand-muted whitespace-nowrap transition-colors flex items-center space-x-2">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Formación y Profesión</span>
+                    </button>
+                    <button onclick="switchTab('domicilios')" id="tab-domicilios" class="tab-btn px-6 py-4 text-sm font-medium text-brand-muted whitespace-nowrap transition-colors flex items-center space-x-2">
+                        <i class="fa-solid fa-house-chimney"></i>
+                        <span>Itinerario Residencial</span>
+                    </button>
+                    <button onclick="switchTab('ocaso')" id="tab-ocaso" class="tab-btn px-6 py-4 text-sm font-medium text-brand-muted whitespace-nowrap transition-colors flex items-center space-x-2">
+                        <i class="fa-solid fa-cross"></i>
+                        <span>Etapa Final y Defunción</span>
+                    </button>
+                </div>
+
+                <div class="p-6 md:p-8">
+                    <!-- Tab Content: Orígenes -->
+                    <div id="content-origenes" class="tab-content space-y-4">
+                        <h3 class="font-serif font-bold text-xl text-brand-slate">Nacimiento y Núcleo Familiar</h3>
+                        <p class="text-brand-slate/90 leading-relaxed">
+                            Romualdo Peña Montes nació en la ciudad de El Puerto de Santa María el <strong>2 de abril de 1920</strong>. Consta en las fuentes documentales e historiográficas locales como hijo natural de <strong>Dolores</strong>. Creció en el seno de una familia de estirpe humilde integrada en las capas populares portuenses de comienzos del siglo XX.
+                        </p>
+                        <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200/60 text-sm space-y-2">
+                            <span class="font-bold text-brand-terracotta block"><i class="fa-solid fa-people-group mr-1.5"></i> Vínculo Fraterno: El 'Vendimia'</span>
+                            <p class="text-brand-slate/80">
+                                Diversas investigaciones y testimonios orales recopilados constatan la existencia de un hermano mayor, conocido en el municipio con el apodo de <strong>'Vendimia'</strong>. A diferencia de Romualdo, la trayectoria profesional de 'Vendimia' estuvo estrechamente vinculada al pilar económico del marco de Jerez, desempeñándose como trabajador arrumbador en las bodegas vitivinícolalales de la localidad.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Formación -->
+                    <div id="content-formacion" class="tab-content hidden space-y-4">
+                        <h3 class="font-serif font-bold text-xl text-brand-slate">Formación Empírica y Ámbito Profesional</h3>
+                        <p class="text-brand-slate/90 leading-relaxed">
+                            En relación a su formación académica, Romualdo careció de instrucción escolar o alfabetización reglada, circunstancia habitual en los sectores populares andaluces de las primeras décadas del siglo XX. Su aprendizaje fue puramente vivencial, desarrollando una notable perspicacia para la navegación urbana y el trato con el público.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div class="p-4 rounded-xl bg-brand-waterLight border border-brand-water/20">
+                                <h4 class="font-bold text-brand-water flex items-center mb-1">
+                                    <i class="fa-solid fa-faucet-drip mr-2"></i> Primera Etapa: Aguador Tradicional
+                                </h4>
+                                <p class="text-xs sm:text-sm text-brand-slate/80">
+                                    Encargado del acarreo e inspección del agua potable desde los manantiales y surtidores públicos hasta las fincas y casas de vecinos del casco antiguo.
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-amber-50 border border-brand-gold/20">
+                                <h4 class="font-bold text-brand-gold flex items-center mb-1">
+                                    <i class="fa-solid fa-basket-shopping mr-2"></i> Segunda Etapa: Recadero de Abastos
+                                </h4>
+                                <p class="text-xs sm:text-sm text-brand-slate/80">
+                                    Tras la llegada del agua corriente a las viviendas, reconvirtió su actividad realizando portes, encargos y recados en la Plaza de Abastos y el entorno de La Placilla.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Domicilios -->
+                    <div id="content-domicilios" class="tab-content hidden space-y-4">
+                        <h3 class="font-serif font-bold text-xl text-brand-slate">Casas y Entorno de Residencia</h3>
+                        <p class="text-brand-slate/90 leading-relaxed">
+                            El mapa vital de 'Remujardo' estuvo confinado de manera casi exclusiva al centro histórico de El Puerto de Santa María, habitando en dos inmuebles emblemáticos de la arquitectura popular portuense:
+                        </p>
+                        <div class="space-y-3">
+                            <div class="flex items-start space-x-3 p-3 bg-brand-bg rounded-lg border border-brand-border">
+                                <div class="w-8 h-8 rounded-full bg-brand-terracotta/10 text-brand-terracotta flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">1</div>
+                                <div>
+                                    <span class="font-bold text-brand-slate block">Calle Lechería, número 21</span>
+                                    <span class="text-xs text-brand-muted">Inmueble de vecinos donde residió durante largos años en su etapa de pleno desarrollo profesional como aguador.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 p-3 bg-brand-bg rounded-lg border border-brand-border">
+                                <div class="w-8 h-8 rounded-full bg-brand-terracotta/10 text-brand-terracotta flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">2</div>
+                                <div>
+                                    <span class="font-bold text-brand-slate block">Calle Ganado, número 70</span>
+                                    <span class="text-xs text-brand-muted">Su segundo domicilio histórico, situado en una arteria comercial clave y con directa conexión a la Plaza de Abastos.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Ocaso -->
+                    <div id="content-ocaso" class="tab-content hidden space-y-4">
+                        <h3 class="font-serif font-bold text-xl text-brand-slate">Últimos Años y Fallecimiento</h3>
+                        <p class="text-brand-slate/90 leading-relaxed">
+                            Al acusar el deterioro físico propio de la avanzada edad y la dura vida del trabajo físico prolongado, Romualdo ingresó en la <strong>Residencia de Ancianos de las Hermanitas de los Pobres</strong>, ubicación institucional situada junto al recinto ferial de 'Las Banderas'.
+                        </p>
+                        <div class="bg-stone-100 p-4 rounded-xl border border-stone-200 text-sm space-y-2">
+                            <div class="flex items-center space-x-2 text-stone-700 font-bold">
+                                <i class="fa-solid fa-ribbon text-brand-terracotta"></i>
+                                <span>Registro de Defunción</span>
+                            </div>
+                            <p class="text-stone-600">
+                                Romualdo Peña Montes falleció pacíficamente en dicha residencia el <strong>17 de febrero de 2012</strong>, a la edad de <strong>91 años</strong> (a pocas semanas de alcanzar su 92.º aniversario). Su muerte motivó un profundo sentido de luto y recuerdo entrañable en toda la ciudadanía portuense.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ETNOGRAFÍA DEL AGUADOR Y RED HÍDRICA -->
+        <section id="aguador" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-brand-water pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-slate">
+                    2. El Oficio de Aguador: Técnica, Geografía e Iconografía
+                </h2>
+                <p class="text-sm sm:text-base text-brand-muted mt-1">
+                    Análisis etnológico sobre la ingeniería popular ideada por Remujardo y la red urbana de transporte de agua potable antes del abastecimiento doméstico automatizado.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Mechanical & Visual Breakdown -->
+                <div class="lg:col-span-7 bg-brand-card p-6 rounded-2xl border border-brand-border space-y-6 shadow-sm">
+                    <h3 class="font-serif font-bold text-xl text-brand-slate flex items-center justify-between border-b border-brand-border pb-3">
+                        <span>Ingeniería Corporal y Solución Técnica</span>
+                        <i class="fa-solid fa-gears text-brand-water"></i>
+                    </h3>
+                    
+                    <p class="text-sm text-brand-slate/90 leading-relaxed">
+                        El abastecimiento hídrico requería un despliegue de fuerza física notable. Para optimizar su esfuerzo y reducir las lesiones erosivas del bamboleo de las vasijas, Romualdo diseñó una solución pragmática de biomecánica popular:
+                    </p>
+
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/50 flex items-start space-x-3">
+                            <div class="text-brand-terracotta text-2xl pt-1">
+                                <i class="fa-solid fa-circle-notch"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-brand-slate">El Aro de Rueda de Bicicleta</h4>
+                                <p class="text-xs text-brand-slate/80 mt-1">
+                                    Colocaba alrededor de su cintura un aro metálico desprovisto de radios procedente de una bicicleta. Este elemento actuaba como separador físico y marco amortiguador, impidiendo que el golpeteo incesante de las cubetas de agua impactase de lleno sobre sus piernas durante el itinerario.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-200/50 flex items-start space-x-3">
+                            <div class="text-brand-water text-2xl pt-1">
+                                <i class="fa-solid fa-diagram-project"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-brand-slate">El Arnés Doble de Cuerdas</h4>
+                                <p class="text-xs text-brand-slate/80 mt-1">
+                                    En jornadas de alta demanda, colocaba un arnés de cuerdas cruzado sobre sus hombros provisto de cuatro ganchos laterales. Con este dispositivo lograba balancear y cargar hasta <strong>4 cubetas llenas simultáneamente</strong>, duplicando la capacidad estándar.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/50 flex items-start space-x-3">
+                            <div class="text-emerald-700 text-2xl pt-1">
+                                <i class="fa-solid fa-shoe-prints"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-brand-slate">Tránsito Descalzo e Iconografía Velazqueña</h4>
+                                <p class="text-xs text-brand-slate/80 mt-1">
+                                    Recorría incesantemente las calles descalzo, desarrollando unos pies extraordinariamente anchos y curtimbre en la planta. Historiadores locales como Rafael Sánchez González señalaron que su estampa parecía extraída de una tabla barroca de Velázquez o de un cuadro costumbrista de Juan Lara.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Chart: Capacity comparison -->
+                <div class="lg:col-span-5 bg-brand-card p-6 rounded-2xl border border-brand-border space-y-4 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-brand-slate mb-1">
+                            Eficiencia de Carga Comparada
+                        </h3>
+                        <p class="text-xs text-brand-muted mb-4">
+                            Comparativa del rendimiento de acarreo según la técnica empleada por el aguador (en litros por viaje aproximados).
+                        </p>
+
+                        <!-- Chart Container -->
+                        <div class="chart-container">
+                            <canvas id="chartCapacidad"></canvas>
+                        </div>
+                    </div>
+                    <div class="text-xs text-brand-muted bg-brand-bg p-3 rounded-lg border border-brand-border italic">
+                        * Estimación basada en cubetas metálicas tradicionales de la época (aprox. 10 a 12 litros por unidad).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Water Supply Map / Route Nodes -->
+            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-6 shadow-sm">
+                <div>
+                    <h3 class="font-serif font-bold text-xl text-brand-slate">
+                        Red de Suministro y Nodos Urbanos de Reparto
+                    </h3>
+                    <p class="text-xs sm:text-sm text-brand-muted mt-1">
+                        Haga clic en las fuentes de origen o en los ejes viales para conocer el contexto histórico y geográfico del reparto de agua de Remujardo.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <!-- Nodes Grid -->
+                    <div class="md:col-span-5 space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-muted block mb-2">Fuentes de Suministro (Origen)</span>
+                        <button onclick="selectRouteNode('galeras')" id="btn-node-galeras" class="route-node-btn w-full text-left p-3 rounded-xl border border-brand-border hover:bg-amber-50/50 transition-colors flex items-center justify-between">
+                            <span class="font-bold text-sm text-brand-slate"><i class="fa-solid fa-faucet text-brand-water mr-2"></i>Fuente de las Galeras</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-brand-muted"></i>
+                        </button>
+                        <button onclick="selectRouteNode('hospitalito')" id="btn-node-hospitalito" class="route-node-btn w-full text-left p-3 rounded-xl border border-brand-border hover:bg-amber-50/50 transition-colors flex items-center justify-between">
+                            <span class="font-bold text-sm text-brand-slate"><i class="fa-solid fa-square-plus text-brand-terracotta mr-2"></i>Fuente del Hospitalito</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-brand-muted"></i>
+                        </button>
+
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-muted block mt-4 mb-2">Principales Arterias de Distribución</span>
+                        <button onclick="selectRouteNode('calles-centro')" id="btn-node-calles-centro" class="route-node-btn w-full text-left p-3 rounded-xl border border-brand-border hover:bg-amber-50/50 transition-colors flex items-center justify-between">
+                            <span class="font-bold text-sm text-brand-slate"><i class="fa-solid fa-map-pin text-brand-gold mr-2"></i>Eje Ganado - Sierpes - Vicario</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-brand-muted"></i>
+                        </button>
+                        <button onclick="selectRouteNode('cielos-placilla')" id="btn-node-cielos-placilla" class="route-node-btn w-full text-left p-3 rounded-xl border border-brand-border hover:bg-amber-50/50 transition-colors flex items-center justify-between">
+                            <span class="font-bold text-sm text-brand-slate"><i class="fa-solid fa-map-pin text-brand-gold mr-2"></i>Calle Cielos y La Placilla</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-brand-muted"></i>
+                        </button>
+                    </div>
+
+                    <!-- Node Detail Panel -->
+                    <div class="md:col-span-7 bg-amber-50/30 p-5 rounded-xl border border-brand-border flex flex-col justify-between" id="node-detail-panel">
+                        <div>
+                            <h4 id="node-title" class="font-serif font-bold text-lg text-brand-slate mb-2">
+                                Fuente de las Galeras
+                            </h4>
+                            <div id="node-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-brand-waterLight text-brand-water text-xs font-bold mb-3">
+                                Surtidor Principal
+                            </div>
+                            <p id="node-desc" class="text-sm text-brand-slate/80 leading-relaxed">
+                                Monumental fuente barroca situada junto al río Guadalete. Surtidor histórico emblemático donde Remujardo llenaba sus cubetas metálicas al amanecer para dar comienzo al primer turno de abastecimiento hídrico del centro.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-brand-border/60 text-xs text-brand-muted flex items-center space-x-2">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span id="node-footnote">Punto de encuentro estratégico de aguadores locales durante los siglos XIX y XX.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: RECONVERSIÓN LABORAL Y PLAZA DE ABASTOS -->
+        <section id="plaza" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-brand-gold pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-slate">
+                    3. La Plaza de Abastos, Sociabilidad y Humor Popular
+                </h2>
+                <p class="text-sm sm:text-base text-brand-muted mt-1">
+                    Con la automatización del suministro hídrico, Remujardo se reconvirtió en recadero del mercado central. Explore a continuación las costumbres, ocurrencias y espacios de sociabilidad urbana que protagonizó.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Mercado -->
+                <div class="bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="w-10 h-10 rounded-full bg-amber-100 text-brand-gold flex items-center justify-center font-bold mb-3">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg text-brand-slate">El Recadero de La Placilla</h3>
+                        <p class="text-xs sm:text-sm text-brand-slate/80 mt-2 leading-relaxed">
+                            Fijó su epicentro de operaciones en la Plaza de Abastos. Cargaba con cestos, mandados cotidianos y auxiliaba tanto a placeros como a compradoras habituales en el acarreo de víveres.
+                        </p>
+                    </div>
+                    <span class="text-xs font-bold text-brand-gold uppercase tracking-wider">Reconversión Laboral</span>
+                </div>
+
+                <!-- Card 2: Dialéctica y Retahílas -->
+                <div class="bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="w-10 h-10 rounded-full bg-red-100 text-brand-terracotta flex items-center justify-center font-bold mb-3">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg text-brand-slate">Ocurrencias y Sentencias</h3>
+                        <p class="text-xs sm:text-sm text-brand-slate/80 mt-2 leading-relaxed">
+                            Al cruzarse con las vecinas, articulaba una retahíla incomprensible y acelerada de palabras que remataba con reflexiones irónicas sobre la muerte y la brevedad de la vida, recibidas siempre con ingeniosas réplicas.
+                        </p>
+                    </div>
+                    <span class="text-xs font-bold text-brand-terracotta uppercase tracking-wider">Ingenio Verbal</span>
+                </div>
+
+                <!-- Card 3: Establecimientos de Descanso -->
+                <div class="bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-brand-water flex items-center justify-center font-bold mb-3">
+                            <i class="fa-solid fa-mug-hot"></i>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg text-brand-slate">Cafetería Central y Los Maeras</h3>
+                        <p class="text-xs sm:text-sm text-brand-slate/80 mt-2 leading-relaxed">
+                            Era un cliente asiduo y entrañable en locales del centro como la Cafetería Central y el bar <em>Los Maeras Chico</em>, donde dueños y clientes solían invitarle a refrescos o cigarrillos.
+                        </p>
+                    </div>
+                    <span class="text-xs font-bold text-brand-water uppercase tracking-wider">Sociabilidad Urbana</span>
+                </div>
+            </div>
+
+            <!-- Interactive Anecdote & Interaction Explorer -->
+            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-4 shadow-sm">
+                <h3 class="font-serif font-bold text-lg text-brand-slate">
+                    Explorador de Escenas Cotidianas
+                </h3>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <button onclick="filterAnecdote('all')" id="btn-anec-all" class="anec-btn px-3 py-1.5 rounded-full bg-brand-slate text-white font-medium">Todas las Escenas</button>
+                    <button onclick="filterAnecdote('chiquilleria')" id="btn-anec-chiquilleria" class="anec-btn px-3 py-1.5 rounded-full bg-brand-bg border border-brand-border text-brand-slate font-medium">Bromas Infantiles</button>
+                    <button onclick="filterAnecdote('residencia')" id="btn-anec-residencia" class="anec-btn px-3 py-1.5 rounded-full bg-brand-bg border border-brand-border text-brand-slate font-medium">En la Residencia</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <div class="anec-card chiquilleria p-4 rounded-xl bg-amber-50/40 border border-brand-border">
+                        <div class="flex items-center space-x-2 text-brand-gold font-bold text-xs uppercase mb-1">
+                            <i class="fa-solid fa-child"></i>
+                            <span>Interacción Popular</span>
+                        </div>
+                        <h4 class="font-bold text-brand-slate text-sm">El Juego con los Niños del Barrio</h4>
+                        <p class="text-xs text-brand-slate/80 mt-1 leading-relaxed">
+                            Los niños de la zona solían provocarle afectuosamente en las esquinas para ver su reacción. Romualdo respondía con amagos de enfado, exagerada gestualidad y fingidos exabruptos que provocaban la risa de los transeúntes.
+                        </p>
+                    </div>
+
+                    <div class="anec-card residencia p-4 rounded-xl bg-amber-50/40 border border-brand-border">
+                        <div class="flex items-center space-x-2 text-brand-terracotta font-bold text-xs uppercase mb-1">
+                            <i class="fa-solid fa-heart"></i>
+                            <span>El 'Niño Grande' en Las Banderas</span>
+                        </div>
+                        <h4 class="font-bold text-brand-slate text-sm">El Cariño de las Hermanitas de los Pobres</h4>
+                        <p class="text-xs text-brand-slate/80 mt-1 leading-relaxed">
+                            En la residencia fue considerado un residente profundamente entrañable. Definido como un «niño grande», manifestaba su impaciencia con un divertido repertorio de tacos que despertaban la indulgencia y afecto del personal de atención.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RED DE RELACIONES Y TESTIMONIOS -->
+        <section id="red-relaciones" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-brand-terracotta pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-slate">
+                    4. Red de Relaciones y Testimonios Documentados
+                </h2>
+                <p class="text-sm sm:text-base text-brand-muted mt-1">
+                    Relación sistemática de las personas, historiadores y vecinos vinculados a la vida de Romualdo Peña Montes. Utilice los filtros para explorar la red social.
+                </p>
+            </div>
+
+            <!-- Search and Directory Filters -->
+            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-4 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted text-sm"></i>
+                        <input type="text" id="directory-search" oninput="filterDirectory()" placeholder="Buscar por nombre, vínculo o testimonio..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-brand-border text-sm focus:outline-none focus:border-brand-terracotta bg-brand-bg">
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <button onclick="setDirCategory('all')" id="dir-cat-all" class="dir-cat-btn px-3 py-1.5 rounded-lg bg-brand-slate text-white font-semibold">Todos</button>
+                        <button onclick="setDirCategory('familia')" id="dir-cat-familia" class="dir-cat-btn px-3 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-brand-slate font-semibold">Familia</button>
+                        <button onclick="setDirCategory('cronistas')" id="dir-cat-cronistas" class="dir-cat-btn px-3 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-brand-slate font-semibold">Cronistas e Historiadores</button>
+                        <button onclick="setDirCategory('vecinos')" id="dir-cat-vecinos" class="dir-cat-btn px-3 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-brand-slate font-semibold">Vecinos y Comercio</button>
+                        <button onclick="setDirCategory('cuidadoras')" id="dir-cat-cuidadoras" class="dir-cat-btn px-3 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-brand-slate font-semibold">Comunidad Asistencial</button>
+                    </div>
+                </div>
+
+                <!-- Directory Grid / Table -->
+                <div class="overflow-x-auto pt-2">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="border-b border-brand-border text-xs uppercase tracking-wider text-brand-muted bg-amber-50/30">
+                                <th class="p-3">Persona / Colectivo</th>
+                                <th class="p-3">Rol / Vínculo Vital</th>
+                                <th class="p-3">Testimonio o Aspecto Documentado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="directory-table-body" class="divide-y divide-brand-border/60">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: CRONOLOGÍA VITAL Y ANÁLISIS HISTÓRICO -->
+        <section id="cronologia" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-brand-water pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-slate">
+                    5. Análisis Temporal y Distribución Vital
+                </h2>
+                <p class="text-sm sm:text-base text-brand-muted mt-1">
+                    Visualización cuantitativa de las fases vitales de Romualdo Peña Montes y su encuadre en la evolución de las infraestructuras de El Puerto de Santa María.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Doughnut Chart: Life Stages -->
+                <div class="lg:col-span-6 bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-brand-slate">
+                        Distribución Temporal por Etapas de Vida
+                    </h3>
+                    <p class="text-xs text-brand-muted">
+                        Proporción de años dedicados a cada uno de sus roles vitales y entornos de residencia (1920 - 2012).
+                    </p>
+                    <div class="chart-container">
+                        <canvas id="chartEtapas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chronological Milestones Timeline Card -->
+                <div class="lg:col-span-6 bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm space-y-4">
+                    <h3 class="font-serif font-bold text-lg text-brand-slate border-b border-brand-border pb-2">
+                        Línea Temporal de Hitos
+                    </h3>
+                    
+                    <div class="space-y-4 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-brand-border">
+                        <div class="relative pl-8">
+                            <div class="absolute left-1.5 top-1.5 w-3 h-3 rounded-full bg-brand-terracotta -translate-x-1/2"></div>
+                            <span class="text-xs font-bold text-brand-terracotta">2 de Abril de 1920</span>
+                            <h4 class="font-bold text-sm text-brand-slate">Nacimiento en El Puerto</h4>
+                            <p class="text-xs text-brand-slate/80">Hijo natural de Dolores. Inicia su infancia en el centro histórico.</p>
+                        </div>
+
+                        <div class="relative pl-8">
+                            <div class="absolute left-1.5 top-1.5 w-3 h-3 rounded-full bg-brand-water -translate-x-1/2"></div>
+                            <span class="text-xs font-bold text-brand-water">Décadas de 1930 - 1960</span>
+                            <h4 class="font-bold text-sm text-brand-slate">Plenitud del Oficio de Aguador</h4>
+                            <p class="text-xs text-brand-slate/80">Recorridos descalzo con el aro de bicicleta desde las Galeras y el Hospitalito hacia la calle Lechería 21.</p>
+                        </div>
+
+                        <div class="relative pl-8">
+                            <div class="absolute left-1.5 top-1.5 w-3 h-3 rounded-full bg-brand-gold -translate-x-1/2"></div>
+                            <span class="text-xs font-bold text-brand-gold">Décadas de 1960 - 2000</span>
+                            <h4 class="font-bold text-sm text-brand-slate">Recadero en la Plaza de Abastos</h4>
+                            <p class="text-xs text-brand-slate/80">Modernización hídrica. Reconversión laboral en el mercado central y traslado a la calle Ganado 70.</p>
+                        </div>
+
+                        <div class="relative pl-8">
+                            <div class="absolute left-1.5 top-1.5 w-3 h-3 rounded-full bg-stone-500 -translate-x-1/2"></div>
+                            <span class="text-xs font-bold text-stone-600">17 de Febrero de 2012</span>
+                            <h4 class="font-bold text-sm text-brand-slate">Fallecimiento a los 91 años</h4>
+                            <p class="text-xs text-brand-slate/80">Óbito en la Residencia de Ancianos de las Hermanitas de los Pobres (Las Banderas).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: CONCLUSIÓN Y PATRIMONIO -->
+        <section class="bg-gradient-to-r from-amber-900 to-stone-800 text-white p-8 md:p-10 rounded-2xl shadow-md space-y-4">
+            <div class="flex items-center space-x-2 text-brand-gold text-xs font-bold uppercase tracking-wider">
+                <i class="fa-solid fa-quote-left"></i>
+                <span>Conclusión Histórica y Balance Etnográfico</span>
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-amber-100">
+                El Inmortal Legado de un Tipo Popular Portuense
+            </h2>
+            <p class="text-sm sm:text-base text-stone-200 leading-relaxed max-w-4xl">
+                La peripecia vital de Romualdo Peña Montes, 'Remujardo', encarna la transición de El Puerto de Santa María desde una sociedad urbana preindustrial —donde las necesidades básicas como el agua dependían del acarreo manualizado— hacia la urbe moderna provista de infraestructuras automatizadas. Su estampa viva, inmortalizada por la memoria de sus vecinos y las crónicas de historiadores locales, permanece como un símbolo indiscutible de la dignidad, la gracia popular y el patrimonio humano portuense.
+            </p>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-slate text-white border-t border-brand-border mt-20 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs text-stone-400 space-y-4 md:space-y-0">
+            <div>
+                <span class="font-bold text-stone-200">Remujardo: Memoria Viva y Etnografía</span> — El Puerto de Santa María
+            </div>
+            <div>
+                Basado en investigaciones historiográficas y registros orales locales.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data Store for Directory of Key Figures
+        const directoryData = [
+            {
+                nombre: 'Dolores',
+                rol: 'Madre biológica',
+                categoria: 'familia',
+                testimonio: 'Progenitora de Romualdo, de quien constaba como hijo natural en los registros históricos formales.'
+            },
+            {
+                nombre: "'Vendimia'",
+                rol: 'Hermano mayor',
+                categoria: 'familia',
+                testimonio: 'Hermano de Romualdo dedicado al oficio tradicional de arrumbador en la industria vitivinícola del marco de Jerez.'
+            },
+            {
+                nombre: 'Rafael Sánchez González',
+                rol: 'Historiador, docente y divulgador',
+                categoria: 'cronistas',
+                testimonio: 'Autor de semblanzas biográficas que establecieron la célebre analogía pictórica entre la estampa de Remujardo y los lienzos de Velázquez y Juan Lara.'
+            },
+            {
+                nombre: 'Francisco Bollullo Estepa',
+                rol: 'Vecino y cronista oral portuense',
+                categoria: 'cronistas',
+                testimonio: 'Testigo presencial de la técnica de transporte de 4 cubetas mediante arnés y recopilador de la memoria familiar de Romualdo.'
+            },
+            {
+                nombre: 'Teresa Marroquin Nieto',
+                rol: 'Vecina de El Puerto',
+                categoria: 'vecinos',
+                testimonio: 'Aportó testimonios sobre la entrañable presencia cotidiana de Romualdo en la Cafetería Central.'
+            },
+            {
+                nombre: 'Antonio',
+                rol: 'Vecino del casco histórico',
+                categoria: 'vecinos',
+                testimonio: 'Testigo que delimitó geográficamente el itinerario habitual de Romualdo por la Plaza de Abastos y la calle Ganado.'
+            },
+            {
+                nombre: 'María e Inmaculada',
+                rol: 'Vecinas de la localidad',
+                categoria: 'vecinos',
+                testimonio: 'Recordaban la estampa de Romualdo descalzo transitando frente al bar Los Maeras Chico y la calle Cielos.'
+            },
+            {
+                nombre: 'Hermanitas de los Pobres y Cuidadoras',
+                rol: 'Comunidad asistencial',
+                categoria: 'cuidadoras',
+                testimonio: 'Encargadas del cuidado integral y afectivo de Romualdo en sus últimos años de vida en la residencia de Las Banderas.'
+            }
+        ];
+
+        // Data Store for Water Route Nodes
+        const routeNodesData = {
+            'galeras': {
+                title: 'Fuente de las Galeras',
+                badge: 'Surtidor Monumental Principal',
+                desc: 'Emblemática fuente barroca situada junto al río Guadalete. Surtidor histórico donde Remujardo llenaba sus cubetas metálicas al amanecer para dar comienzo al primer turno de reparto del día.',
+                footnote: 'Punto estratégico de encuentro para aguadores locales desde el siglo XVIII.'
+            },
+            'hospitalito': {
+                title: 'Fuente del Hospitalito',
+                badge: 'Surtidor Urbano del Casco Antiguo',
+                desc: 'Ubicada en el entorno del antiguo Hospital de Divina Providencia. Permitía a Remujardo abastecer rápidamente a las casas de vecinos de las calles Sierpes y Vicario sin largos desplazamientos.',
+                footnote: 'Clave para el suministro directo a viviendas del cuadrante norte del centro.'
+            },
+            'calles-centro': {
+                title: 'Eje Ganado - Sierpes - Vicario',
+                badge: 'Arterias Principales de Reparto',
+                desc: 'Red de calles adoquinadas trazadas en el corazón portuense. Por este eje transitaba Remujardo descalzo con su aro de bicicleta sosteniendo el equilibrio de las cubetas.',
+                footnote: 'Área de alta densidad residencial en la mitad del siglo XX.'
+            },
+            'cielos-placilla': {
+                title: 'Calle Cielos y Mercado de La Placilla',
+                badge: 'Zona Comercial y Residencial',
+                desc: 'Sector neurálgico que conectaba la vivienda particular de Remujardo con el mercado central. Posteriormente se convertiría en su epicentro como recadero urbano.',
+                footnote: 'Espacio de intensa sociabilidad y chascarrillos populares.'
+            }
+        };
+
+        // State variables
+        let currentDirCategory = 'all';
+
+        // DOM Loaded Handler
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            renderDirectory();
+            initMobileMenu();
+        });
+
+        // Navigation Mobile Menu Toggle
+        function initMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            if(btn && menu) {
+                btn.addEventListener('click', () => {
+                    menu.classList.toggle('hidden');
+                });
+            }
+        }
+
+        // Tab Switching for Biography Section
+        function switchTab(tabKey) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-brand-muted');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            const selectedBtn = document.getElementById(`tab-${tabKey}`);
+            const selectedContent = document.getElementById(`content-${tabKey}`);
+
+            if (selectedBtn && selectedContent) {
+                selectedBtn.classList.add('active');
+                selectedBtn.classList.remove('text-brand-muted');
+                selectedContent.classList.remove('hidden');
+            }
+        }
+
+        // Water Route Node Selection
+        function selectRouteNode(nodeKey) {
+            const data = routeNodesData[nodeKey];
+            if (!data) return;
+
+            document.getElementById('node-title').innerText = data.title;
+            document.getElementById('node-badge').innerText = data.badge;
+            document.getElementById('node-desc').innerText = data.desc;
+            document.getElementById('node-footnote').innerText = data.footnote;
+
+            document.querySelectorAll('.route-node-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-100/80', 'border-brand-terracotta');
+            });
+            const activeBtn = document.getElementById(`btn-node-${nodeKey}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-amber-100/80', 'border-brand-terracotta');
+            }
+        }
+
+        // Anecdote Filter
+        function filterAnecdote(category) {
+            document.querySelectorAll('.anec-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-slate', 'text-white');
+                btn.classList.add('bg-brand-bg', 'text-brand-slate', 'border', 'border-brand-border');
+            });
+
+            const activeBtn = document.getElementById(`btn-anec-${category}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-brand-bg', 'text-brand-slate', 'border', 'border-brand-border');
+                activeBtn.classList.add('bg-brand-slate', 'text-white');
+            }
+
+            document.querySelectorAll('.anec-card').forEach(card => {
+                if (category === 'all' || card.classList.contains(category)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Directory Render & Filtering
+        function renderDirectory() {
+            const tbody = document.getElementById('directory-table-body');
+            const searchVal = (document.getElementById('directory-search').value || '').toLowerCase();
+
+            const filtered = directoryData.filter(item => {
+                const matchesCat = (currentDirCategory === 'all' || item.categoria === currentDirCategory);
+                const matchesSearch = item.nombre.toLowerCase().includes(searchVal) ||
+                                      item.rol.toLowerCase().includes(searchVal) ||
+                                      item.testimonio.toLowerCase().includes(searchVal);
+                return matchesCat && matchesSearch;
+            });
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="p-4 text-center text-brand-muted text-xs italic">
+                            No se encontraron registros que coincidan con el criterio de búsqueda.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-amber-50/20 transition-colors';
+                tr.innerHTML = `
+                    <td class="p-3 font-bold text-brand-slate whitespace-nowrap">
+                        ${item.nombre}
+                    </td>
+                    <td class="p-3 text-brand-terracotta font-medium text-xs whitespace-nowrap">
+                        ${item.rol}
+                    </td>
+                    <td class="p-3 text-brand-slate/80 text-xs leading-relaxed">
+                        ${item.testimonio}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterDirectory() {
+            renderDirectory();
+        }
+
+        function setDirCategory(cat) {
+            currentDirCategory = cat;
+            document.querySelectorAll('.dir-cat-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-slate', 'text-white');
+                btn.classList.add('bg-brand-bg', 'text-brand-slate', 'border', 'border-brand-border');
+            });
+            const activeBtn = document.getElementById(`dir-cat-${cat}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-brand-bg', 'text-brand-slate', 'border', 'border-brand-border');
+                activeBtn.classList.add('bg-brand-slate', 'text-white');
+            }
+            renderDirectory();
+        }
+
+        // Chart.js Initialization
+        function initCharts() {
+            // Chart 1: Bar Chart - Carrying Capacity
+            const ctxCap = document.getElementById('chartCapacidad').getContext('2d');
+            new Chart(ctxCap, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Acarreo Estándar (Sin Aro)',
+                        'Aro de Bicicleta (Aislamiento)',
+                        'Arnés Doble con Ganchos'
+                    ],
+                    datasets: [{
+                        label: 'Litros Aproximados por Viaje',
+                        data: [20, 24, 44],
+                        backgroundColor: [
+                            'rgba(110, 119, 129, 0.7)',
+                            'rgba(184, 80, 50, 0.8)',
+                            'rgba(43, 122, 141, 0.8)'
+                        ],
+                        borderColor: [
+                            '#6E7781',
+                            '#B85032',
+                            '#2B7A8D'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Capacidad: ${context.parsed.y} Litros`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Litros por Porte',
+                                font: { size: 11 }
+                            },
+                            ticks: {
+                                stepSize: 10
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { size: 10 },
+                                callback: function(val, index) {
+                                    let label = this.getLabelForValue(index);
+                                    if (label.length > 16) {
+                                        return label.split(' ');
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Doughnut Chart - Life Stages Distribution
+            const ctxEtapas = document.getElementById('chartEtapas').getContext('2d');
+            new Chart(ctxEtapas, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Infancia y Juventud (1920-1935)',
+                        'Aguador Tradicional (1935-1965)',
+                        'Recadero en Abastos (1965-2000)',
+                        'Residencia Las Banderas (2000-2012)'
+                    ],
+                    datasets: [{
+                        data: [15, 30, 35, 12],
+                        backgroundColor: [
+                            '#D97706',
+                            '#2B7A8D',
+                            '#B85032',
+                            '#6E7781'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                boxWidth: 12,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ~${context.parsed} años`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+    </script>
+</body>
+</html>

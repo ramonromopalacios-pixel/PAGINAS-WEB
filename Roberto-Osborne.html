@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roberto Osborne Guezala: Biografía e Impacto Industrial</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f4efe6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4a373;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #bc6c25;
+        }
+    </style>
+</head>
+<body class="bg-[#FDFBF7] text-[#2B2D42] font-sans antialiased selection:bg-[#E9C46A] selection:text-[#1D3557]">
+
+    <!-- Chosen Palette: Warm Sherry & Amber (Fondo Crema Cálido #FDFBF7, Rojo Bodega #7A1C1C, Dorado Cerveza #D97706, Pizarra #2B2D42) -->
+    <!-- Application Structure Plan: Se diseña una SPA interactiva organizada en 5 secciones temáticas accesibles por navegación superior fluida: 
+         1. Ficha Biográfica & Cronología: Datos exactos de nacimiento, fallecimiento, familia y formación con un timeline dinámico.
+         2. Imperio Industrial: Análisis interactivo de Cruzcampo, diversificación agroalimentaria y gráficos dinámicos con Chart.js.
+         3. Vínculo con El Puerto: Enfoque dedicado a Conservas Sur en la calle Valdés y el arraigo local.
+         4. Red de Relaciones: Matriz/Red interactiva filtrable de personalidades ligadas a su vida personal y mercantil.
+         5. Centro de Exploración: Buscador global e interactivo para consultar aspectos clave del informe.
+         Se escoge esta estructura para fragmentar la densidad histórica en módulos temáticos sin perder la coherencia del relato. -->
+    <!-- Visualization & Content Choices:
+         - Producción de Cruzcampo -> Bar Chart (Chart.js Canvas) -> Interacción al seleccionar hitos -> Visualizar el crecimiento de 150 a 65,000 hectolitros.
+         - Diversificación del Grupo -> Donut Chart (Chart.js Canvas) -> Visualizar el peso relativo de Bodega, Cerveza y Conservas.
+         - Red de Personas -> Filtro por categoría (Familia, Negocios, Tecnología) con tarjetas dinámicas JS -> Facilita la consulta de la sección final del informe.
+         - NO SVG gráficos usados. NO Mermaid JS usado. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header / Navbar Top -->
+    <header class="sticky top-0 z-50 bg-[#F4EFE6]/95 backdrop-blur border-b border-[#E6CCB2] shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl">🍷</span>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-[#7A1C1C] tracking-tight">ROBERTO OSBORNE GUEZALA</h1>
+                    <p class="text-xs text-[#6C584C] font-medium">El Puerto de Santa María (1871) – Sevilla (1937) | Capitán de Industria</p>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex flex-wrap justify-center gap-1 sm:gap-2 text-xs sm:text-sm font-semibold text-[#4A3E3D]">
+                <button onclick="switchTab('biografia')" id="tab-biografia" class="nav-btn px-3 py-2 rounded-lg bg-[#7A1C1C] text-white shadow transition-all">Biografía & Cronología</button>
+                <button onclick="switchTab('industria')" id="tab-industria" class="nav-btn px-3 py-2 rounded-lg hover:bg-[#E6CCB2] transition-all">Imperio Industrial</button>
+                <button onclick="switchTab('elpuerto')" id="tab-elpuerto" class="nav-btn px-3 py-2 rounded-lg hover:bg-[#E6CCB2] transition-all">Vínculo con El Puerto</button>
+                <button onclick="switchTab('relaciones')" id="tab-relaciones" class="nav-btn px-3 py-2 rounded-lg hover:bg-[#E6CCB2] transition-all">Red de Personas</button>
+                <button onclick="switchTab('explorador')" id="tab-explorador" class="nav-btn px-3 py-2 rounded-lg hover:bg-[#E6CCB2] transition-all">Buscador Histórico</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- SECTION 1: BIOGRAFÍA Y DATOS PERSONALES -->
+        <section id="sec-biografia" class="space-y-8">
+            <!-- Introducción de sección -->
+            <div class="bg-[#F4EFE6] rounded-2xl p-6 md:p-8 border border-[#E6CCB2] shadow-sm">
+                <h2 class="text-2xl font-bold text-[#7A1C1C] mb-3 flex items-center gap-2">
+                    <span>📜</span> Datos Personales y Orígenes Familiares
+                </h2>
+                <p class="text-base text-[#4A3E3D] leading-relaxed">
+                    Esta sección recopila de manera rigurosa la ficha personal, genealogía, formación práctica y trayectoria vital de Don Roberto Osborne Guezala. Explora su nacimiento en El Puerto de Santa María, su impronta familiar dentro del clan Osborne-Guezala, su matrimonio en dos etapas y sus viajes de prospección técnica por la Europa Central cervecera.
+                </p>
+            </div>
+
+            <!-- Ficha Biográfica Rápida -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-[#E6CCB2] shadow-sm hover:border-[#D97706] transition-all">
+                    <div class="text-amber-700 text-sm font-semibold uppercase tracking-wider mb-1">Nacimiento & Origen</div>
+                    <div class="text-xl font-bold text-gray-900 mb-2">15 de Abril de 1871</div>
+                    <p class="text-sm text-gray-600">Lugar: <strong>El Puerto de Santa María (Cádiz)</strong></p>
+                    <p class="text-sm text-gray-600 mt-2">Familia: Hijo de Tomás Osborne Böhl de Faber y Enriqueta Guezala Power.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl border border-[#E6CCB2] shadow-sm hover:border-[#D97706] transition-all">
+                    <div class="text-amber-700 text-sm font-semibold uppercase tracking-wider mb-1">Formación & Profesión</div>
+                    <div class="text-xl font-bold text-gray-900 mb-2">Ingeniería Técnica Aplicada</div>
+                    <p class="text-sm text-gray-600">Estudios microbiológicos y de refrigeración en Alemania y Pilsen.</p>
+                    <p class="text-sm text-gray-600 mt-2">Profesión: Bodeguero, Industrial Cervecero y Conservero.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-[#E6CCB2] shadow-sm hover:border-[#D97706] transition-all">
+                    <div class="text-amber-700 text-sm font-semibold uppercase tracking-wider mb-1">Fallecimiento</div>
+                    <div class="text-xl font-bold text-gray-900 mb-2">11 de Abril de 1937</div>
+                    <p class="text-sm text-gray-600">Lugar: <strong>Sevilla</strong> (a los 66 años de edad).</p>
+                    <p class="text-sm text-gray-600 mt-2">Legado: Grupo industrial diversificado en vino, cerveza y conservas.</p>
+                </div>
+            </div>
+
+            <!-- Redacción Exhaustiva Biográfica -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 border border-[#E6CCB2] shadow-sm space-y-6">
+                <h3 class="text-xl font-bold text-[#7A1C1C]">Semblanza Biográfica Exhaustiva</h3>
+                
+                <div class="prose max-w-none text-[#334155] space-y-4 text-justify leading-relaxed">
+                    <p>
+                        <strong>Don Roberto Osborne Guezala</strong> nació el 15 de abril de 1871 en el municipio gaditano de El Puerto de Santa María, integrado en una de las familias de mayor raigambre empresarial, aristocrática y vitivinícola de la Andalucía contemporánea. Fue hijo de Tomás Osborne Böhl de Faber, destacado impulsor del negocio de vinos de Jerez y continuador de la firma familiar, y de Enriqueta Guezala Power. Dentro de la estructura familiar, creció junto a sus hermanos Tomás Osborne Guezala —quien heredaría el título de II Conde de Osborne—, Juan Nicolás y Enriqueta.
+                    </p>
+                    <p>
+                        En su vida personal, Roberto Osborne celebró un primer matrimonio con <strong>María Vázquez de Pablo</strong>, unión de la cual nació una numerosa descendencia, entre la que destacaron sus hijos Roberto Osborne Vázquez e Ignacio Osborne Vázquez, continuadores del legado industrial de la dinastía. Tras quedar viudo, contrajo segundas nupcias con su cuñada, <strong>María Teresa Vázquez de Pablo</strong>, con quien no tuvo nueva descendencia.
+                    </p>
+                    <p>
+                        En el plano educativo y formativo, Roberto Osborne no encaminó sus pasos hacia la titulación universitaria reglada tradicional, sino que optó por una preparación práctica superior volcada en las ciencias aplicadas, la ingeniería industrial no académica y el aprendizaje técnico mercantil. Decidido a incorporar los métodos más avanzados de producción agroindustrial vigentes en Europa central, realizó continuos viajes de prospección e investigación técnica a los principales centros cerveceros de Alemania y a la región de Pilsen (República Checa). En estos viajes analizó de primera mano los procesos microbiológicos de la fermentación, la ingeniería mecánica de refrigeración y la composición analítica del agua requerida para bebidas de calidad.
+                    </p>
+                    <p>
+                        Roberto Osborne Guezala falleció el 11 de abril de 1937 en la ciudad de Sevilla, a los 66 años de edad, dejando tras de sí un imperio agroindustrial plenamente consolidado y coordinado entre El Puerto de Santa María y la capital hispalense.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Cronología Interactiva -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 border border-[#E6CCB2] shadow-sm">
+                <h3 class="text-xl font-bold text-[#7A1C1C] mb-6 flex items-center gap-2">
+                    <span>⏳</span> Línea de Tiempo de Hitos Vitales y Empresariales
+                </h3>
+                
+                <div class="relative border-l-2 border-[#D97706] ml-4 md:ml-8 space-y-8">
+                    <div class="relative pl-6 md:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#7A1C1C] group-hover:scale-125 transition-transform"></div>
+                        <span class="inline-block px-3 py-1 bg-[#F4EFE6] text-[#7A1C1C] font-bold text-xs rounded-full mb-1">1871</span>
+                        <h4 class="text-base font-bold text-gray-900">Nacimiento en El Puerto de Santa María</h4>
+                        <p class="text-sm text-gray-600 mt-1">Nace el 15 de abril en el seno de la dinastía vitivinícola Osborne-Guezala.</p>
+                    </div>
+
+                    <div class="relative pl-6 md:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#D97706] group-hover:scale-125 transition-transform"></div>
+                        <span class="inline-block px-3 py-1 bg-[#F4EFE6] text-[#D97706] font-bold text-xs rounded-full mb-1">1902</span>
+                        <h4 class="text-base font-bold text-gray-900">Concepción del Proyecto Cervecero</h4>
+                        <p class="text-sm text-gray-600 mt-1">Diseña con su hermano Tomás el salto a la producción cervecera tras sus viajes de estudio a Alemania y Pilsen.</p>
+                    </div>
+
+                    <div class="relative pl-6 md:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#D97706] group-hover:scale-125 transition-transform"></div>
+                        <span class="inline-block px-3 py-1 bg-[#F4EFE6] text-[#D97706] font-bold text-xs rounded-full mb-1">1904</span>
+                        <h4 class="text-base font-bold text-gray-900">Fundación de La Cruz del Campo (Sevilla)</h4>
+                        <p class="text-sm text-gray-600 mt-1">Apertura de la fábrica con tecnología e ingenieros alemanes (Wrist y Stoltzen) por la calidad del agua de Sevilla.</p>
+                    </div>
+
+                    <div class="relative pl-6 md:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#7A1C1C] group-hover:scale-125 transition-transform"></div>
+                        <span class="inline-block px-3 py-1 bg-[#F4EFE6] text-[#7A1C1C] font-bold text-xs rounded-full mb-1">1916</span>
+                        <h4 class="text-base font-bold text-gray-900">Reestructuración e Liderazgo en Solitario</h4>
+                        <p class="text-sm text-gray-600 mt-1">Tomás retoma en exclusiva el negocio del vino en El Puerto; Roberto asume en solitario el mando y propiedad de Cruzcampo.</p>
+                    </div>
+
+                    <div class="relative pl-6 md:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#D97706] group-hover:scale-125 transition-transform"></div>
+                        <span class="inline-block px-3 py-1 bg-[#F4EFE6] text-[#D97706] font-bold text-xs rounded-full mb-1">1922 - 1925</span>
+                        <h4 class="text-base font-bold text-gray-900">Liderazgo Patronal Nacional</h4>
+                        <p class="text-sm text-gray-600 mt-1">Elegido vocal de la primera Junta Directiva de la patronal cervecera española y miembro de la junta sindical tributaria.</p>
+                    </div>
+
+                    <div class="relative pl-6 md:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#7A1C1C] group-hover:scale-125 transition-transform"></div>
+                        <span class="inline-block px-3 py-1 bg-[#F4EFE6] text-[#7A1C1C] font-bold text-xs rounded-full mb-1">1926</span>
+                        <h4 class="text-base font-bold text-gray-900">Fundación de Conservas Sur (El Puerto)</h4>
+                        <p class="text-sm text-gray-600 mt-1">Crea en la Calle Valdés nº 5 de El Puerto una gran planta conservera de vegetales, pescados, refrescos y vinagres.</p>
+                    </div>
+
+                    <div class="relative pl-6 md:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#D97706] group-hover:scale-125 transition-transform"></div>
+                        <span class="inline-block px-3 py-1 bg-[#F4EFE6] text-[#D97706] font-bold text-xs rounded-full mb-1">1929</span>
+                        <h4 class="text-base font-bold text-gray-900">Gran Premio Exposición Iberoamericana de Sevilla</h4>
+                        <p class="text-sm text-gray-600 mt-1">Presenta con pabellón propio la alianza de vinos Osborne, cervecera Cruzcampo y conservas portuenses.</p>
+                    </div>
+
+                    <div class="relative pl-6 md:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-gray-800 group-hover:scale-125 transition-transform"></div>
+                        <span class="inline-block px-3 py-1 bg-gray-200 text-gray-800 font-bold text-xs rounded-full mb-1">11 Abril 1937</span>
+                        <h4 class="text-base font-bold text-gray-900">Fallecimiento en Sevilla</h4>
+                        <p class="text-sm text-gray-600 mt-1">Fallece a los 66 años habiendo consolidado un modelo industrial moderno e integrado.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: IMPERIO INDUSTRIAL & CRUZCAMPO -->
+        <section id="sec-industria" class="space-y-8 hidden">
+            <!-- Introducción de sección -->
+            <div class="bg-[#F4EFE6] rounded-2xl p-6 md:p-8 border border-[#E6CCB2] shadow-sm">
+                <h2 class="text-2xl font-bold text-[#7A1C1C] mb-3 flex items-center gap-2">
+                    <span>🏭</span> El Imperio Agroindustrial y La Cruz del Campo
+                </h2>
+                <p class="text-base text-[#4A3E3D] leading-relaxed">
+                    Roberto Osborne redefinió el panorama industrial andaluz. Compréndase aquí el giro decisivo hacia la elaboración cervecera, el empleo de ingeniería alemana avanzada, la consecución del liderazgo patronal y los datos cuantitativos del crecimiento de la fábrica Cruzcampo hasta vísperas de la Guerra Civil.
+                </p>
+            </div>
+
+            <!-- Gráficos Interactivos -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Gráfico 1: Evolución de Producción Cerveza -->
+                <div class="bg-white p-6 rounded-2xl border border-[#E6CCB2] shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#7A1C1C] mb-2">Evolución de Producción (Hectolitros / Año)</h3>
+                        <p class="text-xs text-gray-500 mb-4">Crecimiento estimado de La Cruz del Campo bajo la dirección ejecutiva de Roberto Osborne.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartProduccion"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-500 mt-2">Paso de 150 Hectolitros iniciales (1904) a más de 65.000 (1936).</p>
+                </div>
+
+                <!-- Gráfico 2: Diversificación de la Cartera Industrial -->
+                <div class="bg-white p-6 rounded-2xl border border-[#E6CCB2] shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#7A1C1C] mb-2">Sectores de Inversión y Diversificación</h3>
+                        <p class="text-xs text-gray-500 mb-4">Distribución del enfoque productivo en la madurez de su carrera.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartDiversificacion"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-500 mt-2">Visión integradora: Cereales, Fermentación, Conservas y Bodega.</p>
+                </div>
+            </div>
+
+            <!-- Detalle Tecnológico e Innovación -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-[#E6CCB2] shadow-sm">
+                    <h3 class="text-lg font-bold text-[#7A1C1C] mb-3 flex items-center gap-2">
+                        <span>⚙️</span> Innovación Técnica Alemana (1904)
+                    </h3>
+                    <ul class="space-y-2 text-sm text-gray-700">
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold">•</span>
+                            <span><strong>Ingenieros Clave:</strong> Contratación de Wilhelm Wrist y Friedrich Stoltzen.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold">•</span>
+                            <span><strong>Autonomía Energética:</strong> Instalación de salas de máquinas movidas por dínamos con electricidad propia.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold">•</span>
+                            <span><strong>Selección del Agua:</strong> Elección de Sevilla por la dureza mineral similar a la región de Pilsen.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-[#E6CCB2] shadow-sm">
+                    <h3 class="text-lg font-bold text-[#7A1C1C] mb-3 flex items-center gap-2">
+                        <span>🏆</span> Exposición Iberoamericana de 1929
+                    </h3>
+                    <ul class="space-y-2 text-sm text-gray-700">
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold">•</span>
+                            <span><strong>Pabellón Propio:</strong> Exposición integrada de productos vitivinícolas, cerveza y conservas.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold">•</span>
+                            <span><strong>Reconocimiento:</strong> Obtención del Gran Premio del Certamen Iberoamericano.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold">•</span>
+                            <span><strong>Sostenimiento Financiero:</strong> Alianza con Julián Aragón Aragón y el Banco Hispano Americano.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: VÍNCULO CON EL PUERTO DE SANTA MARÍA -->
+        <section id="sec-elpuerto" class="space-y-8 hidden">
+            <!-- Introducción de sección -->
+            <div class="bg-[#F4EFE6] rounded-2xl p-6 md:p-8 border border-[#E6CCB2] shadow-sm">
+                <h2 class="text-2xl font-bold text-[#7A1C1C] mb-3 flex items-center gap-2">
+                    <span>⚓</span> Vínculos e Impacto en El Puerto de Santa María
+                </h2>
+                <p class="text-base text-[#4A3E3D] leading-relaxed">
+                    Aunque estableció la factoría cervecera en Sevilla por imperativos técnicos de la calidad del agua, Roberto Osborne mantuvo un estrecho e ininterrumpido arraigo con El Puerto de Santa María. Descubra el impacto social de la creación de <strong>Conservas Sur</strong> en 1926 y su contribución a la economía local.
+                </p>
+            </div>
+
+            <!-- Focus Card: Conservas Sur -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 border-2 border-[#D97706] shadow-md space-y-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-200 pb-4">
+                    <div>
+                        <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full uppercase">Fundada en 1926</span>
+                        <h3 class="text-2xl font-bold text-[#7A1C1C] mt-1">Fábrica "Conservas Sur" – El Puerto de Santa María</h3>
+                    </div>
+                    <div class="text-sm text-gray-500 italic">Ubicación histórica: Calle Valdés nº 5, esq. Calle Comedias</div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                    <div class="bg-[#FDFBF7] p-4 rounded-lg border border-[#E6CCB2]">
+                        <h4 class="font-bold text-[#7A1C1C] mb-2 flex items-center gap-2">
+                            <span>🐟</span> Conservas de Pescado y Vegetales
+                        </h4>
+                        <p class="text-gray-600">Procesamiento artesanal de productos marinos de la bahía de Cádiz y hortalizas de la campiña portuense.</p>
+                    </div>
+
+                    <div class="bg-[#FDFBF7] p-4 rounded-lg border border-[#E6CCB2]">
+                        <h4 class="font-bold text-[#7A1C1C] mb-2 flex items-center gap-2">
+                            <span>🥤</span> Embotellado y Vinagres
+                        </h4>
+                        <p class="text-gray-600">División de refrescos y producción del célebre vinagre de solera con la solera madre centenaria "Santi Ponce".</p>
+                    </div>
+
+                    <div class="bg-[#FDFBF7] p-4 rounded-lg border border-[#E6CCB2]">
+                        <h4 class="font-bold text-[#7A1C1C] mb-2 flex items-center gap-2">
+                            <span>👥</span> Empleo Local y Femenino
+                        </h4>
+                        <p class="text-gray-600">Creación de empleo estable para hombres y mujeres, paliando el desempleo estacional del campo y la bodega.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-sm leading-relaxed">
+                    <strong>Impacto Histórico Local:</strong> La finca ocupada en la calle Valdés había sido concebida originalmente como lagar bodega. Con su transformación en planta conservera, Roberto Osborne impulsó la diversificación industrial portuense más allá del clásico mercado vinícola, convirtiendo a "Conservas Sur" en un referente de innovación agroalimentaria de la Bahía.
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RED DE PERSONAS VINCULADAS -->
+        <section id="sec-relaciones" class="space-y-8 hidden">
+            <!-- Introducción de sección -->
+            <div class="bg-[#F4EFE6] rounded-2xl p-6 md:p-8 border border-[#E6CCB2] shadow-sm">
+                <h2 class="text-2xl font-bold text-[#7A1C1C] mb-3 flex items-center gap-2">
+                    <span>🤝</span> Personas Más Vinculadas en su Vida
+                </h2>
+                <p class="text-base text-[#4A3E3D] leading-relaxed">
+                    Consulte el catálogo interactivo de personalidades familiares, empresariales y financieras que influyeron o continuaron el legado de Roberto Osborne Guezala. Utilice los botones de filtro para seleccionar la tipología de relación.
+                </p>
+            </div>
+
+            <!-- Filtros de la Red -->
+            <div class="flex flex-wrap gap-2 justify-center">
+                <button onclick="filterPeople('all')" class="person-filter-btn px-4 py-2 text-xs md:text-sm font-semibold rounded-full bg-[#7A1C1C] text-white">Todos</button>
+                <button onclick="filterPeople('familia')" class="person-filter-btn px-4 py-2 text-xs md:text-sm font-semibold rounded-full bg-gray-200 text-gray-700 hover:bg-gray-300">Familia Directa</button>
+                <button onclick="filterPeople('socios')" class="person-filter-btn px-4 py-2 text-xs md:text-sm font-semibold rounded-full bg-gray-200 text-gray-700 hover:bg-gray-300">Socios & Financieros</button>
+                <button onclick="filterPeople('hijos')" class="person-filter-btn px-4 py-2 text-xs md:text-sm font-semibold rounded-full bg-gray-200 text-gray-700 hover:bg-gray-300">Descendencia</button>
+            </div>
+
+            <!-- Grid de Personas -->
+            <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Se poblará vía JavaScript -->
+            </div>
+        </section>
+
+        <!-- SECTION 5: BUSCADOR HISTÓRICO Y EXPLORADOR DE DATOS -->
+        <section id="sec-explorador" class="space-y-8 hidden">
+            <!-- Introducción de sección -->
+            <div class="bg-[#F4EFE6] rounded-2xl p-6 md:p-8 border border-[#E6CCB2] shadow-sm">
+                <h2 class="text-2xl font-bold text-[#7A1C1C] mb-3 flex items-center gap-2">
+                    <span>🔍</span> Centro de Exploración y Buscador Interactivo
+                </h2>
+                <p class="text-base text-[#4A3E3D] leading-relaxed">
+                    Consulte cualquier concepto, persona, lugar o hito relevante citado en la investigación sobre Roberto Osborne. Escriba en el buscador para filtrar en tiempo real los datos del informe.
+                </p>
+            </div>
+
+            <!-- Buscador Input -->
+            <div class="bg-white p-6 rounded-2xl border border-[#E6CCB2] shadow-sm">
+                <label for="searchInput" class="block text-sm font-bold text-gray-700 mb-2">Buscar en los registros históricos:</label>
+                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Ej. Valdés, Cruzcampo, Pilsen, Tomás, Alemania, 1926..." class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#D97706] focus:border-transparent outline-none transition-all">
+                <p class="text-xs text-gray-400 mt-2">Resultados en tiempo real filtrados por relevancia.</p>
+            </div>
+
+            <!-- Resultados del Buscador -->
+            <div id="searchResults" class="space-y-4">
+                <!-- Se poblará dinámicamente -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#F4EFE6] border-t border-[#E6CCB2] mt-16 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-[#6C584C]">
+            <p class="font-bold mb-1">Investigación Histórica y Semblanza de Roberto Osborne Guezala (1871-1937)</p>
+            <p>Aplicación Web Interactiva basada en la documentación sobre El Puerto de Santa María y la industrialización andaluza.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Array de datos de Personas Vinculadas (Basado en el informe)
+        const personasData = [
+            {
+                nombre: "Tomás Osborne Böhl de Faber",
+                rol: "Padre",
+                categoria: "familia",
+                descripcion: "Empresario bodeguero y continuador de la firma Osborne. Transmitió a Roberto los conocimientos clave sobre el sector vinícola y la gestión agrícola.",
+                icono: "👨‍👦"
+            },
+            {
+                nombre: "Enriqueta Guezala Power",
+                rol: "Madre",
+                categoria: "familia",
+                descripcion: "Matrona de la familia Osborne-Guezala, perteneciente a las élites mercantiles y comerciales de la región gaditana.",
+                icono: "👩‍👦"
+            },
+            {
+                nombre: "Tomás Osborne Guezala",
+                rol: "Hermano (II Conde de Osborne)",
+                categoria: "socios",
+                descripcion: "Cofundador de Cruzcampo en 1904. Trabajaron juntos hasta 1916, cuando Tomás asumió la dirección del vino en El Puerto y Roberto el negocio cervecero.",
+                icono: "👔"
+            },
+            {
+                nombre: "María Vázquez de Pablo",
+                rol: "Primera Esposa",
+                categoria: "familia",
+                descripcion: "Matrimonio del cual nació la descendencia directa que dio continuidad a la gestión industrial de los negocios familiares.",
+                icono: "💍"
+            },
+            {
+                nombre: "María Teresa Vázquez de Pablo",
+                rol: "Segunda Esposa",
+                categoria: "familia",
+                descripcion: "Segunda esposa de Roberto Osborne. Tras enviudar en 1937, desarrolló una destacada labor de filantropía y mecenazgo social en Andalucía.",
+                icono: "🕊️"
+            },
+            {
+                nombre: "Roberto Osborne Vázquez",
+                rol: "Hijo",
+                categoria: "hijos",
+                descripcion: "Nacido en 1899, se incorporó a la dirección de los negocios familiares y continuó la expansión cervecera y conservera.",
+                icono: "👨‍💼"
+            },
+            {
+                nombre: "Ignacio Osborne Vázquez",
+                rol: "Hijo",
+                categoria: "hijos",
+                descripcion: "Integrante activo en la gestión de Cruzcampo y en las firmas asociadas a la familia Osborne durante el siglo XX.",
+                icono: "👨‍💼"
+            },
+            {
+                nombre: "Julián Aragón Aragón",
+                rol: "Socio Financiero",
+                categoria: "socios",
+                descripcion: "Cofundador del Banco Hispano Americano y consejero estratégico que facilitó el respaldo crediticio para la compra de tecnología pesada europea.",
+                icono: "🏦"
+            },
+            {
+                nombre: "Wilhelm Wrist y Friedrich Stoltzen",
+                rol: "Ingenieros Técnicos",
+                categoria: "socios",
+                descripcion: "Ingenieros alemanes contratados por los hermanos Osborne para montar la avanzada planta electromecánica de Cruzcampo en 1904.",
+                icono: "📐"
+            }
+        ];
+
+        // Base de datos para el Explorador / Buscador
+        const registrosBusqueda = [
+            { titulo: "Nacimiento en El Puerto", fecha: "15 Abril 1871", texto: "Nacido en El Puerto de Santa María (Cádiz), hijo de Tomás Osborne Böhl de Faber y Enriqueta Guezala Power." },
+            { titulo: "Viajes de Prospección a Alemania y Pilsen", fecha: "1895-1901", texto: "Estudios prácticos de microbiología de la fermentación y sistemas de refrigeración industrial en Europa central." },
+            { titulo: "Fundación de La Cruz del Campo", fecha: "1904", texto: "Inauguración de la cervecera en Sevilla en terrenos junto al templete de la Cruz del Campo debido a la calidad del agua potabilizada." },
+            { titulo: "Reestructuración Societaria", fecha: "1916", texto: "Tomás Osborne Guezala regresa en exclusiva al vino en El Puerto; Roberto asume en solitario el mando ejecutiva de Cruzcampo." },
+            { titulo: "Junta Directiva Patronal Cervecera", fecha: "1922", texto: "Roberto Osborne figuró como vocal de la primera junta fundacional de la Asociación Patronal de Cerveceros de España." },
+            { titulo: "Fundación de Conservas Sur", fecha: "1926", texto: "Apertura en la Calle Valdés nº 5 (esq. Comedias) de El Puerto de Santa María de la planta conservera, refrescos y vinagres 'Santi Ponce'." },
+            { titulo: "Exposición Iberoamericana de Sevilla", fecha: "1929", texto: "Premio de Honor con pabellón propio reuniendo los vinos de El Puerto, cerveza Cruzcampo y conservas portuenses." },
+            { titulo: "Fallecimiento", fecha: "11 Abril 1937", texto: "Fallece en Sevilla a los 66 años de edad, habiendo llevado la producción cervecera a más de 65.000 hectolitros anuales." }
+        ];
+
+        // Cambio de Pestañas (Navigation)
+        function switchTab(tabId) {
+            const sections = ['biografia', 'industria', 'elpuerto', 'relaciones', 'explorador'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`sec-${sec}`);
+                const btn = document.getElementById(`tab-${sec}`);
+                if (sec === tabId) {
+                    el.classList.remove('hidden');
+                    btn.classList.add('bg-[#7A1C1C]', 'text-white', 'shadow');
+                    btn.classList.remove('hover:bg-[#E6CCB2]');
+                } else {
+                    el.classList.add('hidden');
+                    btn.classList.remove('bg-[#7A1C1C]', 'text-white', 'shadow');
+                    btn.classList.add('hover:bg-[#E6CCB2]');
+                }
+            });
+        }
+
+        // Renderizado de tarjetas de personas
+        function renderPeople(list) {
+            const container = document.getElementById('people-grid');
+            container.innerHTML = '';
+            list.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-xl border border-[#E6CCB2] shadow-sm hover:border-[#D97706] transition-all flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">${p.icono}</span>
+                            <span class="px-2.5 py-1 bg-amber-50 text-amber-800 font-bold text-xs rounded-full border border-amber-200">${p.rol}</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-900 mb-2">${p.nombre}</h4>
+                        <p class="text-xs text-gray-600 leading-relaxed">${p.descripcion}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Filtro de personas
+        function filterPeople(cat) {
+            // Actualizar estilo botones
+            document.querySelectorAll('.person-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-[#7A1C1C]', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-[#7A1C1C]', 'text-white');
+
+            if (cat === 'all') {
+                renderPeople(personasData);
+            } else {
+                const filtered = personasData.filter(p => p.categoria === cat);
+                renderPeople(filtered);
+            }
+        }
+
+        // Buscador
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const container = document.getElementById('searchResults');
+            container.innerHTML = '';
+
+            if (query === '') {
+                renderSearch(registrosBusqueda);
+                return;
+            }
+
+            const filtered = registrosBusqueda.filter(r => 
+                r.titulo.toLowerCase().includes(query) || 
+                r.texto.toLowerCase().includes(query) ||
+                r.fecha.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white p-6 rounded-xl text-center text-gray-500">No se encontraron resultados para "${query}".</div>`;
+            } else {
+                renderSearch(filtered);
+            }
+        }
+
+        function renderSearch(list) {
+            const container = document.getElementById('searchResults');
+            container.innerHTML = '';
+            list.forEach(r => {
+                const div = document.createElement('div');
+                div.className = "bg-white p-5 rounded-xl border border-[#E6CCB2] shadow-sm hover:border-[#7A1C1C] transition-all";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <h4 class="font-bold text-[#7A1C1C] text-base">${r.titulo}</h4>
+                        <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">${r.fecha}</span>
+                    </div>
+                    <p class="text-sm text-gray-600">${r.texto}</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Inicialización de Gráficos (Chart.js)
+        function initCharts() {
+            // Chart 1: Producción
+            const ctxProd = document.getElementById('chartProduccion').getContext('2d');
+            new Chart(ctxProd, {
+                type: 'bar',
+                data: {
+                    labels: ['1904 (Fundación)', '1916 (Solo Roberto)', '1925 (Expansión)', '1936 (Vísperas de Guerra)'],
+                    datasets: [{
+                        label: 'Producción Anual (Hectolitros)',
+                        data: [150, 8500, 28000, 65000],
+                        backgroundColor: ['#E6CCB2', '#D97706', '#B45309', '#7A1C1C'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Hectolitros (Hl)' }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Diversificación
+            const ctxDiv = document.getElementById('chartDiversificacion').getContext('2d');
+            new Chart(ctxDiv, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cerveza (La Cruz del Campo)', 'Conservas y Embotellado (Conservas Sur)', 'Vinos y Bodegas (Osborne)'],
+                    datasets: [{
+                        data: [55, 25, 20],
+                        backgroundColor: ['#D97706', '#2A9D8F', '#7A1C1C'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Run on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPeople(personasData);
+            renderSearch(registrosBusqueda);
+            initCharts();
+        });
+    </script>
+</body>
+</html>

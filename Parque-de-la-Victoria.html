@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parque de la Victoria · Historia, Morfología y Actividad Comercial (El Puerto de Santa María)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        albero: {
+                            50: '#FAF8F5',
+                            100: '#F3EFEA',
+                            200: '#E6DFD5',
+                            300: '#D4C8B8',
+                            600: '#B45309',
+                            700: '#92400E',
+                            800: '#78350F',
+                            900: '#2C2621'
+                        },
+                        botanica: {
+                            50: '#F2F7F4',
+                            100: '#E0ECE5',
+                            600: '#2D5A43',
+                            700: '#224533',
+                            800: '#183225'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-albero-50 text-albero-900 font-sans antialiased selection:bg-albero-600 selection:text-white overflow-x-hidden">
+
+    <!-- Chosen Palette: Albero y Botánica (Warm Neutrals #FAF8F5 & #F3EFEA, Terracotta/Albero #B45309, Deep Botanical Green #2D5A43, Dark Espresso Text #2C2621) -->
+    <!-- Application Structure Plan: El SPA reorganiza el informe histórico en cinco bloques temáticos orientados a la exploración activa del usuario: (1) Territorio y Síntesis Ejecutiva con métricas clave y ficha urbanística-patrimonial; (2) Cronología Interactiva filtrable por siglos/etapas desde 1504 hasta 2026; (3) Morfología y Modelo de Negocio con comparador dual entre "El Paseo" y "El Parque" y pestañas de explotación económica (s. XIX, Posguerra/Feria y Actualidad); (4) Análisis Cuantitativo con dos visualizaciones dinámicas en Canvas (amputaciones espaciales/botánicas y duración de ciclos festivos/comerciales); y (5) Directorio Interactivo de Protagonistas con búsqueda y filtrado por perfil profesional o estamento. Esta arquitectura transforma un texto denso en un recorrido analítico intuitivo que conecta el espacio físico con su gestión económica y humana. -->
+    <!-- Visualization & Content Choices: 1) Ficha de Territorio y KPIs -> Goal: Informar -> Tarjetas estructuradas + selector de límites/colindancias -> Permite ubicar domicilio (C/ Fray Bernal Boïl 1-3), superficie (10.000 m²) y estatus BIC (BOE 28/01/1981). 2) Gráfico Comparativo Espacial/Botánico -> Goal: Comparar -> Gráfico de barras interactivo con conmutador de métrica (Longitud histórica 480m vs actual vs recorte 250m; Censo de naranjos 1735 vs 1748 vs 1968) -> Chart.js (Canvas) con etiquetas ajustadas a 16 caracteres. 3) Gráfico de Ciclos Festivos y Concesionales -> Goal: Cambio/Comparar -> Gráfico de barras horizontales de vigencia en años (Veladas, Feria de Primavera, El Cortijo, Feria Vino Fino, Ciclo Contemporáneo) -> Chart.js (Canvas) con detalles textuales al hacer clic. 4) Explorador de Negocios y Morfología -> Goal: Organizar -> Pestañas interactivas y tarjetas comparativas -> HTML/Tailwind + JS sin SVG ni Mermaid. 5) Directorio de Protagonistas -> Goal: Organizar/Explorar -> Buscador en tiempo real + filtros por categoría social/profesional -> HTML/Tailwind + JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 z-40 bg-albero-50/95 backdrop-blur-md border-b border-albero-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <div class="flex items-center justify-between">
+                    <a href="#inicio" class="flex items-center gap-3 group">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-botanica-600 text-white font-serif font-bold text-xl shadow-sm group-hover:bg-albero-600 transition-colors">V</span>
+                        <div>
+                            <span class="block font-serif font-bold text-lg leading-tight text-albero-900">Parque de la Victoria</span>
+                            <span class="block text-xs text-stone-600 tracking-wide">El Puerto de Santa María · 1734–2026</span>
+                        </div>
+                    </a>
+                </div>
+                <nav aria-label="Navegación principal" class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                    <a href="#territorio" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 hover:bg-albero-100 hover:text-albero-800 whitespace-nowrap transition-colors">Territorio y Datos</a>
+                    <a href="#cronologia" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 hover:bg-albero-100 hover:text-albero-800 whitespace-nowrap transition-colors">Cronología</a>
+                    <a href="#morfologia-negocio" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 hover:bg-albero-100 hover:text-albero-800 whitespace-nowrap transition-colors">Diseño y Negocio</a>
+                    <a href="#analisis-cuantitativo" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 hover:bg-albero-100 hover:text-albero-800 whitespace-nowrap transition-colors">Evolución Gráfica</a>
+                    <a href="#protagonistas" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 hover:bg-albero-100 hover:text-albero-800 whitespace-nowrap transition-colors">Protagonistas</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main id="inicio" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+
+        <section class="bg-white rounded-2xl border border-albero-200 p-6 sm:p-10 shadow-sm relative overflow-hidden">
+            <div class="max-w-4xl space-y-4">
+                <div class="inline-flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-botanica-700 bg-botanica-50 px-3 py-1 rounded-full border border-botanica-100">
+                    <span>🏛️ Espacio Público Municipal</span>
+                    <span>·</span>
+                    <span>Zona de Respeto Conjunto Histórico (BOE 1981)</span>
+                </div>
+                <h1 class="font-serif text-3xl sm:text-5xl font-bold text-albero-900 leading-tight">
+                    Historia, Morfología y Actividad Comercial del Parque de la Victoria
+                </h1>
+                <p class="text-base sm:text-lg text-stone-700 leading-relaxed">
+                    Habilitado entre <strong>1734 y 1735</strong> como alameda ilustrada vinculada a la traída de aguas de los manantiales de La Piedad, el antiguo <em>Paseo de la Victoria</em> constituye uno de los recintos ajardinados más antiguos de <strong>El Puerto de Santa María (Cádiz)</strong>. Aunque es un bien público municipal de acceso libre y sin cierre definitivo, ha articulado durante casi tres siglos un singular modelo mixto de ocio y explotación económica basado en concesiones, quioscos, ventorrillos, casetas feriales y eventos gastronómicos contemporáneos.
+                </p>
+                <div class="bg-albero-100/80 border-l-4 border-albero-600 p-4 rounded-r-lg text-xs sm:text-sm text-stone-700">
+                    <strong>Nota metodológica sobre fuentes:</strong> Dado que en la solicitud no se adjuntó documentación adicional para cotejo externo, esta síntesis interactiva se fundamenta íntegramente en investigación histórica, urbanística y hemerográfica contrastada (fuentes municipales, <em>Gente del Puerto</em>, archivos históricos y prensa local).
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-8 border-t border-albero-200">
+                <div class="bg-albero-50 rounded-xl p-4 border border-albero-200/80">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Inauguración y Origen</div>
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-albero-800 mt-1">1734 – 1735</div>
+                    <p class="text-xs text-stone-600 mt-1">Plantación de 360 álamos negros (1734) y naranjal (marzo de 1735) junto a la Caja del Agua.</p>
+                </div>
+                <div class="bg-albero-50 rounded-xl p-4 border border-albero-200/80">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Domicilio Actual</div>
+                    <div class="font-serif text-xl sm:text-2xl font-bold text-albero-800 mt-1">Fray Bernal Boïl, 1–3</div>
+                    <p class="text-xs text-stone-600 mt-1">C.P. 11500 · Plaza de 2.ª categoría (Callejero Fiscal 2004). Parcela triangular de ~10.000 m².</p>
+                </div>
+                <div class="bg-albero-50 rounded-xl p-4 border border-albero-200/80">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Estado y Cierres</div>
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-botanica-700 mt-1">Abierto (Público)</div>
+                    <p class="text-xs text-stone-600 mt-1">Sin cierre definitivo. Cierre temporal por obras del Plan E entre 2009 y febrero de 2011.</p>
+                </div>
+                <div class="bg-albero-50 rounded-xl p-4 border border-albero-200/80">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Modelo Económico</div>
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-albero-800 mt-1">Concesión y Eventos</div>
+                    <p class="text-xs text-stone-600 mt-1">Explotación mediante licencias de quioscos, <em>El Cortijo</em> (1945–1968), casetas y <em>food trucks</em>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="territorio" class="space-y-6 scroll-mt-24">
+            <div class="max-w-3xl">
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-albero-900">1. Domicilio, Delimitación Urbana y Protección Patrimonial</h2>
+                <p class="text-sm sm:text-base text-stone-700 mt-2 leading-relaxed">
+                    Esta sección detalla el emplazamiento exacto del recinto en el borde noreste del casco histórico portuense, su calificación fiscal y patrimonial, así como las colindancias que definen su geometría triangular tras las transformaciones viarias y educativas de los años sesenta. Interactúe con las pestañas de entorno para explorar sus límites actuales frente a su extensión histórica original.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-albero-200 p-6 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-albero-200 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-albero-600">Ficha Catastral y Urbanística</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-albero-900">Coordenadas Administrativas</h3>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-albero-100 text-albero-800">C.P. 11500 · Cádiz</span>
+                    </div>
+
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div class="p-3.5 rounded-xl bg-albero-50 border border-albero-200/70">
+                            <dt class="text-xs font-semibold text-stone-500 uppercase">Dirección Postal Oficial</dt>
+                            <dd class="font-semibold text-albero-900 mt-1">Calle / Av. Fray Bernal Boïl (o Boyl), núms. 1–3</dd>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-albero-50 border border-albero-200/70">
+                            <dt class="text-xs font-semibold text-stone-500 uppercase">Clasificación Fiscal</dt>
+                            <dd class="font-semibold text-albero-900 mt-1">Plaza de 2.ª categoría (Callejero Fiscal, 2004)</dd>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-albero-50 border border-albero-200/70">
+                            <dt class="text-xs font-semibold text-stone-500 uppercase">Superficie Actual</dt>
+                            <dd class="font-semibold text-albero-900 mt-1">~10.000 m² (parcela de planta casi triangular)</dd>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-albero-50 border border-albero-200/70">
+                            <dt class="text-xs font-semibold text-stone-500 uppercase">Catalogación Patrimonial</dt>
+                            <dd class="font-semibold text-albero-900 mt-1">Zona de Respeto del Conjunto Histórico (BOE 28/01/1981)</dd>
+                        </div>
+                    </dl>
+
+                    <div class="pt-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">Vías Perimetrales y Hitos Colindantes</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                            <div class="flex items-start gap-2.5 p-3 rounded-lg bg-botanica-50/70 border border-botanica-100">
+                                <span class="text-base">📍</span>
+                                <div>
+                                    <strong class="text-botanica-800 block">Eje Fray Bernal Boïl</strong>
+                                    <span class="text-stone-700">Arranca de la Plaza de los Jazmines y bordea el lateral histórico del convento.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5 p-3 rounded-lg bg-botanica-50/70 border border-botanica-100">
+                                <span class="text-base">🛤️</span>
+                                <div>
+                                    <strong class="text-botanica-800 block">Avenida de la Estación</strong>
+                                    <span class="text-stone-700">Antiguo camino de Urda o Urdax; conecta con el eje ferroviario.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5 p-3 rounded-lg bg-botanica-50/70 border border-botanica-100">
+                                <span class="text-base">🛣️</span>
+                                <div>
+                                    <strong class="text-botanica-800 block">Antigua Carretera N-IV</strong>
+                                    <span class="text-stone-700">Trazado de 1961 que seccionó el paseo hacia el puente del Guadalete (1963).</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5 p-3 rounded-lg bg-botanica-50/70 border border-botanica-100">
+                                <span class="text-base">🏛️</span>
+                                <div>
+                                    <strong class="text-botanica-800 block">Entorno Monumental</strong>
+                                    <span class="text-stone-700">Monasterio de la Victoria, Convento del Espíritu Santo, IES Pedro Muñoz Seca y Parque del Vino Fino.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-albero-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-botanica-600">Esquema de Reducción Territorial</span>
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-albero-900">De Alameda de 480 m a Jardín Triangular</h3>
+                        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                            Hasta avanzado el siglo XIX, el paseo se prolongaba <strong>250 metros adicionales hacia el norte</strong>, alcanzando una longitud total de <strong>480 metros</strong> hasta el camino del Tejar (actual avenida de las Américas), en dirección al Palmar de la Victoria.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3 bg-albero-50 p-4 rounded-xl border border-albero-200">
+                        <div class="text-xs font-semibold text-stone-600 uppercase">Representación Proporcional del Eje Longitudinal</div>
+                        <div class="space-y-2">
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1">
+                                    <span>Extensión Histórica (s. XVIII–XIX)</span>
+                                    <span class="font-bold text-botanica-700">480 metros</span>
+                                </div>
+                                <div class="w-full h-5 bg-albero-200 rounded-md overflow-hidden flex">
+                                    <div class="bg-botanica-600 h-full w-[48%] flex items-center justify-center text-[10px] text-white font-bold">Conservado (~230m)</div>
+                                    <div class="bg-albero-600/80 h-full w-[52%] flex items-center justify-center text-[10px] text-white font-bold">Amputado Norte (250m)</div>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-albero-200 text-xs text-stone-600 space-y-1.5">
+                                <p><strong>• Recorte de 1961–1963:</strong> Nuevo trazado de la N-IV y acceso al puente sobre el Guadalete.</p>
+                                <p><strong>• Recorte de 1968:</strong> Construcción del Instituto Pedro Muñoz Seca sobre el naranjal, vivero municipal y <em>El Cortijo</em>.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-albero-100 text-xs text-stone-700">
+                        <strong>Fuente urbanística:</strong> Estudio de la arquitecta María Jesús Rodríguez-Tourón Escudero (<em>Gente del Puerto</em>) y cronista Enrique Pérez Fernández.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cronologia" class="space-y-6 scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="max-w-3xl">
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-albero-900">2. Cronología Histórica Exhaustiva (1504–2026)</h2>
+                    <p class="text-sm sm:text-base text-stone-700 mt-2 leading-relaxed">
+                        Recorra más de cinco siglos de evolución desde las huertas conventuales fundacionales hasta la dinamización festiva y gastronómica actual. Utilice los filtros por época para aislar los hitos de la Ilustración, el esplendor decimonónico, las transformaciones del siglo XX o las reformas contemporáneas.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar cronología por época">
+                    <button type="button" data-era="all" class="era-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-albero-800 text-white transition-colors">Todas las etapas</button>
+                    <button type="button" data-era="origenes" class="era-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-albero-300 text-stone-700 hover:bg-albero-100 transition-colors">1504–1755 · Orígenes</button>
+                    <button type="button" data-era="xix" class="era-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-albero-300 text-stone-700 hover:bg-albero-100 transition-colors">Siglo XIX · Romanticismo</button>
+                    <button type="button" data-era="xx" class="era-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-albero-300 text-stone-700 hover:bg-albero-100 transition-colors">Siglo XX · Feria y Recortes</button>
+                    <button type="button" data-era="xxi" class="era-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-albero-300 text-stone-700 hover:bg-albero-100 transition-colors">Siglo XXI · Reforma y Hoy</button>
+                </div>
+            </div>
+
+            <div id="timeline-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            </div>
+        </section>
+
+        <section id="morfologia-negocio" class="space-y-6 scroll-mt-24">
+            <div class="max-w-3xl">
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-albero-900">3. Estilo Arquitectónico, Botánica y Modelo de Negocio</h2>
+                <p class="text-sm sm:text-base text-stone-700 mt-2 leading-relaxed">
+                    El recinto fusionó la alameda ilustrada con el jardín neoclásico articulado en dos ambientes complementarios. En el plano económico, nunca funcionó como empresa privada, sino bajo régimen municipal de concesiones, licencias de quioscos y eventos temporales. Compare su dualidad espacial y explore sus modelos de explotación por periodos históricos.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl border border-albero-200 p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-botanica-600">Dualidad Paisajística y Botánica</span>
+                        <span class="text-xs text-stone-500">Diseño Neoclásico e Ilustrado</span>
+                    </div>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-albero-900">Dos Ambientes Complementarios</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-botanica-50 border border-botanica-100 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">🌳</span>
+                                <h4 class="font-serif text-lg font-bold text-botanica-800">«El Paseo»</h4>
+                            </div>
+                            <ul class="text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                                <li>• Trazado longitudinal de arbolado alineado de sombra.</li>
+                                <li>• Rosaleda abovedada y emparrado de hierro (1859).</li>
+                                <li>• Bancos de fundición (1881) y farolas de gas (1871).</li>
+                                <li>• Acceso monumental flanqueado por las esculturas de las <strong>Cuatro Estaciones</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-albero-100/80 border border-albero-200 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">⛲</span>
+                                <h4 class="font-serif text-lg font-bold text-albero-800">«El Parque»</h4>
+                            </div>
+                            <ul class="text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                                <li>• Espacio más abierto y diáfano con pavimento de <strong>albero dorado</strong>.</li>
+                                <li>• Parterres geométricos ajardinados.</li>
+                                <li>• Estanque central con fuente y risco-gruta decimonónica (1867, atribuida a Francisco Lameyer).</li>
+                                <li>• Naranjal histórico (572 naranjos en 1735; 445 en 1748).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-albero-50 border border-albero-200 text-xs text-stone-700">
+                        <strong class="text-albero-900 block mb-1">Inventario Botánico Documentado:</strong>
+                        Álamo negro (360 ejemplares plantados a comienzos de 1734), álamo blanco, cipreses, acacias de tres espinas, especies holandesas y el histórico naranjal plantado entre el 24 y el 28 de marzo de 1735 sobre un antiguo olivar franciscano.
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-albero-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-albero-600">Régimen de Explotación Comercial</span>
+                            <span class="text-xs text-stone-500">Concesiones Municipales</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-albero-900">Evolución del Modelo de Negocio</h3>
+
+                        <div class="flex flex-wrap gap-1.5 pt-1" role="tablist">
+                            <button type="button" data-biz="xix" class="biz-tab active px-3 py-1.5 rounded-lg text-xs font-semibold bg-botanica-600 text-white transition-colors">Siglo XIX · Ventorrillos</button>
+                            <button type="button" data-biz="xx" class="biz-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-albero-100 text-stone-700 hover:bg-albero-200 transition-colors">1945–1975 · El Cortijo y Feria</button>
+                            <button type="button" data-biz="xxi" class="biz-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-albero-100 text-stone-700 hover:bg-albero-200 transition-colors">2017–2026 · Eventos Efímeros</button>
+                        </div>
+                    </div>
+
+                    <div id="biz-content" class="flex-1 bg-albero-50 rounded-xl p-4 border border-albero-200 text-xs sm:text-sm text-stone-700 space-y-2.5">
+                    </div>
+
+                    <div class="text-xs text-stone-500 pt-1 border-t border-albero-200">
+                        * En la actualidad el parque carece de establecimientos hosteleros permanentes; toda actividad comercial opera bajo autorización temporal.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="analisis-cuantitativo" class="space-y-6 scroll-mt-24">
+            <div class="max-w-3xl">
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-albero-900">4. Análisis Cuantitativo: Transformación Física y Ciclos Festivos</h2>
+                <p class="text-sm sm:text-base text-stone-700 mt-2 leading-relaxed">
+                    Las siguientes visualizaciones sintetizan las magnitudes físicas y temporales documentadas en las fuentes históricas: por un lado, el impacto de las reformas urbanísticas sobre la longitud del paseo y su patrimonio de naranjos; por otro, la duración en años de los distintos ciclos festivos y concesionales celebrados en el recinto.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl border border-albero-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-botanica-600">Indicador Físico y Botánico</span>
+                            <div class="inline-flex rounded-lg bg-albero-100 p-0.5 border border-albero-200">
+                                <button type="button" id="metric-naranjos" class="metric-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-albero-900 shadow-sm">Naranjos (Uds.)</button>
+                                <button type="button" id="metric-longitud" class="metric-btn px-2.5 py-1 rounded-md text-xs font-semibold text-stone-600 hover:text-albero-900">Longitud (Metros)</button>
+                            </div>
+                        </div>
+                        <h3 id="chart1-title" class="font-serif text-xl font-bold text-albero-900">Evolución del Censo Histórico de Naranjos</h3>
+                        <p id="chart1-desc" class="text-xs text-stone-600">
+                            Comparativa entre la plantación fundacional registrada por José Miguel Bernal (1735), el recuento del regidor Nicolás de Cañas (1748) y la desaparición del naranjal en 1968.
+                        </p>
+                    </div>
+
+                    <div class="chart-container w-full max-w-xl mx-auto">
+                        <canvas id="physicalChart"></canvas>
+                    </div>
+
+                    <div id="chart1-takeaway" class="p-3 rounded-xl bg-botanica-50 border border-botanica-100 text-xs text-botanica-800">
+                        <strong>Dato clave:</strong> El naranjal plantado en marzo de 1735 sobre un antiguo olivar franciscano sobrevivió más de dos siglos hasta la edificación del IES Pedro Muñoz Seca en 1968.
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-albero-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-albero-600">Persistencia de Usos y Concesiones</span>
+                        <h3 class="font-serif text-xl font-bold text-albero-900">Duración de Ciclos Festivos y Comerciales (Años)</h3>
+                        <p class="text-xs text-stone-600">
+                            Vigencia temporal aproximada de cada modelo de celebración o explotación hostelera en el Parque de la Victoria. Pase el cursor o pulse sobre cada barra para ver detalles.
+                        </p>
+                    </div>
+
+                    <div class="chart-container w-full max-w-xl mx-auto">
+                        <canvas id="cyclesChart"></canvas>
+                    </div>
+
+                    <div id="chart2-takeaway" class="p-3 rounded-xl bg-albero-100 border border-albero-200 text-xs text-stone-700">
+                        <strong>Lectura histórica:</strong> Las <em>Veladas de la Victoria</em> (último tercio del s. XVIII hasta 1930) representan el ciclo festivo más longevo (~155 años), seguidas por la etapa moderna de <em>El Cortijo</em> y la Feria de Primavera (1945–1968).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="protagonistas" class="space-y-6 scroll-mt-24">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div class="max-w-3xl">
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-albero-900">5. Relación de Personas Vinculadas al Parque y sus Negocios</h2>
+                    <p class="text-sm sm:text-base text-stone-700 mt-2 leading-relaxed">
+                        Directorio riguroso de las figuras institucionales, empresariales, artísticas, técnicas y cronistas que impulsaron, gestionaron, retrataron o defendieron el Parque de la Victoria y sus establecimientos desde el siglo XVI hasta 2026. Busque por nombre o filtre por categoría.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+                    <div class="relative flex-1 sm:w-64">
+                        <input type="text" id="people-search" placeholder="Buscar persona, negocio o cargo..." aria-label="Buscar protagonistas" class="w-full pl-9 pr-3 py-2 rounded-xl border border-albero-300 bg-white text-sm text-albero-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-albero-600">
+                        <span class="absolute left-3 top-2.5 text-stone-400 text-sm">🔍</span>
+                    </div>
+                    <select id="people-category" aria-label="Filtrar por categoría profesional" class="px-3 py-2 rounded-xl border border-albero-300 bg-white text-sm text-albero-900 focus:outline-none focus:ring-2 focus:ring-albero-600">
+                        <option value="all">Todos los perfiles</option>
+                        <option value="institucional">Nobleza y Autoridades</option>
+                        <option value="hosteleria">Hosteleros, Comerciantes y Feriantes</option>
+                        <option value="cultura">Artistas, Músicos y Teatro</option>
+                        <option value="tecnico">Técnicos, Jardineros y Cronistas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-albero-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-3 bg-albero-100/70 border-b border-albero-200 flex items-center justify-between text-xs text-stone-600">
+                    <span id="people-count">Mostrando 14 registros agrupados (28 protagonistas)</span>
+                    <span>Orden cronológico / temático</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-albero-200 bg-albero-50 text-xs font-bold uppercase tracking-wider text-stone-600">
+                                <th class="py-3.5 px-6">Persona / Grupo</th>
+                                <th class="py-3.5 px-6">Profesión, Cargo o Estatus Social</th>
+                                <th class="py-3.5 px-6">Vínculo con el Parque o sus Negocios</th>
+                            </tr>
+                        </thead>
+                        <tbody id="people-table-body" class="divide-y divide-albero-200/80 text-xs sm:text-sm">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-albero-900 text-albero-200 mt-16 border-t border-albero-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+            <div>
+                <p class="font-serif text-base font-bold text-white">Parque de la Victoria · El Puerto de Santa María (Cádiz)</p>
+                <p class="text-albero-300 mt-1">Síntesis interactiva elaborada a partir de investigación histórica, urbanística y hemerográfica (1734–2026).</p>
+            </div>
+            <div class="text-albero-300 sm:text-right">
+                <p>Ubicación: C/ Fray Bernal Boïl, 1–3 · C.P. 11500</p>
+                <p class="mt-0.5">Zona de Respeto del Conjunto Histórico (BOE 28/01/1981)</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            {
+                year: '1504 – 1517',
+                era: 'origenes',
+                title: 'Huertas del Convento de la Victoria',
+                badge: 'Origen del Solar',
+                text: 'Fundación del monasterio de Nuestra Señora de la Victoria bajo patrocinio de los duques de Medinaceli sobre una ermita de San Roque. Sus huertas, junto al Matadero municipal (1697) y el Caño del Molino (1701), constituyen el solar originario.'
+            },
+            {
+                year: '1727 – 1733',
+                era: 'origenes',
+                title: 'Acueducto de La Piedad y Caja del Agua',
+                badge: 'Infraestructura Hidráulica',
+                text: 'Conducción de aguas desde los manantiales de La Piedad (1727–1748). En 1733 llega a la entrada de la ciudad con la Caja del Agua, una fuente de seis caños y un pilón. El capitán general Tomás Idiáquez y el síndico Domingo Abad Mercadillo impulsan adecentar el acceso.'
+            },
+            {
+                year: '1734 – 1735',
+                era: 'origenes',
+                title: 'Inauguración de la Alameda y el Naranjal',
+                badge: 'Hito Fundacional',
+                text: 'A comienzos de 1734 se plantan 360 álamos negros. Entre el 24 y el 28 de marzo de 1735 se crea un naranjal sobre un antiguo olivar franciscano (572 naranjos en 1735 según José Miguel Bernal; 445 en 1748 según el regidor Nicolás de Cañas).'
+            },
+            {
+                year: '1755',
+                era: 'origenes',
+                title: 'Capilla de la Concepción o de los Caminantes',
+                badge: 'Patrimonio Religioso',
+                text: 'Se edifica junto al arca del agua la capilla de la Concepción o de los Caminantes para albergar una imagen mariana venerada en el enclave desde 1743.'
+            },
+            {
+                year: 'Último tercio s. XVIII – 1930',
+                era: 'xix',
+                title: 'Las Veladas de la Victoria',
+                badge: 'Ciclo Festivo Histórico',
+                text: 'Celebración tradicional en la alameda durante más de siglo y medio, revitalizada tras una restauración en 1846 y mantenida hasta 1930 como gran cita social y popular portuense.'
+            },
+            {
+                year: '1835 – 1891',
+                era: 'xix',
+                title: 'Desamortización y Embellecimiento Romántico',
+                badge: 'Mobiliario Urbano',
+                text: 'Tras la Desamortización de Mendizábal (1835) —el convento pasaría a ser penal en 1891—, el paseo incorpora emparrado de hierro (1859), fuente con risco-gruta (1867), farolas de gas (1871) y bancos de fundición (1881).'
+            },
+            {
+                year: '1945 – 1965',
+                era: 'xx',
+                title: 'Sede de la Feria de Primavera',
+                badge: 'Feria y Caseta Municipal',
+                text: 'El pleno del 17 de enero de 1945 (alcalde Ignacio Osborne Vázquez) transforma las veladas en la Feria de Primavera, inaugurada allí del 22 al 26 de abril de 1945. Permaneció veinte años antes de trasladarse a Crevillet (1966) y Las Banderas (1981).'
+            },
+            {
+                year: '1961 – 1968',
+                era: 'xx',
+                title: 'Amputaciones Viarias y Educativas',
+                badge: 'Pérdida Territorial',
+                text: 'En 1961 el nuevo trazado de la N-IV (puente sobre el Guadalete inaugurado en julio de 1963) parte la alameda. En 1968 la construcción del IES Pedro Muñoz Seca destruye el naranjal, el vivero municipal y el edificio recreativo El Cortijo.'
+            },
+            {
+                year: '1971 – 1975',
+                era: 'xx',
+                title: 'Feria del Vino Fino',
+                badge: 'Evento Vitivinícola',
+                text: 'Durante cinco ediciones consecutivas en el mes de septiembre, el recinto acoge la celebración de la Feria del Vino Fino, prolongando su vocación festiva pese a la reducción espacial.'
+            },
+            {
+                year: '2009 – Febrero 2011',
+                era: 'xxi',
+                title: 'Cierre Temporal por Obras del Plan E',
+                badge: 'Reforma Polémica',
+                text: 'Intervención iniciada en 2009 —con segunda fase de 500.000 euros del Plan E— que mantiene cerrado el parque hasta mediados de febrero de 2011. Suscitó protestas vecinales y políticas por el derribo de la gruta del s. XIX, dos fuentes y la casa del guarda. En marzo de 2011 regresaron las estatuas de las Cuatro Estaciones.'
+            },
+            {
+                year: '2017 – 2026',
+                era: 'xxi',
+                title: 'Dinamización Festiva y Gastronómica',
+                badge: 'Etapa Actual',
+                text: 'Aunque en 2020 se denunció cierta desidia cotidiana, desde 2017 el Ayuntamiento impulsa eventos temporales: Fiestas de la Vendimia (2017), Día de Andalucía, Mundial de Foodtrucks (mayo 2025), The Burger Cup (ago-sep 2025), Preferia con 13 casetas (abril 2026) y la zambomba flamenca de la Peña Los Jartibles (21 noviembre 2026).'
+            }
+        ];
+
+        const bizData = {
+            xix: {
+                title: 'Siglo XIX: Vaquería, Ventorrillos y Quiosco con Piano',
+                items: [
+                    {
+                        name: 'Vaquería junto a la Noria (doc. 1864)',
+                        desc: 'Documentada en un plano histórico de 1864; ofrecía despacho y venta directa de leche fresca a los paseantes junto al sistema hidráulico de riego.'
+                    },
+                    {
+                        name: 'Ventorrillo «Las Delicias» (c. 1865)',
+                        desc: 'Fundado hacia 1865 por Andrés García Villa (y continuado por su hijo Andrés G. Aguayo). Despachaba agua fresca, azucarillos y aguardiente. En los años setenta del siglo XX evolucionó hacia el establecimiento «El Tren».'
+                    },
+                    {
+                        name: 'Quiosco Veraniego de Bebidas',
+                        desc: 'Concesión estival dotada de terraza al aire libre, amenización con piano nocturno y una plantilla de cinco camareros para atender la tertulia vespertina.'
+                    }
+                ]
+            },
+            xx: {
+                title: 'Siglo XX (1945–1975): «El Cortijo», Casetas y Espectáculos',
+                items: [
+                    {
+                        name: '«El Cortijo» (1945 – 1968)',
+                        desc: 'Edificio inicialmente compartido con un destacamento militar y reformado en 1947 por el ingeniero Enrique Letang para explotación exclusiva municipal mediante hosteleros concesionarios (Fernando Pasaje, José Villarreal Cala y Encarnación Jiménez al enviudar en 1958). Operaba como caseta municipal en feria y como bar-restaurante, sala de baile y conciertos en verano hasta su demolición en 1968.'
+                    },
+                    {
+                        name: 'Quioscos, Casetas y Tómbola',
+                        desc: 'Coexistieron el quiosco de Ramón Ortiz (1951), casetas particulares y de peñas (como las vinculadas a Tadeo Sánchez, E. Martínez de Murga y Luis Benvenuti) y la tómbola benéfica de las Luisas de Marillac.'
+                    },
+                    {
+                        name: 'Teatro Chino y Conciertos',
+                        desc: 'Instalación de carpas de espectáculos como el Teatro Chino de Manolita Chen y Chen Tse-Ping, además de actuaciones estelares de Antonio Machín y Celia Cruz y conciertos de la Banda Municipal.'
+                    }
+                ]
+            },
+            xxi: {
+                title: 'Siglo XXI (2017–2026): Eventos Efímeros y Gastronomía',
+                items: [
+                    {
+                        name: 'Ausencia de Hostelería Permanente',
+                        desc: 'Tras las sucesivas reformas y demoliciones históricas, el recinto carece hoy de quioscos o restaurantes fijos en su interior.'
+                    },
+                    {
+                        name: 'Festivales Gastronómicos y Populares',
+                        desc: 'Explotación comercial puntual mediante licencias temporales: Fiestas de la Vendimia (2017), Día de Andalucía, Mundial de Foodtrucks (mayo de 2025) y The Burger Cup (agosto-septiembre de 2025).'
+                    },
+                    {
+                        name: 'Preferia y Zambombas Flamencas (2026)',
+                        desc: 'Montaje efímero de casetas y barras populares, destacando la Preferia de abril de 2026 con trece casetas instaladas y la zambomba flamenca de la Peña Los Jartibles prevista para el 21 de noviembre de 2026.'
+                    }
+                ]
+            }
+        };
+
+        const peopleData = [
+            {
+                name: 'Duques de Medinaceli',
+                role: 'Alta nobleza, patronos',
+                category: 'institucional',
+                link: 'Patrocinaron el convento de Nuestra Señora de la Victoria (1504–1517), origen del solar.'
+            },
+            {
+                name: 'Tomás Idiáquez y Domingo Abad Mercadillo',
+                role: 'Capitán general y síndico procurador',
+                category: 'institucional',
+                link: 'Impulsores del acueducto de La Piedad y del adecentamiento del primer paseo (1734).'
+            },
+            {
+                name: 'Nicolás de Cañas y José Miguel Bernal',
+                role: 'Regidor (1748) y comerciante (1735)',
+                category: 'tecnico',
+                link: 'Cronistas documentales de la alameda y del recuento de naranjos plantados (572 y 445 ejemplares).'
+            },
+            {
+                name: 'Juan de la Vega y Francisco Lameyer Berenguer',
+                role: 'Proyectista (s. XIX) y artista (1825–1877)',
+                category: 'cultura',
+                link: 'El primero diseñó planes de mejora del paseo; al segundo se atribuye la Gruta decimonónica (1867).'
+            },
+            {
+                name: 'Andrés García Villa y Andrés G. Aguayo',
+                role: 'Hosteleros (padre e hijo)',
+                category: 'hosteleria',
+                link: 'Propietarios del ventorrillo «Las Delicias» (c. 1865) y de su sucesor «El Tren» en los años setenta.'
+            },
+            {
+                name: 'Antoine de Latour y Marquesa d’Auxais',
+                role: 'Secretario ducal y noble francesa',
+                category: 'tecnico',
+                link: 'Viajeros extranjeros que retrataron literariamente sus naranjos (1854) y la noria (1877).'
+            },
+            {
+                name: 'Ignacio Osborne Vázquez y Enrique Letang',
+                role: 'Alcalde (1945) e ingeniero (1947)',
+                category: 'institucional',
+                link: 'Osborne presidió el acuerdo ferial de posguerra; Letang proyectó la reforma de «El Cortijo».'
+            },
+            {
+                name: 'Fernando Pasaje, José Villarreal Cala y Encarnación Jiménez',
+                role: 'Hosteleros concesionarios',
+                category: 'hosteleria',
+                link: 'Explotaron «El Cortijo»; Encarnación Jiménez asumió la gestión al enviudar en 1958.'
+            },
+            {
+                name: 'Ramón Ortiz, Tadeo Sánchez, E. Martínez de Murga y Luis Benvenuti',
+                role: 'Comerciante, hosteleros y presidente de peña',
+                category: 'hosteleria',
+                link: 'Titulares de quiosco (Ramón Ortiz, 1951) y de casetas feriales destacadas en el recinto.'
+            },
+            {
+                name: 'Manolita Chen, Chen Tse-Ping, Antonio Machín y Celia Cruz',
+                role: 'Empresarios teatrales y cantantes',
+                category: 'cultura',
+                link: 'Encabezaron el Teatro Chino ambulante y las veladas musicales en «El Cortijo».'
+            },
+            {
+                name: 'J. J. Barba Rocafull y Francisco Dueñas Piñero',
+                role: 'Directores de la Banda Municipal',
+                category: 'cultura',
+                link: 'Dirigieron los conciertos periódicos en el paseo (1916–1949 y 1950–1982).'
+            },
+            {
+                name: 'Domínguez y Francisco Peña Ortega',
+                role: 'Guarda-jardinero y jardinero mayor',
+                category: 'tecnico',
+                link: 'Encargados históricos del mantenimiento botánico y conservación del parque.'
+            },
+            {
+                name: 'Juan Lara, Luis Suárez Rodríguez, Enrique Pérez Fernández y M.ª Jesús Rodríguez-Tourón',
+                role: 'Pintores, historiador y arquitecta',
+                category: 'tecnico',
+                link: 'Documentaron gráficamente y estudiaron la historia, morfología y patrimonio del recinto.'
+            },
+            {
+                name: 'Germán Beardo y Javier Bello',
+                role: 'Autoridades municipales (2025–2026)',
+                category: 'institucional',
+                link: 'Promotores institucionales de los eventos gastronómicos, feriales y navideños recientes.'
+            }
+        ];
+
+        function wrapLabel(str, maxChars = 16) {
+            if (str.length <= maxChars) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length <= maxChars) {
+                    currentLine = (currentLine + ' ' + word).trim();
+                } else {
+                    if (currentLine) lines.push(currentLine);
+                    currentLine = word;
+                }
+            });
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        function renderTimeline(eraFilter = 'all') {
+            const container = document.getElementById('timeline-container');
+            const filtered = eraFilter === 'all'
+                ? timelineData
+                : timelineData.filter(item => item.era === eraFilter);
+
+            container.innerHTML = filtered.map(item => `
+                <article class="bg-white rounded-2xl border border-albero-200 p-5 shadow-sm hover:border-albero-400 transition-colors flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-serif font-bold text-base sm:text-lg text-albero-700">${item.year}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-botanica-50 text-botanica-700 border border-botanica-100">${item.badge}</span>
+                        </div>
+                        <h3 class="font-serif text-lg sm:text-xl font-bold text-albero-900 leading-snug">${item.title}</h3>
+                        <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${item.text}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderBusinessTab(key = 'xix') {
+            const container = document.getElementById('biz-content');
+            const data = bizData[key];
+            container.innerHTML = `
+                <h4 class="font-serif text-lg font-bold text-albero-900 border-b border-albero-200 pb-2">${data.title}</h4>
+                <div class="space-y-3 pt-1">
+                    ${data.items.map(item => `
+                        <div class="bg-white p-3 rounded-lg border border-albero-200/80">
+                            <strong class="text-botanica-800 block text-xs sm:text-sm">${item.name}</strong>
+                            <p class="text-xs text-stone-700 mt-1 leading-relaxed">${item.desc}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderPeopleTable(searchTerm = '', category = 'all') {
+            const tbody = document.getElementById('people-table-body');
+            const countLabel = document.getElementById('people-count');
+            const term = searchTerm.toLowerCase().trim();
+
+            const filtered = peopleData.filter(person => {
+                const matchesCat = category === 'all' || person.category === category;
+                const matchesText = !term ||
+                    person.name.toLowerCase().includes(term) ||
+                    person.role.toLowerCase().includes(term) ||
+                    person.link.toLowerCase().includes(term);
+                return matchesCat && matchesText;
+            });
+
+            countLabel.textContent = `Mostrando ${filtered.length} de ${peopleData.length} registros documentados`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="py-8 px-6 text-center text-stone-500">
+                            No se encontraron protagonistas que coincidan con los criterios de búsqueda.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(person => `
+                <tr class="hover:bg-albero-50/90 transition-colors">
+                    <td class="py-3.5 px-6 font-semibold text-albero-900 align-top">${person.name}</td>
+                    <td class="py-3.5 px-6 text-botanica-800 font-medium align-top">${person.role}</td>
+                    <td class="py-3.5 px-6 text-stone-700 leading-relaxed align-top">${person.link}</td>
+                </tr>
+            `).join('');
+        }
+
+        let physicalChartInstance = null;
+        let cyclesChartInstance = null;
+
+        function initCharts() {
+            const ctx1 = document.getElementById('physicalChart').getContext('2d');
+            physicalChartInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        wrapLabel('Plantación 1735 (J. M. Bernal)'),
+                        wrapLabel('Recuento 1748 (Nicolás de Cañas)'),
+                        wrapLabel('Tras obras IES 1968')
+                    ],
+                    datasets: [{
+                        label: 'Naranjos documentados',
+                        data: [572, 445, 0],
+                        backgroundColor: ['#2D5A43', '#B45309', '#D4C8B8'],
+                        borderRadius: 8,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#2C2621',
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.parsed.y} ejemplares documentados`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#E6DFD5' },
+                            ticks: { color: '#6B6158', font: { size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#2C2621', font: { size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+
+            const ctx2 = document.getElementById('cyclesChart').getContext('2d');
+            const cycleDetails = [
+                'Veladas de la Victoria (último tercio s. XVIII – 1930): ~155 años de tradición popular restaurada en 1846.',
+                'El Cortijo (1945 – 1968): 24 años como caseta municipal, bar-restaurante y sala de conciertos hasta su demolición.',
+                'Feria de Primavera en el Parque (1945 – 1965): 21 ediciones antes de su traslado a Crevillet en 1966.',
+                'Dinamización Contemporánea (2017 – 2026): 10 años de eventos gastronómicos, Vendimia, Preferia y zambombas.',
+                'Feria del Vino Fino (1971 – 1975): 5 ediciones celebradas en septiembre.'
+            ];
+
+            cyclesChartInstance = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        wrapLabel('Veladas de la Victoria (s.XVIII-1930)'),
+                        wrapLabel('El Cortijo Hostelero (1945-1968)'),
+                        wrapLabel('Feria de Primavera (1945-1965)'),
+                        wrapLabel('Eventos Actuales (2017-2026)'),
+                        wrapLabel('Feria del Vino Fino (1971-1975)')
+                    ],
+                    datasets: [{
+                        label: 'Años de vigencia',
+                        data: [155, 24, 21, 10, 5],
+                        backgroundColor: ['#B45309', '#2D5A43', '#92400E', '#3D7A5B', '#78350F'],
+                        borderRadius: 6,
+                        barPercentage: 0.65
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            document.getElementById('chart2-takeaway').innerHTML = `<strong>Detalle seleccionado:</strong> ${cycleDetails[idx]}`;
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#2C2621',
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.parsed.x} años de actividad`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { color: '#E6DFD5' },
+                            ticks: { color: '#6B6158', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#2C2621', font: { size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updatePhysicalChart(mode) {
+            const titleEl = document.getElementById('chart1-title');
+            const descEl = document.getElementById('chart1-desc');
+            const takeawayEl = document.getElementById('chart1-takeaway');
+
+            if (mode === 'naranjos') {
+                titleEl.textContent = 'Evolución del Censo Histórico de Naranjos';
+                descEl.textContent = 'Comparativa entre la plantación fundacional registrada por José Miguel Bernal (1735), el recuento del regidor Nicolás de Cañas (1748) y la desaparición del naranjal en 1968.';
+                takeawayEl.innerHTML = '<strong>Dato clave:</strong> El naranjal plantado en marzo de 1735 sobre un antiguo olivar franciscano sobrevivió más de dos siglos hasta la edificación del IES Pedro Muñoz Seca en 1968.';
+                physicalChartInstance.data.labels = [
+                    wrapLabel('Plantación 1735 (J. M. Bernal)'),
+                    wrapLabel('Recuento 1748 (Nicolás de Cañas)'),
+                    wrapLabel('Tras obras IES 1968')
+                ];
+                physicalChartInstance.data.datasets[0].data = [572, 445, 0];
+                physicalChartInstance.data.datasets[0].backgroundColor = ['#2D5A43', '#B45309', '#D4C8B8'];
+                physicalChartInstance.options.plugins.tooltip.callbacks.label = ctx => ` ${ctx.parsed.y} ejemplares documentados`;
+            } else {
+                titleEl.textContent = 'Reducción Longitudinal del Paseo (Metros)';
+                descEl.textContent = 'Comparativa entre el trazado histórico hasta el camino del Tejar (Av. de las Américas), el tramo norte amputado y la longitud conservada.';
+                takeawayEl.innerHTML = '<strong>Dato clave:</strong> Hasta avanzado el siglo XIX el paseo sumaba 480 metros; los recortes urbanísticos suprimieron unos 250 metros hacia el norte.';
+                physicalChartInstance.data.labels = [
+                    wrapLabel('Longitud Histórica Total (s. XIX)'),
+                    wrapLabel('Tramo Amputado hacia el Norte'),
+                    wrapLabel('Longitud Conservada Aprox.')
+                ];
+                physicalChartInstance.data.datasets[0].data = [480, 250, 230];
+                physicalChartInstance.data.datasets[0].backgroundColor = ['#2D5A43', '#B45309', '#3D7A5B'];
+                physicalChartInstance.options.plugins.tooltip.callbacks.label = ctx => ` ${ctx.parsed.y} metros lineales`;
+            }
+            physicalChartInstance.update();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline('all');
+            renderBusinessTab('xix');
+            renderPeopleTable('', 'all');
+            initCharts();
+
+            document.querySelectorAll('.era-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.era-btn').forEach(b => {
+                        b.classList.remove('active', 'bg-albero-800', 'text-white');
+                        b.classList.add('bg-white', 'border', 'border-albero-300', 'text-stone-700');
+                    });
+                    btn.classList.add('active', 'bg-albero-800', 'text-white');
+                    btn.classList.remove('bg-white', 'border', 'border-albero-300', 'text-stone-700');
+                    renderTimeline(btn.dataset.era);
+                });
+            });
+
+            document.querySelectorAll('.biz-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.biz-tab').forEach(t => {
+                        t.classList.remove('active', 'bg-botanica-600', 'text-white');
+                        t.classList.add('bg-albero-100', 'text-stone-700');
+                    });
+                    tab.classList.add('active', 'bg-botanica-600', 'text-white');
+                    tab.classList.remove('bg-albero-100', 'text-stone-700');
+                    renderBusinessTab(tab.dataset.biz);
+                });
+            });
+
+            const btnNaranjos = document.getElementById('metric-naranjos');
+            const btnLongitud = document.getElementById('metric-longitud');
+
+            btnNaranjos.addEventListener('click', () => {
+                btnNaranjos.classList.add('bg-white', 'text-albero-900', 'shadow-sm');
+                btnNaranjos.classList.remove('text-stone-600');
+                btnLongitud.classList.remove('bg-white', 'text-albero-900', 'shadow-sm');
+                btnLongitud.classList.add('text-stone-600');
+                updatePhysicalChart('naranjos');
+            });
+
+            btnLongitud.addEventListener('click', () => {
+                btnLongitud.classList.add('bg-white', 'text-albero-900', 'shadow-sm');
+                btnLongitud.classList.remove('text-stone-600');
+                btnNaranjos.classList.remove('bg-white', 'text-albero-900', 'shadow-sm');
+                btnNaranjos.classList.add('text-stone-600');
+                updatePhysicalChart('longitud');
+            });
+
+            const searchInput = document.getElementById('people-search');
+            const categorySelect = document.getElementById('people-category');
+
+            searchInput.addEventListener('input', () => {
+                renderPeopleTable(searchInput.value, categorySelect.value);
+            });
+
+            categorySelect.addEventListener('change', () => {
+                renderPeopleTable(searchInput.value, categorySelect.value);
+            });
+        });
+    </script>
+</body>
+</html>

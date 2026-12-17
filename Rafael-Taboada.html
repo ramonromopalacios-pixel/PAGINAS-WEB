@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rafael Taboada Mantilla | Semblanza Biográfica y Legado Musical</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#fdfbf7',
+                            100: '#f7f3eb',
+                            200: '#eee5d5',
+                        },
+                        burgundy: {
+                            700: '#7a221e',
+                            800: '#611916',
+                            900: '#48100e',
+                        },
+                        amber: {
+                            600: '#b47818',
+                            700: '#945f10',
+                        },
+                        charcoal: {
+                            800: '#2b2625',
+                            900: '#1c1817',
+                        },
+                        slatecustom: {
+                            600: '#4a5568',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1ebd9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #b47818;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-cream-50 text-charcoal-800 font-sans antialiased selection:bg-burgundy-700 selection:text-white">
+
+    <!-- Chosen Palette: Warm Editorial Neutral & Deep Burgundy Accent -->
+    <!-- Application Structure Plan:
+        1. Top Hero & Executive Dashboard: Quick bio metrics, core life pillars, and quick navigation.
+        2. Ficha Técnica y Expediente Biográfico: Comprehensive table/grid with filterable personal data.
+        3. Trayectoria Biográfica Narrativa (Interactive Timeline): Time-phased narrative showing his evolution from El Puerto to Madrid, royal recognitions, and Luceni retirement.
+        4. Análisis de Producción Musical (Charts + Dynamic Catalog Explorer): Interactive charts breaking down his ~170+ works, plus a searchable catalog for zarzuelas, operettas, sacred music, and pedagogy.
+        5. Red de Contactos e Influencias: Interactive matrix of key figures in his life categorized by mentors, family, librettists, and monarchs.
+        6. Vinculación y Rescate Histórico en El Puerto: Map/locations analysis, Juan Cárdenas Burgueto's article, and the Conservatorio Elemental legacy.
+    -->
+    <!-- Visualization & Content Choices:
+        - Production Breakdown: Pie/Doughnut Chart (Chart.js) to show the breakdown of Zarzuelas, Canto/Piano, Manuals, Sacred/Marches.
+        - Career Milestone Intensity: Bar Chart (Chart.js) mapping key creative years (1857, 1858, 1870, 1871, 1888).
+        - Dynamic Catalog Explorer: JS filterable card grid with search, genre, and year tags.
+        - Interactive Personas Matrix: Tabbed visual cards showing relationships and impact.
+        - NO SVG or Mermaid used. Custom Tailwind CSS and Canvas based Chart.js elements.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-50 bg-cream-50/95 backdrop-blur border-b border-cream-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-burgundy-700 text-amber-600 flex items-center justify-center font-serif text-xl font-bold border border-amber-600">
+                    RT
+                </div>
+                <div>
+                    <h1 class="font-serif text-lg font-bold text-burgundy-900 leading-tight">Rafael Taboada Mantilla</h1>
+                    <p class="text-xs text-amber-700 font-medium">Compositor, Pedagogo y Músico Portuense (1837–1914)</p>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+                <button onclick="scrollToSection('expediente')" class="text-charcoal-800 hover:text-burgundy-700 transition">Expediente</button>
+                <button onclick="scrollToSection('biografia')" class="text-charcoal-800 hover:text-burgundy-700 transition">Biografía</button>
+                <button onclick="scrollToSection('produccion')" class="text-charcoal-800 hover:text-burgundy-700 transition">Catálogo & Gráficos</button>
+                <button onclick="scrollToSection('red')" class="text-charcoal-800 hover:text-burgundy-700 transition">Red de Influencias</button>
+                <button onclick="scrollToSection('elpuerto')" class="text-charcoal-800 hover:text-burgundy-700 transition">El Puerto de Sta. María</button>
+            </nav>
+
+            <button onclick="toggleMobileMenu()" class="md:hidden text-burgundy-900 p-2 text-2xl">
+                &#9776;
+            </button>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cream-100 border-b border-cream-200 px-4 pt-2 pb-4 space-y-2 text-sm font-medium">
+            <button onclick="scrollToSection('expediente'); toggleMobileMenu();" class="block w-full text-left py-2 border-b border-cream-200">Expediente Biográfico</button>
+            <button onclick="scrollToSection('biografia'); toggleMobileMenu();" class="block w-full text-left py-2 border-b border-cream-200">Trayectoria Histórica</button>
+            <button onclick="scrollToSection('produccion'); toggleMobileMenu();" class="block w-full text-left py-2 border-b border-cream-200">Producción Musical & Gráficos</button>
+            <button onclick="scrollToSection('red'); toggleMobileMenu();" class="block w-full text-left py-2 border-b border-cream-200">Red de Contactos</button>
+            <button onclick="scrollToSection('elpuerto'); toggleMobileMenu();" class="block w-full text-left py-2">Vinculación Portuense</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-br from-cream-100 via-cream-50 to-cream-200 rounded-3xl p-6 sm:p-10 border border-cream-200 shadow-sm relative overflow-hidden">
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <span class="inline-flex items-center gap-2 bg-amber-600/10 text-amber-700 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border border-amber-600/20">
+                        &#127926; Investigación Histórica & Musicológica
+                    </span>
+                    <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-burgundy-900 leading-tight">
+                        Rafael Taboada Mantilla: Creador Lírico y Maestro de la Música Española
+                    </h2>
+                    <p class="text-slatecustom-600 text-base sm:text-lg leading-relaxed">
+                        Nacido en la cuna de El Puerto de Santa María y forjado en el Conservatorio de Madrid, Taboada se convirtió en una de las figuras más versátiles de la música decimonónica. Maestro del <i>género chico</i>, pionero de la opereta nacional y autor del célebre <i>Himno a Murillo</i> de 1871.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="scrollToSection('produccion')" class="bg-burgundy-700 hover:bg-burgundy-800 text-white font-medium px-5 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+                            &#127925; Explorar Obras
+                        </button>
+                        <button onclick="scrollToSection('elpuerto')" class="bg-cream-50 border border-cream-200 hover:border-amber-600 text-burgundy-900 font-medium px-5 py-2.5 rounded-xl shadow-sm transition">
+                            &#127963; Vínculo con El Puerto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Metric Grid -->
+                <div class="lg:col-span-4 grid grid-cols-2 gap-4">
+                    <div class="bg-white/80 backdrop-blur p-4 rounded-2xl border border-cream-200 text-center shadow-sm">
+                        <span class="block font-serif text-3xl font-bold text-burgundy-700">+170</span>
+                        <span class="text-xs text-slatecustom-600 font-medium uppercase tracking-wider">Obras Totales</span>
+                    </div>
+                    <div class="bg-white/80 backdrop-blur p-4 rounded-2xl border border-cream-200 text-center shadow-sm">
+                        <span class="block font-serif text-3xl font-bold text-amber-700">70+</span>
+                        <span class="text-xs text-slatecustom-600 font-medium uppercase tracking-wider">Zarzuelas</span>
+                    </div>
+                    <div class="bg-white/80 backdrop-blur p-4 rounded-2xl border border-cream-200 text-center shadow-sm">
+                        <span class="block font-serif text-3xl font-bold text-burgundy-700">1871</span>
+                        <span class="text-xs text-slatecustom-600 font-medium uppercase tracking-wider">Himno a Murillo</span>
+                    </div>
+                    <div class="bg-white/80 backdrop-blur p-4 rounded-2xl border border-cream-200 text-center shadow-sm">
+                        <span class="block font-serif text-3xl font-bold text-amber-700">76</span>
+                        <span class="text-xs text-slatecustom-600 font-medium uppercase tracking-wider">Años de Vida</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Expediente Biográfico Fundamental -->
+        <section id="expediente" class="space-y-6">
+            <div class="border-l-4 border-burgundy-700 pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900">1. Expediente Biográfico y Datos Personales</h2>
+                <p class="text-sm text-slatecustom-600 mt-1">
+                    Esta sección consolida la información fáctica y documental sobre los orígenes familiares, formación académica, cargos desempeñados y registro vital de Rafael Taboada Mantilla, permitiendo una rápida consulta de los hitos biográficos exactos.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-cream-200 shadow-sm p-6 space-y-6">
+                <!-- Redacción de Datos Personales -->
+                <div class="prose max-w-none text-slatecustom-700 leading-relaxed text-base space-y-3">
+                    <p>
+                        <strong>Rafael Taboada Mantilla</strong> nació el <strong>23 de junio de 1837</strong> en la ciudad gaditana de <strong>El Puerto de Santa María</strong>, en el domicilio familiar sito en el número 6 de la emblemática <strong>calle Pagador</strong>. Perteneció a una acomodada familia burguesa: fue hijo legítimo de <strong>Rafael Taboada Lázaro</strong>, un próspero comerciante e inversor originario de Cádiz con responsabilidades en la administración local, y de <strong>Josefa Joaquina Mantilla</strong>, dama portuense vinculada a importantes explotaciones agrarias en la comarca. Entre sus familiares inmediatos destacó su hermana <strong>Julia Taboada Mantilla</strong>, afamada soprano tiple y actriz lírica, así como sus hijos <strong>Ricardo Taboada Steger</strong> y <strong>Joaquín Taboada Steger</strong>, este último continuador del arte musical paterno.
+                    </p>
+                    <p>
+                        Tras trasladarse a Madrid a los 12 años, formalizó con 15 años su ingreso en el <strong>Conservatorio de Música de Madrid</strong>, donde estudió piano con el maestro gaditano <strong>José Miró</strong> y composición y armonía bajo la dirección de <strong>Francisco de Asís Gil</strong>, obteniendo un destacado segundo premio de interpretación pianística. Profesional e institucionalmente, se desempeñó como compositor teatral, director de la Banda y Capilla del Hospicio de Madrid, profesor de canto y nombrado <strong>Profesor Honorario del Conservatorio de María Cristina</strong> por el rey Amadeo I. Su fallecimiento aconteció el <strong>1 de marzo de 1914</strong> en el municipio zaragozano de <strong>Luceni</strong>, a los 76 años de edad.
+                    </p>
+                </div>
+
+                <!-- Tabla Interactiva / Grid de Datos Fácticos -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Nombre Completo</span>
+                        <span class="font-medium text-burgundy-900">Rafael Taboada Mantilla</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Fecha de Nacimiento</span>
+                        <span class="font-medium text-burgundy-900">23 de junio de 1837</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Lugar de Nacimiento</span>
+                        <span class="font-medium text-burgundy-900">Calle Pagador, nº 6, El Puerto de Sta. María</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Progenitores</span>
+                        <span class="font-medium text-burgundy-900">Rafael Taboada Lázaro y Josefa J. Mantilla</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Formación Académica</span>
+                        <span class="font-medium text-burgundy-900">Conservatorio de Madrid (Premio Pianístico)</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Maestros Clave</span>
+                        <span class="font-medium text-burgundy-900">José Miró (Piano) y Fco. de Asís Gil (Armonía)</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Cargos e Hitos Principales</span>
+                        <span class="font-medium text-burgundy-900">Dir. Hospicio Madrid / Prof. Hon. María Cristina</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Fecha de Fallecimiento</span>
+                        <span class="font-medium text-burgundy-900">1 de marzo de 1914 (76 años)</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cream-50 border border-cream-200">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Lugar de Fallecimiento</span>
+                        <span class="font-medium text-burgundy-900">Luceni (Provincia de Zaragoza)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Historia de su Vida y Trayectoria Histórica -->
+        <section id="biografia" class="space-y-6">
+            <div class="border-l-4 border-burgundy-700 pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900">2. Historia de su Vida y Evolución Artística</h2>
+                <p class="text-sm text-slatecustom-600 mt-1">
+                    Esta sección examina de forma interactiva y cronológica la trayectoria vital de Rafael Taboada, estructurada en sus cinco etapas clave: desde su infancia portuense frente al Teatro Principal hasta sus éxitos escénicos en Madrid y su retiro maduro en Luceni.
+                </p>
+            </div>
+
+            <!-- Timeline Filter Buttons -->
+            <div class="flex flex-wrap gap-2 pb-2">
+                <button onclick="filterTimeline('all')" class="timeline-btn bg-burgundy-700 text-white text-xs font-medium px-4 py-2 rounded-lg transition" id="tb-all">
+                    Todas las Etapas
+                </button>
+                <button onclick="filterTimeline('infancia')" class="timeline-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="tb-infancia">
+                    1837-1849: Infancia Portuense
+                </button>
+                <button onclick="filterTimeline('formacion')" class="timeline-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="tb-formacion">
+                    1849-1870: Traslado & Revelación
+                </button>
+                <button onclick="filterTimeline('consagracion')" class="timeline-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="tb-consagracion">
+                    1871-1888: Murillo & Cátedra
+                </button>
+                <button onclick="filterTimeline('generochico')" class="timeline-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="tb-generochico">
+                    1888-1900: Arniches & Género Chico
+                </button>
+                <button onclick="filterTimeline('retiro')" class="timeline-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="tb-retiro">
+                    1900-1914+: Retiro & Rescate
+                </button>
+            </div>
+
+            <!-- Interactive Timeline Cards Container -->
+            <div class="space-y-6 relative before:absolute before:inset-0 before:left-4 sm:before:left-8 before:w-0.5 before:bg-cream-200" id="timeline-container">
+                
+                <!-- Stage 1 -->
+                <div class="timeline-item relative pl-10 sm:pl-16 space-y-2" data-stage="infancia">
+                    <div class="absolute left-2 sm:left-6 -translate-x-1/2 top-1 w-5 h-5 rounded-full bg-amber-600 border-4 border-white shadow"></div>
+                    <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-2">
+                            <h3 class="font-serif font-bold text-lg text-burgundy-900">Infancia en El Puerto y Primer Estímulo Sonoro</h3>
+                            <span class="text-xs font-bold text-amber-700 bg-amber-600/10 px-3 py-1 rounded-full">1837 – 1849</span>
+                        </div>
+                        <p class="text-sm text-slatecustom-700 leading-relaxed">
+                            Los primeros años de Rafael transcurrieron en el ambiente próspero de El Puerto de Santa María. En 1845, a los 8 años, la familia cambió su domicilio de la calle Pagador a la calle Luna, situándose en las inmediaciones del recién inaugurado <strong>Teatro Principal</strong>. La proximidad diaria a los ensayos de la orquesta, sumada a las retretas militares en el cuartel del Polvorista y los conciertos veraniegos en la plaza, despertaron en el niño una viva fascinación por la música lírica.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Stage 2 -->
+                <div class="timeline-item relative pl-10 sm:pl-16 space-y-2" data-stage="formacion">
+                    <div class="absolute left-2 sm:left-6 -translate-x-1/2 top-1 w-5 h-5 rounded-full bg-burgundy-700 border-4 border-white shadow"></div>
+                    <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-2">
+                            <h3 class="font-serif font-bold text-lg text-burgundy-900">Traslado a Madrid, Formación Conservatoriana y Debuts Escénicos</h3>
+                            <span class="text-xs font-bold text-amber-700 bg-amber-600/10 px-3 py-1 rounded-full">1849 – 1870</span>
+                        </div>
+                        <p class="text-sm text-slatecustom-700 leading-relaxed">
+                            A los 12 años, los negocios e inversiones de su padre impulsaron el traslado definitivo de la familia a Madrid. A los 15 años ingresó en el Conservatorio de Música, donde completó sus estudios bajo la guía virtuosa de <strong>José Miró</strong> (piano) y <strong>Francisco de Asís Gil</strong> (armonía). Con tan solo 20 años estrenó su zarzuela <i>De burlas a veras</i> (1857), y un año después, a los 21, obtuvo un resonante éxito componiendo un acto para la ópera italiana <i>Liseta</i> en el Teatro Príncipe, en beneficio de las víctimas de la Guerra de África. En 1870 publicó su tratado <i>Teoría musical y su inteligencia</i>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Stage 3 -->
+                <div class="timeline-item relative pl-10 sm:pl-16 space-y-2" data-stage="consagracion">
+                    <div class="absolute left-2 sm:left-6 -translate-x-1/2 top-1 w-5 h-5 rounded-full bg-amber-600 border-4 border-white shadow"></div>
+                    <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-2">
+                            <h3 class="font-serif font-bold text-lg text-burgundy-900">El Himno a Murillo, Reconocimiento Real y la Cátedra</h3>
+                            <span class="text-xs font-bold text-amber-700 bg-amber-600/10 px-3 py-1 rounded-full">1871 – 1887</span>
+                        </div>
+                        <p class="text-sm text-slatecustom-700 leading-relaxed">
+                            Nombrado director de la Banda y Capilla del Hospicio de Madrid, en 1871 compuso el monumental <i>Himno a Murillo</i> para la inauguración de la estatua erigida por Sabino Medina ante el Museo del Prado. Estrenado con 300 coristas y dos bandas militares, la magnificencia del acto fue reflejada en <i>La Ilustración Española y Americana</i>. Impresionado, el rey <strong>Amadeo I de Saboya</strong> lo nombró Profesor Honorario del Conservatorio de María Cristina.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Stage 4 -->
+                <div class="timeline-item relative pl-10 sm:pl-16 space-y-2" data-stage="generochico">
+                    <div class="absolute left-2 sm:left-6 -translate-x-1/2 top-1 w-5 h-5 rounded-full bg-burgundy-700 border-4 border-white shadow"></div>
+                    <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-2">
+                            <h3 class="font-serif font-bold text-lg text-burgundy-900">Alianza con Carlos Arniches, Operetas y Plenitud en el Género Chico</h3>
+                            <span class="text-xs font-bold text-amber-700 bg-amber-600/10 px-3 py-1 rounded-full">1888 – 1900</span>
+                        </div>
+                        <p class="text-sm text-slatecustom-700 leading-relaxed">
+                            En 1888, Taboada puso música a <i>Casa editorial</i>, la primera obra dramática de un joven <strong>Carlos Arniches</strong>. Esta decisiva colaboración catapultó aún más la celebridad del músico en la escena teatral madrileña. Durante esta época dorada escribió obras fundamentales del teatro breve como <i>Un cuento de Boccaccio</i>, <i>Satanás en la Abadía</i>, <i>El Diablo en el Molino</i>, el juguete cómico <i>Un gatito de Madrid</i> y la histórica obra <i>La opereta española</i>, intento pionero de consolidar una opereta autóctona.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Stage 5 -->
+                <div class="timeline-item relative pl-10 sm:pl-16 space-y-2" data-stage="retiro">
+                    <div class="absolute left-2 sm:left-6 -translate-x-1/2 top-1 w-5 h-5 rounded-full bg-amber-600 border-4 border-white shadow"></div>
+                    <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-2">
+                            <h3 class="font-serif font-bold text-lg text-burgundy-900">Retiro en Luceni, Fallecimiento y Rescate por Juan Cárdenas</h3>
+                            <span class="text-xs font-bold text-amber-700 bg-amber-600/10 px-3 py-1 rounded-full">1900 – 1914+</span>
+                        </div>
+                        <p class="text-sm text-slatecustom-700 leading-relaxed">
+                            Aislado de los focos artísticos madrileños, fijó su retiro en Luceni (Zaragoza), donde falleció el 1 de marzo de 1914. Pocos días después, el 21 de marzo, el archivero e historiador portuense <strong>Juan Cárdenas Burgueto</strong> rescató su figura en <i>La Revista Portuense</i> mediante el artículo "Portuenses Ilustres". Este hito consagró su memoria histórica en su ciudad natal, cristalizada hoy en el <strong>Conservatorio Elemental de Música "Rafael Taboada Mantilla"</strong>.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section 3: Análisis de Producción Musical y Catálogo -->
+        <section id="produccion" class="space-y-6">
+            <div class="border-l-4 border-burgundy-700 pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900">3. Análisis de Producción Musical y Catálogo Explorable</h2>
+                <p class="text-sm text-slatecustom-600 mt-1">
+                    Esta sección examina la distribución cuantitativa de sus más de 170 obras registradas y ofrece un explorador dinámico con filtros por género para investigar sus piezas dramáticas, operetas, libros pedagógicos y partituras de piano conservadas en la Biblioteca Nacional de España.
+                </p>
+            </div>
+
+            <!-- Visual Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Chart 1: Distribution of Musical Production -->
+                <div class="bg-white p-6 rounded-2xl border border-cream-200 shadow-sm space-y-4">
+                    <div class="border-b border-cream-100 pb-2">
+                        <h3 class="font-serif font-bold text-lg text-burgundy-900">Distribución de la Producción Musical</h3>
+                        <p class="text-xs text-slatecustom-600">Proporción por géneros en la obra completa (+170 composiciones)</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartDistribution"></canvas>
+                    </div>
+                    <p class="text-xs text-slatecustom-600 text-center italic">
+                        La obra dramática lírica (zarzuelas y género chico) representa la columna vertebral de su catálogo creador.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Milestone Timeline Impact -->
+                <div class="bg-white p-6 rounded-2xl border border-cream-200 shadow-sm space-y-4">
+                    <div class="border-b border-cream-100 pb-2">
+                        <h3 class="font-serif font-bold text-lg text-burgundy-900">Hitos Creativos e Impacto Público</h3>
+                        <p class="text-xs text-slatecustom-600">Repercusión estimada de sus producciones clave (1857-1888)</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartMilestones"></canvas>
+                    </div>
+                    <p class="text-xs text-slatecustom-600 text-center italic">
+                        El Himno a Murillo (1871) y la alianza con Arniches (1888) representaron las máximas cumbres de su proyección institucional y comercial.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Dynamic Interactive Works Catalog -->
+            <div class="bg-white rounded-2xl border border-cream-200 p-6 space-y-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cream-100 pb-4">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-burgundy-900">Catálogo Destacado de Obras</h3>
+                        <p class="text-xs text-slatecustom-600">Explora sus principales zarzuelas, tratados, canciones y partituras emblemáticas</p>
+                    </div>
+                    <!-- Filter and Search controls -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <input type="text" id="catalog-search" oninput="filterCatalog()" placeholder="Buscar obra o libretista..." class="bg-cream-50 border border-cream-200 text-xs text-charcoal-800 rounded-xl px-3 py-2 w-48 sm:w-64 focus:outline-none focus:border-amber-600">
+                        <select id="catalog-genre" onchange="filterCatalog()" class="bg-cream-50 border border-cream-200 text-xs text-charcoal-800 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-600">
+                            <option value="all">Todos los Géneros</option>
+                            <option value="zarzuela">Zarzuela / Género Chico</option>
+                            <option value="opereta">Opereta / Ópera</option>
+                            <option value="pedagogia">Pedagogía / Tratado</option>
+                            <option value="conmemorativo">Himno / Conmemorativo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Catalog Grid Container -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="catalog-grid">
+                    <!-- Cards will be rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Red de Relaciones Personales e Influencias -->
+        <section id="red" class="space-y-6">
+            <div class="border-l-4 border-burgundy-700 pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900">4. Red de Relaciones Personales e Influencias</h2>
+                <p class="text-sm text-slatecustom-600 mt-1">
+                    Esta sección desglosa las figuras determinante que moldearon la vida y carrera de Rafael Taboada Mantilla, clasificadas en círculos familiares, maestros de música, dramaturgos, promotores institucionales y su rescatador historiográfico.
+                </p>
+            </div>
+
+            <!-- Interactive Network Selector Tabs -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterNetwork('all')" class="net-btn bg-burgundy-700 text-white text-xs font-medium px-4 py-2 rounded-lg transition" id="net-all">Todos los Círculos</button>
+                <button onclick="filterNetwork('familia')" class="net-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="net-familia">Familiares Directos</button>
+                <button onclick="filterNetwork('mentores')" class="net-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="net-mentores">Mentores Gaditanos</button>
+                <button onclick="filterNetwork('colaboradores')" class="net-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="net-colaboradores">Colaboradores & Dramaturgos</button>
+                <button onclick="filterNetwork('institucional')" class="net-btn bg-cream-100 hover:bg-cream-200 text-burgundy-900 text-xs font-medium px-4 py-2 rounded-lg transition" id="net-institucional">Monarquía e Historiografía</button>
+            </div>
+
+            <!-- Network Persons Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="network-grid">
+                <!-- Person Cards Rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Section 5: Vinculación y Rescate Histórico en El Puerto -->
+        <section id="elpuerto" class="space-y-6">
+            <div class="border-l-4 border-burgundy-700 pl-4">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900">5. Vinculación con El Puerto de Santa María y Memoria Histórica</h2>
+                <p class="text-sm text-slatecustom-600 mt-1">
+                    Esta sección documenta la huella imborrable del músico en su patria chica: desde los enclaves urbanos de su infancia y las raíces patrimoniales de sus progenitores hasta el rescate periodístico en 1914 y la dedicatoria del conservatorio local.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Narrative & Locations Card -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-cream-200 shadow-sm space-y-5">
+                    <h3 class="font-serif font-bold text-xl text-burgundy-900 border-b border-cream-100 pb-2">
+                        Lugares de Vida y Arraigo Patrimonial
+                    </h3>
+                    
+                    <div class="space-y-4 text-sm text-slatecustom-700 leading-relaxed">
+                        <div class="p-4 rounded-xl bg-cream-50 border border-cream-200 space-y-1">
+                            <span class="font-bold text-burgundy-900 flex items-center gap-2">
+                                &#127960; Calle Pagador, nº 6 (Nacimiento)
+                            </span>
+                            <p class="text-xs text-slatecustom-600">
+                                Casa solariega donde nació en 1837. Su padre, regidor municipal y organizador de festejos veraniegos, mantuvo un estrecho ligamen socioeconómico con la oligarquía comercial portuense.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-cream-50 border border-cream-200 space-y-1">
+                            <span class="font-bold text-burgundy-900 flex items-center gap-2">
+                                &#127917; Calle Luna y el Teatro Principal (Infancia)
+                            </span>
+                            <p class="text-xs text-slatecustom-600">
+                                Domicilio familiar desde 1845. La inmediatez con el coliseo teatral portuense permitió al joven Taboada imbuirse de las temporadas líricas y de la banda municipal.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-cream-50 border border-cream-200 space-y-1">
+                            <span class="font-bold text-burgundy-900 flex items-center gap-2">
+                                &#127815; Finca "Viña Barceló" (Pago de Balbaina)
+                            </span>
+                            <p class="text-xs text-slatecustom-600">
+                                Explotación vinícola aportada por su madre Josefa J. Mantilla, prueba del sólido patrimonio rústico familiar vinculado a la producción vitivinícola del marco de Jerez-El Puerto.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rescate Periodístico & Legado Actual -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-burgundy-900 to-burgundy-700 text-white p-6 rounded-2xl shadow-md space-y-6">
+                    <div class="border-b border-burgundy-800 pb-3">
+                        <span class="text-xs text-amber-600 font-bold uppercase tracking-wider block">El Rescate de 1914</span>
+                        <h3 class="font-serif font-bold text-xl text-cream-50 mt-1">Juan Cárdenas y "La Revista Portuense"</h3>
+                    </div>
+
+                    <p class="text-xs text-cream-100 leading-relaxed">
+                        El distanciamiento temporal y el retiro de Taboada en Aragón amenazaron con diluir su memoria en su cuna natal. El 21 de marzo de 1914, el archivero e historiador portuense <strong>Juan Cárdenas Burgueto</strong> publicó en <i>La Revista Portuense</i> el célebre estudio <i>"Portuenses Ilustres"</i>.
+                    </p>
+
+                    <blockquote class="p-4 rounded-xl bg-burgundy-800/60 border border-amber-600/30 italic text-xs text-amber-200 space-y-2">
+                        "Cárdenas reivindicó documentalmente la filiación natal de Taboada, detalló su genealogía gaditana y consagró su figura como una de las más legítimas glorias musicales de la ciudad."
+                    </blockquote>
+
+                    <div class="pt-2 border-t border-burgundy-800 space-y-2">
+                        <span class="text-xs text-amber-600 font-bold uppercase tracking-wider block">Homenaje Permanente</span>
+                        <h4 class="font-serif font-semibold text-sm text-white">Conservatorio Elemental de Música "Rafael Taboada Mantilla"</h4>
+                        <p class="text-xs text-cream-200">
+                            En reconocimiento institucional a su legado pedagógico y composición, la ciudad otorgó su nombre al conservatorio público municipal de enseñanza musical.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-cream-200 border-t border-charcoal-800 py-10 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+            <div class="space-y-1 text-center md:text-left">
+                <p class="font-serif font-bold text-sm text-white">Rafael Taboada Mantilla (1837–1914)</p>
+                <p class="text-slatecustom-600">Aplicación web interactiva basada en la investigación histórica y musicológica de El Puerto de Santa María.</p>
+            </div>
+            <div class="flex items-center gap-4 text-amber-600">
+                <span>&#127926; Conservatorio Elemental de Música</span>
+                <span>•</span>
+                <span>&#128214; Biblioteca Nacional de España</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data Arrays: Works Catalog
+        const worksData = [
+            { id: 1, title: "De burlas a veras", year: 1857, genre: "zarzuela", desc: "Zarzuela en un acto con libreto de José Marcos. Representa su precoz debut teatral a los 20 años de edad.", tag: "Debut Teatral" },
+            { id: 2, title: "Liseta (Acto para la ópera)", year: 1858, genre: "opereta", desc: "Composición operística estrenada en el Teatro Príncipe a beneficio de los heridos de la Guerra de África.", tag: "Éxito Benéfico" },
+            { id: 3, title: "Teoría musical y su inteligencia", year: 1870, genre: "pedagogia", desc: "Tratado didáctico publicado para facilitar la instrucción intuitiva del lenguaje musical. Donado a bibliotecas populares.", tag: "Tratado Didáctico" },
+            { id: 4, title: "Himno a Murillo", year: 1871, genre: "conmemorativo", desc: "Monumental himno para la inauguración del monumento a Murillo frente al Museo del Prado. Interpretado por 300 coristas y 2 bandas.", tag: "Cumbre Institucional" },
+            { id: 5, title: "Casa editorial", year: 1888, genre: "zarzuela", desc: "Música para la primera obra teatral de Carlos Arniches, decisiva para su proyección en el género chico madrileño.", tag: "Colaboración Arniches" },
+            { id: 6, title: "La opereta española", year: 1890, genre: "opereta", desc: "Partitura histórica considerada por la crítica como uno de los primeros intentos de consolidar una opereta autóctona.", tag: "Pionero Opereta" },
+            { id: 7, title: "Un cuento de Boccaccio", year: 1892, genre: "zarzuela", desc: "Zarzuela cósmico-lírica de amplio éxito comercial en la cartelera madrileña de finales del XIX.", tag: "Éxito Popular" },
+            { id: 8, title: "Satanás en la Abadía", year: 1895, genre: "zarzuela", desc: "Obra de género chico caracterizada por su agilidad melódica y vistosa orquestación.", tag: "Género Chico" },
+            { id: 9, title: "El Diablo en el Molino", year: 1897, genre: "zarzuela", desc: "Pieza dramático-cómica que afianzó su reputación entre los grandes compositores escénicos.", tag: "Teatro Lírico" },
+            { id: 10, title: "Un gatito de Madrid", year: 1899, genre: "zarzuela", desc: "Célebre juguete cómico lírico ampliamente aclamado por la prensa y el público cortejo.", tag: "Juguete Cómico" }
+        ];
+
+        // Data Arrays: Network Persons
+        const networkData = [
+            {
+                name: "Rafael Taboada Lázaro",
+                role: "Padre e Inversor Industrial",
+                category: "familia",
+                desc: "Comerciante gaditano de amplio relieve, regidor municipal en El Puerto y promovió minas y azucareras en Madrid. Financió la educación de Rafael."
+            },
+            {
+                name: "Josefa Joaquina Mantilla",
+                role: "Madre y Propietaria Rústica",
+                category: "familia",
+                desc: "Dama portuense poseedora de la finca 'Viña Barceló' en Balbaina, nexo patrimonial permanente de la familia con El Puerto de Santa María."
+            },
+            {
+                name: "Julia Taboada Mantilla",
+                role: "Hermana y Soprano Tiple",
+                category: "familia",
+                desc: "Destacada soprano y actriz lírica en los teatros madrileños, estrecha aliada profesional en las producciones escénicas."
+            },
+            {
+                name: "José Miró",
+                role: "Catedrático y Maestro de Piano",
+                category: "mentores",
+                desc: "Eminente virtuoso pianístico gaditano en el Conservatorio de Madrid. Moldeó la depurada técnica pianística de Taboada."
+            },
+            {
+                name: "Francisco de Asís Gil",
+                role: "Tratadista y Maestro de Armonía",
+                category: "mentores",
+                desc: "Teórico e historiador gaditano que inculcó a Taboada el rigor científico, el contrapunto y la vocación por la pedagogía musical."
+            },
+            {
+                name: "Carlos Arniches",
+                role: "Libretista y Dramaturgo",
+                category: "colaboradores",
+                desc: "Autor teatral clave en la Restauración. Encomendó a Taboada la partitura de su primera obra 'Casa editorial' (1888)."
+            },
+            {
+                name: "Sabino Medina",
+                role: "Escultor Monumental",
+                category: "colaboradores",
+                desc: "Creador de la estatua de Murillo erigida en 1871 ante el Prado, motivo de la composición del triunfal Himno de Taboada."
+            },
+            {
+                name: "Amadeo I de Saboya",
+                role: "Rey de España",
+                category: "institucional",
+                desc: "Monarca español que, tras escuchar el Himno a Murillo, nombró a Taboada Profesor Honorario del Conservatorio de María Cristina."
+            },
+            {
+                name: "Juan Cárdenas Burgueto",
+                role: "Archivero e Historiador",
+                category: "institucional",
+                desc: "Autor del artículo 'Portuenses Ilustres' (1914) en La Revista Portuense, rescatador directo de la biografía de Taboada para El Puerto."
+            }
+        ];
+
+        // Chart.js Implementations
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            renderCatalog(worksData);
+            renderNetwork(networkData);
+        });
+
+        function initCharts() {
+            // Chart 1: Distribution Chart
+            const ctxDist = document.getElementById('chartDistribution').getContext('2d');
+            new Chart(ctxDist, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Zarzuelas & Género Chico', 'Canto y Piano', 'Tratados Pedagógicos', 'Marchas & Sacra', 'Óperas & Operetas'],
+                    datasets: [{
+                        data: [70, 100, 2, 10, 5],
+                        backgroundColor: [
+                            '#7a221e', // burgundy
+                            '#b47818', // amber
+                            '#334155', // slate
+                            '#4a5568', // light slate
+                            '#611916'  // dark burgundy
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw} obras registradas`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Milestones Intensity Chart
+            const ctxMile = document.getElementById('chartMilestones').getContext('2d');
+            new Chart(ctxMile, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        '1857: De Burlas',
+                        '1858: Liseta',
+                        '1870: Tratado',
+                        '1871: Murillo',
+                        '1888: Arniches'
+                    ],
+                    datasets: [{
+                        label: 'Repercusión e Impacto Institucional (Escala 1-100)',
+                        data: [45, 65, 70, 98, 90],
+                        backgroundColor: '#b47818',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { font: { size: 10 } }
+                        },
+                        x: {
+                            ticks: { font: { size: 10 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Impacto cultural: ${context.raw}/100`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Works Catalog
+        function renderCatalog(items) {
+            const container = document.getElementById('catalog-grid');
+            container.innerHTML = '';
+
+            if(items.length === 0) {
+                container.innerHTML = `<p class="col-span-full text-center text-xs text-slatecustom-600 py-6">No se encontraron obras con ese criterio.</p>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "p-4 rounded-xl border border-cream-200 bg-cream-50/50 hover:bg-white transition space-y-2 flex flex-col justify-between shadow-sm";
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-burgundy-700 bg-burgundy-700/10 px-2.5 py-0.5 rounded-full">${item.year}</span>
+                            <span class="text-[10px] uppercase tracking-wider text-amber-700 bg-amber-600/10 px-2 py-0.5 rounded font-semibold">${item.tag}</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-base text-burgundy-900 pt-1">${item.title}</h4>
+                        <p class="text-xs text-slatecustom-600 leading-relaxed">${item.desc}</p>
+                    </div>
+                    <div class="pt-2 text-[11px] font-medium text-slatecustom-700 border-t border-cream-200/60 flex items-center justify-between">
+                        <span class="capitalize">Categoría: ${item.genre}</span>
+                        <span class="text-amber-700 font-semibold"> BNE Digital</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterCatalog() {
+            const searchVal = document.getElementById('catalog-search').value.toLowerCase();
+            const genreVal = document.getElementById('catalog-genre').value;
+
+            const filtered = worksData.filter(item => {
+                const matchesSearch = item.title.toLowerCase().includes(searchVal) || item.desc.toLowerCase().includes(searchVal);
+                const matchesGenre = (genreVal === 'all') || (item.genre === genreVal);
+                return matchesSearch && matchesGenre;
+            });
+
+            renderCatalog(filtered);
+        }
+
+        // Timeline Filter Interaction
+        function filterTimeline(stage) {
+            const items = document.querySelectorAll('.timeline-item');
+            const buttons = document.querySelectorAll('.timeline-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-burgundy-700', 'text-white');
+                btn.classList.add('bg-cream-100', 'text-burgundy-900');
+            });
+
+            const activeBtn = document.getElementById(`tb-${stage}`);
+            if(activeBtn) {
+                activeBtn.classList.remove('bg-cream-100', 'text-burgundy-900');
+                activeBtn.classList.add('bg-burgundy-700', 'text-white');
+            }
+
+            items.forEach(item => {
+                if (stage === 'all' || item.getAttribute('data-stage') === stage) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Render Network Grid
+        function renderNetwork(items) {
+            const container = document.getElementById('network-grid');
+            container.innerHTML = '';
+
+            items.forEach(person => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 border-b border-cream-100 pb-2">
+                            <h4 class="font-serif font-bold text-base text-burgundy-900">${person.name}</h4>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-cream-100 text-amber-700 px-2 py-0.5 rounded">${person.category}</span>
+                        </div>
+                        <span class="text-xs font-semibold text-amber-700 block">${person.role}</span>
+                        <p class="text-xs text-slatecustom-600 leading-relaxed">${person.desc}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterNetwork(cat) {
+            const buttons = document.querySelectorAll('.net-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-burgundy-700', 'text-white');
+                btn.classList.add('bg-cream-100', 'text-burgundy-900');
+            });
+
+            const activeBtn = document.getElementById(`net-${cat}`);
+            if(activeBtn) {
+                activeBtn.classList.remove('bg-cream-100', 'text-burgundy-900');
+                activeBtn.classList.add('bg-burgundy-700', 'text-white');
+            }
+
+            if(cat === 'all') {
+                renderNetwork(networkData);
+            } else {
+                const filtered = networkData.filter(p => p.category === cat);
+                renderNetwork(filtered);
+            }
+        }
+
+        // Navigation and Utility functions
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if(el) {
+                const yOffset = -90; 
+                const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({top: y, behavior: 'smooth'});
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>

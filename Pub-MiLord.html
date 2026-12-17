@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafetería Pub Milord - Memoria e Historiografía Patrimonial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#FBF8F3] text-[#2C2623] font-sans antialiased selection:bg-[#D4A359] selection:text-white">
+
+    <!-- Chosen Palette: Warm Cream Background (#FBF8F3), Deep Mahogany Primary (#3D1E16), Vintage Gold Accent (#D4A359), Dark Slate Text (#2C2623), Card BG (#FFFDF9) -->
+    <!-- Application Structure Plan: The SPA is structured into logical thematic modules rather than flat linear text: 1. Dynamic Key Metrics Header, 2. Interactive Historical Timeline (1975-2017) with dynamic state highlighting, 3. Prosopography Explorer (filterable search engine for all historical actors), 4. Mixology & Gastronomy Showcase (interactive cocktail card viewer with sherry wine notes), 5. Architecture & Technical Endurance Matrix, 6. Analytical Data Charts (Chart.js canvas visualizations for operational timelines and cultural activity breakdown). This non-linear dashboard format allows researchers, historians, and local citizens to explore both summary analytics and granular details smoothly. -->
+    <!-- Visualization & Content Choices: 
+        1. Operational Phase Chart -> Chart.js Bar (Canvas) -> Dynamically visualizes the management timeline and partner participation over 41 years -> Allows visual clarity on ownership changes -> Chart.js Canvas.
+        2. Cultural Activity Distribution -> Chart.js Doughnut (Canvas) -> Visualizes the composition of events hosted (Tertulias, Carnival, Mixology, Music) -> Chart.js Canvas.
+        3. Prosopography Table -> Custom HTML/JS filter system -> Enables searching and filtering actors by role/profession -> Plain JS + DOM manipulation.
+        4. Interactive Cocktail Menu -> Dynamic JS modal/tabs -> Showcases local sherry cocktails with recipes and event contexts.
+        CONFIRMING: NO SVG graphics used. NO Mermaid JS used. Visual icons use HTML Unicode entities.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-[#3D1E16] text-[#FBF8F3] shadow-lg border-b-4 border-[#D4A359] sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center space-y-3 md:space-y-0">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl" aria-hidden="true">&#127864;</span>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-serif font-bold tracking-wide text-[#FBF8F3]">CAFETERÍA PUB MILORD</h1>
+                        <p class="text-xs sm:text-sm text-[#D4A359] tracking-wider uppercase">Patrimonio Histórico y Sociocultural de El Puerto de Santa María (1976–2017)</p>
+                    </div>
+                </div>
+                <nav class="flex flex-wrap gap-2 text-sm font-medium">
+                    <button onclick="scrollToSection('cronologia')" class="px-3 py-1.5 rounded bg-[#4A261D] hover:bg-[#D4A359] hover:text-[#3D1E16] transition-colors">Cronología</button>
+                    <button onclick="scrollToSection('prosopografia')" class="px-3 py-1.5 rounded bg-[#4A261D] hover:bg-[#D4A359] hover:text-[#3D1E16] transition-colors">Personajes</button>
+                    <button onclick="scrollToSection('cocteleria')" class="px-3 py-1.5 rounded bg-[#4A261D] hover:bg-[#D4A359] hover:text-[#3D1E16] transition-colors">Coctelería</button>
+                    <button onclick="scrollToSection('arquitectura')" class="px-3 py-1.5 rounded bg-[#4A261D] hover:bg-[#D4A359] hover:text-[#3D1E16] transition-colors">Arquitectura</button>
+                    <button onclick="scrollToSection('analitica')" class="px-3 py-1.5 rounded bg-[#4A261D] hover:bg-[#D4A359] hover:text-[#3D1E16] transition-colors">Analítica</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <section class="bg-[#FFFDF9] rounded-xl shadow-md border border-[#E8DFC8] p-6 md:p-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
+                <div class="p-4 bg-[#FBF8F3] rounded-lg border border-[#E8DFC8]">
+                    <div class="text-3xl font-bold text-[#3D1E16]">41 Años</div>
+                    <div class="text-sm font-semibold text-[#8C6D3F] mt-1">Actividad Ininterrumpida</div>
+                    <div class="text-xs text-gray-500 mt-0.5">20/12/1976 – 07/09/2017</div>
+                </div>
+                <div class="p-4 bg-[#FBF8F3] rounded-lg border border-[#E8DFC8]">
+                    <div class="text-3xl font-bold text-[#3D1E16]">C/ Larga 131</div>
+                    <div class="text-sm font-semibold text-[#8C6D3F] mt-1">Ubicación Neurálgica</div>
+                    <div class="text-xs text-gray-500 mt-0.5">Esq. Calle Santo Domingo</div>
+                </div>
+                <div class="p-4 bg-[#FBF8F3] rounded-lg border border-[#E8DFC8]">
+                    <div class="text-3xl font-bold text-[#3D1E16]">Pub Inglés</div>
+                    <div class="text-sm font-semibold text-[#8C6D3F] mt-1">Estilo Constructivo</div>
+                    <div class="text-xs text-gray-500 mt-0.5">Neobritánico con Vinos de Jerez</div>
+                </div>
+                <div class="p-4 bg-[#FBF8F3] rounded-lg border border-[#E8DFC8]">
+                    <div class="text-3xl font-bold text-[#3D1E16]">Año 2016</div>
+                    <div class="text-sm font-semibold text-[#8C6D3F] mt-1">Distinción Oficial</div>
+                    <div class="text-xs text-gray-500 mt-0.5">Diploma Patrimonio Histórico Local</div>
+                </div>
+            </div>
+            <div class="mt-6 text-sm text-gray-700 leading-relaxed border-t border-[#E8DFC8] pt-4">
+                <strong>Resumen Historiográfico:</strong> La Cafetería Pub Milord representó durante más de cuatro décadas un espacio imprescindible de sociabilidad, política, arte y cultura en el casco histórico de El Puerto de Santa María. Fundado por el visionario José Ramón Perles Giner y transferido operativamente a sus propios empleados bajo un modelo de autogestión y copropiedad mercantil, el local destacó por revolucionar la hostelería gaditana combinando el ambiente acogedor del pub británico con la alta coctelería elaborada con vinos generosos de la D.O. Jerez-Xérès-Sherry.
+            </div>
+        </section>
+
+        <section id="cronologia" class="bg-[#FFFDF9] rounded-xl shadow-md border border-[#E8DFC8] p-6 md:p-8">
+            <h2 class="text-2xl font-serif font-bold text-[#3D1E16] mb-2 border-b-2 border-[#D4A359] pb-2 flex items-center">
+                <span class="mr-2 text-xl">&#128197;</span> Línea del Tiempo y Decursos Históricos (1975–2017)
+            </h2>
+            <p class="text-sm text-gray-600 mb-6">
+                Este apartado permite examinar las distintas etapas evolutivas del establecimiento, desde su concepción inicial en las postrimerías del franquismo y la Transición, pasando por su consolidación mercantil y su modelo de co-propiedad, hasta su cierre institucional en 2017. Haz clic en los hitos para desplegar el detalle historiográfico.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-6" id="timeline-buttons">
+                <button onclick="updateTimeline(0)" id="tbtn-0" class="t-btn px-4 py-3 rounded-lg border text-left font-medium text-xs sm:text-sm bg-[#3D1E16] text-[#FBF8F3] border-[#3D1E16]">1. Génesis (1975-1976)</button>
+                <button onclick="updateTimeline(1)" id="tbtn-1" class="t-btn px-4 py-3 rounded-lg border text-left font-medium text-xs sm:text-sm bg-white text-gray-700 border-gray-300 hover:bg-[#FBF8F3]">2. Copropiedad (1977-2000)</button>
+                <button onclick="updateTimeline(2)" id="tbtn-2" class="t-btn px-4 py-3 rounded-lg border text-left font-medium text-xs sm:text-sm bg-white text-gray-700 border-gray-300 hover:bg-[#FBF8F3]">3. Expansión (2001-2011)</button>
+                <button onclick="updateTimeline(3)" id="tbtn-3" class="t-btn px-4 py-3 rounded-lg border text-left font-medium text-xs sm:text-sm bg-white text-gray-700 border-gray-300 hover:bg-[#FBF8F3]">4. Etapa Única (2012-2015)</button>
+                <button onclick="updateTimeline(4)" id="tbtn-4" class="t-btn px-4 py-3 rounded-lg border text-left font-medium text-xs sm:text-sm bg-white text-gray-700 border-gray-300 hover:bg-[#FBF8F3]">5. Patrimonio (2016-2017)</button>
+            </div>
+
+            <div id="timeline-card" class="p-6 bg-[#FBF8F3] rounded-lg border border-[#E8DFC8] space-y-3">
+                <div class="flex justify-between items-center border-b border-[#E8DFC8] pb-2">
+                    <h3 id="t-title" class="text-xl font-serif font-bold text-[#3D1E16]">Génesis del Proyecto y Apertura Oficial</h3>
+                    <span id="t-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#D4A359] text-[#3D1E16]">1975 – 1976</span>
+                </div>
+                <p id="t-desc" class="text-sm text-gray-700 leading-relaxed">
+                    A principios de 1975, el empresario e innovador hostelero José Ramón Perles Giner concibió un pub de estilo británico en el número 131 de la calle Virgen de los Milagros (calle Larga). Fichó a José "Pepe" Galisteo como primer encargado y posteriormente reunió a un triunvirato de profesionales locales: Antonio Márquez Mateo, Antonio Villar Garay y Juan Manuel Franco del Valle. La inauguración oficial tuvo lugar el 20 de diciembre de 1976 bajo la alcaldía de Manuel Martínez Alfonso.
+                </p>
+                <div id="t-highlights" class="bg-white p-3 rounded border border-gray-200 text-xs text-gray-600 space-y-1">
+                    <div><strong>Hito clave:</strong> Introducción de la estética neobritánica en el centro urbano portuense.</div>
+                    <div><strong>Contexto político:</strong> España en plena etapa de Transición democrática.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="prosopografia" class="bg-[#FFFDF9] rounded-xl shadow-md border border-[#E8DFC8] p-6 md:p-8">
+            <h2 class="text-2xl font-serif font-bold text-[#3D1E16] mb-2 border-b-2 border-[#D4A359] pb-2 flex items-center">
+                <span class="mr-2 text-xl">&#128100;</span> Prosopografía y Galería de Actores Vinculados
+            </h2>
+            <p class="text-sm text-gray-600 mb-6">
+                Este cuadro prosopográfico cataloga exhaustivamente a las personalidades de la sociedad civil, la política, la cultura y la hostelería que impulsaron el local o formaron parte de sus célebres tertulias. Utiliza el buscador o los filtros categóricos para explorar el censo histórico.
+            </p>
+
+            <div class="flex flex-col sm:flex-row justify-between gap-4 mb-6">
+                <input type="text" id="search-actor" oninput="filterActors()" placeholder="Buscar por nombre, cargo o vinculación..." class="w-full sm:w-1/2 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A359]">
+                <div class="flex gap-2">
+                    <button onclick="setActorFilter('all')" class="act-f-btn px-3 py-2 text-xs rounded font-semibold bg-[#3D1E16] text-white">Todos</button>
+                    <button onclick="setActorFilter('Socio')" class="act-f-btn px-3 py-2 text-xs rounded font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300">Socios/Gestores</button>
+                    <button onclick="setActorFilter('Intelectual')" class="act-f-btn px-3 py-2 text-xs rounded font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300">Cultura/Tertulias</button>
+                    <button onclick="setActorFilter('Institucional')" class="act-f-btn px-3 py-2 text-xs rounded font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300">Institucional</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-gray-700 border-collapse">
+                    <thead class="bg-[#3D1E16] text-[#FBF8F3] text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3 px-4 rounded-tl-lg">Nombre y Apellidos</th>
+                            <th class="py-3 px-4">Profesión / Cargo Principal</th>
+                            <th class="py-3 px-4">Categoría / Estatus</th>
+                            <th class="py-3 px-4 rounded-tr-lg">Vinculación Específica con Milord</th>
+                        </tr>
+                    </thead>
+                    <tbody id="actors-table-body" class="divide-y divide-[#E8DFC8] bg-white">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="cocteleria" class="bg-[#FFFDF9] rounded-xl shadow-md border border-[#E8DFC8] p-6 md:p-8">
+            <h2 class="text-2xl font-serif font-bold text-[#3D1E16] mb-2 border-b-2 border-[#D4A359] pb-2 flex items-center">
+                <span class="mr-2 text-xl">&#127864;</span> Especialización Enológica y Coctelería de Autor
+            </h2>
+            <p class="text-sm text-gray-600 mb-6">
+                Milord destacó como escuela y templo del combinado en la Bahía de Cádiz. Bajo la maestría de Juan Manuel Franco del Valle ("El Mago de los Cócteles"), el pub fusionó la coctelería internacional con los vinos locales de la D.O. Jerez-Xérès-Sherry. Explora las fórmulas emblemáticas creadas en sus instalaciones.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="cocktail-cards">
+            </div>
+        </section>
+
+        <section id="arquitectura" class="bg-[#FFFDF9] rounded-xl shadow-md border border-[#E8DFC8] p-6 md:p-8">
+            <h2 class="text-2xl font-serif font-bold text-[#3D1E16] mb-2 border-b-2 border-[#D4A359] pb-2 flex items-center">
+                <span class="mr-2 text-xl">&#127963;</span> Arquitectura, Interiorismo y Solución Constructiva
+            </h2>
+            <p class="text-sm text-gray-600 mb-6">
+                Análisis de la adaptación de la estética neobritánica en una finca tradicional señorial de la calle Larga, destacando la distribución espacial en tres zonas y la excepcional durabilidad técnica del equipamiento instalado en 1976.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-5 bg-[#FBF8F3] rounded-lg border border-[#E8DFC8]">
+                    <div class="text-lg font-serif font-bold text-[#3D1E16] mb-2 flex items-center">
+                        <span class="mr-2">&#129685;</span> Entrada y Barra Central
+                    </div>
+                    <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                        Presidida por una amplia barra de madera noble tallada a mano en tonos oscuros. Diseñada ergonómicamente con precisión artesanal para la preparación de alta coctelería clásica, equipada con cristalería especializada y botelleros integrados.
+                    </p>
+                </div>
+
+                <div class="p-5 bg-[#FBF8F3] rounded-lg border border-[#E8DFC8]">
+                    <div class="text-lg font-serif font-bold text-[#3D1E16] mb-2 flex items-center">
+                        <span class="mr-2">&#129684;</span> Perímetro Victoriano
+                    </div>
+                    <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                        Zona de mesas bajas de madera de ebanistería y sofás tapizados de inspiración victoriana. Orientados hacia los ventanales exteriores de la calle Larga y calle Santo Domingo, creando una atmósfera cálida, íntima y de tertulia.
+                    </p>
+                </div>
+
+                <div class="p-5 bg-[#FBF8F3] rounded-lg border border-[#E8DFC8]">
+                    <div class="text-lg font-serif font-bold text-[#3D1E16] mb-2 flex items-center">
+                        <span class="mr-2">&#127917;</span> Escenario y Coleccionismo
+                    </div>
+                    <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                        Plataforma elevada al fondo del local reservada para pequeñas actuaciones musicales, recitales y piezas fijas decorativas de coleccionista, entre las que destacaban antiguas cajas registradoras mecánicas del siglo XX.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 p-4 bg-[#3D1E16] text-[#FBF8F3] rounded-lg flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h4 class="font-serif font-bold text-base text-[#D4A359]">Hito de Durabilidad Infraestructural</h4>
+                    <p class="text-xs sm:text-sm text-gray-200 mt-1">
+                        El sistema centralizado de aire acondicionado instalado en la reforma original de 1976 operó ininterrumpidamente durante 30 años. Equipamiento auxiliar como el secador de manos para camareros funcionó de forma continua durante los 41 años de vida del pub.
+                    </p>
+                </div>
+                <div class="text-right whitespace-nowrap">
+                    <span class="px-3 py-1 bg-[#D4A359] text-[#3D1E16] font-bold text-xs rounded">1976 – 2017</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="analitica" class="bg-[#FFFDF9] rounded-xl shadow-md border border-[#E8DFC8] p-6 md:p-8">
+            <h2 class="text-2xl font-serif font-bold text-[#3D1E16] mb-2 border-b-2 border-[#D4A359] pb-2 flex items-center">
+                <span class="mr-2 text-xl">&#128202;</span> Análitica Visual de Trayectoria y Dimensión Cultural
+            </h2>
+            <p class="text-sm text-gray-600 mb-6">
+                Representación cuantitativa y cualitativa del impacto operativo de la Cafetería Pub Milord. Las gráficas muestran la continuidad del equipo gestor en el tiempo y la distribución temática de sus actividades de dinamización social.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="bg-[#FBF8F3] p-4 rounded-lg border border-[#E8DFC8] flex flex-col items-center">
+                    <h3 class="text-sm font-bold text-[#3D1E16] mb-3 text-center">Evolución de Socios/Gestores Directos (1976–2017)</h3>
+                    <div class="chart-container">
+                        <canvas id="chartSocios"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-center">Transición progresiva del triunvirato inicial a la gerencia unipersonal final.</p>
+                </div>
+
+                <div class="bg-[#FBF8F3] p-4 rounded-lg border border-[#E8DFC8] flex flex-col items-center">
+                    <h3 class="text-sm font-bold text-[#3D1E16] mb-3 text-center">Distribución Histórica de Actividades Socio-Culturales</h3>
+                    <div class="chart-container">
+                        <canvas id="chartActividades"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-center">Composición porcentual estimada del uso del espacio como dinamizador social.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#3D1E16] text-[#FBF8F3] border-t-4 border-[#D4A359] mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+            <p class="font-serif text-lg font-bold">Cafetería Pub Milord (1976–2017)</p>
+            <p class="text-xs text-[#D4A359]">Memoria Histórica y Patrimonial de El Puerto de Santa María &bull; Diploma de Patrimonio Histórico Local (2016)</p>
+            <p class="text-xs text-gray-400">Desarrollado para la preservación del patrimonio inmaterial e historiográfico gaditano.</p>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            {
+                title: "Génesis del Proyecto y Apertura Oficial",
+                date: "1975 – 1976",
+                desc: "A principios de 1975, el empresario e innovador hostelero José Ramón Perles Giner concibió un pub de estilo británico en la calle Virgen de los Milagros (calle Larga) 131. Fichó a José 'Pepe' Galisteo como primer encargado y posteriormente reunió a un triunvirato de profesionales locales: Antonio Márquez Mateo, Antonio Villar Garay y Juan Manuel Franco del Valle. La inauguración oficial tuvo lugar el 20 de diciembre de 1976 bajo la alcaldía de Manuel Martínez Alfonso.",
+                highlights: [
+                    "Hito clave: Introducción de la estética neobritánica en el centro urbano portuense.",
+                    "Contexto político: España en plena etapa de Transición democrática."
+                ]
+            },
+            {
+                title: "Consolidación y Autogestión en Copropiedad",
+                date: "1977 – 2000",
+                desc: "La propiedad del negocio pasó a manos de sus propios empleados (Márquez, Villar y Franco), quienes se convirtieron en socios y copropietarios. Este modelo garantizó la estabilidad del servicio y el trato personalizado. Años después de la apertura, Antonio Villar Garay abandonó la firma para reorientar su actividad hacia un sector de menor exigencia física. Milord se consagró como el gran centro de tertulias políticas e intelectuales de la ciudad.",
+                highlights: [
+                    "Sello institucional: Concesión de la distinción honorífica anual 'Milord de Plata'.",
+                    "Acontecimiento festivo: Dinamización activa del Carnaval con ambientaciones temáticas."
+                ]
+            },
+            {
+                title: "Expansión Comercial y Bodas de Plata",
+                date: "2001 – 2011",
+                desc: "La firma ejecutó estrategias de expansión, destacando la apertura de una sucursal en la urbanización costera de Valdelagrana. En 2001-2002 el pub celebró su 25.º Aniversario, hito en el cual se formuló el famoso cóctel 'Café de El Puerto' y se grabó el programa especial de televisión '25 años entre amigos' conducido por Francisco Ramírez Tallón ('Koky') para Tele Puerto.",
+                highlights: [
+                    "Hito enológico: Creación del cóctel 'La Roja' con motivo del Mundial de Fútbol 2010.",
+                    "Proyección cultural: Colaboración técnica y asesoramiento a la hostelería local."
+                ]
+            },
+            {
+                title: "Retiro de Márquez y Dirección Unipersonal",
+                date: "2012 – 2015",
+                desc: "En el año 2012, Antonio Márquez Mateo se retiró formalmente del negocio tras alcanzar la jubilación. Desde ese momento, Juan Manuel Franco del Valle ('Juan Milord') asumió en solitario la gerencia, explotación y dirección integral. Durante esta etapa se intensificó la labor divulgativa de la coctelería vinculada a la D.O. Jerez-Xérès-Sherry y la publicación de libros benéficos contra el cáncer infantil.",
+                highlights: [
+                    "Gerencia: Juan Franco al frente en solitario manteniendo la esencia clásica.",
+                    "Publicaciones: Difusión de manuales de coctelería técnica por Juan Franco."
+                ]
+            },
+            {
+                title: "Reconocimiento Patrimonial y Cierre Definitivo",
+                date: "2016 – 2017",
+                desc: "En 2016, el Ayuntamiento de El Puerto de Santa María otorgó a Milord el Diploma de Patrimonio Histórico Local en la categoría de Establecimiento. Tras 41 años de funcionamiento ininterrumpido, el pub cerró definitivamente sus puertas el jueves 7 de septiembre de 2017, debido al inicio de un nuevo proyecto profesional de Juan Franco en el sector hostelero.",
+                highlights: [
+                    "Galardón: Diploma de Patrimonio Histórico Local (2016).",
+                    "Cierre: 7 de septiembre de 2017 (Clausura tras 41 años de historia)."
+                ]
+            }
+        ];
+
+        function updateTimeline(index) {
+            const data = timelineData[index];
+            document.getElementById('t-title').innerText = data.title;
+            document.getElementById('t-badge').innerText = data.date;
+            document.getElementById('t-desc').innerText = data.desc;
+            
+            const highlightsContainer = document.getElementById('t-highlights');
+            highlightsContainer.innerHTML = data.highlights.map(h => `<div>&bull; ${h}</div>`).join('');
+
+            const buttons = document.querySelectorAll('.t-btn');
+            buttons.forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.className = "t-btn px-4 py-3 rounded-lg border text-left font-medium text-xs sm:text-sm bg-[#3D1E16] text-[#FBF8F3] border-[#3D1E16]";
+                } else {
+                    btn.className = "t-btn px-4 py-3 rounded-lg border text-left font-medium text-xs sm:text-sm bg-white text-gray-700 border-gray-300 hover:bg-[#FBF8F3]";
+                }
+            });
+        }
+
+        const actorsData = [
+            { name: "José Ramón Perles Giner", role: "Empresario hostelero y promotor", category: "Socio", details: "Creador e ideólogo original del proyecto Milord en 1975-1976. Innovador de la hostelería gaditana y posterior fundador del pub 'El Convento'." },
+            { name: "José ('Pepe') Galisteo", role: "Gestor de hostelería", category: "Socio", details: "Primer encargado designado por Perles Giner para la puesta en marcha operativa del local en 1975." },
+            { name: "Juan Manuel Franco del Valle", role: "Maestro coctelero y empresario", category: "Socio", details: "'Juan Milord' o el 'Mago de los Cócteles'. Socio copropietario desde 1976 y gestor único del pub entre 2012 y 2017. Presidente de HOSPOR y ACOCÉN." },
+            { name: "Antonio Márquez Mateo", role: "Profesional de restauración", category: "Socio", details: "Socio copropietario del negocio desde 1976 hasta su jubilación formal en el año 2012." },
+            { name: "Antonio Villar Garay", role: "Profesional de restauración", category: "Socio", details: "Socio copropietario fundador en 1976. Se retiró tempranamente de la firma para cambiar de sector laboral." },
+            { name: "Manuel Martínez Alfonso", role: "Regidor municipal", category: "Institucional", details: "Alcalde del Ayuntamiento de El Puerto de Santa María en el momento de la inauguración oficial el 20 de diciembre de 1976." },
+            { name: "Francisco Ramírez Tallón ('Koky')", role: "Comunicador y realizador TV", category: "Intelectual", details: "Cronista audiovisual de Tele Puerto. Director del programa especial '25 años entre amigos' grabado en la cafetería pub." },
+            { name: "Manolo Sánchez", role: "Maestro sastre artesano", category: "Intelectual", details: "Representante del comercio tradicional del centro urbano. Cliente habitual y galardonado con la distinción 'Milord de Plata' en 1993." },
+            { name: "Pepe Esteban Poullet", role: "Escritor y cronista local", category: "Intelectual", details: "Erudito de la sociedad cultural gaditana. Tertuliano habitual y dinamizador activo de los eventos de Carnaval del pub." },
+            { name: "Jesús Castilla", role: "Promotor cultural y comerciante", category: "Intelectual", details: "Miembro de asociaciones cívicas. Asiduo tertuliano y colaborador en certámenes y actividades organizadas por el establecimiento." },
+            { name: "Diego Caraballo Blanco", role: "Poeta, letrista y compositor", category: "Intelectual", details: "Referente del patrimonio festivo e inmaterial de Cádiz. Asiduo participante en las tertulias literarias celebradas en el local." }
+        ];
+
+        let currentCategoryFilter = 'all';
+
+        function renderActors(actors) {
+            const tbody = document.getElementById('actors-table-body');
+            if (actors.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-4 px-4 text-center text-gray-500 italic">No se encontraron personalidades con los criterios seleccionados.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = actors.map(a => `
+                <tr class="hover:bg-[#FBF8F3] transition-colors">
+                    <td class="py-3 px-4 font-bold text-[#3D1E16]">${a.name}</td>
+                    <td class="py-3 px-4 text-xs sm:text-sm text-gray-600">${a.role}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded ${
+                            a.category === 'Socio' ? 'bg-[#3D1E16] text-[#FBF8F3]' :
+                            a.category === 'Institucional' ? 'bg-[#D4A359] text-[#3D1E16]' : 'bg-gray-200 text-gray-800'
+                        }">${a.category}</span>
+                    </td>
+                    <td class="py-3 px-4 text-xs sm:text-sm text-gray-600">${a.details}</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterActors() {
+            const query = document.getElementById('search-actor').value.toLowerCase();
+            const filtered = actorsData.filter(a => {
+                const matchesCategory = currentCategoryFilter === 'all' || a.category === currentCategoryFilter;
+                const matchesQuery = a.name.toLowerCase().includes(query) || 
+                                     a.role.toLowerCase().includes(query) || 
+                                     a.details.toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
+            renderActors(filtered);
+        }
+
+        function setActorFilter(cat) {
+            currentCategoryFilter = cat;
+            const buttons = document.querySelectorAll('.act-f-btn');
+            buttons.forEach(btn => {
+                if ((cat === 'all' && btn.innerText === 'Todos') || btn.innerText.includes(cat)) {
+                    btn.className = "act-f-btn px-3 py-2 text-xs rounded font-semibold bg-[#3D1E16] text-white";
+                } else {
+                    btn.className = "act-f-btn px-3 py-2 text-xs rounded font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300";
+                }
+            });
+            filterActors();
+        }
+
+        const cocktailsData = [
+            {
+                name: "Café de El Puerto",
+                date: "2002 (25.º Aniversario)",
+                desc: "Combinado caliente de autor formulado a base de café expreso, licor aromatizado y notas especiadas. Creado específicamente para conmemorar las bodas de plata del pub.",
+                sherry: "Licor aromatizado y café"
+            },
+            {
+                name: "La Roja",
+                date: "2010 (Mundial de Fútbol)",
+                desc: "Cóctel temático y refrescante creado con motivo de la victoria de la Selección Española en el Mundial de Sudáfrica 2010, coincidiendo con los 35 años de trayectoria del local.",
+                sherry: "Combinado frutal de autor"
+            },
+            {
+                name: "Salinas de El Puerto",
+                date: "Ediciones Anuales",
+                desc: "Creación diseñada para maridar y apoyar el 'Encuentro de la Sal y el Estero', ensalzando la identidad salinera local con toques cítricos y marinos.",
+                sherry: "Vino Fino D.O. Jerez"
+            },
+            {
+                name: "Castillo de San Marcos",
+                date: "Formulación Permanente",
+                desc: "Cóctel de autor tributo al emblemático castillo medieval portuense. Integra la fuerza de los vinos amontillados y olorosos con aromas de cáscara de naranja.",
+                sherry: "Amontillado & Oloroso"
+            },
+            {
+                name: "Valdelagrana",
+                date: "Etapa de Expansión",
+                desc: "Combinado refrescante de trago largo concebido durante el período de actividad de la sucursal costera del pub en la zona residencial marítima de Valdelagrana.",
+                sherry: "Fino y destilados suaves"
+            },
+            {
+                name: "Andalucía",
+                date: "Formulación Permanente",
+                desc: "Composición institucional de perfil aromático complejo que integraba destilados tradicionales, matices dulzones de Pedro Ximénez y toques de botánicos locales.",
+                sherry: "Pedro Ximénez & Brandy"
+            }
+        ];
+
+        function renderCocktails() {
+            const container = document.getElementById('cocktail-cards');
+            container.innerHTML = cocktailsData.map(c => `
+                <div class="bg-[#FBF8F3] rounded-lg p-5 border border-[#E8DFC8] shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-serif font-bold text-lg text-[#3D1E16]">${c.name}</h3>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#D4A359] text-[#3D1E16]">${c.date}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed mb-4">${c.desc}</p>
+                    </div>
+                    <div class="pt-3 border-t border-[#E8DFC8] flex justify-between items-center text-xs">
+                        <span class="text-gray-500 font-semibold">Base enológica:</span>
+                        <span class="font-bold text-[#3D1E16]">${c.sherry}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function initCharts() {
+            const ctxSocios = document.getElementById('chartSocios').getContext('2d');
+            new Chart(ctxSocios, {
+                type: 'bar',
+                data: {
+                    labels: ['1976–1985', '1986–2000', '2001–2011', '2012–2017'],
+                    datasets: [{
+                        label: 'Número de Socios Activos',
+                        data: [3, 3, 3, 1],
+                        backgroundColor: ['#3D1E16', '#4A261D', '#8C6D3F', '#D4A359'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const details = [
+                                        '3 Socios: Márquez, Villar y Franco',
+                                        '3 Socios (Retiro posterior de Villar)',
+                                        '3 Socios / Co-gestión continua',
+                                        '1 Socio: Juan Franco (Gerencia Unipersonal)'
+                                    ];
+                                    return details[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+
+            const ctxActividades = document.getElementById('chartActividades').getContext('2d');
+            new Chart(ctxActividades, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tertulias y Política', 'Fiestas de Carnaval', 'Coctelería y Enología', 'Exposiciones y Música'],
+                    datasets: [{
+                        data: [35, 25, 25, 15],
+                        backgroundColor: ['#3D1E16', '#D4A359', '#8C6D3F', '#E8DFC8'],
+                        borderColor: '#FFFDF9',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderActors(actorsData);
+            renderCocktails();
+            initCharts();
+        });
+    </script>
+</body>
+</html>

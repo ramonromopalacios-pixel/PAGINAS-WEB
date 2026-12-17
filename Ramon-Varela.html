@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramón Varela Campos (1879-1939) - Archivo Histórico Digital</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fbf9f5',
+                            100: '#f5efe4',
+                            200: '#e8dbca',
+                            300: '#d7beaa',
+                            400: '#c29d85',
+                            500: '#ab7d63',
+                            600: '#94634d',
+                            700: '#7b4e3e',
+                            800: '#643f34',
+                            900: '#52342c',
+                            gold: '#b8860b',
+                            navy: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Cambria', 'serif'],
+                        sans: ['System-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Embedded custom chart container styles as required */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 720px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 420px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 380px;
+            }
+        }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 20px;
+            width: 3px;
+            background-color: #e8dbca;
+        }
+        @media (min-width: 768px) {
+            .timeline-line::before {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-brand-50 text-slate-800 font-sans antialiased selection:bg-brand-200 selection:text-brand-900">
+
+    <!-- Chosen Palette: Warm Warm Neutrals & Heritage Amber (Background: #fbf9f5, Cards: White/#f5efe4, Accents: #7b4e3e & #b8860b) -->
+    <!-- Application Structure Plan: Designed as a dynamic single-page historical dashboard. It presents biographical data, an interactive chronological journey through Varela Campos' main public roles (Alcalde, Pósito, Bellas Artes), a dynamic filterable network of key historical figures, and a quantitative timeframe chart. This logical architecture breaks down dense historical facts into easily digestable, task-oriented sections for students, historians, and local citizens. -->
+    <!-- Visualization & Content Choices:
+         1. Dynamic Chart: Chart.js Timeline Stack showing tenure overlapping across political, maritime, and cultural positions (1910-1938).
+         2. Dynamic Timeline: Filterable interactive timeline with full modal/card views for pivotal events (Crimen del Saboné, Protesta Sabaleras, Inauguración Hospital).
+         3. Interactive Network Explorer: Filterable cards connecting Ramón Varela with family, political ally Ramón de Carranza, benefactress Micaela Aramburu, and maritime leaders.
+         4. NO SVG icons or Mermaid JS used; relies on clean styled HTML/CSS, Unicode accents, and Chart.js Canvas rendering. -->
+
+    <!-- Header / Banner -->
+    <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 text-amber-50 shadow-lg border-b-4 border-brand-gold">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-gold/20 border border-brand-gold/40 text-amber-200 text-xs font-semibold tracking-wider uppercase mb-3">
+                        &#128220; Memoria Histórica de El Puerto de Santa María
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold tracking-tight text-white">
+                        Ramón Varela Campos
+                    </h1>
+                    <p class="mt-2 text-lg sm:text-xl text-brand-100 max-w-3xl font-light">
+                        Procurador de los Tribunales, Alcalde en dos periodos, Co-fundador del Pósito de Pescadores y Presidente de la Academia de Bellas Artes Santa Cecilia.
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-center md:text-right min-w-[220px]">
+                    <span class="block text-xs uppercase tracking-widest text-brand-200">Periodo Vital</span>
+                    <span class="text-2xl font-serif font-bold text-amber-300">1879 – 1939</span>
+                    <span class="block text-xs text-brand-200 mt-1">&#10013; Falleció a los 59 años</span>
+                </div>
+            </div>
+
+            <!-- Key Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t border-brand-700/60">
+                <div class="bg-brand-900/50 p-3 rounded-lg border border-brand-700/40">
+                    <span class="block text-2xl font-bold text-amber-400">2 Mandatos</span>
+                    <span class="text-xs text-brand-200">Alcalde de El Puerto (1910-12, 1916-17)</span>
+                </div>
+                <div class="bg-brand-900/50 p-3 rounded-lg border border-brand-700/40">
+                    <span class="block text-2xl font-bold text-amber-400">1.<sup>er</sup> Presidente</span>
+                    <span class="text-xs text-brand-200">Pósito de Pescadores (Fundado 1921)</span>
+                </div>
+                <div class="bg-brand-900/50 p-3 rounded-lg border border-brand-700/40">
+                    <span class="block text-2xl font-bold text-amber-400">8 Años</span>
+                    <span class="text-xs text-brand-200">Presidente Bellas Artes (1930-1938)</span>
+                </div>
+                <div class="bg-brand-900/50 p-3 rounded-lg border border-brand-700/40">
+                    <span class="block text-2xl font-bold text-amber-400">Procurador</span>
+                    <span class="text-xs text-brand-200">Ejercicio del Derecho e Inversor Marítimo</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sticky Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur shadow-sm border-b border-brand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 overflow-x-auto no-scrollbar">
+                <div class="flex space-x-1 sm:space-x-4 min-w-max">
+                    <a href="#datos-personales" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-800 hover:bg-brand-100/50 rounded-md transition-colors">
+                        &#128100; Datos Personales
+                    </a>
+                    <a href="#biografia" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-800 hover:bg-brand-100/50 rounded-md transition-colors">
+                        &#128214; Trayectoria Histórica
+                    </a>
+                    <a href="#cronologia-cargos" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-800 hover:bg-brand-100/50 rounded-md transition-colors">
+                        &#128200; Gráfico de Gestión
+                    </a>
+                    <a href="#hitos-destacados" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-800 hover:bg-brand-100/50 rounded-md transition-colors">
+                        &#11088; Hitos Clave
+                    </a>
+                    <a href="#red-relaciones" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-brand-800 hover:bg-brand-100/50 rounded-md transition-colors">
+                        &#129309; Red de Contactos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- SECTION 1: DATOS PERSONALES -->
+        <section id="datos-personales" class="scroll-mt-20">
+            <div class="bg-white rounded-2xl shadow-sm border border-brand-200 p-6 sm:p-8">
+                <div class="border-b border-brand-100 pb-4 mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-brand-900 flex items-center gap-2">
+                        <span class="p-2 bg-brand-100 text-brand-800 rounded-lg text-xl">&#128100;</span>
+                        Ficha Biográfica y Registro Civil
+                    </h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Esta sección recoge de manera estructurada los datos genealógicos, nacimiento, formación, profesiones y defunción de Ramón Varela Campos.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Textual Synthesis -->
+                    <div class="lg:col-span-2 space-y-4 text-slate-700 leading-relaxed">
+                        <p class="text-base">
+                            <strong class="text-brand-900 font-semibold">Ramón Varela Campos</strong> nació en la histórica ciudad de <strong class="text-slate-900">El Puerto de Santa María (Cádiz) el 6 de diciembre de 1879</strong>, en el seno de una relevante familia perteneciente a la burguesía local vinculada al sector vitivinícola del Marco de Jerez. Realizó sus estudios de enseñanza primaria y bachillerato en el prestigioso <em>Colegio de los Marianistas</em> de la misma ciudad.
+                        </p>
+                        <p class="text-base">
+                            Tras completar su formación académica y jurídica, desarrolló su actividad profesional como <strong class="text-slate-900">procurador de los tribunales</strong>, oficio en el que gozó de notable reconocimiento técnico durante décadas. En paralelo, invirtió de forma continuada en armamentos e infraestructuras del sector marítimo-pesquero local.
+                        </p>
+                        <p class="text-base">
+                            En el ámbito estrictamente personal y familiar, contrajo matrimonio en primeras nupcias el <strong class="text-slate-900">16 de julio de 1907</strong> (coincidiendo con la festividad patronal de la Virgen del Carmen) con <strong class="text-brand-900">María Josefa Verges Herrera</strong> (nacida el 6 de junio de 1879), instalando su residencia permanente en una céntrica casa-palacio de la calle Santo Domingo. De esta unión no hubo descendencia.
+                        </p>
+                        <p class="text-base">
+                            Tras el fallecimiento de su primera esposa entre los años 1930 y 1935, Varela Campos contrajo segundas nupcias con <strong class="text-brand-900">Manuela Barreda Bonmati</strong> (nacida en 1875), con quien tampoco tuvo hijos. Su red familiar cercana incluyó a su cuñada Adelaida Barreda Bonmati y al reputado médico cirujano portuense Rafael de Rioja Pineda. Ramón Varela Campos falleció en El Puerto de Santa María el <strong class="text-slate-900">30 de julio de 1939</strong> a la edad de 59 años.
+                        </p>
+                    </div>
+
+                    <!-- Personal Fact Box Table -->
+                    <div class="bg-brand-50 p-6 rounded-xl border border-brand-200/80 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-serif font-bold text-brand-900 text-lg border-b border-brand-200 pb-2 mb-4">
+                                Resumen Documental
+                            </h3>
+                            <dl class="space-y-3 text-sm">
+                                <div>
+                                    <dt class="text-xs font-bold uppercase tracking-wider text-brand-700">Nombre Completo</dt>
+                                    <dd class="font-medium text-slate-900">Ramón Varela Campos</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs font-bold uppercase tracking-wider text-brand-700">Nacimiento</dt>
+                                    <dd class="font-medium text-slate-900">6 de Diciembre de 1879<br><span class="text-xs text-slate-500">El Puerto de Santa María (Cádiz)</span></dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs font-bold uppercase tracking-wider text-brand-700">Fallecimiento</dt>
+                                    <dd class="font-medium text-slate-900">30 de Julio de 1939 (59 años)<br><span class="text-xs text-slate-500">El Puerto de Santa María (Cádiz)</span></dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs font-bold uppercase tracking-wider text-brand-700">Formación y Profesión</dt>
+                                    <dd class="font-medium text-slate-900">Colegio Marianistas | Procurador de los Tribunales | Inversor Marítimo</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs font-bold uppercase tracking-wider text-brand-700">Cónyuges</dt>
+                                    <dd class="font-medium text-slate-900">
+                                        1. M.ª Josefa Verges Herrera (m. 1907)<br>
+                                        2. Manuela Barreda Bonmati (m. c. 1930-35)
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs font-bold uppercase tracking-wider text-brand-700">Descendencia</dt>
+                                    <dd class="font-medium text-slate-500 italic">Sin hijos de ninguno de sus enlaces</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: BIOGRAFÍA DETALLADA Y VÍNCULOS CON EL PUERTO -->
+        <section id="biografia" class="scroll-mt-20">
+            <div class="bg-white rounded-2xl shadow-sm border border-brand-200 p-6 sm:p-8">
+                <div class="border-b border-brand-100 pb-4 mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-brand-900 flex items-center gap-2">
+                        <span class="p-2 bg-brand-100 text-brand-800 rounded-lg text-xl">&#128214;</span>
+                        Historia de su Vida y Vinculación con El Puerto de Santa María
+                    </h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Análisis exhaustivo de la trayectoria pública, administrativa, social y cultural de Ramón Varela Campos en la sociedad portuense del primer tercio del siglo XX.
+                    </p>
+                </div>
+
+                <div class="space-y-8 text-slate-700 leading-relaxed">
+
+                    <!-- Sub-block 1: Alcaldía -->
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="text-xl font-serif font-bold text-brand-900 mb-3 flex items-center gap-2">
+                            <span>&#127963;</span> 1. Etapa Política: Dos Mandatos en la Alcaldía Municipal
+                        </h3>
+                        <p class="mb-3">
+                            Ramón Varela Campos formó parte activa de la política municipal bajo las filas del conservadurismo local. Su primer acceso a la alcaldía de El Puerto de Santa María aconteció el <strong>16 de marzo de 1910</strong> por designación formal del Gobernador Civil de la provincia de Cádiz, relevando al regidor cesante José María Heredia Ferrer. En esta primera legislatura, que concluyó el <strong>12 de noviembre de 1912</strong>, impulsó la reorganización presupuestaria y administrativa del ayuntamiento.
+                        </p>
+                        <p>
+                            Posteriormente, asumió por segunda vez la alcaldía durante el <strong>bienio 1916-1917</strong>. Un hito destacado de esta etapa fue el <strong>7 de septiembre de 1916</strong>, día en que presidió la inauguración oficial del nuevo Hospital Municipal. Durante el acto público, Varela Campos pronunció el discurso inaugural ensalzando el mecenazgo de la benefactora local doña Micaela Aramburu de Mora, cuya aportación económica hizo posible la consecución del edificio sanitario público.
+                        </p>
+                    </div>
+
+                    <!-- Sub-block 2: Sector Pesquero y Pósito -->
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="text-xl font-serif font-bold text-brand-900 mb-3 flex items-center gap-2">
+                            <span>&#9875;</span> 2. Liderazgo Pesquero y la Crisis de las Artes "Sabaleras" (1920-1921)
+                        </h3>
+                        <p class="mb-3">
+                            A comienzos de 1920, la armada pesquera de El Puerto se vio amenazada por una Orden Ministerial que prohibía el empleo de las redes tradicionales conocidas como «sabaleras», imprescindibles para la economía de cientos de familias de marineros. Asumiendo la defensa de la flota local, Varela Campos organizó y lideró protestas institucionales ante las autoridades del Ministerio de Marina, logrando una moratoria que salvó el sustento gremial.
+                        </p>
+                        <p>
+                            Respaldado por el líder conservador provincial Ramón de Carranza y Gómez-Pabla, y trabajando en coordinación con el Ayudante de Marina Manuel Sánchez Ruiz, promovió la institucionalización del asociacionismo marinero. El <strong>19 de junio de 1921</strong> se constituyó e inauguró en un inmueble del callejón de Puerto Escondido el <strong>Pósito de Pescadores de El Puerto de Santa María</strong>. Varela Campos fue elegido de forma unánime como su <strong>primer Presidente</strong>, creando montepíos, cajas de auxilio mutuo y sistemas de crédito para la modernización artesanal de la pesca.
+                        </p>
+                    </div>
+
+                    <!-- Sub-block 3: Fomento Cultural y Bellas Artes -->
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="text-xl font-serif font-bold text-brand-900 mb-3 flex items-center gap-2">
+                            <span>&#127912;</span> 3. Presidencia de la Academia de Bellas Artes Santa Cecilia
+                        </h3>
+                        <p class="mb-3">
+                            Su compromiso con la cultura se plasmó en la Academia de Bellas Artes Santa Cecilia. Reconociendo sus constantes gestiones de patrocinio local, la institución le otorgó el título de <strong>Presidente de Honor el 2 de julio de 1922</strong>.
+                        </p>
+                        <p>
+                            El <strong>15 de septiembre de 1930</strong> asumió formalmente la <strong>Presidencia Efectiva</strong> de la institución académica, desempeñando el cargo de manera ininterrumpida durante ocho años clave de la historia de España hasta el <strong>20 de septiembre de 1938</strong>. Bajo su mandato, la Academia protegió talleres formativos de dibujo, música y escultura, garantizando la continuidad cultural durante la Segunda República y los años de la Guerra Civil.
+                        </p>
+                    </div>
+
+                    <!-- Sub-block 4: Declive Político y el Crimen del Saboné -->
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="text-xl font-serif font-bold text-brand-900 mb-3 flex items-center gap-2">
+                            <span>&#9878;</span> 4. Años Finales y el "Crimen del Saboné" (1929)
+                        </h3>
+                        <p class="mb-3">
+                            A partir de 1929, la influencia política de Ramón Varela en la vida municipal activa comenzó un progresivo retroceso. Ese mismo año aconteció el célebre y trágico episodio judicial conocido como el <strong>«Crimen del Saboné»</strong>, en el que se vio involucrado el popular vecino Francisco García Rico («El Saboné»).
+                        </p>
+                        <p>
+                            Varela Campos estuvo presente como testigo directo de los hechos pero resultó ileso físicamente. Sin embargo, el impacto público y la resonancia del juicio aceleraron su paulatino distanciamiento de la política representativa, refugiándose en la gestión cultural de Bellas Artes y la vida familiar hasta su fallecimiento el 30 de julio de 1939.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: VISUALIZACIÓN TEMPORAL DE CARGOS -->
+        <section id="cronologia-cargos" class="scroll-mt-20">
+            <div class="bg-white rounded-2xl shadow-sm border border-brand-200 p-6 sm:p-8">
+                <div class="border-b border-brand-100 pb-4 mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-brand-900 flex items-center gap-2">
+                        <span class="p-2 bg-brand-100 text-brand-800 rounded-lg text-xl">&#128200;</span>
+                        Línea de Tiempo de Cargos Institucionales (1910–1938)
+                    </h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Visualización interactiva que refleja la duración y simultaneidad de los principales cargos de responsabilidad ejercidos por Ramón Varela Campos en El Puerto de Santa María.
+                    </p>
+                </div>
+
+                <!-- Canvas Chart Container complying with exact sizing & responsive layout specs -->
+                <div class="bg-brand-50/50 p-4 rounded-xl border border-brand-200">
+                    <div class="chart-container">
+                        <canvas id="cargosChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center text-xs text-slate-500 italic">
+                        * Haz clic o pasa el cursor sobre las barras para ver detalles específicos del periodo y ámbito institucional.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: HITOS E INTERACTIVIDAD DE EVENTOS -->
+        <section id="hitos-destacados" class="scroll-mt-20">
+            <div class="bg-white rounded-2xl shadow-sm border border-brand-200 p-6 sm:p-8">
+                <div class="border-b border-brand-100 pb-4 mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-brand-900 flex items-center gap-2">
+                        <span class="p-2 bg-brand-100 text-brand-800 rounded-lg text-xl">&#11088;</span>
+                        Cronología Interactiva de Hitos Clave
+                    </h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Explora los acontecimientos históricos más destacados en la vida de Ramón Varela Campos. Selecciona una etapa para filtrar los sucesos.
+                    </p>
+                </div>
+
+                <!-- Timeline Filter Buttons -->
+                <div class="flex flex-wrap gap-2 mb-8 justify-center sm:justify-start">
+                    <button onclick="filterTimeline('all')" class="timeline-btn active px-4 py-2 text-xs font-semibold rounded-full bg-brand-800 text-white transition-all shadow-sm">
+                        Todos los Hitos
+                    </button>
+                    <button onclick="filterTimeline('politica')" class="timeline-btn px-4 py-2 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 hover:bg-brand-100 transition-all">
+                        &#127963; Alcaldía y Política
+                    </button>
+                    <button onclick="filterTimeline('pesca')" class="timeline-btn px-4 py-2 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 hover:bg-brand-100 transition-all">
+                        &#9875; Pósito y Pesca
+                    </button>
+                    <button onclick="filterTimeline('cultura')" class="timeline-btn px-4 py-2 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 hover:bg-brand-100 transition-all">
+                        &#127912; Bellas Artes
+                    </button>
+                    <button onclick="filterTimeline('personal')" class="timeline-btn px-4 py-2 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 hover:bg-brand-100 transition-all">
+                        &#128100; Vida Personal
+                    </button>
+                </div>
+
+                <!-- Timeline Elements Grid -->
+                <div class="space-y-6 relative before:absolute before:inset-0 before:left-4 sm:before:left-1/2 before:w-0.5 before:bg-brand-200" id="timeline-container">
+
+                    <!-- Item 1 -->
+                    <div class="timeline-item relative flex flex-col sm:flex-row items-start" data-category="personal">
+                        <div class="flex items-center w-full sm:w-1/2 sm:pr-8 sm:text-right">
+                            <div class="bg-white p-4 rounded-xl border border-brand-200 shadow-sm w-full">
+                                <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">6 Diciembre 1879</span>
+                                <h4 class="text-base font-serif font-bold text-slate-900 mt-1">Nacimiento en El Puerto</h4>
+                                <p class="text-xs text-slate-600 mt-1">Nace en el seno de una familia acomodada ligada al vino. Se educa en los Marianistas.</p>
+                            </div>
+                        </div>
+                        <div class="absolute left-4 sm:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-brand-600 border-4 border-white shadow"></div>
+                        <div class="hidden sm:block w-1/2"></div>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div class="timeline-item relative flex flex-col sm:flex-row items-start" data-category="personal">
+                        <div class="hidden sm:block w-1/2"></div>
+                        <div class="absolute left-4 sm:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-brand-600 border-4 border-white shadow"></div>
+                        <div class="flex items-center w-full sm:w-1/2 sm:pl-8">
+                            <div class="bg-white p-4 rounded-xl border border-brand-200 shadow-sm w-full">
+                                <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">16 Julio 1907</span>
+                                <h4 class="text-base font-serif font-bold text-slate-900 mt-1">Boda con M.ª Josefa Verges</h4>
+                                <p class="text-xs text-slate-600 mt-1">Matrimonio en el día de la Virgen del Carmen. Establece residencia en la céntrica calle Santo Domingo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div class="timeline-item relative flex flex-col sm:flex-row items-start" data-category="politica">
+                        <div class="flex items-center w-full sm:w-1/2 sm:pr-8 sm:text-right">
+                            <div class="bg-white p-4 rounded-xl border border-brand-200 shadow-sm w-full">
+                                <span class="text-xs font-bold text-brand-700 uppercase tracking-wider">16 Marzo 1910 – 12 Nov 1912</span>
+                                <h4 class="text-base font-serif font-bold text-slate-900 mt-1">Primer Mandato como Alcalde</h4>
+                                <p class="text-xs text-slate-600 mt-1">Nombrado por Gobernación Civil en sustitución de Heredia Ferrer. Reorganiza los servicios municipales.</p>
+                            </div>
+                        </div>
+                        <div class="absolute left-4 sm:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-brand-800 border-4 border-white shadow"></div>
+                        <div class="hidden sm:block w-1/2"></div>
+                    </div>
+
+                    <!-- Item 4 -->
+                    <div class="timeline-item relative flex flex-col sm:flex-row items-start" data-category="politica">
+                        <div class="hidden sm:block w-1/2"></div>
+                        <div class="absolute left-4 sm:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-brand-800 border-4 border-white shadow"></div>
+                        <div class="flex items-center w-full sm:w-1/2 sm:pl-8">
+                            <div class="bg-white p-4 rounded-xl border border-brand-200 shadow-sm w-full">
+                                <span class="text-xs font-bold text-brand-700 uppercase tracking-wider">7 Septiembre 1916</span>
+                                <h4 class="text-base font-serif font-bold text-slate-900 mt-1">Inauguración del Hospital Municipal</h4>
+                                <p class="text-xs text-slate-600 mt-1">En su segunda alcaldía (1916-17), pronuncia el discurso oficial agradeciendo a Micaela Aramburu de Mora.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 5 -->
+                    <div class="timeline-item relative flex flex-col sm:flex-row items-start" data-category="pesca">
+                        <div class="flex items-center w-full sm:w-1/2 sm:pr-8 sm:text-right">
+                            <div class="bg-white p-4 rounded-xl border border-brand-200 shadow-sm w-full">
+                                <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Enero 1920 – 19 Junio 1921</span>
+                                <h4 class="text-base font-serif font-bold text-slate-900 mt-1">Defensa Sabalera y Pósito de Pescadores</h4>
+                                <p class="text-xs text-slate-600 mt-1">Lidera el conflicto de las artes sabaleras. Cofunda y asume como primer Presidente del Pósito Marítimo.</p>
+                            </div>
+                        </div>
+                        <div class="absolute left-4 sm:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-blue-600 border-4 border-white shadow"></div>
+                        <div class="hidden sm:block w-1/2"></div>
+                    </div>
+
+                    <!-- Item 6 -->
+                    <div class="timeline-item relative flex flex-col sm:flex-row items-start" data-category="cultura">
+                        <div class="hidden sm:block w-1/2"></div>
+                        <div class="absolute left-4 sm:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-600 border-4 border-white shadow"></div>
+                        <div class="flex items-center w-full sm:w-1/2 sm:pl-8">
+                            <div class="bg-white p-4 rounded-xl border border-brand-200 shadow-sm w-full">
+                                <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">15 Sept 1930 – 20 Sept 1938</span>
+                                <h4 class="text-base font-serif font-bold text-slate-900 mt-1">Presidencia de Bellas Artes Santa Cecilia</h4>
+                                <p class="text-xs text-slate-600 mt-1">Dirige la Academia durante 8 años consecutivos a través de la II República y la Guerra Civil.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 7 -->
+                    <div class="timeline-item relative flex flex-col sm:flex-row items-start" data-category="personal">
+                        <div class="flex items-center w-full sm:w-1/2 sm:pr-8 sm:text-right">
+                            <div class="bg-white p-4 rounded-xl border border-brand-200 shadow-sm w-full">
+                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">30 Julio 1939</span>
+                                <h4 class="text-base font-serif font-bold text-slate-900 mt-1">Fallecimiento en El Puerto</h4>
+                                <p class="text-xs text-slate-600 mt-1">Fallece a los 59 años poco después del fin de la Guerra Civil, dejando una amplia huella institucional.</p>
+                            </div>
+                        </div>
+                        <div class="absolute left-4 sm:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-slate-800 border-4 border-white shadow"></div>
+                        <div class="hidden sm:block w-1/2"></div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: RED DE PERSONAS MAS RELACIONADAS EN SU VIDA -->
+        <section id="red-relaciones" class="scroll-mt-20">
+            <div class="bg-white rounded-2xl shadow-sm border border-brand-200 p-6 sm:p-8">
+                <div class="border-b border-brand-100 pb-4 mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-brand-900 flex items-center gap-2">
+                        <span class="p-2 bg-brand-100 text-brand-800 rounded-lg text-xl">&#129309;</span>
+                        Relación de Personas Vinculadas a su Vida
+                    </h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Catálogo interactivo de las figuras familiares, políticas, sanitarias y sociales más estrechamente unidas a Ramón Varela Campos.
+                    </p>
+                </div>
+
+                <!-- Network Filter Controls -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="filterPeople('all')" class="people-btn active px-3 py-1.5 text-xs font-medium rounded-lg bg-brand-800 text-white transition-all">
+                        Todos los Vínculos
+                    </button>
+                    <button onclick="filterPeople('familia')" class="people-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-brand-100 transition-all">
+                        &#128106; Entorno Familiar
+                    </button>
+                    <button onclick="filterPeople('politica')" class="people-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-brand-100 transition-all">
+                        &#127963; Ámbito Político y Marina
+                    </button>
+                    <button onclick="filterPeople('sociedad')" class="people-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-brand-100 transition-all">
+                        &#9878; Sanidad, Mecenazgo y Sucesos
+                    </button>
+                </div>
+
+                <!-- Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="people-grid">
+
+                    <!-- Person 1 -->
+                    <div class="person-card bg-brand-50/60 p-5 rounded-xl border border-brand-200 transition-all hover:shadow-md" data-group="familia">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-brand-900">María Josefa Verges Herrera</h3>
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-pink-100 text-pink-800 rounded-full mt-1">Primera Esposa</span>
+                            </div>
+                            <span class="text-2xl">&#128141;</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Nacida el 6 de junio de 1879. Contrajo matrimonio con Varela Campos el 16 de julio de 1907. Convivió con él en la finca de la calle Santo Domingo hasta su óbito (ocurrido entre 1930 y 1935).
+                        </p>
+                    </div>
+
+                    <!-- Person 2 -->
+                    <div class="person-card bg-brand-50/60 p-5 rounded-xl border border-brand-200 transition-all hover:shadow-md" data-group="familia">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-brand-900">Manuela Barreda Bonmati</h3>
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-pink-100 text-pink-800 rounded-full mt-1">Segunda Esposa</span>
+                            </div>
+                            <span class="text-2xl">&#128105;</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Nacida en 1875. Contrajo segundas nupcias con Ramón Varela en la década de 1930. Acompañó al procurador y exalcalde durante sus últimos años de vida.
+                        </p>
+                    </div>
+
+                    <!-- Person 3 -->
+                    <div class="person-card bg-brand-50/60 p-5 rounded-xl border border-brand-200 transition-all hover:shadow-md" data-group="familia">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-brand-900">Dr. Rafael de Rioja Pineda</h3>
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-purple-100 text-purple-800 rounded-full mt-1">Cuñado / Médico Cirujano</span>
+                            </div>
+                            <span class="text-2xl">&#9786;</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Afamado médico cirujano de El Puerto de Santa María, casado con Adelaida Barreda Bonmati (hermana de la segunda esposa de Ramón Varela).
+                        </p>
+                    </div>
+
+                    <!-- Person 4 -->
+                    <div class="person-card bg-brand-50/60 p-5 rounded-xl border border-brand-200 transition-all hover:shadow-md" data-group="politica">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-brand-900">Ramón de Carranza</h3>
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-blue-100 text-blue-800 rounded-full mt-1">Líder Político Provincial</span>
+                            </div>
+                            <span class="text-2xl">&#127963;</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Líder conservador gaditano y relevante referente en la provincia. Impulsó políticamente a Ramón Varela para liderar la constitución del Pósito de Pescadores en 1921.
+                        </p>
+                    </div>
+
+                    <!-- Person 5 -->
+                    <div class="person-card bg-brand-50/60 p-5 rounded-xl border border-brand-200 transition-all hover:shadow-md" data-group="politica">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-brand-900">Manuel Sánchez Ruiz</h3>
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-cyan-100 text-cyan-800 rounded-full mt-1">Ayudante de Marina</span>
+                            </div>
+                            <span class="text-2xl">&#9875;</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Oficial de Marina que trabajó codo a codo con Varela Campos en la mediación armada y en la fundación del Pósito Marítimo para el apoyo gremial pesquero.
+                        </p>
+                    </div>
+
+                    <!-- Person 6 -->
+                    <div class="person-card bg-brand-50/60 p-5 rounded-xl border border-brand-200 transition-all hover:shadow-md" data-group="sociedad">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-brand-900">Micaela Aramburu de Mora</h3>
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-800 rounded-full mt-1">Benefactora Local</span>
+                            </div>
+                            <span class="text-2xl">&#127973;</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Gran filántropa de El Puerto. Ramón Varela le rindió homenaje institucional público en el discurso de inauguración del nuevo Hospital Municipal en 1916.
+                        </p>
+                    </div>
+
+                    <!-- Person 7 -->
+                    <div class="person-card bg-brand-50/60 p-5 rounded-xl border border-brand-200 transition-all hover:shadow-md" data-group="politica">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-brand-900">José María Heredia Ferrer</h3>
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-slate-200 text-slate-800 rounded-full mt-1">Alcalde Saliente</span>
+                            </div>
+                            <span class="text-2xl">&#128203;</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Regidor de El Puerto destituido en marzo de 1910 por el Gobernador Civil, siendo sustituido en el cargo por Ramón Varela Campos en su primer mandato.
+                        </p>
+                    </div>
+
+                    <!-- Person 8 -->
+                    <div class="person-card bg-brand-50/60 p-5 rounded-xl border border-brand-200 transition-all hover:shadow-md" data-group="sociedad">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-brand-900">Francisco García Rico ('El Saboné')</h3>
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-red-100 text-red-800 rounded-full mt-1">Sucesos / Proceso Judicial</span>
+                            </div>
+                            <span class="text-2xl">&#9878;</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Protagonista del célebre altercado violento de 1929 conocido como «El Crimen del Saboné». Varela presenció el suceso como testigo resultando físicamente ileso.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-900 text-brand-200 border-t border-brand-800 py-10 mt-20">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-4">
+            <p class="font-serif text-lg text-amber-200">
+                Archivo Histórico e Investigativo: Ramón Varela Campos (1879–1939)
+            </p>
+            <p class="text-xs text-brand-300 max-w-2xl mx-auto">
+                Elaborado con estricta rigurosidad histórica basada en fondos documentales de El Puerto de Santa María (Cádiz). Aplicación web interactiva de consulta pública.
+            </p>
+            <div class="text-[11px] text-brand-400 pt-4 border-t border-brand-800">
+                &copy; Archivo Digital de El Puerto de Santa María. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // 1. Chart.js Initialization for institutional positions timeline
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('cargosChart').getContext('2d');
+            
+            // Custom label wrapping function for Chart.js
+            const formatLabel = (str) => {
+                if (str.length <= 16) return str;
+                return str.match(/.{1,16}(\s|$)/g) || [str];
+            };
+
+            const cargosChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Alcaldía (1.er Mandato)',
+                        'Alcaldía (2.º Mandato)',
+                        'Mediac. Sabalera / Pósito',
+                        'Pres. Honor Bellas Artes',
+                        'Pres. Efectiva Bellas Artes'
+                    ],
+                    datasets: [{
+                        label: 'Año de Inicio',
+                        data: [1910, 1916, 1921, 1922, 1930],
+                        backgroundColor: 'transparent',
+                        borderColor: 'transparent',
+                        stack: 'Stack 0'
+                    }, {
+                        label: 'Duración en Años (Ejercicio)',
+                        data: [2, 1, 8, 8, 8], // Representing length of service
+                        backgroundColor: [
+                            'rgba(123, 78, 62, 0.85)',
+                            'rgba(123, 78, 62, 0.85)',
+                            'rgba(30, 58, 138, 0.85)',
+                            'rgba(184, 134, 11, 0.65)',
+                            'rgba(184, 134, 11, 0.9)'
+                        ],
+                        borderColor: [
+                            '#643f34',
+                            '#643f34',
+                            '#1e293b',
+                            '#b8860b',
+                            '#b8860b'
+                        ],
+                        borderWidth: 1,
+                        stack: 'Stack 0'
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label;
+                                },
+                                label: function(context) {
+                                    const index = context.dataIndex;
+                                    const details = [
+                                        'Marzo 1910 – Noviembre 1912 (Reorganización administrativa)',
+                                        '1916 – 1917 (Inauguración Hospital Municipal)',
+                                        '1921 – Primer Presidente y Cofundador del Pósito',
+                                        'Concedido el 2 de julio de 1922 por la Junta Directiva',
+                                        '15 Septiembre 1930 – 20 Septiembre 1938 (8 años)'
+                                    ];
+                                    if (context.datasetIndex === 1) {
+                                        return details[index];
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            min: 1908,
+                            max: 1940,
+                            title: {
+                                display: true,
+                                text: 'Línea Temporal (Años 1910 - 1940)',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            ticks: {
+                                stepSize: 2
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        // 2. Timeline Dynamic Filter Script
+        function filterTimeline(category) {
+            const items = document.querySelectorAll('.timeline-item');
+            const buttons = document.querySelectorAll('.timeline-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-brand-800', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            event.currentTarget.classList.remove('bg-slate-100', 'text-slate-700');
+            event.currentTarget.classList.add('bg-brand-800', 'text-white');
+
+            items.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // 3. People Network Dynamic Filter Script
+        function filterPeople(group) {
+            const cards = document.querySelectorAll('.person-card');
+            const buttons = document.querySelectorAll('.people-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-brand-800', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            event.currentTarget.classList.remove('bg-slate-100', 'text-slate-700');
+            event.currentTarget.classList.add('bg-brand-800', 'text-white');
+
+            cards.forEach(card => {
+                if (group === 'all' || card.getAttribute('data-group') === group) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
