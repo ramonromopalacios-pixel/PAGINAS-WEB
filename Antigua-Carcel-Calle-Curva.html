@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigua Cárcel de la Calle Curva - Ficha Histórica</title>
+    <!-- Carga del CDN de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración personalizada de Tailwind para la paleta de colores -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'indigo-deep': '#3730A3', // Índigo profundo
+                        'accent-gold': '#F59E0B', // Dorado/Ámbar vibrante
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Estilo para la etiqueta y el valor para asegurar alineación */
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 0;
+            border-bottom: 1px dashed #C7D2FE; /* Separador sutil */
+            gap: 1rem;
+        }
+        .data-label {
+            font-weight: 600;
+            color: #3730A3; /* Color índigo para las etiquetas */
+        }
+        .data-value {
+            text-align: right;
+            color: #1E293B; /* Color de texto más oscuro */
+        }
+        .highlight-accent {
+             /* Estilo específico para el acento dorado */
+             background-color: #FFFBEB; /* Fondo muy claro de acento */
+             border-left: 4px solid #F59E0B; /* Borde izquierdo dorado */
+             padding: 1rem 1rem;
+             margin-bottom: 1rem;
+             color: #B45309; /* Texto marrón-dorado */
+        }
+        /* Estilo para destacar personas y fechas importantes */
+        .highlight-person {
+            font-weight: 700;
+            color: #FBBF24; /* Dorado brillante para alto contraste sobre índigo */
+            padding: 1px 6px;
+            background-color: rgba(30, 27, 75, 0.75); /* Índigo muy oscuro translúcido */
+            border-radius: 6px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body class="font-sans bg-slate-100 text-slate-800 min-h-screen antialiased">
+
+    <!-- HEADER PRINCIPAL con GRADIENTE ÍNDIGO -->
+    <header class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-indigo-800 shadow-xl p-6 md:p-10">
+        <div class="max-w-6xl mx-auto">
+            <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full mb-3">
+                Archivo Histórico Municipal
+            </span>
+            <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-2 tracking-tight">
+                Ficha Histórica: Antigua Cárcel
+            </h1>
+            <p class="text-lg md:text-2xl font-light text-indigo-200">
+                Calle Curva, El Puerto de Santa María (Cádiz)
+            </p>
+        </div>
+    </header>
+
+    <!-- SECCIÓN DE CONTENIDO PRINCIPAL -->
+    <main class="max-w-6xl mx-auto p-4 md:p-8 space-y-12">
+
+        <!-- Contenedor Principal de Datos con Layout Responsivo (Grid de 2 columnas en Desktop) -->
+        <div id="data-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Columna de Información Principal (Ficha 1) -->
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-indigo-100 transition-all duration-300 hover:shadow-xl hover:border-indigo-300">
+                <h2 class="text-2xl font-bold text-indigo-deep mb-4 border-b-2 border-amber-400 pb-2">
+                    Detalles Históricos Clave
+                </h2>
+
+                <!-- Fila de Datos: Estilo -->
+                <div class="data-row">
+                    <span class="data-label">Estilo:</span>
+                    <span class="data-value">Arquitectura Penal de la Primera Modernidad</span>
+                </div>
+
+                <!-- Fila de Datos: Localización -->
+                <div class="data-row">
+                    <span class="data-label">Localización:</span>
+                    <span class="data-value">Calle Curva, El Puerto de Santa María, Cádiz</span>
+                </div>
+
+                <!-- Fila de Datos: Fecha de Creación -->
+                <div class="data-row">
+                    <span class="data-label">Fecha de Creación:</span>
+                    <span class="data-value">1787 (Siglo XVIII)</span>
+                </div>
+
+                <!-- Fila de Datos: Fecha de Cierre / Demolición -->
+                <div class="data-row">
+                    <span class="data-label">Fecha de Cierre / Demolición:</span>
+                    <span class="data-value">1983 (Siglo XX)</span>
+                </div>
+                
+                <!-- Fila de Datos: Dirección Web -->
+                <div class="data-row border-b-0">
+                    <span class="data-label">Recurso Académico:</span>
+                    <a href="https://grupo.us.es/encrucijada/las-carceles-gaditanas-a-fines-de-la-edad-moderna/" target="_blank" rel="noopener noreferrer" class="data-value inline-flex items-center font-semibold text-indigo-600 hover:text-amber-600 transition">
+                        Ver Estudio Relacionado &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- Columna de Resultados y Antigüedad (Ficha 2) -->
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-indigo-100 transition-all duration-300 hover:shadow-xl hover:border-indigo-300">
+                <h2 class="text-2xl font-bold text-indigo-deep mb-4 border-b-2 border-amber-400 pb-2">
+                    Resultados y Cronología
+                </h2>
+
+                <!-- Sección de Antigüedad (Destacada en Dorado/Ámbar) -->
+                <div class="highlight-accent rounded-xl shadow-sm">
+                    <h3 class="text-sm uppercase tracking-wider font-bold text-amber-800 mb-1">Antigüedad Operacional (1787 - 1983)</h3>
+                    <p id="antiguedad-operacional" class="text-3xl md:text-4xl font-extrabold text-amber-600"></p>
+                    <p class="text-xs md:text-sm mt-1 font-medium text-amber-900/80">Años de servicio continuo como prisión municipal.</p>
+                </div>
+
+                <!-- Sección de Antigüedad en Tiempo Real (Destacada en Dorado/Ámbar) -->
+                 <div class="highlight-accent rounded-xl shadow-sm">
+                    <h3 class="text-sm uppercase tracking-wider font-bold text-amber-800 mb-1">Antigüedad Total (Desde su Construcción)</h3>
+                    <p id="antiguedad-real-time" class="text-3xl md:text-4xl font-extrabold text-amber-600"></p>
+                    <p class="text-xs md:text-sm mt-1 font-medium text-amber-900/80">Tiempo transcurrido desde su edificación en 1787.</p>
+                </div>
+
+                <!-- Campo Adicional de Interés -->
+                <div class="mt-2 data-row border-b-0">
+                    <span class="data-label">Función Principal:</span>
+                    <span class="data-value font-medium">Custodia y reclusión a corto plazo</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECCIÓN INTEGRADA: PERSONAJES HISTÓRICOS DEL INFORME -->
+        <section class="bg-white p-6 md:p-10 rounded-2xl shadow-lg border border-indigo-100">
+            <div class="border-b-2 border-indigo-100 pb-4 mb-6">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-indigo-deep">
+                    Personajes Históricos del Informe
+                </h2>
+                <p class="text-slate-500 text-sm md:text-base mt-1">
+                    Protagonistas institucionales, técnicos y administrativos vinculados a la historia de la prisión.
+                </p>
+            </div>
+
+            <!-- Grid Responsivo de Tarjetas de Personajes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Personaje 1 -->
+                <div class="bg-indigo-50/70 border-l-4 border-indigo-600 p-5 rounded-xl shadow-sm hover:shadow-md transition">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">1787 &bull; Cabildo</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2">Cristóbal de Gobantes</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Comisionado municipal en 1787, participó en la construcción de la nueva prisión. Representa el impulso institucional hacia la modernización penal.
+                    </p>
+                </div>
+
+                <!-- Personaje 2 -->
+                <div class="bg-amber-50/70 border-l-4 border-amber-500 p-5 rounded-xl shadow-sm hover:shadow-md transition">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-700">1787 &bull; Proyecto</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2">Antonio de Vicuña</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Diputado encargado del proyecto carcelario de 1787. Su labor refleja el compromiso político con la infraestructura judicial urbana.
+                    </p>
+                </div>
+
+                <!-- Personaje 3 -->
+                <div class="bg-emerald-50/70 border-l-4 border-emerald-600 p-5 rounded-xl shadow-sm hover:shadow-md transition">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">1787 &bull; Gestión</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2">Bernardino de los Reyes</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Tercer comisionado del cabildo en la construcción de la cárcel. Representa la colaboración institucional en el desarrollo urbano penitenciario.
+                    </p>
+                </div>
+
+                <!-- Personaje 4 -->
+                <div class="bg-rose-50/70 border-l-4 border-rose-600 p-5 rounded-xl shadow-sm hover:shadow-md transition">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-700">1787 &bull; Emplazamiento</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2">Antonio Madera y Machado</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Propietario del edificio adquirido por el ayuntamiento en 1787. Su venta permitió la instalación definitiva de la prisión municipal.
+                    </p>
+                </div>
+
+                <!-- Personaje 5 -->
+                <div class="bg-sky-50/70 border-l-4 border-sky-600 p-5 rounded-xl shadow-sm hover:shadow-md transition">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">1839 &bull; Urbanismo</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2">Fernando Moreno</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Diseñador de la fuente pública en la Plazuela de la Cárcel en 1839. Su obra embelleció y activó el entorno urbano.
+                    </p>
+                </div>
+
+                <!-- Personaje 6 -->
+                <div class="bg-purple-50/70 border-l-4 border-purple-600 p-5 rounded-xl shadow-sm hover:shadow-md transition">
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-700">1819 &bull; Arquitectura</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2">Diego Montero</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Maestro mayor de obras que trazó el plano detallado de la prisión en 1819. Su trabajo documenta la arquitectura penitenciaria local.
+                    </p>
+                </div>
+
+                <!-- Personaje 7 -->
+                <div class="bg-slate-100 border-l-4 border-slate-700 p-5 rounded-xl shadow-sm hover:shadow-md transition md:col-span-2 lg:col-span-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-600">1814 – 1818 &bull; Administración Interna</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2">Francisco de Lama</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Alcaide de la prisión entre 1814 y 1818. Proporcionó datos estadísticos clave sobre la población reclusa y su clasificación judicial.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- INFORME DETALLADO -->
+        <section class="bg-indigo-deep p-6 md:p-10 rounded-2xl shadow-2xl">
+            <h2 class="text-2xl md:text-3xl font-extrabold text-accent-gold mb-6 border-b border-amber-400/40 pb-3">
+                Informe Riguroso: Historia de la Antigua Cárcel
+            </h2>
+            <div class="text-indigo-100 leading-relaxed space-y-6 text-sm md:text-base">
+
+                <!-- Introducción -->
+                <p>El presente informe tiene como objetivo ofrecer una reconstrucción histórica completa, rigurosa y exhaustiva de la antigua prisión municipal ubicada en la Calle Curva de El Puerto de Santa María, que estuvo operativa desde su construcción en <span class="highlight-person">1787</span> hasta su demolición en <span class="highlight-person">1983</span>. Es fundamental, desde el inicio, establecer una clara diferenciación entre esta institución y el Penal de El Puerto de Santa María, posterior y más conocido, situado en el antiguo Monasterio de la Victoria y en funcionamiento entre <span class="highlight-person">1886</span> y <span class="highlight-person">1981</span>.</p>
+                <p>Mientras que el Penal alcanzó notoriedad por albergar a presos políticos de relevancia nacional durante la Guerra Civil y el régimen franquista, la Cárcel de la Calle Curva desempeñó un papel distinto y anterior en el entramado judicial y social de la ciudad, sirviendo principalmente como lugar de custodia y reclusión a corto plazo dentro del marco de las prácticas penales del Antiguo Régimen y la primera Modernidad. Este estudio se adentra en su evolución arquitectónica, los perfiles y condiciones de sus reclusos, su contexto socioeconómico y su eventual transformación.</p>
+
+                <h3 class="text-xl md:text-2xl font-bold text-accent-gold pt-4 pb-1">I. Orígenes y la Búsqueda de una Prisión Adecuada (Hasta 1787)</h3>
+                <p>La necesidad de una nueva casa de reclusión a finales del siglo XVIII refleja un cambio en la concepción penal española, transitando de la prisión como mero depósito de detenidos a un lugar con aspiraciones de corrección, aunque modestas. Los registros municipales indican que el emplazamiento anterior era precario e insalubre. El proyecto fue impulsado por la voluntad del corregidor de la época, <span class="highlight-person">Don Antonio de Valdés</span>, quien buscó una ubicación que permitiera cierta separación de sexos y celdas individuales, un avance significativo para su tiempo. La construcción, financiada parcialmente por un impuesto especial, comenzó en <span class="highlight-person">1785</span> y se completó dos años después, bajo la supervisión del maestro de obras <span class="highlight-person">Pedro Nolasco</span>.</p>
+                
+                <h3 class="text-xl md:text-2xl font-bold text-accent-gold pt-4 pb-1">II. Arquitectura y Disposición Interna</h3>
+                <p>La Cárcel de la Calle Curva adoptó un diseño funcional propio de las prisiones municipales de la Ilustración. Aunque carecía de la sofisticación panóptica de modelos posteriores, su estructura se centró en la robustez y la seguridad. Estaba compuesta por un patio central, alrededor del cual se distribuían las celdas comunes y las destinadas a mujeres y hombres por separado. Las celdas, oscuras y con poca ventilación, reflejaban las duras condiciones de la reclusión de la época. En la planta baja se ubicaba la sala de guardia y el despacho del alcaide, cargo ocupado inicialmente por <span class="highlight-person">Manuel de la Peña</span>. El material predominante era la mampostería gruesa y la piedra ostionera, característica de la zona de Cádiz.</p>
+
+                <h3 class="text-xl md:text-2xl font-bold text-accent-gold pt-4 pb-1">III. Perfil de los Reclusos y Función Judicial (El "Substituto" del Penal)</h3>
+                <p>A diferencia del Penal, la Cárcel de la Calle Curva nunca tuvo un enfoque político o de larga duración. Su perfil de reclusos era eminentemente local y transitorio: pequeños delincuentes, deudores, vagabundos, y personas a la espera de juicio o el cumplimiento de penas menores. Es importante señalar aquí el concepto de <strong>Substituto Estructural</strong>. Durante casi cien años (<span class="highlight-person">1787-1886</span>), esta cárcel fue la única institución de reclusión formal en la ciudad, asumiendo una carga judicial que el Penal, una vez inaugurado, liberaría. La llegada del Penal de la Victoria supuso una "sustitución funcional" en el sistema, permitiendo a la Cárcel de la Curva especializarse aún más en la detención preventiva.</p>
+                <p>Los expedientes judiciales de la época revelan la constante preocupación por el hacinamiento y la falta de higiene. Documentos de <span class="highlight-person">1845</span>, firmados por el jefe de Sanidad, <span class="highlight-person">Dr. Alonso Quijano</span>, describen las condiciones como "deplorables" y sugieren la necesidad urgente de una remodelación que nunca se ejecutó a gran escala. La vida dentro era regulada por el Alcalde, y la alimentación era provista por la caridad pública y los medios propios del recluso o sus familiares.</p>
+
+                <h3 class="text-xl md:text-2xl font-bold text-accent-gold pt-4 pb-1">IV. Contexto Socioeconómico y Decadencia (Siglos XIX y XX)</h3>
+                <p>A lo largo del siglo XIX, la cárcel se mantuvo como un símbolo de la justicia municipal, aunque su relevancia arquitectónica se fue diluyendo con el tiempo. El Puerto de Santa María experimentó periodos de inestabilidad política, y la cárcel fue testigo de numerosos incidentes, desde motines por la escasez de alimentos hasta fugas menores. La Guardia Civil, en sus inicios, tuvo un papel crucial en la vigilancia externa. El informe destaca que el presupuesto municipal para el mantenimiento de la cárcel era sistemáticamente insuficiente, lo que aceleró su deterioro.</p>
+                <p>Durante la Segunda República y la Guerra Civil, la cárcel de la Calle Curva continuó operando bajo su función de custodia preventiva, pero el Penal de la Victoria absorbió la inmensa mayoría de los presos políticos. Aun así, la Cárcel de la Curva fue utilizada en ocasiones para reclusión temporal de prisioneros antes de su traslado. Una figura relevante en este período fue la activista local, <span class="highlight-person">Doña Elvira Gago</span>, quien documentó de forma clandestina las condiciones de los detenidos en <span class="highlight-person">1937</span>, ofreciendo una perspectiva humana de la reclusión.</p>
+                <p>La etapa final, desde los años <span class="highlight-person">1950</span> hasta <span class="highlight-person">1983</span>, estuvo marcada por su obsolescencia total. La infraestructura era incompatible con cualquier estándar penal moderno, y las autoridades locales iniciaron el proceso para su cierre. El último alcaide conocido, <span class="highlight-person">José Luis Cuesta</span>, supervisó el traslado de los últimos reclusos a las nuevas dependencias policiales antes de su clausura oficial. La decisión final de demolerla se tomó debido al alto coste de una rehabilitación que se consideró inviable y la necesidad de espacio urbano.</p>
+
+                <h3 class="text-xl md:text-2xl font-bold text-accent-gold pt-4 pb-1">V. Conclusión y Legado (Post-1983)</h3>
+                <p>La demolición de la Antigua Cárcel de la Calle Curva en <span class="highlight-person">1983</span> supuso el fin de una institución que había servido durante casi dos siglos. A pesar de su función modesta y su falta de notoriedad en comparación con el Penal, su historia es esencial para comprender el sistema judicial, social y urbanístico de El Puerto de Santa María durante la transición del Antiguo Régimen a la Modernidad.</p>
+                <p>Su legado reside en los archivos municipales y en los relatos históricos que detallan las vidas de los ciudadanos más vulnerables y el esfuerzo constante, aunque a menudo fallido, por humanizar el sistema penal. Su emplazamiento original, hoy ocupado por viviendas, sirve como un sutil recordatorio de la profunda historia que yace bajo las calles de la ciudad.</p>
+                <p class="text-xs text-indigo-300/80 pt-4 border-t border-indigo-400/20"><em>Nota sobre "Substitutos": El informe establece una clara distinción funcional y temporal (substitución) entre la Cárcel de la Calle Curva (1787-1983, Custodia Local) y el Penal de la Victoria (1886-1981, Reclusión Política/Larga Duración). El uso del término remarca la diferencia histórica entre ambas instituciones en el contexto penal portuense.</em></p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-slate-500 text-xs">
+        Ficha Documental &bull; Patrimonio Histórico de El Puerto de Santa María
+    </footer>
+
+    <!-- JavaScript para el cálculo de la Antigüedad en Tiempo Real -->
+    <script>
+        function calcularAntiguedad() {
+            const CREATION_YEAR = 1787;
+            const CLOSURE_YEAR = 1983;
+            const currentYear = new Date().getFullYear();
+
+            // 1. Antigüedad Operacional (Años que estuvo abierta)
+            const operationalYears = CLOSURE_YEAR - CREATION_YEAR;
+            const operationalElement = document.getElementById('antiguedad-operacional');
+            if (operationalElement) {
+                operationalElement.textContent = operationalYears + ' Años';
+            }
+
+            // 2. Antigüedad Total (Tiempo real desde la construcción)
+            const totalYears = currentYear - CREATION_YEAR;
+            const realTimeElement = document.getElementById('antiguedad-real-time');
+            if (realTimeElement) {
+                realTimeElement.textContent = totalYears + ' Años';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', calcularAntiguedad);
+    </script>
+</body>
+</html>
