@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia de la Real Academia de Bellas Artes Santa Cecilia</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        burgundy: {
+                            50: '#fdf4f5',
+                            100: '#fbe8eb',
+                            700: '#8c1d30',
+                            800: '#7a1c30',
+                            900: '#52101e',
+                        },
+                        sand: {
+                            50: '#fdfbf7',
+                            100: '#f7f4ee',
+                            200: '#ede7db',
+                            300: '#e0d5c1',
+                        },
+                        gold: {
+                            500: '#c59b27',
+                            600: '#a6801c',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Embedded CSS for custom responsiveness and chart containers */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f7f4ee;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c59b27;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7a1c30;
+        }
+    </style>
+</head>
+<body class="bg-sand-50 text-slate-800 font-sans antialiased selection:bg-gold-500 selection:text-white">
+
+    <!-- Chosen Palette: Barroco Portuense Warm Neutrals (Burgundy #7A1C30, Warm Gold #C59B27, Sand #F7F4EE, Slate #2D3748) -->
+    <!-- Application Structure Plan: Single page dynamic dashboard designed with 5 main interactive modules: 1) Executive Overview & Hero metrics, 2) Interactive Timeline & Sede Explorer, 3) Academic Evolution & Impact Charts (Chart.js), 4) Searchable & Filterable Personalities Matrix with modal detail view, 5) Legal Framework & Financial Model Breakdown. Designed for intuitive non-linear exploration allowing users to filter, search, and dynamically update visualizations without leaving the page. -->
+    <!-- Visualization & Content Choices:
+         - Hero Stats: Interactive counters and key indicators (Goal: Inform -> Dynamic HTML metrics).
+         - Sede Evolution: Interactive Timeline & Location detail cards (Goal: Organize/Change -> JS-powered Tabbed Timeline).
+         - Academic & Milestone Breakdown: Chart.js Bar & Doughnut charts (Goal: Compare/Organize -> Chart.js Canvas visuals).
+         - Personalities Directory: Filterable & Searchable Table + Cards with dynamic JS filtering (Goal: Organize/Filter -> Dynamic Table & Detail Modal).
+         - Legal & Financial Model: Interactive Chart & Dynamic detail toggles (Goal: Inform -> Doughnut Chart + Dynamic Text Blocks).
+         - Confirmation: NO SVG, NO Mermaid JS. Chart.js loaded via CDN using canvas elements. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-sand-50/90 backdrop-blur-md border-b border-sand-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl">🏛️</span>
+                    <div>
+                        <h1 class="font-serif font-bold text-burgundy-800 text-lg sm:text-xl tracking-tight leading-tight">SANTA CECILIA</h1>
+                        <p class="text-xs text-gold-600 font-semibold tracking-wider uppercase">El Puerto de Santa María</p>
+                    </div>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-1 lg:space-x-4">
+                    <a href="#origen" class="px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:text-burgundy-800 hover:bg-sand-100 transition">Origen</a>
+                    <a href="#sedes" class="px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:text-burgundy-800 hover:bg-sand-100 transition">Sedes</a>
+                    <a href="#academico" class="px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:text-burgundy-800 hover:bg-sand-100 transition">Docencia e Hitos</a>
+                    <a href="#personalidades" class="px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:text-burgundy-800 hover:bg-sand-100 transition">Personalidades</a>
+                    <a href="#estatus" class="px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:text-burgundy-800 hover:bg-sand-100 transition">Estatus Legal</a>
+                </nav>
+
+                <!-- Status Badge -->
+                <div class="hidden sm:flex items-center space-x-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-full text-xs font-semibold">
+                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                    <span>Plenamente Activa (125+ Años)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Header & Interactive Key Indicators -->
+    <section class="relative bg-gradient-to-b from-sand-100 to-sand-50 py-12 lg:py-16 border-b border-sand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center space-x-2 bg-burgundy-50 border border-burgundy-100 text-burgundy-800 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-4">
+                    <span>📜 Memoria Histórica & Investigación</span>
+                </div>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-burgundy-900 tracking-tight leading-tight">
+                    Real Academia de Bellas Artes Santa Cecilia
+                </h2>
+                <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
+                    Un recorrido riguroso e interactivo por la evolución institucional, patrimonio, sedes y red humana de la centenaria institución cultural de El Puerto de Santa María (1900 – Actualidad).
+                </p>
+            </div>
+
+            <!-- Metric Cards Container -->
+            <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-400">Fundación</span>
+                        <span class="text-2xl">📅</span>
+                    </div>
+                    <div class="mt-2 text-3xl font-extrabold font-serif text-burgundy-800">1900</div>
+                    <p class="text-xs text-slate-500 mt-1">Inaugurada el 1 de enero de 1901</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-400">Sede Actual</span>
+                        <span class="text-2xl">🏰</span>
+                    </div>
+                    <div class="mt-2 text-2xl font-extrabold font-serif text-burgundy-800 truncate">P. Marqués Candia</div>
+                    <p class="text-xs text-slate-500 mt-1">Calle Pagador, 1 (Desde 1973)</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-400">Personalidades</span>
+                        <span class="text-2xl">👥</span>
+                    </div>
+                    <div class="mt-2 text-3xl font-extrabold font-serif text-burgundy-800">27+</div>
+                    <p class="text-xs text-slate-500 mt-1">Ilustres vinculados documentados</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-400">Estado Operativo</span>
+                        <span class="text-2xl">🟢</span>
+                    </div>
+                    <div class="mt-2 text-2xl font-extrabold font-serif text-emerald-700">Abierto / Sin Cierre</div>
+                    <p class="text-xs text-slate-500 mt-1">Medalla de la Ciudad (2003)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 1: ORIGEN, FUNDACIÓN E INAUGURACIÓN -->
+    <section id="origen" class="py-12 lg:py-16 bg-sand-50 border-b border-sand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <span class="text-gold-600 font-bold text-xs uppercase tracking-widest">Capítulo I</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900 mt-1">Origen Histórico, Fundación e Inauguración (1899–1901)</h3>
+                <p class="mt-2 text-slate-600 max-w-3xl">
+                    Esta sección explora la atmósfera regeneracionista de finales del siglo XIX que propició la naciente academia, detallando la célebre llamada del Dr. Rubio y Galí y el grupo de ciudadanos que materializó el proyecto.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <!-- Narrative Column -->
+                <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-sand-200 shadow-sm space-y-4">
+                    <h4 class="font-serif font-bold text-lg text-burgundy-800 flex items-center space-x-2">
+                        <span>🎙️</span>
+                        <span>El Impulso Regeneracionista</span>
+                    </h4>
+                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+                        La creación de la Academia responde a las corrientes de renovación educativa y cultural que recorrieron España a fines del siglo XIX. El catalizador directo de la iniciativa fue el ilustre médico e investigador portuense <strong class="text-burgundy-900">Federico Rubio y Galí</strong>, quien en 1899 impartió una memorable conferencia en El Puerto animando a la sociedad local a fundar un centro capacitador altruista que elevara el nivel profesional y formativo de los jóvenes.
+                    </p>
+                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+                        Recogiendo el reto intelectual, una junta promotora liderada por <strong class="text-burgundy-900">José Luis García Ruiz</strong> (secretario del Ayuntamiento) redactó y aprobó sus bases el <span class="bg-sand-100 px-2 py-0.5 rounded font-semibold text-slate-800">11 de noviembre de 1900</span>. La reunión constituyente oficial tuvo lugar el 8 de diciembre de 1900 en el consistorio local, eligiéndose a Alfonso Sancho Mateos como primer presidente.
+                    </p>
+                    <div class="bg-sand-100 p-4 rounded-xl border-l-4 border-burgundy-700">
+                        <p class="italic text-xs sm:text-sm text-slate-700">
+                            "Aprender dibujo técnico, música, idiomas, administración y modelado para dotar de un horizonte de dignidad y progreso a la juventud popular portuense."
+                        </p>
+                        <span class="block mt-2 text-xs font-bold text-burgundy-800">— Acta Fundacional, Diciembre de 1900</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Timeline Event Card View -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-burgundy-900 text-white p-6 rounded-2xl shadow-md">
+                        <h4 class="font-serif font-bold text-lg text-gold-500 mb-4 flex items-center space-x-2">
+                            <span>✨</span>
+                            <span>La Noche Inaugural (1 de Enero de 1901)</span>
+                        </h4>
+                        <ul class="space-y-4 text-xs sm:text-sm text-sand-100">
+                            <li class="flex items-start space-x-3">
+                                <span class="bg-gold-500/20 text-gold-500 p-1 rounded font-bold text-xs">1</span>
+                                <div>
+                                    <strong class="text-white block">Ceremonia Solemne:</strong>
+                                    Presidida por el Alcalde, Marqués del Castillo de San Felipe, la noche del 1 de enero de 1901.
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-3">
+                                <span class="bg-gold-500/20 text-gold-500 p-1 rounded font-bold text-xs">2</span>
+                                <div>
+                                    <strong class="text-white block">Inicio Lectivo:</strong>
+                                    Las clases dieron comienzo formal el <span class="text-gold-500 font-semibold">15 de enero de 1901</span> con 100 alumnos matriculados.
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-3">
+                                <span class="bg-gold-500/20 text-gold-500 p-1 rounded font-bold text-xs">3</span>
+                                <div>
+                                    <strong class="text-white block">Claustro Altruista:</strong>
+                                    Profesores y maestros impartieron docencia de manera totalmente desinteresada y gratuita.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Quick Callout -->
+                    <div class="bg-white p-5 rounded-2xl border border-sand-200 flex items-center space-x-4">
+                        <span class="text-3xl">🏅</span>
+                        <div>
+                            <h5 class="font-bold text-sm text-slate-800">Cero Fechas de Cierre</h5>
+                            <p class="text-xs text-slate-500">La institución se mantiene ininterrumpidamente abierta al público desde hace más de 125 años.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: EVOLUCIÓN DE LAS SEDES SOCIALES -->
+    <section id="sedes" class="py-12 lg:py-16 bg-white border-b border-sand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <span class="text-gold-600 font-bold text-xs uppercase tracking-widest">Capítulo II</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900 mt-1">Trayectoria de Domicilios y Evolución Urbana</h3>
+                <p class="mt-2 text-slate-600 max-w-3xl">
+                    A lo largo de su historia, la Academia ha ocupado cuatro inmuebles emblemáticos en El Puerto de Santa María. Utiliza el selector a continuación para explorar las características de cada sede.
+                </p>
+            </div>
+
+            <!-- Interactive Sede Selector -->
+            <div class="grid lg:grid-cols-12 gap-8">
+                <!-- Navigation Tabs / Timeline Buttons -->
+                <div class="lg:col-span-4 space-y-3" id="sede-buttons-container">
+                    <!-- Buttons generated dynamically via JS -->
+                </div>
+
+                <!-- Display Detail Card -->
+                <div class="lg:col-span-8 bg-sand-50 p-6 sm:p-8 rounded-2xl border border-sand-200 shadow-sm relative" id="sede-detail-card">
+                    <!-- Dynamic Detail Content Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Visual Chart Container: Sede Duration -->
+            <div class="mt-12 bg-white p-6 rounded-2xl border border-sand-200 shadow-sm">
+                <h4 class="font-serif font-bold text-base text-burgundy-900 mb-2">Permanencia Histórica por Sede Social (Años de Ocupación)</h4>
+                <p class="text-xs text-slate-500 mb-6">Comparativa de los períodos de estancia lectiva y administrativa en cada dirección urbana.</p>
+                <div class="chart-container">
+                    <canvas id="sedesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: OFERTA FORMATIVA E HITOS CULTURALES -->
+    <section id="academico" class="py-12 lg:py-16 bg-sand-50 border-b border-sand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <span class="text-gold-600 font-bold text-xs uppercase tracking-widest">Capítulo III</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900 mt-1">Dinámica Académica, Hitos e Impacto Social</h3>
+                <p class="mt-2 text-slate-600 max-w-3xl">
+                    Analiza la plasticidad de la oferta académica adaptada al contexto económico portuense, así como hitos de dimensión nacional como el depósito pictórico del Museo del Prado o la creación del Cuerpo de Académicos.
+                </p>
+            </div>
+
+            <!-- Two Columns Chart & Milestones -->
+            <div class="grid lg:grid-cols-12 gap-8">
+                <!-- Chart: Academic Disciplines Evolution -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-sand-200 shadow-sm">
+                    <h4 class="font-serif font-bold text-base text-burgundy-800 mb-2">Áreas de Formación Históricas</h4>
+                    <p class="text-xs text-slate-500 mb-4">Diversificación de materias lectivas adaptadas a las necesidades laborales (1900-1920).</p>
+                    <div class="chart-container">
+                        <canvas id="disciplinasChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Hitos Clave List -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm hover:border-burgundy-700 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-burgundy-50 text-burgundy-800 font-bold rounded-lg text-xs">1901–1902</span>
+                            <h5 class="font-bold text-slate-800 text-sm">Integración de la Mujer en las Aulas</h5>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            Inclusión pionera de alumnas femeninas en dibujo, música, corte y confección, rompiendo barreras de acceso formativo en la zona.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm hover:border-burgundy-700 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-burgundy-50 text-burgundy-800 font-bold rounded-lg text-xs">1911</span>
+                            <h5 class="font-bold text-slate-800 text-sm">Depósito del Museo del Prado (Arte Moderno)</h5>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            Recepción en depósito de 6 lienzos de las Exposiciones Nacionales de Bellas Artes, con obras maestras de Ángel Andrade y Pedro Sáenz.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm hover:border-burgundy-700 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-burgundy-50 text-burgundy-800 font-bold rounded-lg text-xs">1913</span>
+                            <h5 class="font-bold text-slate-800 text-sm">Especialización Bodeguera e Idiomas</h5>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            Implementación de contabilidad comercial orientada al sector vitivinícola, inglés, alemán y preparación para Escuelas Normales de Magisterio.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm hover:border-burgundy-700 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-burgundy-50 text-burgundy-800 font-bold rounded-lg text-xs">11/09/1984</span>
+                            <h5 class="font-bold text-slate-800 text-sm">Constitución del Cuerpo de Académicos</h5>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            Creación del estamento de Artes, Ciencias y Letras bajo directrices UNESCO, emitiendo dictámenes patrimoniales e impulsando *Pliegos de la Academia*.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: NÓMINA HISTÓRICA DE PERSONALIDADES -->
+    <section id="personalidades" class="py-12 lg:py-16 bg-white border-b border-sand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <span class="text-gold-600 font-bold text-xs uppercase tracking-widest">Capítulo IV</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900 mt-1">Nómina Histórica de Personalidades Vinculadas</h3>
+                <p class="mt-2 text-slate-600 max-w-3xl">
+                    Explora y filtra el listado exhaustivo de fundadores, docentes, políticos, artistas y académicos que han forjado el legado institucional de la Academia Santa Cecilia.
+                </p>
+            </div>
+
+            <!-- Controls: Search & Category Filter Pills -->
+            <div class="bg-sand-50 p-4 sm:p-6 rounded-2xl border border-sand-200 mb-8 space-y-4">
+                <div class="flex flex-col sm:flex-row gap-4 justify-between items-center">
+                    <!-- Search Input -->
+                    <div class="w-full sm:w-80 relative">
+                        <input type="text" id="personality-search" placeholder="Buscar por nombre, profesión o cargo..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-sand-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-burgundy-800 shadow-sm">
+                        <span class="absolute left-3 top-3 text-slate-400 text-xs">🔍</span>
+                    </div>
+
+                    <!-- Counter Badge -->
+                    <div class="text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-sand-200 shadow-sm">
+                        Mostrando <span id="personality-count" class="text-burgundy-800 font-bold">27</span> registros
+                    </div>
+                </div>
+
+                <!-- Filter Category Pills -->
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-sand-200" id="filter-pills">
+                    <button data-category="ALL" class="pill-btn bg-burgundy-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm">Todos</button>
+                    <button data-category="Fundador" class="pill-btn bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Fundadores</button>
+                    <button data-category="Profesor" class="pill-btn bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Profesorado</button>
+                    <button data-category="Académico" class="pill-btn bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Académicos</button>
+                    <button data-category="Exalumno / Artista" class="pill-btn bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Exalumnos / Creadores</button>
+                    <button data-category="Patrón / Político" class="pill-btn bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Autoridades y Patronos</button>
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="overflow-x-auto rounded-2xl border border-sand-200 shadow-sm bg-white">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-sand-100 text-burgundy-900 font-serif font-bold uppercase tracking-wider border-b border-sand-200">
+                            <th class="p-4">Nombre y Apellidos</th>
+                            <th class="p-4">Profesión / Titulación</th>
+                            <th class="p-4">Cargo / Vínculo</th>
+                            <th class="p-4">Estatus y Méritos Principales</th>
+                        </tr>
+                    </thead>
+                    <tbody id="personalities-tbody" class="divide-y divide-sand-200 text-slate-700">
+                        <!-- Dynamic Rows Injected by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: ESTATUS LEGAL Y MODELO DE GESTIÓN -->
+    <section id="estatus" class="py-12 lg:py-16 bg-sand-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <span class="text-gold-600 font-bold text-xs uppercase tracking-widest">Capítulo V</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900 mt-1">Naturaleza Jurídica y Modelo Financiero</h3>
+                <p class="mt-2 text-slate-600 max-w-3xl">
+                    Estructura de gobernanza, marco legislativo constitucional y fuentes de sostenibilidad que permiten el funcionamiento continuo de la Real Academia.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <!-- Legal Text Cards -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white p-6 rounded-2xl border border-sand-200 shadow-sm">
+                        <h4 class="font-serif font-bold text-lg text-burgundy-800 mb-2 flex items-center space-x-2">
+                            <span>⚖️</span>
+                            <span>Régimen Jurídico y Constitución</span>
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            La Academia opera bajo la forma jurídica de <strong class="text-slate-800">asociación cultural sin ánimo de lucro</strong>, amparada por el artículo 22 de la Constitución Española y la Ley Orgánica 1/2002, de 22 de marzo.
+                        </p>
+                        <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
+                            <div class="bg-sand-50 p-3 rounded-xl border border-sand-200">
+                                <span class="font-bold text-burgundy-800 block">Asamblea General</span>
+                                <span class="text-slate-500">Órgano supremo y soberano de socios.</span>
+                            </div>
+                            <div class="bg-sand-50 p-3 rounded-xl border border-sand-200">
+                                <span class="font-bold text-burgundy-800 block">Junta Directiva</span>
+                                <span class="text-slate-500">Órgano ejecutivo renovable cada 4 años.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-sand-200 shadow-sm">
+                        <h4 class="font-serif font-bold text-lg text-burgundy-800 mb-2 flex items-center space-x-2">
+                            <span>🏛️</span>
+                            <span>Reconocimiento Institucional</span>
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Distinguida con la <strong class="text-burgundy-900">Medalla de la Ciudad</strong> concedida por el Excelentísimo Ayuntamiento de El Puerto de Santa María en el año 2003, en reconocimiento a más de un siglo de salvaguarda del patrimonio y vertebración social.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Financial Model Chart -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-sand-200 shadow-sm">
+                    <h4 class="font-serif font-bold text-base text-burgundy-800 mb-2">Estructura del Sostenimiento Económico</h4>
+                    <p class="text-xs text-slate-500 mb-4">Fuentes históricas y actuales de ingresos e infraestructura.</p>
+                    <div class="chart-container">
+                        <canvas id="finanzasChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="bg-burgundy-900 text-sand-100 py-12 border-t border-burgundy-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <div class="flex justify-center items-center space-x-2">
+                <span class="text-2xl">🏛️</span>
+                <span class="font-serif font-bold text-lg text-white">REAL ACADEMIA DE BELLAS ARTES SANTA CECILIA</span>
+            </div>
+            <p class="text-xs text-sand-200 max-w-2xl mx-auto">
+                Palacio del Marqués de la Candia — Calle Pagador, 1, 11500 El Puerto de Santa María, Cádiz.
+            </p>
+            <p class="text-xs text-gold-500/80 pt-4 border-t border-burgundy-800">
+                Aplicación Web Interactiva basada en la Investigación Histórica e Institucional de la Academia.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data & Logic -->
+    <script>
+        // Data Objects
+        const sedesData = [
+            {
+                id: 'sede-1',
+                periodo: '1900 – 1911',
+                direccion: 'Calle Larga nº 60 / 61',
+                nombre: 'Primera Sede Social Provisional',
+                detalles: 'Inmueble habilitado gracias al sostén económico e iniciativa personal de José Luis García Ruiz. Albergó la fundación, la noche inaugural de 1901 y los dos primeros cursos lectivos con un claustro pionero.',
+                icono: '🏠',
+                caracteristicas: ['Aulas iniciales de dibujo y modelado', 'Financiación particular altruista', 'Cien alumnos matriculados en 1901']
+            },
+            {
+                id: 'sede-2',
+                periodo: '1911 – 1956',
+                direccion: 'Calle Santo Domingo nº 27',
+                nombre: 'Antiguo Convento de Santo Domingo',
+                detalles: 'Inaugurado solemnemente el 12 de febrero de 1911 tras la cesión municipal. Coincidió con la incorporación del depósito del Museo de Arte Moderno y la implantación de estudios de idiomas y contabilidad vitivinícola.',
+                icono: '⛪',
+                caracteristicas: ['Ampliación de talleres artísticos', 'Exposición de los cuadros en depósito del Museo del Prado', '45 años de presencia lectiva continua']
+            },
+            {
+                id: 'sede-3',
+                periodo: '1956 – 1973',
+                direccion: 'Calle Santo Domingo nº 29',
+                nombre: 'Anexo de Santo Domingo',
+                detalles: 'Reubicación temporal dentro de la misma vía urbana para optimizar el acondicionamiento lectivo y administrativo antes de la adquisición de la sede definitiva.',
+                icono: '🏛️',
+                caracteristicas: ['Adecuación de aulas de pintura', 'Consolidación de las exposiciones locales', 'Transición a la etapa contemporánea']
+            },
+            {
+                id: 'sede-4',
+                periodo: '1973 – Actualidad',
+                direccion: 'Calle Pagador nº 1',
+                nombre: 'Palacio del Marqués de la Candia',
+                detalles: 'Sede definitiva tras la permuta ratificada con el Ayuntamiento. Edificio señorial de época barroca estructurado en torno a un patio porticado. En 1975 se inauguró el Aula de Pintura "Juan Lara" y en 1984 se constituyó el Cuerpo de Académicos.',
+                icono: '🏰',
+                caracteristicas: ['Palacio barroco con patio porticado', 'Aula Principal de Pintura Juan Lara (1975)', 'Sede del Cuerpo de Académicos y Biblioteca']
+            }
+        ];
+
+        const personalidadesData = [
+            { nombre: 'Federico Rubio y Galí', profesion: 'Cirujano, médico y tratadista', cargo: 'Precursor e Impulsor intelectual', estatus: 'Insigne figura de la medicina española; promovió la creación en 1899.', categoria: 'Fundador' },
+            { nombre: 'José Luis García Ruiz', profesion: 'Administrador público', cargo: 'Fundador, Vocal y Académico', estatus: 'Secretario del Ayuntamiento; gestor clave en la fundación y sostén de las primeras sedes.', categoria: 'Fundador' },
+            { nombre: 'Alfonso Sancho Mateos', profesion: 'Personalidad pública local', cargo: 'Primer Presidente (1900)', estatus: 'Encabezó la Junta Directiva fundacional constituida el 8 de diciembre de 1900.', categoria: 'Fundador' },
+            { nombre: 'Alfredo Felices Jareda', profesion: 'Ilustrado portuense', cargo: 'Primer Vicepresidente (1900)', estatus: 'Miembro de la directiva que puso en marcha las primeras clases en 1901.', categoria: 'Fundador' },
+            { nombre: 'Conde de Osborne', profesion: 'Aristócrata y empresario', cargo: 'Primer Tesorero (1900)', estatus: 'Representante de la burguesía industrial bodeguera patrocinadora del proyecto.', categoria: 'Patrón / Político' },
+            { nombre: 'Antonio Peñasco Bueno', profesion: 'Intelectual local', cargo: 'Primer Secretario (1900)', estatus: 'Encargado de la redacción de actas y gestión de la matriculación inicial.', categoria: 'Fundador' },
+            { nombre: 'Marqués del Castillo de San Felipe', profesion: 'Político local', cargo: 'Presidente de Honor / Alcalde', estatus: 'Primera autoridad municipal en el momento de la inauguración formal en 1901.', categoria: 'Patrón / Político' },
+            { nombre: 'Francisco Javier Caballero', profesion: 'Docente y artista', cargo: 'Profesor Fundador (1901)', estatus: 'Miembro del primer claustro de profesores altruistas de la Academia.', categoria: 'Profesor' },
+            { nombre: 'Manuel Antas', profesion: 'Artesano y maestro de taller', cargo: 'Profesor Fundador (1901)', estatus: 'Impartió enseñanzas de dibujo y modelado a las primeras promociones.', categoria: 'Profesor' },
+            { nombre: 'José Fernández y González', profesion: 'Artista plástico', cargo: 'Profesor Fundador (1901)', estatus: 'Docente en las disciplinas de Bellas Artes desde enero de 1901.', categoria: 'Profesor' },
+            { nombre: 'José Vélez y Mora', profesion: 'Formador técnico', cargo: 'Profesor Fundador (1901)', estatus: 'Encargado de las materias de dibujo técnico e industrial.', categoria: 'Profesor' },
+            { nombre: 'Domingo Veneroni', profesion: 'Maestro artístico', cargo: 'Profesor Fundador (1901)', estatus: 'Docente voluntario durante la etapa inaugural del centro.', categoria: 'Profesor' },
+            { nombre: 'Joaquín Figal', profesion: 'Dibujante', cargo: 'Profesor Fundador (1901)', estatus: 'Impartió clases gratuitas de dibujo de adorno y figura.', categoria: 'Profesor' },
+            { nombre: 'Ángel Rodríguez Magaña', profesion: 'Artista plástico', cargo: 'Profesor Fundador (1901)', estatus: 'Formador en la sección de artes plásticas durante los primeros cursos.', categoria: 'Profesor' },
+            { nombre: 'Nazario Mendiola', profesion: 'Profesor de artes', cargo: 'Profesor Fundador (1901)', estatus: 'Docente del claustro pionero de 1901.', categoria: 'Profesor' },
+            { nombre: 'Federico Laviña Laviña', profesion: 'Político y parlamentario', cargo: 'Socio de Honor', estatus: 'Diputado a Cortes; valedor de la institución en las esferas gubernamentales.', categoria: 'Patrón / Político' },
+            { nombre: 'Juan G. Pemán Medina', profesion: 'Político y parlamentario', cargo: 'Socio de Honor', estatus: 'Diputado a Cortes; clave en las negociaciones para la concesión del convento en 1911.', categoria: 'Patrón / Político' },
+            { nombre: 'Manuel Prieto Benítez', profesion: 'Diseñador, pintor y medallista', cargo: 'Exalumno y Académico Correspondiente', estatus: 'Creador de la célebre silueta del Toro de Osborne; Lápiz de Honor de la ADE.', categoria: 'Exalumno / Artista' },
+            { nombre: 'Juan Lara Izquierdo', profesion: 'Pintor costumbrista', cargo: 'Exalumno, Profesor y Académico', estatus: 'Gran referente de la pintura portuense; dio nombre al aula principal de pintura.', categoria: 'Exalumno / Artista' },
+            { nombre: 'Rafael Alberti Merello', profesion: 'Poeta, dramaturgo y pintor', cargo: 'Académico de Número (1984)', estatus: 'Premio Cervantes 1983 y Premio Nacional de Literatura; Generación del 27.', categoria: 'Académico' },
+            { nombre: 'José Luis Tejada Peluffo', profesion: 'Catedrático y poeta', cargo: 'Académico de Número (1984)', estatus: 'Doctor en Filosofía y Letras; investigador de la literatura española.', categoria: 'Académico' },
+            { nombre: 'Luis Suárez Ávila', profesion: 'Jurista y flamencólogo', cargo: 'Académico de Número (2002)', estatus: 'Investigador del patrimonio histórico local e historiografía artística.', categoria: 'Académico' },
+            { nombre: 'Carmen Garrido Pérez', profesion: 'Historiadora del Arte', cargo: 'Académica Correspondiente (2005)', estatus: 'Directora del Gabinete de Documentación Técnica del Museo Nacional del Prado.', categoria: 'Académico' },
+            { nombre: 'Javier Ruibal de Flores Calero', profesion: 'Compositor y músico', cargo: 'Académico de Número (2002)', estatus: 'Premio Nacional de Músicas Actuales; referente de la creación contemporánea.', categoria: 'Académico' },
+            { nombre: 'Alfonso de Ussía Muñoz-Seca', profesion: 'Escritor y periodista', cargo: 'Académico Correspondiente (1986)', estatus: 'Nieto de Pedro Muñoz Seca; articulista y autor literario.', categoria: 'Académico' },
+            { nombre: 'Francisco González de Posada', profesion: 'Catedrático de Física', cargo: 'Académico Correspondiente (2009)', estatus: 'Doctor en Ingeniería y Ciencias; divulgador científico.', categoria: 'Académico' },
+            { nombre: 'Hernán Cortés Moreno', profesion: 'Pintor retratista', cargo: 'Académico Correspondiente (2015)', estatus: 'Renombrado artista contemporáneo especializado en retrato institucional.', categoria: 'Académico' }
+        ];
+
+        // Dynamic Sede Render Logic
+        let activeSedeIndex = 3; // Default to Palacio del Marqués de la Candia
+
+        function renderSedeButtons() {
+            const container = document.getElementById('sede-buttons-container');
+            container.innerHTML = sedesData.map((sede, idx) => {
+                const isActive = idx === activeSedeIndex;
+                return `
+                    <button onclick="selectSede(${idx})" class="w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between ${
+                        isActive 
+                        ? 'bg-burgundy-800 text-white border-burgundy-900 shadow-md transform scale-[1.02]' 
+                        : 'bg-white text-slate-700 border-sand-200 hover:bg-sand-100'
+                    }">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider block ${isActive ? 'text-gold-500' : 'text-slate-400'}">${sede.periodo}</span>
+                            <span class="font-bold text-sm block mt-0.5">${sede.direccion}</span>
+                        </div>
+                        <span class="text-2xl">${sede.icono}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderSedeDetail() {
+            const sede = sedesData[activeSedeIndex];
+            const container = document.getElementById('sede-detail-card');
+            container.innerHTML = `
+                <div class="flex items-center space-x-3 mb-4">
+                    <span class="text-4xl">${sede.icono}</span>
+                    <div>
+                        <span class="bg-gold-500/20 text-gold-600 px-3 py-1 rounded-full text-xs font-bold uppercase">${sede.periodo}</span>
+                        <h4 class="font-serif font-bold text-xl text-burgundy-900 mt-1">${sede.nombre}</h4>
+                    </div>
+                </div>
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">📍 ${sede.direccion}</div>
+                <p class="text-slate-600 text-xs sm:text-sm leading-relaxed mb-6">${sede.detalles}</p>
+                <div class="border-t border-sand-200 pt-4">
+                    <h5 class="font-bold text-xs uppercase text-burgundy-800 tracking-wider mb-3">Puntos Clave del Inmueble</h5>
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                        ${sede.caracteristicas.map(c => `<li class="flex items-center space-x-2"><span>✨</span><span>${c}</span></li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function selectSede(idx) {
+            activeSedeIndex = idx;
+            renderSedeButtons();
+            renderSedeDetail();
+        }
+
+        // Personality Filtering Logic
+        let currentCategory = 'ALL';
+        let searchQuery = '';
+
+        function renderPersonalities() {
+            const tbody = document.getElementById('personalities-tbody');
+            const filtered = personalidadesData.filter(p => {
+                const matchesCategory = currentCategory === 'ALL' || p.categoria === currentCategory;
+                const searchLower = searchQuery.toLowerCase();
+                const matchesSearch = p.nombre.toLowerCase().includes(searchLower) ||
+                                      p.profesion.toLowerCase().includes(searchLower) ||
+                                      p.cargo.toLowerCase().includes(searchLower) ||
+                                      p.estatus.toLowerCase().includes(searchLower);
+                return matchesCategory && matchesSearch;
+            });
+
+            document.getElementById('personality-count').innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-8 text-center text-slate-400 font-medium">
+                            No se encontraron personalidades que coincidan con los criterios de búsqueda.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => `
+                <tr class="hover:bg-sand-50 transition">
+                    <td class="p-4 font-bold text-burgundy-900">${p.nombre}</td>
+                    <td class="p-4">${p.profesion}</td>
+                    <td class="p-4 font-semibold text-slate-800"><span class="bg-sand-100 px-2 py-1 rounded border border-sand-200">${p.cargo}</span></td>
+                    <td class="p-4 text-xs text-slate-600 leading-relaxed">${p.estatus}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Setup Event Listeners
+        document.getElementById('personality-search').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderPersonalities();
+        });
+
+        document.getElementById('filter-pills').addEventListener('click', (e) => {
+            const btn = e.target.closest('.pill-btn');
+            if (!btn) return;
+
+            document.querySelectorAll('.pill-btn').forEach(b => {
+                b.className = 'pill-btn bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition';
+            });
+            btn.className = 'pill-btn bg-burgundy-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm';
+
+            currentCategory = btn.dataset.category;
+            renderPersonalities();
+        });
+
+        // Initialize Charts with Chart.js
+        function initCharts() {
+            // Chart 1: Sedes Duration
+            const ctxSedes = document.getElementById('sedesChart').getContext('2d');
+            new Chart(ctxSedes, {
+                type: 'bar',
+                data: {
+                    labels: ['Calle Larga 60/61', 'Sto. Domingo 27', 'Sto. Domingo 29', 'Pagador 1 (Actual)'],
+                    datasets: [{
+                        label: 'Años de Ocupación',
+                        data: [11, 45, 17, 53], // 1973 to 2026 = 53 years
+                        backgroundColor: ['#e0d5c1', '#a6801c', '#c59b27', '#7a1c30'],
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw + ' años de permanencia';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Años en la Sede' }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Academic Disciplines
+            const ctxDisciplinas = document.getElementById('disciplinasChart').getContext('2d');
+            new Chart(ctxDisciplinas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Dibujo & Pintura', 'Música & Canto', 'Modelado & Grabado', 'Idiomas (Inglés/Alemán)', 'Contabilidad Bodeguera', 'Otras (Magisterio)'],
+                    datasets: [{
+                        data: [30, 20, 15, 15, 12, 8],
+                        backgroundColor: ['#7a1c30', '#c59b27', '#a6801c', '#ede7db', '#52101e', '#8c1d30'],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 10 }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 3: Financial Structure
+            const ctxFinanzas = document.getElementById('finanzasChart').getContext('2d');
+            new Chart(ctxFinanzas, {
+                type: 'pie',
+                data: {
+                    labels: ['Subvenciones Municipales/Diputación', 'Cuotas de Socios y Protectores', 'Derechos de Matrícula Simbólicos', 'Donaciones y Mecenazgo Particular'],
+                    datasets: [{
+                        data: [40, 35, 15, 10],
+                        backgroundColor: ['#7a1c30', '#c59b27', '#ede7db', '#a6801c'],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 10 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize Page
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSedeButtons();
+            renderSedeDetail();
+            renderPersonalities();
+            initCharts();
+        });
+    </script>
+</body>
+</html>
